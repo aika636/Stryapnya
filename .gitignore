@@ -3,3 +3,4 @@ CLAUDE.md
 AGENTS.md
 .dev/
 node_modules/
+tests/
