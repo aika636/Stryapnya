@@ -1,216 +1,388 @@
 import { BALANCE } from '../core/balance.js';
 import { RECIPES } from '../data/recipes.js';
 import { createSession, takeIngredient, startStep, stepActive, runStub, serve } from '../core/session.js';
+import { nextHint, stepsForZone, ZONES } from '../core/flow.js';
 import { createGesture, gripDown, gripMove, gripUp, gripCancel, press, settle } from '../core/gesture.js';
 import { scoreDish, starsText } from '../core/score.js';
-import { titleForDish, LABELS_RU } from '../core/titles.js';
-import { commentFor, COMMENT_CAPTION } from '../core/comments.js';
+import { titleForDish, labelsForDish } from '../core/titles.js';
+import { commentForDish, COMMENT_CAPTION } from '../core/comments.js';
 import { createAtlas } from './atlas.js';
 import { createScene, W, H } from './scene.js';
+import { el, button, vibrate } from './dom.js';
+import { icon, portionFrame, portionName } from './portions.js';
+import { createFridge } from './fridge.js';
+import { drawStation } from './station.js';
+import { sceneLayout } from './layout.js';
+import { drawFinale } from './finale.js';
 
-const U = BALANCE.ui;
+const U = BALANCE.ui, VERB_LABELS = { cut: 'Нарезать', turn: 'Перевернуть', mix: 'Смешать', assemble: 'Собрать', dose: 'Добавить', shape: 'Сформовать' };
+const newSeed = () => (Math.random() * 4294967296) >>> 0;
 let current = null, atlas = null;
 
-const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-};
-const vibrate = () => { try { navigator.vibrate?.(10); } catch { /* нет */ } };
-const newSeed = () => (Math.random() * 4294967296) >>> 0;
-const RECIPE = RECIPES.fries;
-const newRound = seed => startStep(runStub(takeIngredient(createSession(RECIPE, seed), 'potato'), 'cut_potato'), 'fry_potato');
-const stateOf = s => (s.active ? s.active.state : s.last.state);
-
-/** Открыть окно игры; возвращает функцию закрытия. Одно окно за раз. */
+/** Одна оболочка сессии; browser API используются только при открытии. */
 export function openGame({ reduceMotion = false } = {}) {
     if (current) return current.close;
     atlas ||= createAtlas();
-    atlas.load();
     const reduce = reduceMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    const root = el('div', 'str-root'); root.dataset.strOwn = '1';
-    const win = el('div', 'str-win'); win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'Стряпня');
+    const previousFocus = document.activeElement;
+    const root = el('div', 'str-root'), win = el('div', 'str-win');
+    win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', 'Стряпня');
     const bar = el('div', 'str-bar');
-    const title = el('div', 'str-title', 'Фритюр');
-    const pauseBtn = el('button', 'str-ibtn', '⏸'); pauseBtn.type = 'button'; pauseBtn.setAttribute('aria-label', 'Пауза');
-    const closeBtn = el('button', 'str-ibtn', '✕'); closeBtn.type = 'button'; closeBtn.setAttribute('aria-label', 'Закрыть');
-    bar.append(title, pauseBtn, closeBtn);
-
-    const body = el('div', 'str-body');
-    const stage = el('div', 'str-stage');
+    const back = button('str-back', '‹ Кухня', () => {
+        if (!sess || screen === 'final') choose();
+        else confirm('Бросить блюдо?', 'Бросить', choose);
+    });
+    const title = el('div', 'str-title', 'Стряпня');
+    const pauseBtn = button('str-ibtn', '⏸', () => togglePause()); pauseBtn.setAttribute('aria-label', 'Пауза');
+    const closeBtn = button('str-ibtn', '✕', close); closeBtn.setAttribute('aria-label', 'Закрыть');
+    bar.append(back, title, pauseBtn, closeBtn);
+    const choices = el('div', 'str-choices');
+    const kitchen = el('div', 'str-body');
+    const nowRow = el('div', 'str-now-row'), nowBtn = button('str-now', '', showRecipe);
+    nowRow.append(nowBtn);
+    const stage = el('div', 'str-stage'), viewport = el('div', 'str-viewport');
     const canvas = el('canvas', 'str-canvas'); canvas.width = W; canvas.height = H;
-    const shakeBtn = el('button', 'str-shake', 'Встряхнуть'); shakeBtn.type = 'button'; shakeBtn.hidden = true;
-    const pauseBox = el('div', 'str-pause'); pauseBox.hidden = true;
-    const contBtn = el('button', 'str-btn', 'Продолжить'); contBtn.type = 'button';
+    canvas.setAttribute('aria-label', 'Кухонная станция: перетаскивай продукты или пользуйся кнопками');
+    const hint = el('div', 'str-hint'); hint.setAttribute('aria-live', 'polite');
+    const shakeBtn = button('str-shake', 'Встряхнуть', shake);
+    const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
-    stage.append(canvas, shakeBtn, pauseBox);
-    const hint = el('div', 'str-hint');
-    const act = el('button', 'str-act'); act.type = 'button';
-    const card = el('div', 'str-card'); card.hidden = true;
-    body.append(stage, hint, act, card);
-    win.append(bar, body); root.append(win);
-
-    const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    const scene = createScene(atlas, { reduce, finaleSec: U.finaleSec });
-    let sess = newRound(newSeed()), st = stateOf(sess), dish = null;
-    let g = createGesture();
-    let paused = false, pending = {}, last = 0, raf = 0, closed = false, stopped = false;
-    const cache = {};
-    const setText = (k, node, v) => { if (cache[k] !== v) { cache[k] = v; node.textContent = v; } };
+    viewport.append(canvas, hint, shakeBtn); stage.append(viewport, pauseBox);
+    const act = button('str-act', '', doAct);
+    const tray = el('div', 'str-tray'); tray.setAttribute('aria-label', 'Поднос');
+    const tabs = el('nav', 'str-tabs'); tabs.setAttribute('aria-label', 'Станции кухни');
+    const tabButtons = {};
+    for (const [id, name] of Object.entries(ZONES)) {
+        const b = button('str-tab', name, () => setZone(id)); b.dataset.strZone = id;
+        tabs.append(b); tabButtons[id] = b;
+    }
+    kitchen.append(nowRow, stage, act, tray, tabs);
+    const final = el('div', 'str-final');
+    const sheet = el('div', 'str-sheet'); sheet.hidden = true;
+    win.append(bar, choices, kitchen, final, sheet); root.append(win);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('[Stryapnya] Canvas 2D недоступен');
+    const fryer = createScene(atlas, { reduce, finaleSec: U.finaleSec });
+    const fridge = createFridge(atlas, id => {
+        sess = takeIngredient(sess, id); vibrate(); refresh();
+    }, { reduce });
+    let screen = 'choices', recipe = null, sess = null, zone = 'stocks', pending = {}, transition = null;
+    let g = createGesture(), grip = null, last = 0, time = 0, raf = 0, closed = false;
+    let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
+    let finale = null;
+    const activeStep = () => recipe?.steps.find(s => s.id === sess?.active?.stepId);
+    const currentStep = () => activeStep()?.zone === zone ? activeStep() : stepsForZone(sess, recipe, zone)[0];
+    const paused = () => pauses.size > 0;
+    const canServePaused = () => zone === 'serve' && pauses.size === 1 && pauses.has('away');
 
     function fit() {
-        const s = Math.max(1, Math.floor(Math.min(stage.clientWidth / W, stage.clientHeight / H)));
-        canvas.style.width = W * s + 'px'; canvas.style.height = H * s + 'px';
+        if (screen !== 'kitchen') return;
+        layout = sceneLayout(stage.clientWidth, stage.clientHeight);
+        viewport.style.width = layout.width + 'px'; viewport.style.height = layout.height + 'px';
+        canvas.style.width = layout.width + 'px'; canvas.style.height = H * layout.scale + 'px';
     }
 
-    function syncUI() {
-        const fr = st.phase === 'frying', clump = fr && !!st.clump;
-        setText('act', act, st.phase === 'ready' ? 'Опустить' : fr ? 'Вытащить' : '…');
-        setText('hint', hint, st.phase === 'ready' ? 'Потяни корзину вниз'
-            : clump ? 'Слиплось! Потряси корзину'
-            : fr ? 'Тяни вверх в золотой зоне' : 'Готово!');
-        act.disabled = st.phase === 'done';
-        shakeBtn.hidden = !clump;
+    function releaseGrip() {
+        if (grip) { try { canvas.releasePointerCapture(grip.id); } catch { /* Захват мог быть отменён браузером. */ } }
+        grip = null; fridge.cancel(); g = gripCancel(g, sess?.active?.state.phase);
+        if (sess?.active?.state.phase === 'ready') g = { ...g, lowered: false, target: 0 };
+        pending = {};
     }
 
-    function setPaused(v) {
-        if (paused === v || stopped) return;
-        paused = v; last = 0;
-        if (v) { g = gripCancel(g, st.phase); gs = null; }
-        pauseBox.hidden = !v;
-        pauseBtn.textContent = v ? '▶' : '⏸';
-        pauseBtn.setAttribute('aria-label', v ? 'Продолжить' : 'Пауза');
+    function pause(reason, value) {
+        if (value) { pauses.add(reason); releaseGrip(); } else pauses.delete(reason);
+        last = 0;
+    }
+
+    function togglePause() {
+        if (screen !== 'kitchen' || !sheet.hidden) return;
+        if (paused()) resume(); else { pause('manual', true); refresh(); }
+    }
+
+    function resume() {
+        if (document.hidden || !sheet.hidden) return;
+        if (sess?.active && activeStep().zone !== zone) { setZone(activeStep().zone); }
+        pauses.delete('manual'); pauses.delete('away'); pauses.delete('hidden'); last = 0; refresh();
+    }
+
+    function setZone(id) {
+        if (!sess || screen !== 'kitchen') return;
+        releaseGrip(); zone = id;
+        pause('away', !!sess.active && activeStep().zone !== zone);
+        refresh();
+    }
+
+    function prepare() {
+        if (screen !== 'kitchen' || sess.active || paused() || transition) return;
+        const step = stepsForZone(sess, recipe, zone)[0];
+        if (step?.verb !== 'heat') return;
+        sess = startStep(sess, step.id); g = createGesture(); fryer.reset(); pending = {};
+    }
+
+    function choose() {
+        finale = null;
+        releaseGrip(); sess = recipe = null; pauses.clear(); transition = null;
+        hideSheet(); screen = 'choices'; title.textContent = 'Стряпня';
+        choices.replaceChildren(el('h2', 'str-heading', 'Что приготовим?'));
+        for (const r of Object.values(RECIPES)) {
+            const b = button('str-recipe', '', () => begin(r)); b.dataset.strRecipe = r.id;
+            const imgs = el('div', 'str-ingredients');
+            for (const id of r.ingredients) imgs.append(icon(atlas, portionFrame({ id })));
+            b.append(imgs, el('span', 'str-recipe-name', r.name), el('span', 'str-cap', `${r.steps.length} шага · ${r.ingredients.map(portionName).join(', ')}`));
+            choices.append(b);
+        }
+        refresh();
+    }
+
+    function begin(r) {
+        finale = null;
+        releaseGrip(); recipe = r; sess = createSession(r, newSeed());
+        zone = 'stocks'; screen = 'kitchen'; pauses.clear(); transition = null;
+        if (document.hidden) pauses.add('hidden');
+        g = createGesture(); fryer.reset(); fridge.reset(); trayKey = '';
+        title.textContent = r.name === RECIPES.meat_with_fries.name ? 'Мясо с фри' : r.name;
+        title.title = r.name; hideSheet(); refresh(); fit(); act.focus();
+    }
+
+    function refreshTray(force = false) {
+        const key = JSON.stringify(sess.tray);
+        if (!force && key === trayKey) return;
+        trayKey = key; tray.replaceChildren(el('span', 'str-tray-label', 'Поднос:'));
+        if (!sess.tray.length) tray.append(el('span', 'str-tray-empty', sess.active ? 'Порция на станции' : 'Пока пусто'));
+        for (const p of sess.tray) {
+            const ready = recipe.components.some(c => c.result === p.id) || p.id === 'dish';
+            const b = button('str-portion', '', () => {
+                const next = recipe.steps.find(s => !sess.done[s.id] && s.inputs.includes(p.id));
+                setZone(next?.zone ?? 'serve');
+            });
+            b.dataset.strPortion = p.id; b.setAttribute('aria-label', portionName(p.id) + (ready ? ', готово' : ''));
+            b.title = portionName(p.id);
+            b.append(icon(atlas, p, 2, recipe), el('span', 'str-portion-name', portionName(p.id)));
+            if (ready) b.append(el('span', 'str-ready', '✓'));
+            tray.append(b);
+        }
+    }
+
+    function refresh() {
+        if (closed) return;
+        choices.hidden = screen !== 'choices'; kitchen.hidden = screen !== 'kitchen'; final.hidden = screen !== 'final';
+        back.hidden = screen === 'choices'; pauseBtn.hidden = screen !== 'kitchen';
+        if (screen !== 'kitchen') return;
+        prepare();
+        const next = nextHint(sess, recipe), step = currentStep(), state = sess.active?.state;
+        nowBtn.textContent = `Сейчас: ${next.text}`; nowBtn.title = next.text;
+        for (const [id, b] of Object.entries(tabButtons)) {
+            b.classList.toggle('str-tab-active', id === zone); b.classList.toggle('str-tab-next', id === next.zone);
+            b.setAttribute('aria-current', id === zone ? 'true' : 'false');
+            b.setAttribute('aria-label', ZONES[id] + (id === next.zone ? ', следующий шаг' : ''));
+        }
+        pauseBox.hidden = !paused() || !sheet.hidden;
+        contBtn.textContent = sess.active && activeStep().zone !== zone ? `Продолжить · ${ZONES[activeStep().zone]}` : 'Продолжить';
+        pauseBtn.textContent = paused() ? '▶' : '⏸'; pauseBtn.setAttribute('aria-label', paused() ? 'Продолжить' : 'Пауза');
+        shakeBtn.hidden = paused() || !step || step.verb !== 'heat' || !state?.clump;
+        if (zone === 'stocks') {
+            hint.textContent = fridge.selected ? `${portionName(fridge.selected)} → на нижний стол` : 'Перетащи продукт на нижний стол';
+            act.textContent = 'На поднос'; act.disabled = paused() || !fridge.selected;
+        } else if (step) {
+            if (step.verb === 'heat') {
+                const isFryer = step.params.vessel === 'fryer', frying = state?.phase === 'frying';
+                act.textContent = frying ? (isFryer ? 'Вытащить' : 'Снять') : (isFryer ? 'Опустить' : 'Поставить на огонь');
+                hint.textContent = state?.clump ? 'Слиплось! Встряхни порцию' : frying ? (isFryer ? 'Тяни вверх в золотой зоне' : 'Сними в золотой зоне')
+                    : isFryer ? 'Потяни корзину вниз' : 'Шкала покажет время готовности';
+            } else { act.textContent = VERB_LABELS[step.verb] ?? step.label; hint.textContent = `${step.label} · мини-игра скоро`; }
+            act.disabled = paused() || !!transition;
+        } else {
+            hint.textContent = transition ? 'Готово! Порция на подносе' : sess.active ? `Продолжи готовку: ${ZONES[activeStep().zone]}`
+                : next.kind === 'ingredient' ? `Сначала ${next.label.toLocaleLowerCase('ru')}` : `Дальше: ${next.text}`;
+            act.textContent = zone === 'serve' ? 'Подать как есть' : `Перейти: ${ZONES[next.zone]}`;
+            act.disabled = (paused() && !canServePaused()) || !!transition;
+        }
+        refreshTray();
+    }
+
+    function doAct() {
+        if (screen !== 'kitchen' || (paused() && !canServePaused()) || transition) return;
+        if (zone === 'stocks') { fridge.takeSelected(); refresh(); return; }
+        const step = currentStep();
+        if (!step) {
+            if (zone === 'serve') requestServe(); else setZone(nextHint(sess, recipe).zone);
+            return;
+        }
+        if (step.verb === 'heat') {
+            const kind = sess.active.state.phase === 'ready' ? 'lower' : 'lift';
+            pending[kind] = true; g = press(g, kind);
+        } else {
+            sess = runStub(sess, step.id); transition = { step, age: 0, portion: sess.tray.find(p => p.id === step.output) };
+            releaseGrip(); refresh();
+        }
+    }
+
+    function shake() {
+        if (screen !== 'kitchen' || paused() || !sess.active || !sess.active.state.clump) return;
+        pending.shake = true; fryer.bump();
+    }
+
+    function requestServe() {
+        const missing = recipe.steps.some(s => !sess.done[s.id]);
+        if (missing) confirm('Обязательные шаги ещё не сделаны. Подать как есть?', 'Подать', finish);
+        else finish();
+    }
+
+    function finish() {
+        releaseGrip(); pauses.clear(); hideSheet(); screen = 'final';
+        const dish = serve(sess), { stars } = scoreDish(recipe, dish);
+        final.replaceChildren();
+        const plate = el('canvas', 'str-final-plate'); plate.width = 180; plate.height = 112;
+        plate.setAttribute('aria-label', recipe.name);
+        const pc = plate.getContext('2d');
+        finale = pc ? { ctx: pc, dish, time: 0 } : null;
+        if (pc) drawFinale(pc, atlas, recipe, dish, 0, reduce);
+        const card = el('div', 'str-card'), labels = el('div', 'str-labels');
+        const incomplete = recipe.steps.some(s => !sess.done[s.id]);
+        const allLabels = labelsForDish(dish, recipe).slice(0, incomplete ? 2 : 3);
+        for (const l of allLabels) labels.append(el('span', 'str-chip', l));
+        if (incomplete) labels.append(el('span', 'str-chip', 'Не всё готово'));
+        const quote = el('div', 'str-quote');
+        const comment = commentForDish(dish, stars, sess.seed, recipe);
+        quote.append(el('div', 'str-cap', COMMENT_CAPTION), el('div', null, comment));
+        const starsEl = el('div', 'str-stars', starsText(stars)); starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
+        const again = button('str-btn', 'Ещё раз', () => begin(recipe));
+        card.append(el('div', 'str-ctitle', titleForDish(dish, stars, sess.seed, recipe)), starsEl, labels, quote,
+            again, button('str-btn str-btn-alt', 'Другое блюдо', choose), button('str-btn str-btn-alt', 'Закрыть', close));
+        final.append(plate, card); refresh(); again.focus();
+    }
+
+    function showSheet(heading) {
+        sheetReturn = document.activeElement; pause('sheet', true);
+        sheet.replaceChildren(el('h2', 'str-heading', heading)); sheet.hidden = false; refresh();
+    }
+    function hideSheet() {
+        sheet.hidden = true; pauses.delete('sheet'); last = 0;
+        if (sheetReturn?.isConnected) sheetReturn.focus(); sheetReturn = null;
+    }
+    function dismissSheet() { hideSheet(); refresh(); }
+    function confirm(text, label, action) {
+        showSheet(text);
+        const cancel = button('str-btn str-btn-alt', 'Продолжить готовить', dismissSheet);
+        sheet.append(button('str-btn', label, () => { hideSheet(); action(); }), cancel); cancel.focus();
+    }
+    function showRecipe() {
+        if (screen !== 'kitchen') return;
+        showSheet(recipe.name);
+        const list = el('ol', 'str-recipe-steps');
+        for (const s of recipe.steps) list.append(el('li', null, `${sess.done[s.id] ? '✓ ' : sess.active?.stepId === s.id ? '▶ ' : ''}${s.label} · ${ZONES[s.zone]}`));
+        const b = button('str-btn', 'Продолжить', dismissSheet); sheet.append(list, b); b.focus();
     }
 
     function frame(ts) {
         if (closed) return;
-        const dt = paused || !last ? 0 : Math.min((ts - last) / 1000, U.dtMax);
-        last = ts;
-        if (!paused) {
-            g = settle(g, dt);
-            if (st.phase === 'done' && (g.grabbed || g.target !== 0)) g = { ...g, grabbed: false, target: 0 };
-            if (st.phase !== 'done') {
-                const prev = st;
-                sess = stepActive(sess, dt, pending); st = stateOf(sess);
-                if (dt > 0) pending = {};
-                if (st !== prev) {
-                    scene.events(st.events);
-                    if (prev.phase === 'ready' && st.phase === 'frying' || st.events.some(e => e.type === 'shaken')) vibrate();
-                    if (st.phase === 'done' && prev.phase !== 'done') { sess = runStub(sess, 'plate'); dish = serve(sess); scene.startFinale(st.result); }
+        const dt = paused() || !last ? 0 : Math.min((ts - last) / 1000, U.dtMax); last = ts;
+        if (screen === 'kitchen') {
+            time += dt; fridge.update(dt); g = settle(g, dt);
+            const step = currentStep();
+            if (sess.active && !paused() && dt > 0) {
+                const prev = sess.active.state;
+                sess = stepActive(sess, dt, pending); pending = {};
+                const state = sess.active?.state ?? sess.last.state;
+                if (step.params.vessel === 'fryer') { fryer.events(state.events); fryer.update(dt, state, g); }
+                if (prev.phase === 'ready' && state.phase === 'frying' || state.events.some(e => e.type === 'shaken')) vibrate();
+                if (!sess.active) { releaseGrip(); transition = { step, age: 0, portion: sess.tray.find(p => p.id === step.output) }; }
+            }
+            if (transition && !paused()) {
+                transition.age += dt;
+                if (transition.age >= 0.4) {
+                    const assembled = transition.step.verb === 'assemble'; transition = null;
+                    if (assembled) finish();
                 }
             }
-            scene.update(dt, st, g);
+            if (screen === 'kitchen') {
+                ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+                if (zone === 'stocks') fridge.draw(ctx, sess, time);
+                else if (step?.params.vessel === 'fryer' && sess.active) fryer.draw(ctx, sess.active.state, layout.viewTop);
+                else drawStation(ctx, atlas, { zone, step, inputs: sess.active && activeStep().zone === zone ? sess.active.inputs
+                    : (step?.inputs ?? []).map(id => sess.tray.find(p => p.id === id)).filter(Boolean), state: step?.verb === 'heat' ? sess.active?.state : null,
+                    recipe, time, viewTop: layout.viewTop, transition: transition?.step.zone === zone ? transition : null, reduce });
+                refresh();
+            }
         }
-        scene.draw(ctx, st);
-        syncUI();
-        if (scene.finaleDone) { stopped = true; showCard(); return; }
-        raf = requestAnimationFrame(frame);
+        if (screen === 'final' && finale) {
+            finale.time += document.hidden ? 0 : dt;
+            drawFinale(finale.ctx, atlas, recipe, finale.dish, finale.time, reduce);
+        }
+        raf = requestAnimationFrame(tick);
     }
 
-    function showCard() {
-        const r = st.result, { stars } = scoreDish(RECIPE, dish);
-        card.replaceChildren();
-        const labels = el('div', 'str-labels');
-        for (const l of r.labels) labels.append(el('span', 'str-chip', LABELS_RU[l] || l));
-        const q = el('div', 'str-quote'); q.append(el('div', 'str-cap', COMMENT_CAPTION), el('div', null, commentFor(r, st.seed)));
-        const row = el('div', 'str-row');
-        const again = el('button', 'str-btn', 'Ещё раз'), done = el('button', 'str-btn str-btn-alt', 'Закрыть');
-        again.type = done.type = 'button';
-        again.addEventListener('click', restart); done.addEventListener('click', close);
-        row.append(again, done);
-        const starsEl = el('div', 'str-stars', starsText(stars));
-        starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
-        card.append(el('div', 'str-ctitle', titleForDish(dish, stars, st.seed)), starsEl, labels, q, row);
-        card.hidden = false; act.hidden = true; hint.hidden = true; shakeBtn.hidden = true;
-        again.focus();
+    function tick(ts) {
+        try { frame(ts); } catch (error) {
+            console.error('[Stryapnya] ошибка кухни', error);
+            pause('error', true);
+            hint.textContent = 'Ошибка кухни. Закрой окно и открой снова.';
+            act.disabled = true;
+        }
     }
 
-    function restart() {
-        sess = newRound(newSeed()); st = stateOf(sess); dish = null;
-        g = createGesture(); gs = null;
-        scene.reset(); pending = {}; last = 0; stopped = false; paused = false;
-        pauseBox.hidden = true; pauseBtn.textContent = '⏸';
-        card.hidden = true; act.hidden = false; hint.hidden = false;
-        for (const k in cache) delete cache[k];
-        raf = requestAnimationFrame(frame);
-        act.focus();
-    }
-
-    const doAct = () => {
-        if (paused || stopped) return;
-        if (st.phase === 'ready') { pending.lower = true; g = press(g, 'lower'); }
-        else if (st.phase === 'frying') { pending.lift = true; g = press(g, 'lift'); }
+    const point = e => {
+        const r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / layout.scale, y: (e.clientY - r.top) / layout.scale };
     };
-    const doShake = () => { if (!paused && !stopped) { pending.shake = true; scene.bump(); } };
-
-    act.addEventListener('click', doAct);
-    shakeBtn.addEventListener('click', doShake);
-    pauseBtn.addEventListener('click', () => { if (!stopped) setPaused(!paused); });
-    contBtn.addEventListener('click', () => setPaused(false));
-    closeBtn.addEventListener('click', close);
-
-    // Ведение корзины: палец двигает её относительно точки касания.
-    let gs = null;
-    const now = () => performance.now() / 1000;
-    const apply = evs => {
-        for (const e of evs) {
-            if (e.type === 'lower') pending.lower = true;
-            else if (e.type === 'lift') pending.lift = true;
-            else if (e.type === 'shake') { pending.shake = true; scene.bump(); }
-            else if (e.type === 'overshake') { pending.escaped = true; scene.escape(); }
+    const apply = events => {
+        for (const e of events) {
+            if (e.type === 'overshake') { pending.escaped = true; fryer.escape(); }
+            else { pending[e.type] = true; if (e.type === 'shake') fryer.bump(); }
         }
     };
     canvas.addEventListener('pointerdown', e => {
-        if (paused || stopped || gs || st.phase === 'done') return;
-        gs = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 };
-        g = gripDown(g);
-        try { canvas.setPointerCapture(e.pointerId); } catch { /* не критично */ }
+        if (screen !== 'kitchen' || paused() || grip || transition || e.button !== 0) return;
+        const p = point(e), step = currentStep();
+        if (zone === 'stocks') fridge.down(p, sess, layout.scale);
+        else if (step?.params.vessel !== 'fryer' || !sess.active) return;
+        else g = gripDown(g);
+        grip = { id: e.pointerId, start: p, last: p, moved: 0 };
+        try { canvas.setPointerCapture(e.pointerId); } catch { /* Pointer capture необязателен при тапе. */ }
+        refresh();
     });
     canvas.addEventListener('pointermove', e => {
-        if (!gs || e.pointerId !== gs.id || paused) return;
-        const sc = (canvas.getBoundingClientRect().width / W) || 1;
-        gs.moved = Math.max(gs.moved, Math.hypot(e.clientX - gs.sx, e.clientY - gs.sy));
-        const [g2, evs] = gripMove(g, (e.clientX - gs.lx) / sc, (e.clientY - gs.ly) / sc, now(), st.phase);
-        gs.lx = e.clientX; gs.ly = e.clientY; g = g2; apply(evs);
+        if (!grip || grip.id !== e.pointerId || paused()) return;
+        const p = point(e); grip.moved = Math.max(grip.moved, Math.hypot(p.x - grip.start.x, p.y - grip.start.y) * layout.scale);
+        if (zone === 'stocks') fridge.move(p);
+        else { const [next, events] = gripMove(g, p.x - grip.last.x, p.y - grip.last.y, performance.now() / 1000, sess.active.state.phase); g = next; apply(events); }
+        grip.last = p;
     });
-    const up = e => {
-        if (!gs || e.pointerId !== gs.id) return;
-        const tap = e.type === 'pointerup' && gs.moved < U.tapPx;
-        gs = null;
-        if (e.type === 'pointercancel') { g = gripCancel(g, st.phase); return; }
-        const [g2, evs] = gripUp(g, st.phase); g = g2; apply(evs);
-        if (tap && st.phase === 'ready') doAct();
+    function up(e) {
+        if (!grip || grip.id !== e.pointerId) return;
+        const tap = e.type === 'pointerup' && grip.moved < U.tapPx; grip = null;
+        if (zone === 'stocks') fridge.up(point(e), e.type !== 'pointerup');
+        else if (sess.active) {
+            if (e.type !== 'pointerup') g = gripCancel(g, sess.active.state.phase);
+            else { const [next, events] = gripUp(g, sess.active.state.phase); g = next; apply(events); if (tap && sess.active.state.phase === 'ready') doAct(); }
+        }
+        refresh();
+    }
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('lostpointercapture', e => { if (grip?.id === e.pointerId) { releaseGrip(); refresh(); } });
+    const onVis = () => { if (screen === 'kitchen' && document.hidden) { pause('hidden', true); refresh(); } };
+    const onKey = e => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!sheet.hidden) dismissSheet(); else close(); }
+        if (e.key === 'Tab') {
+            const container = sheet.hidden ? win : sheet;
+            const nodes = [...container.querySelectorAll('button:not(:disabled)')].filter(b => b.getClientRects().length);
+            const first = nodes[0], end = nodes.at(-1);
+            if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) { e.preventDefault(); end?.focus(); }
+            else if (!e.shiftKey && (document.activeElement === end || !container.contains(document.activeElement))) { e.preventDefault(); first?.focus(); }
+        }
     };
-    canvas.addEventListener('pointerup', up);
-    canvas.addEventListener('pointercancel', up);
-
-    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
-    const onVis = () => { if (document.hidden) setPaused(true); };
-    document.addEventListener('keydown', onKey, true);
-    document.addEventListener('visibilitychange', onVis);
-    window.addEventListener('resize', fit);
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
-
     function close() {
         if (closed) return;
-        closed = true;
-        cancelAnimationFrame(raf);
-        document.removeEventListener('keydown', onKey, true);
-        document.removeEventListener('visibilitychange', onVis);
-        window.removeEventListener('resize', fit);
-        ro?.disconnect();
-        root.remove();
-        current = null;
+        closed = true; releaseGrip(); cancelAnimationFrame(raf); ro?.disconnect();
+        document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('resize', fit); root.remove(); current = null;
+        if (previousFocus?.isConnected) previousFocus.focus();
     }
-
-    document.body.append(root);
-    ro?.observe(stage); fit();
-    if (document.hidden) setPaused(true);
-    syncUI();
-    raf = requestAnimationFrame(frame);
-    act.focus();
-    current = { close };
-    return close;
+    document.body.append(root); choose();
+    document.addEventListener('visibilitychange', onVis); document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', fit); ro?.observe(stage);
+    atlas.load().then(() => { if (!closed) { if (screen === 'choices') choose(); else if (screen === 'kitchen') refreshTray(true); } });
+    raf = requestAnimationFrame(tick); choices.querySelector('button')?.focus();
+    current = { close }; return close;
 }

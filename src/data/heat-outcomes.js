@@ -1,0 +1,30 @@
+/** Подписи и титулы нагрева: сначала посуда, затем продукт на выходе шага. */
+export const HEAT_OUTCOMES = {
+    fryer: { potato: {
+        labels: { golden: 'Золотистая', pale: 'Бледновата', overdone: 'Пережарена', burnt: 'Уголь', monolith: 'Монолит', clumped: 'Слиплась', escaped: 'Одна сбежала' },
+        titles: {
+            golden: ['Золотой запас', 'Подозрительно вкусно'], clumped: ['Почти без жертв'],
+            escaped: ['Одна сбежала, остальные золотые'], pale: ['Снаружи убедительно', 'Бледная тень картошки'],
+            overdone: ['Ужин археолога', 'Хруст на грани'], burnt: ['Пожарная тревога одобряет'], monolith: ['Картофельный монолит'],
+        },
+    } },
+    pan: {
+        egg: {
+            labels: { pale: 'Жидковат', golden: 'Пышный', overdone: 'Подгорел', burnt: 'Подошва', monolith: 'Подошва' },
+            titles: { pale: ['Омлет в раздумьях'], golden: ['Облако на завтрак'], overdone: ['Завтрак с корочкой'], burnt: ['Омлет для сапожника'], monolith: ['Омлет для сапожника'] },
+        },
+        meat: {
+            labels: { pale: 'С кровью', golden: 'Румяное', overdone: 'Пересушено', burnt: 'Шайба', monolith: 'Шайба' },
+            titles: { done: ['Мясо к столу'], pale: ['Мясо торопится к столу'], golden: ['Румяный ужин'], overdone: ['Мясо на выдержку'], burnt: ['Шайба к ужину'], monolith: ['Шайба к ужину'] },
+        },
+    },
+    pot: { soup: {
+        labels: { pale: 'Недоварен', golden: 'Наваристый', overdone: 'Переварен', burnt: 'Выкипел', monolith: 'Выкипел' },
+        titles: { pale: ['Суп на полпути'], golden: ['Тепло в каждой ложке'], overdone: ['Овощи сдались'], burnt: ['Суп покинул кастрюлю'], monolith: ['Суп покинул кастрюлю'] },
+    } },
+};
+
+export function heatPresentation(step) {
+    const product = step?.output?.split('.')[0];
+    return HEAT_OUTCOMES[step?.params?.vessel]?.[product];
+}

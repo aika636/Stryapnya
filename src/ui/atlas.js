@@ -31,53 +31,73 @@ const pivotOf = (f, w, h) => {
     return Array.isArray(p) ? p : [p.x, p.y];
 };
 
-function fallback(ctx, key, x, y, t) {
-    const d = FB[key] || FB[key.split('.')[0]];
-    if (!d) return;
-    const [w, h, c] = d, x0 = Math.round(x - w / 2), y0 = Math.round(y - h);
-    if (key === 'bg.kitchen') {
-        ctx.fillStyle = PAL.dark; ctx.fillRect(x0, y0, w, h);
-        ctx.fillStyle = PAL.mid; ctx.fillRect(x0, y0, w, 150);
-        ctx.fillStyle = PAL.brown; ctx.fillRect(x0, y0 + 200, w, 40);
+function fallback(ctx, key, x, y) {
+    if (key.startsWith('bg.')) {
+        ctx.fillStyle = key === 'bg.fridge' ? PAL.sky : PAL.mid; ctx.fillRect(x, y, 180, 240);
+        ctx.fillStyle = PAL.brown; ctx.fillRect(x, y + 165, 180, 75);
+        if (key === 'bg.fridge') for (const sy of [40, 85, 130]) {
+            ctx.fillStyle = PAL.cream; ctx.fillRect(x + 12, y + sy, 156, 4);
+        }
         return;
     }
-    const soft = /^(smoke|steam|splash)/.test(key);
-    if (soft) ctx.globalAlpha = 0.7;
-    ctx.fillStyle = PAL.ink; ctx.fillRect(x0, y0, w, h);
-    ctx.fillStyle = c; ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
-    ctx.globalAlpha = 1;
+    let d = FB[key] || FB[key.split('.')[0]];
+    if (!d) {
+        if (key.startsWith('station.')) d = [key.endsWith('board') ? 80 : 56, key.endsWith('pot') ? 44 : 24, PAL.slate];
+        else if (key.startsWith('glow')) d = [22, 22, PAL.yellow];
+        else if (key.startsWith('flame')) d = [40, 10, PAL.orange];
+        else if (key.startsWith('shelf.')) d = [20, 4, PAL.cream];
+        else d = [key.endsWith('.raw') ? 16 : 24, 16, /burnt|monolith/.test(key) ? PAL.ink
+            : /fried|cooked|boiled|golden/.test(key) ? PAL.gold : /meat/.test(key) ? PAL.red
+            : /tomato/.test(key) ? PAL.orange : /veg/.test(key) ? PAL.teal : PAL.cream];
+    }
+    const [w, h, c] = d, x0 = Math.round(x - w / 2), y0 = Math.round(y - h);
+    ctx.save();
+    if (/^(smoke|steam|splash)/.test(key)) ctx.globalAlpha = 0.7;
+    if (!key.startsWith('glow')) { ctx.fillStyle = PAL.ink; ctx.fillRect(x0, y0, w, h); }
+    ctx.fillStyle = c;
+    if (key.startsWith('glow')) { ctx.strokeStyle = c; ctx.strokeRect(x0 + 1, y0 + 1, w - 2, h - 2); }
+    else ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
     if (key.startsWith('basket')) { ctx.fillStyle = PAL.mid; ctx.fillRect(x0 + 3, y0 + 3, w - 6, h - 6); }
+    ctx.restore();
 }
 
+/** Каждый источник независим: отсутствие кухни не мешает фритюру. Повторный load перечитывает отсутствующие атласы. */
 export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url)) {
-    let frames = null, anims = FB_ANIMS, img = null, loading = null;
-    const api = {
-        get ready() { return !!(frames && img); },
-        load() {
-            return loading || (loading = (async () => {
-                try {
-                    const res = await fetch(new URL('atlas.json', baseUrl));
-                    if (!res.ok) return;
-                    const j = await res.json();
-                    const im = new Image();
-                    await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = new URL('atlas.png', baseUrl).href; });
-                    frames = j.frames || {};
-                    anims = { ...FB_ANIMS, ...(j.animations || {}) };
-                    img = im;
-                } catch (e) { console.debug('[Stryapnya] atlas unavailable, fallback', e); }
-            })());
-        },
-        /** name — кадр или анимация; t — секунды (для анимаций). Опорная точка — середина низа. */
+    const sources = new Map(), loading = new Map();
+    async function loadOne(name) {
+        if (sources.has(name)) return;
+        if (loading.has(name)) return loading.get(name);
+        const task = (async () => {
+            try {
+                const res = await fetch(new URL(name + '.json', baseUrl));
+                if (!res.ok) return;
+                const data = await res.json(), img = new Image();
+                await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = new URL(name + '.png', baseUrl).href; });
+                sources.set(name, { ...data, img });
+            } catch (e) { console.debug('[Stryapnya] atlas unavailable, fallback', e); }
+        })();
+        loading.set(name, task);
+        try { await task; } finally { loading.delete(name); }
+    }
+    const find = (field, key) => {
+        for (const name of ['kitchen', 'atlas']) {
+            const source = sources.get(name);
+            if (source?.[field]?.[key]) return [source, source[field][key]];
+        }
+        return null;
+    };
+    return {
+        get ready() { return sources.size > 0; },
+        load: () => Promise.all(['atlas', 'kitchen'].map(loadOne)),
+        has: name => !!find('frames', name),
         draw(ctx, name, x, y, t = 0) {
-            let key = name;
-            const an = anims[name];
-            if (an && an.frames?.length) key = an.frames[Math.floor(Math.max(0, t) * (an.fps || 8)) % an.frames.length];
-            const f = frames?.[key];
-            if (f && img) {
-                const [rx, ry, rw, rh] = rectOf(f.rect || f), [px, py] = pivotOf(f, rw, rh);
-                ctx.drawImage(img, rx, ry, rw, rh, Math.round(x - px), Math.round(y - py), rw, rh);
-            } else fallback(ctx, String(key), x, y, t);
+            const an = find('animations', name)?.[1] ?? FB_ANIMS[name];
+            const key = an?.frames?.length ? an.frames[Math.floor(Math.max(0, t) * (an.fps || 8)) % an.frames.length] : name;
+            const found = find('frames', key);
+            if (!found) return fallback(ctx, String(key), x, y);
+            const [source, frame] = found;
+            const [rx, ry, rw, rh] = rectOf(frame.rect || frame), [px, py] = pivotOf(frame, rw, rh);
+            ctx.drawImage(source.img, rx, ry, rw, rh, Math.round(x - px), Math.round(y - py), rw, rh);
         },
     };
-    return api;
 }

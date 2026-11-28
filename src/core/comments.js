@@ -1,41 +1,28 @@
 import { pickIdx } from './rng.js';
+import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js';
+import { RECIPES } from '../data/recipes.js';
 
 export const COMMENT_CAPTION = 'Комментарий кухни';
 
-const COMMENTS = {
-    golden: [
-        'Хрустит так, что соседи пришли проверить.',
-        'Ровно та золотинка, ради которой всё затевалось.',
-        'Подозрительно хорошо. Кто-то явно подсматривал в рецепт.',
-        'Масло гордится, картошка тоже.',
-    ],
-    pale: [
-        'Выглядит так, будто картошка ещё не решила, стоит ли жариться.',
-        'Бледная, но с характером. Характер тоже сырой.',
-        'Масло едва успело познакомиться с палочками.',
-        'Это скорее намёк на фри, чем само фри.',
-    ],
-    overdone: [
-        'Хрустят не только палочки, но и совесть.',
-        'Тёмные, зато надёжные: такими можно забивать гвозди.',
-        'Почти золотые. Почти. Ключевое слово здесь «почти».',
-        'Для археолога будущего — отличная находка.',
-    ],
-    burnt: [
-        'Датчик дыма сегодня наконец-то при деле.',
-        'Это уже не еда, а уголь для барбекю.',
-        'Кухня пахнет приключениями и немного бедой.',
-        'Масло попросило перевести его в другое отделение.',
-    ],
-    monolith: [
-        'Из масла достали не порцию, а геологический объект.',
-        'Картофельный монолит. Его можно выставлять в музее.',
-        'Палочки слились в единое целое. Дружба, но слишком крепкая.',
-        'Нож не берёт. Вилка тоже. Остаётся любоваться.',
-    ],
-};
-
-export function commentFor(result, seed) {
-    const list = COMMENTS[result.outcome] || COMMENTS.pale;
+/** Реплика по посуде, продукту и исходу; звёзды нужны только для запасной реплики. */
+export function commentFor(result, seed, step, stars = 0) {
+    const product = step?.output?.split('.')[0];
+    const pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
+    const outcome = result?.outcome;
+    const key = outcome === 'golden' && result.missed ? 'clumped'
+        : outcome === 'golden' && result.escaped ? 'escaped' : outcome === 'done' ? 'golden' : outcome;
+    const list = pool?.[key] ?? GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
     return list[pickIdx(seed, list.length, 7)];
+}
+
+export function commentForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId]) {
+    const bases = dish.components.filter(c => c.role === 'base');
+    if (bases.some(c => c.required && !c.produced)) {
+        const list = GENERIC_COMMENTS.missing;
+        return list[pickIdx(seed, list.length, 7)];
+    }
+    const base = bases.find(c => c.produced && c.critical) ?? bases.find(c => c.produced);
+    const component = recipe?.components.find(c => c.id === base?.id);
+    const step = recipe?.steps.find(s => s.output === component?.result);
+    return commentFor(base?.result, seed, step ?? {}, stars);
 }

@@ -7,25 +7,26 @@ const M = { x: 24, y: 5, w: 132, h: 10 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+export function drawMeter(ctx, st, viewTop = 0) {
+    const y = viewTop + M.y;
+    const p = st.p, fr = v => Math.round(M.w * clamp(v / p.tMax, 0, 1));
+    const zs = fr(st.ws), ze = fr(st.we), oe = fr(st.we + p.overdoneSpan);
+    ctx.fillStyle = PAL.ink; ctx.fillRect(M.x - 2, y - 2, M.w + 4, M.h + 4);
+    const seg = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(M.x + a, y, b - a, M.h); };
+    seg(0, zs, PAL.sand); seg(zs, ze, PAL.gold); seg(ze, oe, PAL.brown); seg(oe, M.w, PAL.wine);
+    const rx = M.x + Math.round(M.w * st.doneness);
+    ctx.fillStyle = PAL.ink; ctx.fillRect(rx - 2, y - 4, 5, M.h + 8);
+    ctx.fillStyle = PAL.white; ctx.fillRect(rx - 1, y - 3, 3, M.h + 6);
+    if (st.clump) {
+        const k = 1 - (st.t - st.clump.at) / p.clump.ttl;
+        ctx.fillStyle = PAL.ink; ctx.fillRect(M.x - 2, y + M.h + 2, M.w + 4, 5);
+        ctx.fillStyle = PAL.orange; ctx.fillRect(M.x, y + M.h + 4, Math.round(M.w * clamp(k, 0, 1)), 2);
+    }
+}
+
 export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
     let depthV = 0, time = 0, bubbles = [], fx = [], acc = 0, fxAcc = 0, basketY = UP_Y, bx = CX, tilt = 0, fin = null, shakeOff = [0, 0];
     let pr = { x: CX, y: UP_Y - IN, vx: 0, vy: 0 };
-
-    function drawMeter(ctx, st) {
-        const p = st.p, fr = v => Math.round(M.w * clamp(v / p.tMax, 0, 1));
-        const zs = fr(st.ws), ze = fr(st.we), oe = fr(st.we + p.overdoneSpan);
-        ctx.fillStyle = PAL.ink; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
-        const seg = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(M.x + a, M.y, b - a, M.h); };
-        seg(0, zs, PAL.sand); seg(zs, ze, PAL.gold); seg(ze, oe, PAL.brown); seg(oe, M.w, PAL.wine);
-        const rx = M.x + Math.round(M.w * st.doneness);
-        ctx.fillStyle = PAL.ink; ctx.fillRect(rx - 2, M.y - 4, 5, M.h + 8);
-        ctx.fillStyle = PAL.white; ctx.fillRect(rx - 1, M.y - 3, 3, M.h + 6);
-        if (st.clump) {
-            const k = 1 - (st.t - st.clump.at) / p.clump.ttl;
-            ctx.fillStyle = PAL.ink; ctx.fillRect(M.x - 2, M.y + M.h + 2, M.w + 4, 5);
-            ctx.fillStyle = PAL.orange; ctx.fillRect(M.x, M.y + M.h + 4, Math.round(M.w * clamp(k, 0, 1)), 2);
-        }
-    }
 
     // [x, y, масштаб] порции
     function portionPos() {
@@ -106,7 +107,7 @@ export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
             }
             fx = fx.filter(f => f.age < f.life);
         },
-        draw(ctx, st) {
+        draw(ctx, st, viewTop = 0) {
             ctx.setTransform(1, 0, 0, 1, shakeOff[0], shakeOff[1]);
             ctx.imageSmoothingEnabled = false;
             ctx.clearRect(-4, -4, W + 8, H + 8);
@@ -141,7 +142,7 @@ export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
                     ctx.fillStyle = PAL.gold; ctx.fillRect(x - 3, y - 1, 6, 2);
                 }
             }
-            if (!fin) drawMeter(ctx, st);
+            if (!fin) drawMeter(ctx, st, viewTop);
         },
     };
 }
