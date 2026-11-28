@@ -1,6 +1,6 @@
-import { pickIdx } from './rng.js';
-import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js';
-import { RECIPES } from '../data/recipes.js';
+import { pickIdx } from './rng.js?v=0.2.0';
+import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.2.0';
+import { RECIPES } from '../data/recipes.js?v=0.2.0';
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 export const LABELS_RU = HEAT_OUTCOMES.fryer.potato.labels;

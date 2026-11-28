@@ -1,4 +1,4 @@
-import { drawPortion } from './portions.js';
+import { drawPortion } from './portions.js?v=0.2.0';
 
 /** Полный фон раздачи, крупная тарелка и независимые итоговые кадры компонентов. */
 export function drawFinale(ctx, atlas, recipe, dish, time = 0, reduce = false) {

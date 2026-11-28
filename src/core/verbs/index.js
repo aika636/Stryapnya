@@ -1,5 +1,5 @@
-import { heat } from './heat.js';
-import { makeStub } from './stub.js';
+import { heat } from './heat.js?v=0.2.0';
+import { makeStub } from './stub.js?v=0.2.0';
 
 export const VERBS = { heat };
 for (const id of ['cut', 'turn', 'mix', 'assemble', 'dose', 'shape']) VERBS[id] = makeStub(id);

@@ -1,6 +1,6 @@
-import { PAL } from './atlas.js';
-import { drawPortion } from './portions.js';
-import { drawMeter } from './scene.js';
+import { PAL } from './atlas.js?v=0.2.0';
+import { drawPortion } from './portions.js?v=0.2.0';
+import { drawMeter } from './scene.js?v=0.2.0';
 
 export function drawStation(ctx, atlas, { zone, step, inputs = [], state, recipe, time, viewTop, transition, reduce, final = false }) {
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);

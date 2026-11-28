@@ -1,3 +1,5 @@
+import { VERSION } from '../version.js?v=0.2.0';
+
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {
     ink: '#211C2B', dark: '#393044', mid: '#615164', light: '#968496', cream: '#FFF1D2', white: '#FFFFFF',
@@ -69,10 +71,10 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url))
         if (loading.has(name)) return loading.get(name);
         const task = (async () => {
             try {
-                const res = await fetch(new URL(name + '.json', baseUrl));
+                const res = await fetch(new URL(`${name}.json?v=${VERSION}`, baseUrl));
                 if (!res.ok) return;
                 const data = await res.json(), img = new Image();
-                await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = new URL(name + '.png', baseUrl).href; });
+                await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = new URL(`${name}.png?v=${VERSION}`, baseUrl).href; });
                 sources.set(name, { ...data, img });
             } catch (e) { console.debug('[Stryapnya] atlas unavailable, fallback', e); }
         })();

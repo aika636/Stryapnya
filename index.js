@@ -1,52 +1,15 @@
-const MODULE_NAME = 'Stryapnya';
-const DEFAULTS = Object.freeze({ reduceMotion: false });
-
-function getSettings() {
-    const ctx = SillyTavern.getContext();
-    const all = ctx.extensionSettings;
-    const cur = all[MODULE_NAME] && typeof all[MODULE_NAME] === 'object' ? all[MODULE_NAME] : (all[MODULE_NAME] = {});
-    for (const k of Object.keys(DEFAULTS)) {
-        if (typeof cur[k] !== typeof DEFAULTS[k]) cur[k] = DEFAULTS[k];
-    }
-    return cur;
-}
-
-async function openGame() {
-    try {
-        const { openGame: open } = await import('./src/ui/window.js');
-        open({ reduceMotion: getSettings().reduceMotion });
-    } catch (e) {
-        console.error('[Stryapnya] не удалось открыть окно', e);
-        globalThis.toastr?.error(String(e?.message || e).slice(0, 300), 'Стряпня: окно не открылось');
-    }
-}
-
-function addMenuItem() {
-    const menu = document.getElementById('extensionsMenu');
-    if (!menu) return false;
-    if (menu.querySelector('[data-str-own]')) return true;
-    const item = document.createElement('div');
-    item.className = 'list-group-item flex-container flexGap5';
-    item.dataset.strOwn = '1';
-    const icon = document.createElement('div');
-    icon.className = 'extensionsMenuExtensionButton';
-    icon.textContent = '🍳';
-    const label = document.createElement('span');
-    label.textContent = 'Стряпня';
-    item.append(icon, label);
-    item.addEventListener('click', openGame);
-    menu.append(item);
-    return true;
-}
-
 try {
-    getSettings();
-    if (!addMenuItem()) {
-        let tries = 0;
-        const timer = setInterval(() => {
-            if (addMenuItem() || ++tries > 120) clearInterval(timer);
-        }, 500);
+    let version;
+    try {
+        const response = await fetch(new URL('./manifest.json', import.meta.url), { cache: 'no-store' });
+        if (!response.ok) throw new Error(`manifest.json: HTTP ${response.status}`);
+        ({ version } = await response.json());
+        if (typeof version !== 'string' || !version.trim()) throw new Error('В manifest.json нет строки version');
+    } catch (e) {
+        console.warn('[Stryapnya] не удалось прочитать версию, используется резервная', e);
+        ({ VERSION: version } = await import('./src/version.js'));
     }
+    await import(new URL(`./src/main.js?v=${version}`, import.meta.url).href);
 } catch (e) {
-    console.error('[Stryapnya] ошибка запуска', e);
+    console.error('[Stryapnya] ошибка загрузки', e);
 }

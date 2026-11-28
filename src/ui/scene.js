@@ -1,5 +1,5 @@
-import { PAL } from './atlas.js';
-import { BALANCE } from '../core/balance.js';
+import { PAL } from './atlas.js?v=0.2.0';
+import { BALANCE } from '../core/balance.js?v=0.2.0';
 
 export const W = 180, H = 240;
 const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = UP_Y + BALANCE.gesture.travelPx, IN = 14, PLATE = { x: 90, y: 124 }, PS = 2;

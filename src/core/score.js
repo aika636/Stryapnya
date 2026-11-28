@@ -1,4 +1,4 @@
-import { BALANCE } from './balance.js';
+import { BALANCE } from './balance.js?v=0.2.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 

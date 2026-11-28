@@ -1,4 +1,4 @@
-import { INGREDIENTS } from '../data/ingredients.js';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.2.0';
 
 export const ZONES = { stocks: 'Запасы', table: 'Стол', heat: 'Огонь', serve: 'Подача' };
 const onTray = (s, id) => s.tray.some(p => p.id === id);

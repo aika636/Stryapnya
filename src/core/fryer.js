@@ -1,5 +1,5 @@
-import { mulberry32, lerpRange } from './rng.js';
-import { BALANCE } from './balance.js';
+import { mulberry32, lerpRange } from './rng.js?v=0.2.0';
+import { BALANCE } from './balance.js?v=0.2.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
