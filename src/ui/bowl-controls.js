@@ -1,7 +1,7 @@
-import { hitsMixBowl, startMixStroke, moveMixStroke, endMixStroke } from '../core/mix.js?v=0.4.0';
-import { labelFor, titleFor } from '../core/titles.js?v=0.4.0';
-import { commentFor } from '../core/comments.js?v=0.4.0';
-import { button, el } from './dom.js?v=0.4.0';
+import { hitsMixBowl, startMixStroke, moveMixStroke, endMixStroke } from '../core/mix.js?v=0.5.0';
+import { labelFor, titleFor } from '../core/titles.js?v=0.5.0';
+import { commentFor } from '../core/comments.js?v=0.5.0';
+import { button, el } from './dom.js?v=0.5.0';
 
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
 

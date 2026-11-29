@@ -1,7 +1,7 @@
-import { PAL } from './atlas.js?v=0.4.0';
-import { el } from './dom.js?v=0.4.0';
-import { drawPlatedDish, FINAL_PLATE } from './finale.js?v=0.4.0';
-import { starsText } from '../core/score.js?v=0.4.0';
+import { PAL } from './atlas.js?v=0.5.0';
+import { el } from './dom.js?v=0.5.0';
+import { drawPlatedDish, FINAL_PLATE } from './finale.js?v=0.5.0';
+import { starsText } from '../core/score.js?v=0.5.0';
 
 const CARD_WIDTH = 720;
 const MARGIN = 32;

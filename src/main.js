@@ -1,4 +1,4 @@
-import { VERSION } from './version.js?v=0.4.0';
+import { VERSION } from './version.js?v=0.5.0';
 
 const MODULE_NAME = 'Stryapnya';
 const DEFAULTS = Object.freeze({ reduceMotion: false });
@@ -24,7 +24,7 @@ function getSettings() {
 
 async function openGame() {
     try {
-        const { openGame: open } = await import('./ui/window.js?v=0.4.0');
+        const { openGame: open } = await import('./ui/window.js?v=0.5.0');
         open({ reduceMotion: getSettings().reduceMotion });
     } catch (e) {
         console.error('[Stryapnya] не удалось открыть окно', e);
