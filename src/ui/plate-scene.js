@@ -1,7 +1,7 @@
-import { hitsPlate, plateZoneAt } from '../core/verbs/assemble.js?v=0.8.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.8.0';
-import { PAL } from './atlas.js?v=0.8.0';
-import { drawPortion } from './portions.js?v=0.8.0';
+import { hitsPlate, plateZoneAt } from '../core/verbs/assemble.js?v=0.9.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.9.0';
+import { PAL } from './atlas.js?v=0.9.0';
+import { drawPortion } from './portions.js?v=0.9.0';
 
 const PLATE_BOTTOM = PLATE.y + 35;
 const FOOD_PIVOT_Y = 7;

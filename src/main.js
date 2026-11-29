@@ -1,5 +1,5 @@
-import { VERSION } from './version.js?v=0.8.0';
-import { createChatAdapter, getContext } from './st/chat.js?v=0.8.0';
+import { VERSION } from './version.js?v=0.9.0';
+import { createChatAdapter, getContext } from './st/chat.js?v=0.9.0';
 
 const MODULE_NAME = 'Stryapnya';
 const DEFAULTS = Object.freeze({ reduceMotion: false, chatSuggestions: true });
@@ -39,7 +39,7 @@ function setChatSuggestions(enabled) {
 async function openGame({ scene, quickReply, restaurant, orderRequest } = {}) {
     try {
         const adapter = chatAdapter;
-        const game = await import('./ui/window.js?v=0.8.0');
+        const game = await import('./ui/window.js?v=0.9.0');
         if (!adapter || adapter !== chatAdapter) return;
         const settings = getSettings();
         game.openGame({

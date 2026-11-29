@@ -1,4 +1,4 @@
-import { recipientName, recoverWaitingOrders } from '../core/orders.js?v=0.8.0';
+import { recipientName, recoverWaitingOrders } from '../core/orders.js?v=0.9.0';
 
 const EMPTY_ORDERS = Object.freeze([]);
 

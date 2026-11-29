@@ -1,5 +1,5 @@
-import { BALANCE } from '../core/balance.js?v=0.8.0';
-import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.8.0';
+import { BALANCE } from '../core/balance.js?v=0.9.0';
+import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.9.0';
 
 const carrot = cutIngredient('carrot', 'dice', 'морковь');
 const potato = { ...cutIngredient('potato', 'dice', 'картофель'), output: 'potato.diced' };

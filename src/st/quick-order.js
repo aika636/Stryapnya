@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.8.0';
-import { isReplyGeneration } from '../core/quick.js?v=0.8.0';
-import { button, el } from '../ui/dom.js?v=0.8.0';
+import { BALANCE } from '../core/balance.js?v=0.9.0';
+import { isReplyGeneration } from '../core/quick.js?v=0.9.0';
+import { button, el } from '../ui/dom.js?v=0.9.0';
 
 export function createQuickOrder(openQuick) {
     let generation = null;

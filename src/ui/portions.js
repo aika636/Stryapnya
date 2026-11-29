@@ -1,8 +1,8 @@
-import { INGREDIENTS } from '../data/ingredients.js?v=0.8.0';
-import { el } from './dom.js?v=0.8.0';
-import { PAL } from './atlas.js?v=0.8.0';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.9.0';
+import { el } from './dom.js?v=0.9.0';
+import { PAL } from './atlas.js?v=0.9.0';
 
-import { GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.8.0';
+import { GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.9.0';
 
 const NAMES = { 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики картофеля', 'potato.fried': 'Фри',
     'meat.cut': 'Кусочки', 'meat.fried': 'Мясо', 'egg.mixed': 'Смесь', 'egg.fried': 'Омлет',

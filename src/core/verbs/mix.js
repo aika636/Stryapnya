@@ -1,5 +1,5 @@
-import { BALANCE } from '../balance.js?v=0.8.0';
-import { measureMixPass, MIX_CLUMPS } from '../mix.js?v=0.8.0';
+import { BALANCE } from '../balance.js?v=0.9.0';
+import { measureMixPass, MIX_CLUMPS } from '../mix.js?v=0.9.0';
 
 const rules = BALANCE.mix;
 
