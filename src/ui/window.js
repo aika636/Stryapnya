@@ -135,7 +135,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     });
     const bowlControls = createBowlControls(mixAction);
     const plateControls = createPlateControls((input, pointerId) => {
-        if (!paused() && !transition && activeStep()?.verb === 'assemble') commands.add(input, pointerId);
+        if (paused() || transition || activeStep()?.verb !== 'assemble') return;
+        commands.add(input, pointerId);
+        syncFrame();
     });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
@@ -193,8 +195,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (quickParty && transition) return null;
         return activeStep()?.zone === zone ? activeStep() : stepsForZone(sess, recipe, zone)[0];
     };
-    const paused = () => pauses.size > 0;
-    const canServePaused = () => zone === 'serve' && pauses.size === 1 && pauses.has('away');
+    const orderSaving = () => savingOrder || Boolean(restaurant?.saving());
+    const paused = () => pauses.size > 0 || orderSaving();
+    const canServePaused = () => !orderSaving() && zone === 'serve' && pauses.size === 1 && pauses.has('away');
     const guided = () => Boolean(scene || restaurant);
 
     function fit() {
@@ -494,7 +497,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function refreshOrderAlert() {
         const error = restaurantStatus !== 'ready' ? restaurantStatus : orderError;
         const warning = unreadOrders === 1 ? 'Один заказ не прочитан' : `Не прочитано заказов: ${unreadOrders}`;
-        const message = ORDER_MESSAGES[error] ?? (savingOrder ? 'Сохраняем заказ…' : unreadOrders ? warning : '');
+        const message = ORDER_MESSAGES[error] ?? (orderSaving() ? 'Сохраняем заказ…' : unreadOrders ? warning : '');
         if (orderAlert.textContent !== message) orderAlert.textContent = message;
         orderAlert.hidden = !message;
     }
@@ -506,7 +509,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (screen === 'order-lobby') renderOrderLobby();
     }
 
-    function syncRestaurant() {
+    function syncRestaurant(reconcileKitchen = true) {
         const { orders: updated, unread = 0, error } = restaurant.read();
         const status = error ?? 'ready';
         if (restaurantStatus !== status) {
@@ -520,12 +523,20 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         }
         unreadOrders = unread;
         if (updated) setOrders(updated);
+        if (reconcileKitchen && screen === 'kitchen' && !orderSaving() && updated &&
+            !updated.some(order => order.id === sessionOrder.id && order.status !== 'done')) {
+            showOrderLobby();
+        }
         refreshOrderAlert();
         refresh();
     }
 
+    function canShowOrderChange() {
+        return !closed && restaurant.status() === 'ready';
+    }
+
     async function updateOrders(change) {
-        if (savingOrder) return { error: 'busy' };
+        if (orderSaving()) return { error: 'busy' };
         const focus = document.activeElement;
         savingOrder = true;
         orderError = undefined;
@@ -536,12 +547,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (result.error === 'save') {
             globalThis.toastr?.error?.(ORDER_MESSAGES.save, 'Стряпня');
         }
-        if (closed) return { error: 'changed' };
+        if (closed) return result;
         savingOrder = false;
         pause('order-save', false);
-        syncRestaurant();
-        if (restaurantStatus !== 'ready') return { error: restaurantStatus };
-        if (result.error) {
+        // Окно, запустившее запись, само открывает финал или следующий тикет.
+        syncRestaurant(false);
+        if (result.error && canShowOrderChange()) {
             if (screen !== 'order-confirmation') orderError = result.error;
             refreshOrderAlert();
             fit();
@@ -551,7 +562,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function saveBatch() {
-        if (screen !== 'kitchen' || !sessionOrder) return;
+        if (screen !== 'kitchen' || !orders.some(order => order.id === sessionOrder?.id && order.status !== 'done')) return;
         releaseGrip();
         const reasons = [...pauses].filter(reason => !['sheet', 'restaurant-chat', 'order-save'].includes(reason));
         restaurant.batches.set(sessionOrder.id, { sess, zone, transition, fryerGrip, knife, reasons });
@@ -571,7 +582,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             queuedOrderId = order.id;
             return;
         }
-        if (savingOrder) return;
+        if (orderSaving()) return;
         if (screen === 'kitchen' && sessionOrder?.id === order.id) {
             showTicket(order);
             return;
@@ -615,6 +626,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         transition = null;
         finale = null;
         pauses.clear();
+        if (restaurantStatus !== 'ready') pause('restaurant-chat', true);
         title.textContent = 'Стряпня';
         title.title = '';
         renderOrderLobby();
@@ -630,6 +642,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
 
     async function acceptOrder(draftOrder) {
         const result = await updateOrders(current => addOrder(current, { ...draftOrder, ...orderIdentity() }));
+        if (!canShowOrderChange()) return;
         if (result.error) return result.error;
         const active = orders.find(order => order.status === 'active');
         if (active) openBatch(active);
@@ -641,14 +654,14 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             const repeated = repeatOrder(current, order.id, orderIdentity());
             return repeated.error ? repeated : activateOrder(repeated.orders, repeated.order.id);
         });
+        if (!canShowOrderChange()) return;
         if (result.order) openBatch(result.order);
         else dismissSheet();
     }
 
     async function discardOrder(order) {
         const result = await updateOrders(current => cancelOrder(current, order.id));
-        if (result.error) return;
-        restaurant.batches.delete(order.id);
+        if (result.error || !canShowOrderChange()) return;
         sessionOrder = null;
         showOrderLobby();
     }
@@ -749,12 +762,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         updateElement(ticketBtn, { hidden: !sessionOrder || restaurantStatus !== 'ready' });
         updateElement(orderNav, { hidden: !guided() });
         if (restaurant) {
-            const blocked = restaurantStatus !== 'ready' || savingOrder;
+            const saving = orderSaving();
+            const blocked = restaurantStatus !== 'ready' || saving;
             for (const control of [back, ticketBtn, pauseBtn]) updateElement(control, { disabled: blocked });
-            updateElement(closeBtn, { disabled: savingOrder });
-            updateElement(orderStrip, { inert: restaurantStatus !== 'ready' || savingOrder && !selectingOrder });
+            updateElement(orderStrip, { inert: restaurantStatus !== 'ready' || saving && !selectingOrder });
             for (const panel of [choices, kitchen]) updateElement(panel, { inert: blocked });
-            for (const panel of [final, sheet]) updateElement(panel, { inert: savingOrder });
+            for (const panel of [final, sheet]) updateElement(panel, { inert: saving });
             if (screen === 'final') updateElement(final.querySelector('.str-repeat-order'), { disabled: restaurantStatus !== 'ready' });
         }
         if (quickParty && screen === 'kitchen' && !transition && !sess.active) zone = nextHint(sess, recipe).zone;
@@ -779,7 +792,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (tab.getAttribute('aria-current') !== current) tab.setAttribute('aria-current', current);
             if (tab.getAttribute('aria-label') !== label) tab.setAttribute('aria-label', label);
         }
-        updateElement(pauseBox, { hidden: !paused() || !sheet.hidden || restaurantStatus !== 'ready' });
+        updateElement(pauseBox, { hidden: !paused() || !sheet.hidden || restaurantStatus !== 'ready' || orderSaving() });
         const resumeText = sess.active && activeStep().zone !== zone ? `Продолжить · ${ZONES[activeStep().zone]}` : 'Продолжить';
         updateElement(contBtn, { textContent: resumeText });
         const pauseLabel = paused() ? 'Продолжить' : 'Пауза';
@@ -925,9 +938,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             const result = await updateOrders(current => completeOrder(current, sessionOrder.id, {
                 summary: restaurantLine, ingredients: dish.ingredients, stars, R, T, checks: composition,
             }));
-            if (result.error) return;
+            if (result.error || !canShowOrderChange()) return;
             sessionOrder = result.order;
-            restaurant.batches.delete(sessionOrder.id);
         }
         releaseGrip(); pauses.clear(); hideSheet(); screen = 'final';
         const metrics = el('div', 'str-score-details');
@@ -1043,6 +1055,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (closed || root.hidden || document.hidden || paused()) return false;
         if (screen === 'final') return finale && !reduce && hasFinaleEffect(recipe) && finale.time < U.finaleSec;
         if (screen !== 'kitchen') return false;
+        if (activeStep()?.verb === 'assemble') return commands.pending();
         return sess.active || transition || zone === 'stocks' && (fridge.animating || !reduce && sess.used.length < recipe.ingredients.length);
     }
 
@@ -1271,12 +1284,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
-            if (savingOrder) return;
-            if (!sheet.hidden) dismissSheet();
+            if (!sheet.hidden && !orderSaving()) dismissSheet();
             else close();
         }
         if (e.key === 'Tab') {
-            const container = sheet.hidden ? win : sheet;
+            const container = sheet.hidden || orderSaving() ? win : sheet;
             const nodes = [...container.querySelectorAll('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled)')]
                 .filter(control => control.getClientRects().length && !control.closest('[inert]'));
             const first = nodes[0], end = nodes.at(-1);
@@ -1310,7 +1322,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             select.focus();
         } else {
             const active = orders.find(order => order.status === 'active');
-            if (active) openBatch(active);
+            if (active && !orderSaving()) openBatch(active);
             else showOrderLobby();
         }
     } else if (scene?.suggested) showMatch(scene.suggested);

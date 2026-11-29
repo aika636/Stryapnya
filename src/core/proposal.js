@@ -4,7 +4,7 @@ import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summar
 const MAX_SUMMARY_CHARS = 160;
 const MAX_SUMMARY_FACTS = 3;
 const DRAFT_SEPARATOR = '\n\n';
-const SUMMARY_MARKUP = /[&<>"'`\\*_~[\]()!#|+=\-$]|:(?=\/\/|[\w+-]+:)/gu;
+const SUMMARY_MARKUP = /[&<>"'`\\*_~[\]()!#|+=$]|(?<![\p{L}\p{N}])-|-(?![\p{L}\p{N}])|:(?=\/\/|[\w+-]+:)/gu;
 
 export function createProposal({ chatKey, messageKey, match, selection }) {
     const proposal = { chatKey, messageKey, match: match ? structuredClone(match) : null };
