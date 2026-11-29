@@ -28,7 +28,8 @@ export function startStep(s, stepId) {
     if (!isReady(s, st)) fail(`шаг «${stepId}» недоступен: нет входов на подносе`);
     const inputs = st.inputs.map(i => s.tray.find(t => t.id === i));
     const tray = s.tray.filter(t => !inputs.includes(t));
-    const state = getVerb(st.verb).create(st.params, deriveSeed(s.seed, st.id));
+    const params = st.verb === 'assemble' ? { ...st.params, portions: st.inputs } : st.params;
+    const state = getVerb(st.verb).create(params, deriveSeed(s.seed, st.id));
     return { ...s, tray, active: { stepId, state, inputs } };
 }
 
@@ -72,7 +73,9 @@ export function serve(s) {
             tags: d?.tags ?? [], own: d?.own ?? [], critical: d?.critical ?? false, result: d?.result ?? null,
         };
     });
-    const asm = Object.keys(s.done).filter(k => stepOf(s, k).verb === 'assemble').map(k => s.done[k].quality);
+    const assemblies = Object.entries(s.done).filter(([, record]) => record.verb === 'assemble')
+        .map(([stepId, record]) => ({ stepId, result: record.result }));
+    const P = assemblies.length ? assemblies.reduce((sum, { result }) => sum + result.quality, 0) / assemblies.length : 1;
     const extras = (r.scoring?.incompatibleExtras ?? []).filter(x => s.used.includes(x));
-    return { recipeId: r.id, components, P: asm.length ? asm.reduce((a, b) => a + b, 0) / asm.length : 1, extras };
+    return { recipeId: r.id, components, assemblies, P, extras };
 }

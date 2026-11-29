@@ -8,7 +8,10 @@ const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? h
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 export const LABELS_RU = HEAT_OUTCOMES.fryer.potato.labels;
-export const labelFor = (label, step) => presentation(step)?.labels[label] ?? LABELS_RU[label] ?? label;
+export const labelFor = (label, step) => {
+    if (step?.verb === 'assemble' && label === 'messy') return 'Небрежно';
+    return presentation(step)?.labels[label] ?? LABELS_RU[label] ?? label;
+};
 
 /** До трёх меток компонентов, основа первой; заглушки не описывают исход. */
 export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
@@ -26,6 +29,11 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
             return own.map(label => labelFor(label, step));
         });
     });
+    const assemblyLabels = (dish.assemblies ?? []).flatMap(({ stepId, result }) => {
+        const step = recipe?.steps.find(s => s.id === stepId);
+        return result.labels.map(label => labelFor(label, step));
+    });
+    labels.splice(1, 0, ...assemblyLabels);
     return [...new Set(labels)].slice(0, 3);
 }
 
