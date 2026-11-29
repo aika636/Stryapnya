@@ -3,6 +3,7 @@ import { isReplyGeneration, replyStatus } from '../core/quick.js?v=0.9.0';
 import { button, el } from '../ui/dom.js?v=0.9.0';
 
 const REPLY_CHECK_MS = 500;
+const REPLY_IDLE_MS = 2 * REPLY_CHECK_MS;
 const REPLACED_MESSAGE_TYPES = new Set(['swipe', 'continue', 'regenerate']);
 
 function messageSnapshot(message) {
@@ -40,6 +41,8 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
     let resume = null;
     let pollTimer = null;
     let idleSince = null;
+    let generationEpoch = 0;
+    let toolMessage = null;
     let form = null;
     let controls = null;
 
@@ -106,14 +109,16 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
             return;
         }
 
+        const currentEpoch = ticket.epoch === generationEpoch;
         const stream = context?.streamingProcessor;
-        if (stream && isReplyGeneration(stream.type)) ticket.stream = stream;
+        if (currentEpoch && stream && isReplyGeneration(stream.type)) ticket.stream = stream;
         if (generating) idleSince = null;
         else {
             idleSince ??= Date.now();
             // ST может снять блокировку на переходе между двумя шагами одной генерации.
-            if (Date.now() - idleSince >= REPLY_CHECK_MS) {
-                finish(replyStatus({ generating, hasReply: replyAfterGeneration(context), stopped: ticket.stopped }));
+            if (Date.now() - idleSince >= REPLY_IDLE_MS) {
+                const hasReply = currentEpoch ? replyAfterGeneration(context) : ticket.previousEpochReply;
+                finish(replyStatus({ generating, hasReply, stopped: ticket.stopped }));
                 return;
             }
         }
@@ -154,29 +159,59 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
 
     return {
         refresh,
+        generationStarted(type, _options, dryRun) {
+            if (type === 'quiet' || dryRun === true) return;
+            const context = getContext();
+            // ST запускает продолжение после записи результата инструмента отдельным событием STARTED.
+            const continuesTool = type === 'normal' && toolMessage && toolMessage === context?.chat?.at(-1) &&
+                ticket?.sourceKey === chatKey(context);
+            toolMessage = null;
+            if (continuesTool) {
+                idleSince = null;
+                return;
+            }
+            if (ticket?.reply === 'waiting' && ticket.epoch === generationEpoch) {
+                ticket.previousEpochReply = (idleSince !== null || !isGenerating(context)) && replyAfterGeneration(context);
+            }
+            generationEpoch++;
+            idleSince = null;
+            offer = null;
+        },
         start(type, options, dryRun) {
             if (!ticket && isReplyGeneration(type, options, dryRun)) {
                 const context = getContext();
                 const chat = context?.chat ?? [];
                 const replaces = REPLACED_MESSAGE_TYPES.has(type);
                 const firstIndex = replaces ? Math.max(0, chat.length - 1) : chat.length;
-                offer = { sourceKey: chatKey(context), firstIndex, type, previous: replaces ? messageSnapshot(chat[firstIndex]) : null };
+                offer = { sourceKey: chatKey(context), epoch: generationEpoch, firstIndex, type,
+                    previous: replaces ? messageSnapshot(chat[firstIndex]) : null };
             } else if (!isGenerating(getContext())) offer = null;
             refresh();
         },
+        toolsPerformed() {
+            const context = getContext();
+            if (ticket?.reply === 'waiting' && ticket.epoch === generationEpoch && ticket.sourceKey === chatKey(context)) {
+                const message = context?.chat?.at(-1);
+                if (message?.is_system && message.extra?.tool_invocations) toolMessage = message;
+            }
+            refresh();
+        },
         stop() {
-            if (ticket?.reply === 'waiting') ticket.stopped = true;
+            if (ticket?.reply === 'waiting' && ticket.epoch === generationEpoch) ticket.stopped = true;
+            toolMessage = null;
             offer = null;
             refresh();
         },
         chatChanged() {
             offer = null;
+            toolMessage = null;
             if (ticket?.reply === 'waiting') finish('failed');
             refresh();
         },
         release(closedTicket) {
             if (ticket !== closedTicket) return;
             ticket = null;
+            toolMessage = null;
             refresh();
         },
         setResume(callback) {

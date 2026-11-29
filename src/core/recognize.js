@@ -212,7 +212,8 @@ function orderPortions(words, requestStart, first, after, visible) {
         const next = words[index + 2];
         const gap = visible.slice(words[index + 1].end, next?.start);
         // Существительное после количества может быть блюдом вне каталога.
-        if (next && /^\s*$/u.test(gap) && !PORTION_CONNECTORS.has(next.word) &&
+        const takeaway = next?.word === 'на' && words[index + 3]?.word === 'вынос';
+        if (next && /^\s*$/u.test(gap) && !takeaway && !PORTION_CONNECTORS.has(next.word) &&
             portionPhrase(words, index + 2, words.length) === undefined) break;
         counts.add(count);
         index++;

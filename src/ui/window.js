@@ -193,6 +193,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     let orderError;
     let orderDraft;
     let needsKitchenSync = true;
+    const repeatAttempts = new Map();
     const activeStep = () => recipe?.steps.find(s => s.id === sess?.active?.stepId);
     const currentStep = () => {
         if (quickParty && transition) return null;
@@ -553,7 +554,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         return !closed && restaurant.status() === 'ready';
     }
 
-    async function updateOrders(change) {
+    async function updateOrders(change, operationId) {
         if (orderSaving()) return { error: 'busy' };
         const focus = document.activeElement;
         savingOrder = true;
@@ -561,7 +562,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         pause('order-save', true);
         refreshOrderAlert();
         refresh();
-        const result = await restaurant.update(change);
+        const result = await restaurant.update(change, operationId);
         if (result.error === 'save') {
             globalThis.toastr?.error?.(ORDER_MESSAGES.save, 'Стряпня');
         }
@@ -674,12 +675,17 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     async function prepareSameSet(order) {
+        const identity = repeatAttempts.get(order.id) ?? orderIdentity();
+        repeatAttempts.set(order.id, identity);
+        const operationId = identity.id;
         const result = await updateOrders(current => {
-            const repeated = repeatOrder(current, order.id, orderIdentity());
+            const repeated = repeatOrder(current, order.id, { ...identity, operationId });
             return repeated.error ? repeated : activateOrder(repeated.orders, repeated.order.id);
-        });
+        }, operationId);
+        if (result.error) return;
+        repeatAttempts.delete(order.id);
         if (!canShowOrderChange()) return;
-        if (result.order) openBatch(result.order);
+        if (result.order?.status === 'active') openBatch(result.order);
         else dismissSheet();
     }
 

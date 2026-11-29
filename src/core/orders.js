@@ -22,8 +22,17 @@ export function acceptOrder(orders, draft) {
     return order ? { orders, order } : addOrder(orders, draft);
 }
 
+export function orderRevision(order) {
+    const revision = order?.revision;
+    return Number.isSafeInteger(revision) && revision > 0 ? revision : 0;
+}
+
+function withStatus(order, status) {
+    return { ...order, status, revision: orderRevision(order) + 1 };
+}
+
 // Переходы возвращают новый список либо причину, по которой запись не состоялась.
-export function addOrder(orders, { id, recipient, catalogId, variant, portions = 1, notes = [], sourceMessageKey, createdAt }) {
+export function addOrder(orders, { id, recipient, catalogId, variant, portions = 1, notes = [], sourceMessageKey, createdAt, operationId }) {
     if (orders.filter(order => order.status === 'waiting').length >= WAITING_ORDER_LIMIT) {
         return { error: 'full' };
     }
@@ -32,8 +41,9 @@ export function addOrder(orders, { id, recipient, catalogId, variant, portions =
         portions > MAX_ORDER_PORTIONS || orders.some(order => order.id === id)) return { error: 'invalid' };
     const order = {
         id, recipient: name, catalogId, variant: structuredClone(variant), portions, notes: structuredClone(notes),
-        status: 'waiting', sourceMessageKey, createdAt,
+        status: 'waiting', revision: 1, sourceMessageKey, createdAt,
     };
+    if (operationId) order.operationId = operationId;
     return { orders: [...orders, order], order };
 }
 
@@ -41,12 +51,12 @@ export function activateOrder(orders, id) {
     const target = orders.find(order => order.id === id);
     if (!target || target.status === 'done') return { error: 'missing' };
     if (target.status === 'active') return { orders, order: target };
-    const order = { ...target, status: 'active' };
+    const order = withStatus(target, 'active');
     return {
         order,
         orders: orders.map(item => {
             if (item.id === id) return order;
-            return item.status === 'active' ? { ...item, status: 'waiting' } : item;
+            return item.status === 'active' ? withStatus(item, 'waiting') : item;
         }),
     };
 }
@@ -54,7 +64,7 @@ export function activateOrder(orders, id) {
 export function completeOrder(orders, id, result) {
     const target = orders.find(order => order.id === id);
     if (target?.status !== 'active') return { error: 'missing' };
-    const order = { ...target, status: 'done', result: structuredClone(result) };
+    const order = { ...withStatus(target, 'done'), result: structuredClone(result) };
     return { orders: orders.map(item => item.id === id ? order : item), order };
 }
 
@@ -64,15 +74,15 @@ export function cancelOrder(orders, id) {
     return { orders: orders.filter(order => order.id !== id), order: target };
 }
 
-export function repeatOrder(orders, id, { id: newId, createdAt }) {
+export function repeatOrder(orders, id, { id: newId, createdAt, operationId }) {
     const order = orders.find(item => item.id === id);
     if (order?.status !== 'done') return { error: 'missing' };
-    return addOrder(orders, { ...order, id: newId, createdAt });
+    return addOrder(orders, { ...order, id: newId, createdAt, operationId });
 }
 
 export function recoverWaitingOrders(orders, activeId) {
     if (!orders.some(order => order.status === 'active' && order.id !== activeId)) return orders;
-    return orders.map(order => order.status === 'active' && order.id !== activeId ? { ...order, status: 'waiting' } : order);
+    return orders.map(order => order.status === 'active' && order.id !== activeId ? withStatus(order, 'waiting') : order);
 }
 
 export function scoreOrder(order, recipe, dish) {
