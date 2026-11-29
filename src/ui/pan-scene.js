@@ -1,5 +1,6 @@
 import { BALANCE } from '../core/balance.js?v=0.7.0';
 import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.7.0';
+import { drawGarnishes } from './portions.js?v=0.7.0';
 import { PAL } from './atlas.js?v=0.7.0';
 
 export const PAN = {
@@ -24,7 +25,7 @@ function slideOffset(slide) {
     };
 }
 
-function drawFlight(ctx, atlas, state, reduce) {
+function drawFlight(ctx, atlas, state, reduce, ingredients) {
     const progress = state.flight.age / BALANCE.turn.flightSec;
     const arc = 4 * progress * (1 - progress);
     const root = `turn.${state.product}`;
@@ -34,6 +35,9 @@ function drawFlight(ctx, atlas, state, reduce) {
     if (arc > 0.65) frame = arc > 0.92 ? 'edge.1' : 'edge.0';
     const y = PAN.foodY - (reduce ? 0 : arc * FLIGHT_HEIGHT_PX);
     atlas.draw(ctx, `${root}.${reduce ? flipped : frame}`, PAN.x, y);
+    if (reduce || !frame.startsWith('edge')) {
+        drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, PAN.x, y - 8, 2);
+    }
     if (state.flight.tossed && !reduce) {
         atlas.draw(ctx, `${root}.bite`, PAN.x + arc * BITE_TRAVEL_PX, PAN.foodY - arc * BITE_HEIGHT_PX);
     }
@@ -48,7 +52,7 @@ function drawCurl(ctx, x, y) {
     ctx.fillRect(x + 4, y - 1, 2, 2);
 }
 
-export function drawPan(ctx, atlas, state, slide, transition, time, reduce) {
+export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingredients) {
     const done = state.phase === 'done';
     const lifted = state.held || !!state.flight;
     const progress = Math.min(1, (transition?.age ?? 0) / REMOVE_ANIMATION_SEC);
@@ -62,7 +66,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce) {
     if (!done) atlas.draw(ctx, 'flame', PAN.x, PAN.flameY, reduce ? 0 : time);
     atlas.draw(ctx, lifted ? 'turn.pan.tilt' : 'turn.pan', PAN.panX + dx, PAN.panY + dy);
     if (state.flight) {
-        drawFlight(ctx, atlas, state, reduce);
+        drawFlight(ctx, atlas, state, reduce, ingredients);
         return;
     }
     const lower = panSideResult(state).outcome;
@@ -71,6 +75,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce) {
     if (!done && lower === 'burnt') outcome = 'burnt';
     if (done && outcome === 'burnt' && state.product === 'meat') outcome = 'puck';
     atlas.draw(ctx, `turn.${state.product}.${outcome}`, foodX, foodY);
+    if (outcome !== 'burnt') drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, foodX, foodY - 8, 2);
     if (outcome !== 'burnt' && outcome !== 'puck' && !done && panWarning(state)) {
         drawCurl(ctx, foodX + 19, foodY - 9);
     }

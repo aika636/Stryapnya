@@ -7,5 +7,10 @@ export const INGREDIENTS = {
     bread: { id: 'bread', name: 'Хлеб', asset: 'bread.raw', states: ['raw', 'cut'] },
     mushroom: { id: 'mushroom', name: 'Грибы', asset: 'mushroom.raw', states: ['raw', 'cut'] },
     cucumber: { id: 'cucumber', name: 'Огурец', asset: 'cucumber.raw', states: ['raw', 'cut'] },
+    carrot: { id: 'carrot', name: 'Морковь', asset: 'carrot.raw', states: ['raw', 'cut'] },
+    onion: { id: 'onion', name: 'Лук', asset: 'onion.raw', states: ['raw', 'cut'] },
+    herbs: { id: 'herbs', name: 'Зелень', asset: 'herbs.raw', states: ['raw', 'cut'] },
+    apple: { id: 'apple', name: 'Яблоки', asset: 'apple.raw', states: ['raw', 'cut'] },
+    beet: { id: 'beet', name: 'Свёкла', asset: 'beet.raw', states: ['raw', 'cut'] },
     cheese: { id: 'cheese', name: 'Сыр', asset: 'cheese.raw', states: ['raw', 'cut'] },
 };

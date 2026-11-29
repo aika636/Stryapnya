@@ -7,40 +7,79 @@ const potato = [...forms('картошк', ['а', 'у', 'и', 'е', 'ой', 'о�
 const meat = forms('мяс', ['о', 'а', 'у', 'ом', 'е']);
 const soup = forms('суп', ['', 'а', 'у', 'ом', 'е']);
 
+const meatBites = [
+    ...followedBy(forms('кусочк', ['и', 'ов', 'ам', 'ами', 'ах']), ['мяса']),
+    ...followedBy(meat, ['кусочками']),
+    'жареное мясо кусочками', 'жареное мясо', 'жареного мяса', 'жареным мясом',
+];
+const salad = forms('салат', ['', 'а', 'у', 'ом', 'е']);
+const toast = forms('гренк', ['а', 'у', 'и', 'ой', 'ами', 'ам', 'ах']);
+const sandwich = forms('бутерброд', ['', 'а', 'у', 'ом', 'е']);
+const compote = forms('компот', ['', 'а', 'у', 'ом', 'е']);
+
+function entry(id, family, data) {
+    const recipe = RECIPES[id];
+    return { id, recipeId: id, name: recipe.name, family, ingredients: recipe.ingredients,
+        image: recipe.components[0].result, ...data };
+}
+
 export const CATALOG = [
-    {
-        id: 'fries', recipeId: 'fries', name: RECIPES.fries.name, family: 'fryer',
-        accusative: 'картошку фри',
-        synonyms: followedBy(potato, ['фри']),
-        withCooking: ['фри'],
-    },
-    {
-        id: 'meat_with_fries', recipeId: 'meat_with_fries', name: RECIPES.meat_with_fries.name, family: 'meat',
-        synonyms: followedBy([
-            ...meat,
-            ...followedBy(forms('кусочк', ['и', 'ов', 'ам', 'ами', 'ах']), ['мяса']),
-            ...followedBy(meat, ['кусочками']),
-            'жареное мясо кусочками', 'жареное мясо', 'жареного мяса', 'жареным мясом',
-        ], ['с фри', 'с картошкой фри', 'с картофелем фри', 'с картошкой', 'с картофелем']),
+    entry('fries', 'fryer', { accusative: 'картошку фри', synonyms: followedBy(potato, ['фри']), withCooking: ['фри'] }),
+    entry('meat_with_fries', 'meat', {
+        synonyms: followedBy([...meat, ...meatBites], ['с фри', 'с картошкой фри', 'с картофелем фри']),
         needsClarify: meat,
-    },
-    {
-        id: 'omelette', recipeId: 'omelette', name: RECIPES.omelette.name, family: 'omelette',
+    }),
+    entry('meat_bites', 'meat', { synonyms: [...meatBites, ...followedBy([...meat, ...meatBites], ['без фри', 'без гарнира'])] }),
+    entry('omelette', 'omelette', {
+        templateId: 'omelette', add: ['tomato'],
         synonyms: followedBy(omelette, ['с помидором', 'с помидорами', 'с томатом', 'с томатами']),
-    },
-    {
-        id: 'omelette_plain', recipeId: 'omelette_plain', name: RECIPES.omelette_plain.name, family: 'omelette',
-        synonyms: omelette,
-        clarifyBefore: ['с', 'со', 'без'],
-    },
-    {
-        id: 'veg_soup', recipeId: 'veg_soup', name: RECIPES.veg_soup.name, family: 'soup',
+    }),
+    entry('omelette_plain', 'omelette', { templateId: 'omelette', synonyms: omelette }),
+    entry('veg_soup', 'soup', {
+        templateId: 'soup',
         synonyms: [
             'овощной суп', 'овощного супа', 'овощному супу', 'овощным супом', 'овощном супе',
             ...followedBy(soup, ['из овощей']),
         ],
         needsClarify: soup,
-    },
+    }),
+    entry('veg_salad', 'salad', {
+        templateId: 'salad', quickId: 'quick_salad',
+        synonyms: ['овощной салат', 'овощного салата', 'овощному салату', 'овощным салатом', ...salad],
+    }),
+    entry('toast_plain', 'toast', {
+        presetAliases: [{ phrases: ['грибные гренки', 'грибная гренка', 'грибную гренку'], add: ['mushroom'] }],
+        templateId: 'toast', quickId: 'mushroom_toast', synonyms: [...toast, 'гренок', 'простые гренки'],
+    }),
+    entry('hot_sandwich', 'sandwich', {
+        templateId: 'sandwich', quickId: 'cheese_sandwich',
+        synonyms: ['горячий бутерброд', 'горячего бутерброда', 'горячим бутербродом'], needsClarify: sandwich,
+    }),
+    entry('apple_compote', 'compote', {
+        synonyms: [...compote, ...followedBy(compote, ['из яблок']), 'яблочный компот', 'яблочного компота'],
+    }),
+];
+
+export const FAMILIES = [
+    { id: 'fryer', name: 'Картошка фри', variants: [{ recipeId: 'fries', label: 'Классическая' }] },
+    { id: 'meat', name: 'Мясо кусочками', variants: [{ recipeId: 'meat_with_fries', label: 'С фри' }, { recipeId: 'meat_bites', label: 'Без гарнира' }] },
+    { id: 'omelette', name: 'Омлет', variants: [{ recipeId: 'omelette_plain', label: 'Простой и с добавками' }, { recipeId: 'omelette', label: 'С помидором' }] },
+    { id: 'soup', name: 'Овощной суп', variants: [{ recipeId: 'veg_soup', label: 'Обычный' }, { recipeId: 'veg_soup', remove: ['onion'], label: 'Без лука' },
+        { recipeId: 'beet_soup', label: 'Борщ (игровая версия)' }] },
+    { id: 'salad', name: 'Овощной салат', variants: [{ recipeId: 'veg_salad', label: 'Обычный' }, { recipeId: 'veg_salad', remove: ['onion'], label: 'Без лука' }] },
+    { id: 'toast', name: 'Гренки', variants: [{ recipeId: 'toast_plain', label: 'Простые' }, { recipeId: 'toast_plain', add: ['mushroom'], label: 'С грибами' }, { recipeId: 'toast_plain', add: ['cheese'], label: 'С сыром' }] },
+    { id: 'sandwich', name: 'Горячий бутерброд', variants: [{ recipeId: 'hot_sandwich', label: 'С сыром и добавками' }] },
+    { id: 'compote', name: 'Компот', variants: [{ recipeId: 'apple_compote', label: 'Из яблок' }] },
+];
+
+export const UNAVAILABLE_DISHES = [
+    { id: 'borsch', name: 'Борщ', synonyms: forms('борщ', ['', 'а', 'у', 'ом', 'е']),
+        similar: ['veg_soup'], versions: [{ recipeId: 'beet_soup', templateId: 'beet_soup', description: 'Овощной суп со свёклой' }] },
+    { id: 'fried_egg', name: 'Яичница', synonyms: forms('яичниц', ['а', 'у', 'ы', 'ей', 'е']), similar: ['omelette_plain'] },
+    { id: 'pancakes', name: 'Блины', synonyms: forms('блин', ['ы', 'ов', 'ами', 'чики', 'чиков']), similar: ['toast_plain'],
+        notice: 'Пока не умеем печь блины. Можно выбрать:' },
+    { id: 'porridge', name: 'Каша', synonyms: forms('каш', ['а', 'у', 'и', 'ей', 'е']), similar: ['veg_soup'],
+        notice: 'Пока не умеем варить кашу. Можно выбрать:' },
 ];
 
 const cookingEndings = ['ить', 'ю', 'ишь', 'ит', 'им', 'ите', 'ят', 'ил', 'ила', 'ило', 'или', 'ь', 'ьте'];

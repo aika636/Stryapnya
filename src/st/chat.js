@@ -1,7 +1,7 @@
 import { recognize } from '../core/recognize.js?v=0.7.0';
 import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.7.0';
 import { deriveSeed } from '../core/rng.js?v=0.7.0';
-import { CATALOG } from '../data/catalog.js?v=0.7.0';
+import { matchLabel } from '../data/catalog-selection.js?v=0.7.0';
 import { button } from '../ui/dom.js?v=0.7.0';
 import { createQuickOrder } from './quick-order.js?v=0.7.0';
 
@@ -132,9 +132,9 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
         const key = messageKey(index, message);
         if (chip?.dataset.strMessageKey === key) return;
         chip?.remove();
-        const dish = CATALOG.find(entry => entry.id === match.catalogId);
-        const name = dish.accusative ?? dish.name.toLocaleLowerCase('ru');
-        const next = button('str-chat-chip', `Приготовить ${name}`,
+        const name = matchLabel(match);
+        const label = match.unavailable ? `Варианты для блюда «${name}»` : `Приготовить ${name.toLocaleLowerCase('ru')}`;
+        const next = button('str-chat-chip', label,
             () => activateMessage(node, sourceKey, key, match));
         next.dataset.strMessageKey = key;
         text.after(next);

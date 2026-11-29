@@ -7,6 +7,12 @@ export const READY_WORDS = {
     mushroom_toast: 'готова',
     quick_salad: 'готов',
     cheese_sandwich: 'готов',
+    meat_bites: 'готово',
+    veg_salad: 'готов',
+    toast_plain: 'готовы',
+    hot_sandwich: 'готов',
+    apple_compote: 'готов',
+    beet_soup: 'готов',
 };
 
 export const MISSING_ADDITIONS = {
@@ -29,6 +35,17 @@ export const SUMMARY_OUTCOMES = {
     'soup.boiled': {
         golden: 'наваристый', pale: 'недоварен', overdone: 'переварен', burnt: 'выкипел', monolith: 'выкипел',
     },
+    'beet_soup.boiled': {
+        golden: 'наваристый со свёклой', pale: 'недоварен', overdone: 'переварен', burnt: 'выкипел', monolith: 'выкипел',
+    },
+    'compote.boiled': {
+        golden: 'яблоки отдали сок', pale: 'недоварен', overdone: 'яблоки разварились', burnt: 'выкипел', monolith: 'выкипел',
+    },
+    'plain_toast.fried': { golden: 'хрустящие', pale: 'хлеб едва подрумянился', overdone: 'с подпалинами', burnt: 'сгорели' },
+    'mushroom.cut': { even: 'грибы нарезаны ровно', rustic: 'грибы разного размера', chaos: 'грибы нарезаны неровно' },
+    'cheese.cut': { even: 'сыр нарезан ровно', rustic: 'сыр разной толщины', chaos: 'сыр нарезан неровно' },
+    'herbs.cut': { even: 'зелень нарезана ровно', rustic: 'зелень разного размера', chaos: 'зелень нарезана неровно' },
+    'carrot.cut': { even: 'морковь нарезана ровно', rustic: 'морковь разного размера', chaos: 'морковь нарезана неровно' },
     'egg.mixed': {
         smooth: 'яйца взбиты ровно', lumpy: 'в яйцах остались комочки',
     },

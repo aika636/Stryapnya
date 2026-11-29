@@ -101,6 +101,20 @@ export const BALANCE = freeze({
         springK: 160, springC: 14, // возврат в центр по горизонтали
     },
     score: { wT: 75, wR: 20, wP: 5, criticalCap: 40, extraPenalty: 5, maxPenalty: 10 },
+    recipe: {
+        ordinarySec: 180,
+        shelfCapacity: 6,
+        additionQualityWeight: 0.25,
+        cutStrokeSec: 2,
+        mixPassSec: 3,
+        platePortionSec: 3,
+        actionSec: 1,
+        maxPanSideSec: 60,
+        maxHeatWindowSec: 12,
+        maxPanTurns: 4,
+        maxMixPasses: 24,
+        maxFryerEvents: 2,
+    },
     quick: { sideSec: 4.5, panWindowSec: 2.5, saladPasses: 3, resultSec: 1.3, orderSec: 35 },
     ui: { dtMax: 0.1, tapPx: 10, finaleSec: 3, cutResultSec: 2.2 },
 });

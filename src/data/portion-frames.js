@@ -1,0 +1,47 @@
+import { INGREDIENTS } from './ingredients.js?v=0.7.0';
+
+const ALIASES = {
+    'vegetables.raw': 'veg.raw', 'vegetables.cut': 'veg.cut', 'egg.fried': 'omelette.cooked',
+    'soup.boiled': 'soup.plain', 'beet_soup.boiled': 'beet_soup.cooked',
+    'compote.boiled': 'compote.cooked', 'potato.fried': 'fries.golden',
+};
+const BROTH_OUTCOMES = ['compote.boiled', 'beet_soup.boiled'];
+const BREAD = { 'toast.fried': 'toast', 'plain_toast.fried': 'plain_toast', 'sandwich.fried': 'sandwich' };
+
+export function portionFrameFor(id, outcome, critical = false) {
+    if (BREAD[id]) return `${BREAD[id]}.${outcome ?? 'golden'}`;
+    if (id === 'salad.mixed' && outcome === 'lumpy') return 'salad.cut';
+    if (id === 'potato.fried') {
+        const state = outcome ?? (critical ? 'burnt' : 'golden');
+        return `fries.${state}`;
+    }
+    if (id === 'meat.fried' && outcome === 'pale') return 'meat.cut';
+    if (critical || outcome === 'burnt' || outcome === 'monolith') {
+        if (id === 'meat.fried' && outcome === 'burnt') return 'meat.puck';
+        if (id === 'egg.fried') return 'omelette.burnt';
+        return `${id.split('.')[0]}.burnt`;
+    }
+    if (id === 'egg.fried' && outcome === 'pale') return 'egg.mixed';
+    if (BROTH_OUTCOMES.includes(id) && (outcome === 'pale' || outcome === 'overdone')) {
+        return `${id.split('.')[0]}.${outcome}`;
+    }
+    const frame = INGREDIENTS[id]?.asset ?? id;
+    return ALIASES[frame] ?? frame;
+}
+
+export const GARNISH_FRAMES = {
+    tomato: 'garnish.tomato', mushroom: 'garnish.mushroom', cheese: 'garnish.cheese', herbs: 'garnish.herbs',
+    carrot: 'garnish.carrot', potato: 'garnish.potato', onion: 'garnish.onion', beet: 'garnish.beet',
+    apple: 'garnish.apple',
+};
+
+export function portionGarnishes(id, ingredients) {
+    if (!ingredients) return [];
+    let shown = [];
+    if (id === 'egg.fried' || id === 'plain_toast.fried') shown = ['tomato', 'mushroom', 'cheese', 'herbs'];
+    if (id === 'sandwich.fried') shown = ['tomato', 'mushroom', 'herbs'];
+    if (id === 'salad.mixed') shown = ['onion', 'herbs'];
+    if (id === 'soup.boiled' || id === 'beet_soup.boiled') shown = ['carrot', 'potato', 'onion', 'beet'];
+    if (id === 'compote.boiled') shown = ['apple'];
+    return shown.filter(product => ingredients.includes(product));
+}

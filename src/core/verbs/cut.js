@@ -115,6 +115,11 @@ function applyCut(state, hit) {
 
 /** Время нужно только для визуальных эффектов; ожидание не завершает нарезку и не меняет качество. */
 export const cut = {
+    params: ['product', 'mode', 'products'],
+    zone: 'table',
+    estimateSec: state => state.p.products.flatMap(product => product.stages)
+        .reduce((seconds, stage) => seconds + stage.positions.length * BALANCE.recipe.cutStrokeSec, 0),
+    framesFor: state => state.p.products.map(({ product }) => `big.${product}`),
     id: 'cut', stub: false, events: [],
     create(params, seed = 1) {
         return { p: parameters(params), seed, phase: 'cutting', t: 0, productIndex: 0, stage: 0,

@@ -2,28 +2,55 @@ import { createFryer, stepFryer } from '../fryer.js?v=0.7.0';
 import { BALANCE } from '../balance.js?v=0.7.0';
 import { createPot, stepPot } from '../pot.js?v=0.7.0';
 
-const KNOWN_EVENTS = ['separate', 'skim', 'rotate'];
-const IMPLEMENTED = ['separate'];
+const EVENTS = ['separate'];
+
+function validateTiming(params, rules) {
+    const target = params.targetSec ?? rules.center;
+    const window = params.windowSec ?? rules.window;
+    if (!Number.isFinite(target) || !Number.isFinite(window) || window <= 0 ||
+        window > BALANCE.recipe.maxHeatWindowSec || target + window / 2 + rules.centerJitter > rules.tMax ||
+        target <= window / 2 + rules.centerJitter) {
+        throw new Error('[heat] неверная ширина или центр окна нагрева');
+    }
+}
 
 /** params шага → числа фритюра; моменты событий separate — от atProgress·targetSec. */
 function toFryerParams(params = {}) {
     const B = BALANCE.fryer;
+    validateTiming(params, B);
     const center = params.targetSec ?? B.center;
     const events = params.events ?? [];
-    for (const e of events) {
-        if (!IMPLEMENTED.includes(e.type)) throw new Error(`[heat] событие «${e.type}» не реализовано`);
+    if (events.length > BALANCE.recipe.maxFryerEvents) throw new Error('[heat] слишком много событий фритюра');
+    let previousProgress = 0;
+    for (const event of events) {
+        if (!EVENTS.includes(event.type)) throw new Error(`[heat] событие «${event.type}» не реализовано`);
+        if (!Number.isFinite(event.atProgress) || event.atProgress <= previousProgress || event.atProgress >= 1) {
+            throw new Error('[heat] моменты событий должны возрастать в диапазоне (0, 1)');
+        }
+        previousProgress = event.atProgress;
     }
-    const clumpRanges = events.map(e => [e.atProgress * center, e.atProgress * center + B.clump.spread]);
+    const clumpRanges = events.map(event => [event.atProgress * center, event.atProgress * center + B.clump.spread]);
     return { ...B, center, window: params.windowSec ?? B.window, clumpRanges };
 }
 
 export const heat = {
+    params: ['vessel', 'targetSec', 'windowSec', 'events'],
     id: 'heat',
-    events: KNOWN_EVENTS,
+    zone: 'heat',
+    events: EVENTS,
+    outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
+    estimateSec: state => state.p.center + state.p.centerJitter + 2 * BALANCE.recipe.actionSec,
+    framesFor: (state, step) => {
+        if (state.vessel === 'pot') return [step.output === 'compote.boiled' ? 'station.compote' : 'station.pot'];
+        return ['fryer.body', 'basket.up', 'basket.down', 'fries.raw', 'fries.clump'];
+    },
     create(params = {}, seed = 1) {
         const vessel = params.vessel ?? 'fryer';
         if (vessel === 'fryer') return createFryer(toFryerParams(params), seed);
-        if (vessel === 'pot' && !params.events?.length) return createPot(params, seed);
+        if (vessel === 'pot' && !params.events?.length) {
+            validateTiming(params, BALANCE.heat);
+            return createPot(params, seed);
+        }
         if (vessel === 'pot') throw new Error('[heat] события для кастрюли не реализованы');
         throw new Error(`[heat] неподдерживаемая посуда «${vessel}»`);
     },

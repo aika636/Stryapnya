@@ -1,4 +1,6 @@
-import { CATALOG, COOKING_WORDS, NEGATION_WORDS, PAST_WORDS } from '../data/catalog.js?v=0.7.0';
+import { CATALOG, COOKING_WORDS, NEGATION_WORDS, PAST_WORDS, UNAVAILABLE_DISHES } from '../data/catalog.js?v=0.7.0';
+
+import { TEMPLATES } from '../data/templates.js?v=0.7.0';
 
 const MAX_MESSAGE_CHARS = 4000;
 const COOKING_WINDOW_WORDS = 8;
@@ -12,17 +14,18 @@ const PAST = new Set(PAST_WORDS);
 
 function indexAliases() {
     const byFirstWord = new Map();
-    for (const entry of CATALOG) {
+    for (const entry of [...CATALOG, ...UNAVAILABLE_DISHES]) {
         const groups = [
             [entry.synonyms, 'exact'],
             [entry.needsClarify ?? [], 'ambiguous'],
             [entry.withCooking ?? [], 'withCooking'],
+            ...(entry.presetAliases ?? []).map(preset => [preset.phrases, 'exact', preset.add]),
         ];
-        for (const [phrases, kind] of groups) {
+        for (const [phrases, kind, add] of groups) {
             for (const phrase of phrases) {
                 const words = phrase.split(' ');
                 const aliases = byFirstWord.get(words[0]) ?? [];
-                aliases.push({ entry, words, kind });
+                aliases.push({ entry, words, kind, add });
                 byFirstWord.set(words[0], aliases);
             }
         }
@@ -135,25 +138,79 @@ function weakened(words, first, after, action) {
     return false;
 }
 
+const MODIFIERS = { с: 'add', со: 'add', без: 'remove', из: 'from' };
+const MAX_MODIFIERS = 8;
+const UNAVAILABLE_PRODUCT_FORMS = { креветкой: 'креветки', креветками: 'креветок' };
+
+function aliasAt(words, first) {
+    return ALIASES.get(words[first]?.word)?.find(({ words: phrase }) =>
+        phrase.every((word, index) => word === words[first + index]?.word));
+}
+
+function readModifiers(words, after, alias) {
+    const { entry } = alias;
+    const template = TEMPLATES[entry.templateId ?? entry.versions?.[0]?.templateId];
+    const add = new Set(alias.add ?? entry.add ?? []);
+    const remove = new Set();
+    const adjustments = [];
+    let mode = add.size ? 'add' : null;
+    let index = after;
+    for (let count = 0; count < MAX_MODIFIERS; count++) {
+        let connector = words[index]?.word;
+        if (connector === 'и' && Object.hasOwn(MODIFIERS, words[index + 1]?.word)) {
+            index++;
+            connector = words[index].word;
+        }
+        if (Object.hasOwn(MODIFIERS, connector)) mode = MODIFIERS[connector];
+        else if (connector !== 'и' || !mode) break;
+
+        const word = words[index + 1]?.word;
+        if (!word || COOKING.has(word) || NEGATION.has(word) || aliasAt(words, index + 1)) break;
+        const item = template?.additions.find(item => item.forms.includes(word));
+        if (mode === 'add' && item && !remove.has(item.product)) {
+            if (!item.included) add.add(item.product);
+        } else if (mode === 'remove' && item && template.exclusions.includes(item.product)) {
+            remove.add(item.product);
+        } else {
+            const product = word.slice(0, 40);
+            if (mode === 'remove') adjustments.push(`без «${product}» приготовить пока нельзя`);
+            else if (mode === 'from' || item) adjustments.push(`вариант с «${product}» пока недоступен`);
+            else if (Object.hasOwn(UNAVAILABLE_PRODUCT_FORMS, product)) {
+                adjustments.push(`без ${UNAVAILABLE_PRODUCT_FORMS[product]} — их нет на кухне`);
+            } else {
+                adjustments.push(`добавка «${product}» недоступна для этого блюда`);
+            }
+        }
+        index += 2;
+    }
+    return { after: index, add: [...add], remove: [...remove], adjustments };
+}
+
 function collectMatches(words, start, matches) {
     for (let first = 0; first < words.length; first++) {
-        const aliases = ALIASES.get(words[first].word);
-        const alias = aliases?.find(({ words: phrase }) => phrase.every((word, index) => word === words[first + index]?.word));
+        const alias = aliasAt(words, first);
         if (!alias) continue;
 
         const { entry, kind } = alias;
-        const after = first + alias.words.length;
+        const modifiers = readModifiers(words, first + alias.words.length, alias);
+        const { after, add, remove, adjustments } = modifiers;
         const action = closestCooking(words, first, after);
         if (kind === 'withCooking' && action < 0) continue;
 
-        const clarify = kind === 'ambiguous' || entry.clarifyBefore?.includes(words[after]?.word);
+        const clarify = kind === 'ambiguous' || adjustments.length > 0 || Object.hasOwn(MODIFIERS, words[after]?.word);
         const confidence = action >= 0 && !clarify && !weakened(words, first, after, action) ? 'sure' : 'maybe';
         const span = { start: start + words[first].start, end: start + words[after - 1].end };
-        const previous = matches.get(entry.id);
+        const match = { catalogId: entry.id, recipeId: entry.recipeId, confidence, span };
+        if (alias.add || remove.length || add.some(product => !entry.add?.includes(product))) match.variant = { add, remove };
+        if (adjustments.length) match.adjustments = adjustments;
+        if (!entry.recipeId) match.unavailable = { name: entry.name, notice: entry.notice, similar: entry.similar, versions: entry.versions ?? [] };
+
+        const variantKey = JSON.stringify([entry.id, add, remove, adjustments]);
+        const previous = matches.get(variantKey);
         if (!previous || (previous.confidence === 'maybe' && confidence === 'sure')) {
-            // Повышенный кандидат должен занять позицию своего уверенного упоминания.
-            matches.delete(entry.id);
-            matches.set(entry.id, { catalogId: entry.id, recipeId: entry.recipeId, confidence, span });
+            // Повышенный кандидат занимает позицию уверенного упоминания.
+            matches.delete(variantKey);
+            matches.set(variantKey, match);
         }
         first = after - 1;
     }

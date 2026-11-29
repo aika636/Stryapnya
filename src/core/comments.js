@@ -18,8 +18,9 @@ function commentKey(result, step) {
 /** Реплика по посуде, продукту и исходу; звёзды нужны только для запасной реплики. */
 export function commentFor(result, seed, step, stars = 0) {
     const product = step?.output?.split('.')[0];
-    const pool = step?.verb === 'mix' ? (step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix)
-        : step ? COMMENTS[step.verb === 'cut' ? 'cut' : step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
+    let pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
+    if (step?.verb === 'cut') pool = COMMENTS.cut[product] ?? COMMENTS.cut.default;
+    if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
     const list = pool?.[commentKey(result, step)] ?? GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
     return list[pickIdx(seed, list.length, 7)];
 }
