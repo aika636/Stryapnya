@@ -9,7 +9,7 @@ function finalScore({ T, R, P, pen }, capStars, B) {
     return { score: S, stars: toStars(S) };
 }
 
-/** Оценка одиночного результата фритюра (прототип). */
+/** Оценка одиночного результата фритюра. */
 export function scoreFryer(result, B = BALANCE.score) {
     return finalScore({ T: result.quality, R: result.auto ? 0 : 1, P: 1, pen: 0 }, result.critical ? B.criticalCap / 20 : null, B);
 }
