@@ -46,13 +46,14 @@ function drawClump(ctx, clump) {
     }
 }
 
-function drawSplash(ctx, atlas, splash, age, reduce) {
+function drawSplash(ctx, atlas, product, splash, age, reduce) {
     if (age >= BALANCE.mix.splashSec) return;
     const frame = reduce ? 1 : Math.floor(age / BALANCE.mix.splashSec * SPLASH_FRAMES);
     ctx.save();
     ctx.translate(MIX_BOWL.x + splash.direction * SPLASH_OFFSET, MIX_BOWL.y);
     ctx.scale(splash.direction, 1);
-    atlas.draw(ctx, `mix.splash.${frame}`, 0, 5);
+    const prefix = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
+    atlas.draw(ctx, `${prefix}.${frame}`, 0, 5);
     ctx.restore();
 }
 
@@ -63,7 +64,8 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce) {
     if (state.phase !== 'done') {
         if (clump) drawClump(ctx, clump);
         const whisk = tip ?? RESTING_WHISK;
-        atlas.draw(ctx, `mix.whisk.${whisk.pose}`, whisk.x, whisk.y);
+        const tool = state.product === 'salad' ? 'spoon' : 'whisk';
+        atlas.draw(ctx, `mix.${tool}.${whisk.pose}`, whisk.x, whisk.y);
     }
-    if (state.splash) drawSplash(ctx, atlas, state.splash, state.splash.age + (transition?.age ?? 0), reduce);
+    if (state.splash) drawSplash(ctx, atlas, state.product, state.splash, state.splash.age + (transition?.age ?? 0), reduce);
 }

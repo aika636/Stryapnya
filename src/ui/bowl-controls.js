@@ -43,7 +43,8 @@ export function createBowlControls(action) {
     }
 
     return {
-        row, status, move, release, hint: MIX_HINT,
+        row, status, move, release,
+        hint: step => step.params.clumps === false ? 'Води ложкой туда-сюда' : MIX_HINT,
         get tip() { return tip; },
         down(point, time) {
             if (!hitsMixBowl(point)) return false;
@@ -64,7 +65,8 @@ export function createBowlControls(action) {
             stir.disabled = done.disabled = paused || !state;
             if (!state) return;
             const ready = state.uniformity >= state.targetUniformity;
-            const progress = `${ready ? labelFor('smooth', step) : 'Однородность'} ${Math.floor(state.uniformity * 100)}%`;
+            const caption = ready ? labelFor('smooth', step) : state.clumps ? 'Однородность' : 'Перемешано';
+            const progress = `${caption} ${Math.floor(state.uniformity * 100)}%`;
             const text = state.splashes ? `${progress} · ${labelFor('splashed', step)}` : progress;
             if (status.textContent !== text) status.textContent = text;
         },

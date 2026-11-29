@@ -4,7 +4,7 @@ import { measureMixPass, MIX_CLUMPS } from '../mix.js?v=0.6.0';
 const rules = BALANCE.mix;
 
 export function mixClump(state) {
-    return state.uniformity < state.targetUniformity ? MIX_CLUMPS[state.clumpIndex] : null;
+    return state.clumps && state.uniformity < state.targetUniformity ? MIX_CLUMPS[state.clumpIndex] : null;
 }
 
 function applyPass(state, pass) {
@@ -31,12 +31,12 @@ function finish(state) {
 export const mix = {
     id: 'mix', stub: false, events: [],
     create(params = {}) {
-        const { product, passes = rules.defaultPasses, targetUniformity = rules.targetUniformity } = params;
+        const { product, passes = rules.defaultPasses, targetUniformity = rules.targetUniformity, clumps = true } = params;
         if (!Number.isSafeInteger(passes) || passes < 1 || !(targetUniformity > 0 && targetUniformity <= 1)) {
             throw new Error('[mix] нужны целое число проходов и цель однородности в диапазоне (0, 1]');
         }
         return {
-            phase: 'mixing', product, passes, targetUniformity, work: 0, uniformity: 0,
+            phase: 'mixing', product, passes, targetUniformity, clumps, work: 0, uniformity: 0,
             clumpIndex: 0, splashes: 0, splash: null, events: [], result: null,
         };
     },

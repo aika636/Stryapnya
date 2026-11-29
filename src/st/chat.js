@@ -3,13 +3,14 @@ import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.6.0';
 import { deriveSeed } from '../core/rng.js?v=0.6.0';
 import { CATALOG } from '../data/catalog.js?v=0.6.0';
 import { button } from '../ui/dom.js?v=0.6.0';
+import { createQuickOrder } from './quick-order.js?v=0.6.0';
 
 const RECENT_CHARACTER_MESSAGES = 3;
 const MESSAGE_NODES = '#chat > .mes[mesid]';
 const CHIP = '.str-chat-chip[data-str-own]';
 const MANUAL = '.str-chat-manual[data-str-own]';
 const CHANGE_EVENTS = [
-    'MESSAGE_RECEIVED', 'USER_MESSAGE_RENDERED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED',
+    'USER_MESSAGE_RENDERED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED',
     'MESSAGE_UPDATED', 'MESSAGE_DELETED', 'MORE_MESSAGES_LOADED',
 ];
 
@@ -50,12 +51,13 @@ export function isSourceChat(sourceKey, context) {
     return Boolean(sourceKey) && sourceKey === chatKey(context);
 }
 
-export function createChatAdapter({ suggestionsEnabled, openScene }) {
+export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) {
     const subscriptions = [];
     const draftListeners = new Set();
     let continuingIndex = -1;
     let disposed = false;
     let activeChatKey = null;
+    const quickOrder = createQuickOrder(openQuick);
 
     const draftStatus = sourceKey => {
         if (!isSourceChat(sourceKey, getContext())) return 'changed';
@@ -157,8 +159,9 @@ export function createChatAdapter({ suggestionsEnabled, openScene }) {
         for (const listener of draftListeners) listener();
     }
 
-    function onGenerationStarted(type, _options, dryRun) {
-        if (type !== 'continue' || dryRun) return;
+    function onGenerationStarted(type, options, dryRun) {
+        quickOrder.start(type, options, dryRun);
+        if (type !== 'continue' || dryRun === true) return;
         continuingIndex = (getContext()?.chat?.length ?? 0) - 1;
         refresh();
     }
@@ -186,15 +189,34 @@ export function createChatAdapter({ suggestionsEnabled, openScene }) {
     // Служебные сообщения тоже могут появиться через прямое добавление в #chat.
     const observer = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
     for (const event of CHANGE_EVENTS) subscribe(event, refresh);
-    subscribe('APP_READY', () => {
-        observeChat();
+    subscribe('MESSAGE_RECEIVED', (index, type) => {
+        quickOrder.message(index, type);
         refresh();
     });
-    subscribe('CHAT_CHANGED', () => { observeChat(); onGenerationEnded(); });
-    subscribe('CHARACTER_MESSAGE_RENDERED', onGenerationEnded);
+    subscribe('APP_READY', () => {
+        observeChat();
+        quickOrder.refresh();
+        refresh();
+    });
+    subscribe('CHAT_CHANGED', () => {
+        quickOrder.stop();
+        observeChat();
+        onGenerationEnded();
+    });
+    subscribe('CHARACTER_MESSAGE_RENDERED', (index, type) => {
+        quickOrder.message(index, type);
+        if (type !== 'quiet') onGenerationEnded();
+    });
     subscribe('GENERATION_STARTED', onGenerationStarted);
-    subscribe('GENERATION_ENDED', onGenerationEnded);
-    subscribe('GENERATION_STOPPED', onGenerationEnded);
+    subscribe('GENERATION_AFTER_COMMANDS', quickOrder.start);
+    subscribe('GENERATION_ENDED', () => {
+        quickOrder.end();
+        onGenerationEnded();
+    });
+    subscribe('GENERATION_STOPPED', () => {
+        quickOrder.stop();
+        onGenerationEnded();
+    });
     observeChat();
     refresh();
 
@@ -206,10 +228,11 @@ export function createChatAdapter({ suggestionsEnabled, openScene }) {
         if (disposed) return;
         disposed = true;
         observer?.disconnect();
+        quickOrder.dispose();
         for (const [type, listener] of subscriptions) removeListener.call(source, type, listener);
         draftListeners.clear();
         removeControls();
     }
 
-    return { refresh, dispose };
+    return { refresh, dispose, quickOrder };
 }

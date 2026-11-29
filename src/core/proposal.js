@@ -12,7 +12,8 @@ export function createProposal({ chatKey, messageKey, match }) {
 function stepFacts(output, result) {
     const phrases = SUMMARY_OUTCOMES[output];
     if (!phrases || !result) return [];
-    const codes = [result.outcome, ...(result.labels ?? [])];
+    const codes = [result.outcome, ...(result.labels ?? [])]
+        .filter(code => code !== 'clumped' || result.outcome !== 'monolith');
     return [...new Set(codes.filter(code => Object.hasOwn(phrases, code)).map(code => phrases[code]))];
 }
 
@@ -29,7 +30,7 @@ function componentFacts(components, recipe) {
             if (step.output !== output) prepared.push(...stepFacts(step.output, result));
         }
         if (component.produced && main) {
-            primary.push(output === 'potato.fried' && component.role !== 'base' ? `фри ${main}` : main);
+            primary.push(output === 'potato.fried' && component.role !== 'base' ? `картошка фри ${main}` : main);
             secondary.push(...extra);
         } else if (prepared.length) {
             primary.push(prepared.shift());
@@ -61,7 +62,7 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     const missing = components.filter(component => component.required && !component.produced);
     const incomplete = early || missing.length > 0 ||
         recipe.steps.some(step => step.verb === 'assemble' && !result.assemblies.some(assembly => assembly.stepId === step.id));
-    const failed = components.some(component => component.critical || component.result?.outcome === 'pale');
+    const failed = components.some(component => component.critical || ['pale', 'lumpy'].includes(component.result?.outcome));
     const name = recipe.name.replace(/\{\{[^{}]*\}\}|[{}<>★☆]/gu, '').replace(/\s+/gu, ' ').trim() || 'Блюдо';
     const ready = !incomplete && !failed && READY_WORDS[recipe.id];
     const heading = ready ? `${name} ${ready}` : name;

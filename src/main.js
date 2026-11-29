@@ -36,7 +36,7 @@ function setChatSuggestions(enabled) {
     context.saveSettingsDebounced?.();
 }
 
-async function openGame(scene) {
+async function openGame(scene, quickReply) {
     try {
         const adapter = chatAdapter;
         const game = await import('./ui/window.js?v=0.6.0');
@@ -45,6 +45,8 @@ async function openGame(scene) {
         game.openGame({
             reduceMotion: settings.reduceMotion,
             scene,
+            quickReply,
+            quickOrder: adapter.quickOrder,
             chatSuggestions: { enabled: settings.chatSuggestions, setEnabled: setChatSuggestions },
         });
         closeWindow = game.closeGame;
@@ -81,7 +83,11 @@ export function enable() {
     try {
         addStylesheet();
         getSettings();
-        chatAdapter = createChatAdapter({ suggestionsEnabled: () => getSettings().chatSuggestions, openScene: openGame });
+        chatAdapter = createChatAdapter({
+            suggestionsEnabled: () => getSettings().chatSuggestions,
+            openScene: openGame,
+            openQuick: reply => openGame(undefined, reply),
+        });
         window.addEventListener('pagehide', onPageHide);
         if (!addMenuItem()) {
             let tries = 0;

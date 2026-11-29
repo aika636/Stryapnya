@@ -51,11 +51,13 @@ export function createPanControls(action) {
     return {
         row, status, release,
         get held() { return pointer !== null || key !== null; },
-        refresh(state, paused) {
+        refresh(state, paused, compact = false) {
             row.hidden = status.hidden = !state;
             lift.disabled = paused || !state || !!state.flight;
             flip.disabled = lift.disabled || lastPanSide(state);
             remove.disabled = lift.disabled || !lastPanSide(state);
+            flip.hidden = compact && !!state && lastPanSide(state);
+            remove.hidden = compact && !!state && !lastPanSide(state);
             if (state) {
                 const text = statusText(state);
                 if (status.textContent !== text) status.textContent = text;
