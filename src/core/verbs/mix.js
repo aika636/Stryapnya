@@ -29,10 +29,21 @@ function finish(state) {
 }
 
 export const mix = {
+    params: ['product', 'passes', 'targetUniformity', 'clumps'],
+    zone: 'table',
+    estimateSec: state => state.passes * BALANCE.recipe.mixPassSec + BALANCE.recipe.actionSec,
+    framesFor: ({ product }) => {
+        const tool = product === 'salad' ? 'spoon' : 'whisk';
+        const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
+        return ['mix.bowl', ...['patches', 'ribbons', 'smooth'].map(texture => `mix.${product}.${texture}`),
+            ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`), ...[0, 1, 2].map(index => `${splash}.${index}`)];
+    },
+    outcomes: ['smooth', 'lumpy'],
     id: 'mix', stub: false, events: [],
     create(params = {}) {
         const { product, passes = rules.defaultPasses, targetUniformity = rules.targetUniformity, clumps = true } = params;
-        if (!Number.isSafeInteger(passes) || passes < 1 || !(targetUniformity > 0 && targetUniformity <= 1)) {
+        if (!Number.isSafeInteger(passes) || passes < 1 || passes > BALANCE.recipe.maxMixPasses || typeof clumps !== 'boolean' ||
+            !Number.isFinite(targetUniformity) || !(targetUniformity > 0 && targetUniformity <= 1)) {
             throw new Error('[mix] нужны целое число проходов и цель однородности в диапазоне (0, 1]');
         }
         return {

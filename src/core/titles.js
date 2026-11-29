@@ -54,7 +54,7 @@ export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId])
     const bases = dish.components.filter(c => c.role === 'base');
     if (bases.some(c => c.required && !c.produced)) return 'Обед без главного';
     const stepFor = c => recipe?.steps.find(s => s.output === recipe.components.find(x => x.id === c.id)?.result);
-    const known = c => c.produced && presentation(stepFor(c))?.titles[c.result?.outcome];
+    const known = c => c.produced && presentation(stepFor(c))?.titles?.[c.result?.outcome];
     const failed = bases.find(c => c.critical && known(c));
     if (failed) return titleFor(failed.result, seed, stepFor(failed));
     const lumpy = bases.flatMap(c => c.produced ? c.techniques ?? [] : [])

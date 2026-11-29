@@ -62,17 +62,19 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
 }
 
 export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, potGrip, panSlide, whisk, plateControls, recipe, time, viewTop, transition, reduce }) {
+    const ingredients = transition?.portion?.ingredients ?? inputs.flatMap(portion => portion.ingredients ?? []);
+    const composition = recipe?.showComposition ? ingredients : undefined;
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
     if (step?.verb === 'assemble' && state) {
         drawAssembly(ctx, atlas, state, inputs, recipe, plateControls);
         return;
     }
     if (transition?.step.verb === 'turn' || step?.verb === 'turn' && state) {
-        drawPan(ctx, atlas, transition?.state ?? state, panSlide, transition, time, reduce);
+        drawPan(ctx, atlas, transition?.state ?? state, panSlide, transition, time, reduce, composition);
         return;
     }
     if (transition?.step.verb === 'mix' || step?.verb === 'mix') {
-        drawBowl(ctx, atlas, transition?.state ?? state ?? mix.create(step.params), whisk, transition, reduce);
+        drawBowl(ctx, atlas, transition?.state ?? state ?? mix.create(step.params), whisk, transition, reduce, composition);
         return;
     }
     const cutStep = transition?.step.verb === 'cut' ? transition.step : step?.verb === 'cut' ? step : null;
@@ -84,7 +86,7 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
     if ((transition?.step ?? step).params?.vessel === 'pot' && (transition || state)) {
         const soup = transition?.state ?? state;
         const position = transition ? transition.potPosition ?? POT.rest : potPosition(potGrip, soup.phase);
-        drawPot(ctx, atlas, soup, position, time, reduce);
+        drawPot(ctx, atlas, soup, position, time, reduce, (transition?.step ?? step).output, composition);
         drawMeter(ctx, soup, viewTop);
         return;
     }

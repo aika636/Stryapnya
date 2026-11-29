@@ -1,9 +1,11 @@
 import { POT } from '../core/gesture.js?v=0.7.0';
 import { potHasFoam, potIsCalm } from '../core/pot.js?v=0.7.0';
+import { drawGarnishes } from './portions.js?v=0.7.0';
 import { PAL } from './atlas.js?v=0.7.0';
 
 const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
-const VEGETABLES = [[79, 154, PAL.orange], [93, 152, PAL.cream], [98, 156, PAL.teal], [87, 157, PAL.orange]];
+const BEET_BROTH_COLORS = { ...BROTH_COLORS, raw: PAL.pink, pale: PAL.pink, golden: PAL.red, overdone: PAL.wine };
+const COMPOTE_COLORS = { ...BROTH_COLORS, raw: PAL.gold, pale: PAL.tan, golden: PAL.orange };
 const BUBBLES = [[83, 157], [98, 158], [90, 154], [76, 157], [104, 157]];
 const VAPOR = [[90, 149], [81, 145], [99, 143], [88, 139]];
 const CALM_BOIL_SCALE = 0.2;
@@ -38,20 +40,21 @@ function drawBoil(ctx, atlas, state, time, burnt, reduce) {
     if (potHasFoam(state)) drawFoam(ctx, animation);
 }
 
-export function drawPot(ctx, atlas, state, position, time, reduce) {
+export function drawPot(ctx, atlas, state, position, time, reduce, output, ingredients) {
     const { x, y } = POT.burner;
     if (state.phase === 'frying') atlas.draw(ctx, 'flame', x, GRATE_BOTTOM_Y, reduce ? 0 : time);
     ctx.save();
     ctx.translate(Math.round(position.x - x), Math.round(position.y - y));
-    atlas.draw(ctx, 'station.pot', x, y);
-    ctx.fillStyle = BROTH_COLORS[state.zone];
+    const compote = output === 'compote.boiled';
+    let colors = BROTH_COLORS;
+    if (compote) colors = COMPOTE_COLORS;
+    else if (output === 'beet_soup.boiled') colors = BEET_BROTH_COLORS;
+    atlas.draw(ctx, compote ? 'station.compote' : 'station.pot', x, y);
+    ctx.fillStyle = colors[state.zone];
     ctx.fillRect(77, 151, 26, 10);
     ctx.fillRect(73, 153, 34, 6);
     const burnt = state.zone === 'burnt' || state.zone === 'monolith';
-    for (const [x, y, color] of VEGETABLES) {
-        ctx.fillStyle = burnt ? PAL.ink : color;
-        ctx.fillRect(x, y, 3, 2);
-    }
+    if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
     if (state.phase === 'frying') drawBoil(ctx, atlas, state, time, burnt, reduce);
     ctx.restore();
 }

@@ -107,7 +107,7 @@
 .str-quick .str-final-plate { width: 288px; }
 .str-quick-choice .str-icon { width: 64px; height: 48px; }
 
-.str-cut-progress { position: absolute; top: 20px; left: 0; width: 100%; text-align: center; white-space: pre-line; font-size: 14px; line-height: 18px; font-weight: 700; color: var(--str-text); text-shadow: 1px 1px var(--str-ink); pointer-events: none; }
+.str-cut-progress { position: absolute; top: 0; padding: 3px 8px; background: var(--str-bg); left: 0; width: 100%; text-align: center; white-space: pre-line; font-size: 14px; line-height: 18px; font-weight: 700; color: var(--str-text); text-shadow: 1px 1px var(--str-ink); pointer-events: none; }
 .str-hint-cut-result { height: 48px; padding: 6px; white-space: normal; font-size: 13px; line-height: 18px; }
 .str-pan-status { position: absolute; top: 17px; left: 0; width: 100%; padding: 5px 4px; text-align: center;
     background: rgba(33, 28, 43, .88); font-size: 13px; pointer-events: none; }
@@ -155,3 +155,15 @@
     font: inherit; font-size: 14px; cursor: pointer; touch-action: manipulation;
 }
 .str-quick-order-button:focus-visible { outline: 2px solid var(--SmartThemeQuoteColor, currentColor); outline-offset: -3px; }
+
+.str-recipe-family { display: grid; gap: 6px; }
+.str-recipe-family .str-recipe { min-height: 48px; }
+.str-confirm-single { grid-template-columns: minmax(0, 1fr); }
+.str-recipe-candidate { overflow-wrap: anywhere; }
+.str-unavailable-options { display: grid; gap: 8px; }
+.str-composition-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px 16px; }
+.str-composition-chip { min-width: 48px; min-height: 48px; }
+.str-composition-chip[aria-pressed="true"] { background: var(--str-gold); color: var(--str-ink); }
+.str-choose-other { margin-top: 8px; width: 100%; }
+.str-score-details, .str-final-composition, .str-final-name { font-size: 14px; }
+.str-final-composition { margin-block: 8px; }

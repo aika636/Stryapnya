@@ -1,6 +1,7 @@
 import { BALANCE } from '../core/balance.js?v=0.7.0';
 import { MIX_BOWL } from '../core/mix.js?v=0.7.0';
 import { mixClump } from '../core/verbs/mix.js?v=0.7.0';
+import { drawGarnishes } from './portions.js?v=0.7.0';
 import { PAL } from './atlas.js?v=0.7.0';
 
 const TEXTURE_CHANGE = 0.45;
@@ -57,9 +58,12 @@ function drawSplash(ctx, atlas, product, splash, age, reduce) {
     ctx.restore();
 }
 
-export function drawBowl(ctx, atlas, state, tip, transition, reduce) {
+export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients) {
     atlas.draw(ctx, 'mix.bowl', MIX_BOWL.x, MIX_BOWL.bottom);
     drawMixture(ctx, atlas, state);
+    if (state.product === 'salad') {
+        drawGarnishes(ctx, atlas, 'salad.mixed', ingredients, MIX_BOWL.x, MIX_BOWL.y + 8, 3);
+    }
     const clump = mixClump(state);
     if (state.phase !== 'done') {
         if (clump) drawClump(ctx, clump);

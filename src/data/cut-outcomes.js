@@ -11,4 +11,6 @@ export const CUT_OUTCOMES = {
     meat: { labels: CUT_LABELS, titles: { even: ['Размеренный обед'], rustic: ['Кусочки с характером'], chaos: ['Мясная мозаика'] } },
 };
 
-export const cutPresentation = step => step?.verb === 'cut' ? CUT_OUTCOMES[step.output?.split('.')[0]] : undefined;
+const DEFAULT_CUT = { labels: CUT_LABELS };
+export const cutPresentation = step => step?.verb === 'cut'
+    ? CUT_OUTCOMES[step.output?.split('.')[0]] ?? DEFAULT_CUT : undefined;

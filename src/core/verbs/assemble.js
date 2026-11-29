@@ -64,10 +64,15 @@ function finish(state) {
 }
 
 export const assemble = {
+    params: ['layout', 'snap'],
+    zone: 'serve',
+    estimateSec: state => state.portions.length * BALANCE.recipe.platePortionSec + BALANCE.recipe.actionSec,
+    framesFor: ({ layout }) => layout === 'bowl'
+        ? ['serve.bowl', 'serve.ladle', 'serve.spill', 'serve.shadow'] : ['serve.plate', 'serve.shadow'],
     id: 'assemble', stub: false, events: [],
     create({ layout, snap = true, portions }) {
         const zones = PLATE_LAYOUTS[layout]?.zones;
-        if (!zones || !Array.isArray(portions) || portions.length !== zones.length || new Set(portions).size !== zones.length) {
+        if (!zones || typeof snap !== 'boolean' || !Array.isArray(portions) || portions.length !== zones.length || new Set(portions).size !== zones.length) {
             throw new Error('[assemble] раскладка должна задавать зону для каждой порции');
         }
         return { layout, snap, portions: [...portions], placements: portions.map(() => null),

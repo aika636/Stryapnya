@@ -1,7 +1,7 @@
 {
   "size": [
     768,
-    688
+    848
   ],
   "frames": {
     "bg.fridge": {
@@ -1394,6 +1394,594 @@
       "pivot": [
         12,
         15
+      ]
+    },
+    "big.herbs": {
+      "rect": [
+        2,
+        690,
+        96,
+        64
+      ],
+      "pivot": [
+        48,
+        63
+      ]
+    },
+    "big.apple": {
+      "rect": [
+        100,
+        690,
+        96,
+        64
+      ],
+      "pivot": [
+        48,
+        63
+      ]
+    },
+    "big.beet": {
+      "rect": [
+        198,
+        690,
+        96,
+        64
+      ],
+      "pivot": [
+        48,
+        63
+      ]
+    },
+    "herbs.raw": {
+      "rect": [
+        2,
+        758,
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        15
+      ]
+    },
+    "herbs.cut": {
+      "rect": [
+        2,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "apple.raw": {
+      "rect": [
+        28,
+        758,
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        15
+      ]
+    },
+    "apple.cut": {
+      "rect": [
+        28,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "beet.raw": {
+      "rect": [
+        54,
+        758,
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        15
+      ]
+    },
+    "beet.cut": {
+      "rect": [
+        54,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "carrot.raw": {
+      "rect": [
+        80,
+        758,
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        15
+      ]
+    },
+    "carrot.cut": {
+      "rect": [
+        80,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "onion.raw": {
+      "rect": [
+        106,
+        758,
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        15
+      ]
+    },
+    "onion.cut": {
+      "rect": [
+        106,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "mushroom.cut": {
+      "rect": [
+        132,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "cheese.cut": {
+      "rect": [
+        158,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "cucumber.cut": {
+      "rect": [
+        184,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "bread.cut": {
+      "rect": [
+        210,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "garnish.tomato": {
+      "rect": [
+        2,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.mushroom": {
+      "rect": [
+        10,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.cheese": {
+      "rect": [
+        18,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.herbs": {
+      "rect": [
+        26,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.carrot": {
+      "rect": [
+        34,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.potato": {
+      "rect": [
+        42,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.onion": {
+      "rect": [
+        50,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.beet": {
+      "rect": [
+        58,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "garnish.apple": {
+      "rect": [
+        66,
+        794,
+        6,
+        5
+      ],
+      "pivot": [
+        3,
+        4
+      ]
+    },
+    "potato.diced": {
+      "rect": [
+        236,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "soup.plain": {
+      "rect": [
+        262,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "beet_soup.cooked": {
+      "rect": [
+        288,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "beet_soup.burnt": {
+      "rect": [
+        314,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "compote.cooked": {
+      "rect": [
+        340,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "compote.burnt": {
+      "rect": [
+        366,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "compote.pale": {
+      "rect": [
+        392,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "compote.overdone": {
+      "rect": [
+        418,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "beet_soup.pale": {
+      "rect": [
+        444,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "beet_soup.overdone": {
+      "rect": [
+        470,
+        776,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "station.compote": {
+      "rect": [
+        300,
+        690,
+        56,
+        44
+      ],
+      "pivot": [
+        28,
+        43
+      ]
+    },
+    "turn.plain_toast.raw": {
+      "rect": [
+        2,
+        802,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "turn.plain_toast.pale": {
+      "rect": [
+        62,
+        802,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "plain_toast.pale": {
+      "rect": [
+        28,
+        828,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "turn.plain_toast.golden": {
+      "rect": [
+        122,
+        802,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "plain_toast.golden": {
+      "rect": [
+        54,
+        828,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "turn.plain_toast.overdone": {
+      "rect": [
+        182,
+        802,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "plain_toast.overdone": {
+      "rect": [
+        80,
+        828,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "turn.plain_toast.burnt": {
+      "rect": [
+        242,
+        802,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "plain_toast.burnt": {
+      "rect": [
+        106,
+        828,
+        24,
+        16
+      ],
+      "pivot": [
+        12,
+        15
+      ]
+    },
+    "turn.plain_toast.edge.0": {
+      "rect": [
+        302,
+        802,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "turn.plain_toast.edge.1": {
+      "rect": [
+        362,
+        802,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "turn.plain_toast.bite": {
+      "rect": [
+        422,
+        802,
+        12,
+        8
+      ],
+      "pivot": [
+        6,
+        7
       ]
     }
   },

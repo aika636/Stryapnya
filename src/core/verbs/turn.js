@@ -7,10 +7,11 @@ const lerp = (from, to, fraction) => from + (to - from) * fraction;
 
 export const lastPanSide = state => state.side === state.windows.length - 1;
 
-function create({ product, turns, sideTargetSec, windowSec }, seed = 1) {
-    if (!Number.isInteger(turns) || turns < 0 || !Array.isArray(sideTargetSec) || sideTargetSec.length !== turns + 1 ||
-        !Number.isFinite(windowSec) || windowSec <= 0 ||
-        sideTargetSec.some(target => !Number.isFinite(target) || target <= windowSec / 2 + rules.targetJitterSec)) {
+function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec }, seed = 1) {
+    if (vessel !== 'pan') throw new Error('[turn] для переворота нужна сковорода');
+    if (!Number.isInteger(turns) || turns < 0 || turns > BALANCE.recipe.maxPanTurns || !Array.isArray(sideTargetSec) || sideTargetSec.length !== turns + 1 ||
+        !Number.isFinite(windowSec) || windowSec <= 0 || windowSec > BALANCE.recipe.maxHeatWindowSec ||
+        sideTargetSec.some(target => !Number.isFinite(target) || target <= windowSec / 2 + rules.targetJitterSec || target > BALANCE.recipe.maxPanSideSec)) {
         throw new Error('[turn] неверное время сторон или число переворотов');
     }
     const random = mulberry32(seed);
@@ -82,6 +83,16 @@ function step(state, dt, input = {}) {
 }
 
 export const turn = {
+    params: ['vessel', 'product', 'turns', 'sideTargetSec', 'windowSec'],
+    zone: 'heat',
+    estimateSec: (state, params) => params.sideTargetSec.reduce((sum, target) => sum + target + rules.targetJitterSec, 0)
+        + (state.windows.length - 1) * rules.flightSec + BALANCE.recipe.actionSec,
+    framesFor: ({ product, windows }) => {
+        const poses = windows.length > 1 ? ['edge.0', 'edge.1', 'bite'] : [];
+        if (product === 'meat') poses.push('puck');
+        return ['turn.pan', 'turn.pan.tilt', ...['raw', ...severity, ...poses].map(pose => `turn.${product}.${pose}`)];
+    },
+    outcomes: severity,
     id: 'turn', events: [], create, step,
     isDone: state => state.phase === 'done',
     result(state) {

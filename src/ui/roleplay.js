@@ -9,15 +9,56 @@ const DRAFT_MESSAGES = {
     inserted: 'Итог в черновике',
 };
 
-export function renderSceneConfirmation(container, recipe, change, cook) {
+export function renderSceneConfirmation(container, { recipe, fromScene, template, selection, toggle, change, cook, adjustments, focusProduct }) {
     const panel = el('div', 'str-confirm');
-    const actions = el('div', 'str-confirm-actions');
+    const heading = recipe.name + (fromScene ? ' из этой сцены' : '');
+    const name = adjustments?.length ? `${recipe.name} (${adjustments.join('. ')})` : heading;
+    panel.append(el('h2', 'str-heading', name),
+        el('p', 'str-composition', recipe.ingredients.map(portionName).join(' · ')));
+    if (selection.remove.length) {
+        panel.append(el('p', 'str-composition', `Без ${selection.remove.map(product =>
+            template.additions.find(addition => addition.product === product).withoutLabel).join(' и ')}`));
+    }
+    const actions = el('div', template ? 'str-confirm-actions' : 'str-confirm-actions str-confirm-single');
     const start = button('str-btn', 'Готовить', cook);
-    actions.append(button('str-btn str-btn-alt', 'Изменить', change), start);
-    panel.append(el('h2', 'str-heading', `${recipe.name} из этой сцены`),
-        el('p', 'str-composition', recipe.ingredients.map(portionName).join(' · ')), actions);
+    if (template) {
+        const chips = el('div', 'str-composition-chips');
+        chips.hidden = !focusProduct;
+        const edit = button('str-btn str-btn-alt', 'Изменить', () => {
+            chips.hidden = !chips.hidden;
+            edit.setAttribute('aria-expanded', String(!chips.hidden));
+            if (!chips.hidden) chips.querySelector('button')?.focus();
+        });
+        edit.setAttribute('aria-expanded', String(!chips.hidden));
+        for (const item of template.additions) {
+            const { product } = item;
+            if (item.included && !template.exclusions.includes(product)) continue;
+            const chip = button('str-btn str-btn-alt str-composition-chip', portionName(product), () => toggle(product));
+            chip.dataset.strAddition = product;
+            const selected = item.included ? !selection.remove.includes(product) : selection.add.includes(product);
+            chip.setAttribute('aria-pressed', String(selected));
+            chips.append(chip);
+        }
+        panel.append(chips);
+        actions.append(edit);
+    }
+    actions.append(start);
+    panel.append(actions, button('str-btn str-btn-alt str-choose-other', 'Выбрать другое', change));
     container.replaceChildren(panel);
-    return start;
+    return focusProduct ? panel.querySelector(`[data-str-addition="${focusProduct}"]`) : start;
+}
+
+export function renderUnavailable(container, { unavailable, similar, versions, change }) {
+    const panel = el('div', 'str-confirm');
+    panel.append(el('h2', 'str-heading', unavailable.name),
+        el('p', 'str-composition', unavailable.notice ?? 'Такого блюда на кухне нет. Можно выбрать:'));
+    const options = el('div', 'str-unavailable-options');
+    for (const { name, pick } of similar) options.append(button('str-btn str-btn-alt', `Похожее: ${name}`, pick));
+    for (const { name, pick } of versions) options.append(button('str-btn str-btn-alt', `Игровая версия: ${name} (упрощено)`, pick));
+    options.append(button('str-btn str-btn-alt', 'Выбрать другое', change));
+    panel.append(options);
+    container.replaceChildren(panel);
+    return options.querySelector('button');
 }
 
 export function createResultEditor(draft, source, line) {

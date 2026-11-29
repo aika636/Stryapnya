@@ -12,7 +12,7 @@ const SOUP_ROW_WIDTHS = [8, 14, 16, 18, 16, 14, 8];
 const SOUP_PIVOT = { x: 12, y: 15 };
 const BROTH_SCALE = 4;
 
-function drawBroth(ctx, atlas, portion, x, y, scale) {
+function drawBroth(ctx, atlas, portion, x, y, scale, recipe) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(scale, scale);
@@ -20,19 +20,19 @@ function drawBroth(ctx, atlas, portion, x, y, scale) {
     SOUP_ROW_WIDTHS.forEach((width, row) => ctx.rect((SOUP_SURFACE.w - width) / 2, row, width, 1));
     ctx.clip();
     // В половник и глубокую тарелку переносится только содержимое спрайта супа.
-    drawPortion(ctx, atlas, portion, SOUP_PIVOT.x - SOUP_SURFACE.x, SOUP_PIVOT.y - SOUP_SURFACE.y);
+    drawPortion(ctx, atlas, portion, SOUP_PIVOT.x - SOUP_SURFACE.x, SOUP_PIVOT.y - SOUP_SURFACE.y, recipe);
     ctx.restore();
 }
 
-function drawSoup(ctx, atlas, portion) {
+function drawSoup(ctx, atlas, portion, recipe) {
     const x = PLATE.x - SOUP_SURFACE.w * BROTH_SCALE / 2;
     const y = PLATE.y - SOUP_SURFACE.h * BROTH_SCALE / 2;
-    drawBroth(ctx, atlas, portion, x, y, BROTH_SCALE);
+    drawBroth(ctx, atlas, portion, x, y, BROTH_SCALE, recipe);
 }
 
-function drawLadle(ctx, atlas, portion, x, y) {
+function drawLadle(ctx, atlas, portion, x, y, recipe) {
     atlas.draw(ctx, 'serve.ladle', x, y + 14);
-    drawBroth(ctx, atlas, portion, x - 16, y + 1, 1);
+    drawBroth(ctx, atlas, portion, x - 16, y + 1, 1, recipe);
 }
 
 function drawLargePortion(ctx, atlas, portion, { x, y }, recipe, scale = LARGE_FOOD_SCALE) {
@@ -69,7 +69,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, controls, sideByS
         const portion = portions.find(item => item.id === placed.portion);
         if (!portion) continue;
         if (layout === 'bowl') {
-            drawSoup(ctx, atlas, portion);
+            drawSoup(ctx, atlas, portion, recipe);
             if (placed.zone === 'rim') atlas.draw(ctx, 'serve.spill', placed.x, placed.y + 4);
         } else if (layout === 'single') drawLargePortion(ctx, atlas, portion, placed, recipe);
         else if (sideBySideScale > 1) drawLargePortion(ctx, atlas, portion, placed, recipe, sideBySideScale);
@@ -78,7 +78,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, controls, sideByS
 }
 
 function drawSource(ctx, atlas, portion, point, layout, recipe) {
-    if (layout === 'bowl') drawLadle(ctx, atlas, portion, point.x, point.y);
+    if (layout === 'bowl') drawLadle(ctx, atlas, portion, point.x, point.y, recipe);
     else drawLargePortion(ctx, atlas, portion, point, recipe);
 }
 

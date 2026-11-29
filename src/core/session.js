@@ -1,4 +1,5 @@
 import { getVerb } from './verbs/index.js?v=0.7.0';
+import { stepParams } from './recipe.js?v=0.7.0';
 import { deriveSeed } from './rng.js?v=0.7.0';
 
 const fail = m => { throw new Error(`[session] ${m}`); };
@@ -13,7 +14,7 @@ export function createSession(recipe, seed = 1) {
 export function takeIngredient(s, id) {
     if (!s.recipe.ingredients.includes(id)) fail(`ингредиента «${id}» нет в рецепте`);
     if (s.used.includes(id)) fail(`«${id}» уже взят`);
-    return { ...s, used: [...s.used, id], tray: [...s.tray, { id, tags: [], critical: false }] };
+    return { ...s, used: [...s.used, id], tray: [...s.tray, { id, ingredients: [id], tags: [], critical: false }] };
 }
 
 const onTray = (s, id) => s.tray.some(t => t.id === id);
@@ -28,8 +29,7 @@ export function startStep(s, stepId) {
     if (!isReady(s, st)) fail(`шаг «${stepId}» недоступен: нет входов на подносе`);
     const inputs = st.inputs.map(i => s.tray.find(t => t.id === i));
     const tray = s.tray.filter(t => !inputs.includes(t));
-    const params = st.verb === 'assemble' ? { ...st.params, portions: st.inputs } : st.params;
-    const state = getVerb(st.verb).create(params, deriveSeed(s.seed, st.id));
+    const state = getVerb(st.verb).create(stepParams(st), deriveSeed(s.seed, st.id));
     return { ...s, tray, active: { stepId, state, inputs } };
 }
 
@@ -37,10 +37,11 @@ function finishStep(s, state) {
     const a = s.active, st = stepOf(s, a.stepId), r = getVerb(st.verb).result(state);
     const item = {
         id: st.output, from: st.id,
+        ingredients: union(a.inputs.map(input => input.ingredients)),
         tags: union([...a.inputs.map(i => i.tags), r.tags ?? []]),
         critical: a.inputs.some(i => i.critical) || !!r.critical,
     };
-    const rec = { verb: st.verb, quality: r.quality, outcome: r.outcome, labels: r.labels ?? [], tags: item.tags, own: r.tags ?? [], critical: item.critical, result: r };
+    const rec = { verb: st.verb, quality: r.quality, outcome: r.outcome, labels: r.labels ?? [], tags: item.tags, own: r.tags ?? [], critical: item.critical, ingredients: item.ingredients, result: r };
     return { ...s, tray: [...s.tray, item], done: { ...s.done, [st.id]: rec }, active: null, last: { stepId: st.id, state } };
 }
 
@@ -70,6 +71,7 @@ export function serve(s) {
         return {
             id: c.id, role: c.role, required: c.required, produced: !!d, quality,
             techniques: Object.keys(c.technique).filter(id => s.done[id]).map(stepId => ({ stepId, result: s.done[stepId].result })),
+            ingredients: d?.ingredients ?? [],
             tags: d?.tags ?? [], own: d?.own ?? [], critical: d?.critical ?? false, result: d?.result ?? null,
         };
     });
@@ -77,5 +79,10 @@ export function serve(s) {
         .map(([stepId, record]) => ({ stepId, result: record.result }));
     const P = assemblies.length ? assemblies.reduce((sum, { result }) => sum + result.quality, 0) / assemblies.length : 1;
     const extras = (r.scoring?.incompatibleExtras ?? []).filter(x => s.used.includes(x));
-    return { recipeId: r.id, components, assemblies, P, extras };
+    const plate = r.steps.find(step => step.verb === 'assemble');
+    const plated = assemblies.at(-1)?.result.placements.map(item => item.portion) ?? plate?.inputs;
+    const served = plated
+        ? plated.map(output => s.done[r.steps.find(step => step.output === output)?.id]?.ingredients ?? [])
+        : components.map(component => component.ingredients);
+    return { recipeId: r.id, components, assemblies, P, extras, ingredients: union(served) };
 }

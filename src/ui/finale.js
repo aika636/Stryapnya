@@ -20,7 +20,7 @@ export function drawPlatedDish(ctx, atlas, recipe, dish) {
     const components = dish.components.filter(component => component.produced);
     const portions = components.map(component => {
         const id = recipe.components.find(item => item.id === component.id).result;
-        return { id, tags: component.tags, critical: component.critical, outcome: component.result?.outcome };
+        return { id, ingredients: component.ingredients, tags: component.tags, critical: component.critical, outcome: component.result?.outcome };
     });
     const plate = dish.assemblies?.at(-1)?.result ?? previewPlate(recipe, portions);
     ctx.save();
@@ -40,7 +40,7 @@ export function drawFinale(ctx, atlas, recipe, dish, time = 0, reduce = false) {
     ctx.clearRect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
     ctx.imageSmoothingEnabled = false;
     drawPlatedDish(ctx, atlas, recipe, dish);
-    if (recipe.id === 'quick_salad') return;
+    if (recipe.id === 'quick_salad' || recipe.id === 'veg_salad') return;
     const components = dish.components.filter(component => component.produced);
     const bad = components.some(c => c.critical), base = components.find(c => c.role === 'base');
     const effect = bad ? 'smoke' : base?.result?.outcome === 'golden' || base?.result?.outcome === 'done' ? 'spark' : 'steam';

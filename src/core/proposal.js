@@ -5,8 +5,10 @@ const MAX_SUMMARY_CHARS = 160;
 const MAX_SUMMARY_FACTS = 3;
 const DRAFT_SEPARATOR = '\n\n';
 
-export function createProposal({ chatKey, messageKey, match }) {
-    return { chatKey, messageKey, match: match ? { ...match, span: { ...match.span } } : null };
+export function createProposal({ chatKey, messageKey, match, selection }) {
+    const proposal = { chatKey, messageKey, match: match ? structuredClone(match) : null };
+    if (selection) proposal.selection = structuredClone(selection);
+    return proposal;
 }
 
 function stepFacts(output, result) {
@@ -22,12 +24,12 @@ function componentFacts(components, recipe) {
     const secondary = [];
     const preparation = [];
     for (const component of components) {
-        const { result: output } = recipe.components.find(item => item.id === component.id);
+        const output = recipe.components.find(item => item.id === component.id)?.result;
         const [main, ...extra] = stepFacts(output, component.result);
         const prepared = [];
         for (const { stepId, result } of component.techniques) {
             const step = recipe.steps.find(item => item.id === stepId);
-            if (step.output !== output) prepared.push(...stepFacts(step.output, result));
+            if (step && step.output !== output) prepared.push(...stepFacts(step.output, result));
         }
         if (component.produced && main) {
             primary.push(output === 'potato.fried' && component.role !== 'base' ? `картошка фри ${main}` : main);

@@ -2,8 +2,26 @@ import { portionFrame } from './portions.js?v=0.7.0';
 import { PAL } from './atlas.js?v=0.7.0';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-// Два места между декором у краёв; средняя полка остаётся видна при обрезке верха.
-const slot = i => ({ x: i % 2 ? 86 : 56, y: [85, 130, 40][Math.floor(i / 2)] });
+const SHELF_X = [56, 86];
+const SHELF_Y = [85, 130, 40];
+export const FRIDGE_SPRITE_HEIGHT = 16;
+
+function shelfSlot(index) {
+    return { x: SHELF_X[index % SHELF_X.length], y: SHELF_Y[Math.floor(index / SHELF_X.length)] };
+}
+
+export function fridgeSlots(recipe, used, viewTop) {
+    const slots = recipe.ingredients.map((id, index) => ({ id, ...shelfSlot(index) }));
+    const visible = slots.filter(slot => slot.y - FRIDGE_SPRITE_HEIGHT >= viewTop);
+    const remaining = slots.slice(visible.length).filter(slot => !used.includes(slot.id));
+    // Если верх обрезан, продукты с него занимают места, которые уже освободились.
+    return visible.flatMap(slot => {
+        if (!used.includes(slot.id)) return [slot];
+        const next = remaining.shift();
+        return next ? [{ ...slot, id: next.id }] : [];
+    });
+}
+
 const inDrop = p => p.x >= -10 && p.x <= 190 && p.y >= 155 && p.y <= 252;
 
 export function createFridge(atlas, take, { reduce = false } = {}) {
@@ -11,15 +29,14 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
     return {
         get selected() { return selected; },
         reset() { selected = drag = returning = plop = null; },
-        down(p, session, scale) {
+        down(p, session, scale, viewTop = 0) {
             const hit = Math.max(12, 24 / scale);
-            const i = session.recipe.ingredients.findIndex((id, n) => {
-                const s = slot(n);
-                return !session.used.includes(id) && Math.abs(p.x - s.x) <= hit && Math.abs(p.y - (s.y - 8)) <= hit;
-            });
-            if (i < 0) return false;
-            const id = session.recipe.ingredients[i]; selected = id; returning = null;
-            drag = { id, home: slot(i), start: p, x: p.x, y: p.y, moved: false };
+            const slot = fridgeSlots(session.recipe, session.used, viewTop).find(slot =>
+                Math.abs(p.x - slot.x) <= hit && Math.abs(p.y - (slot.y - FRIDGE_SPRITE_HEIGHT / 2)) <= hit);
+            if (!slot) return false;
+            selected = slot.id;
+            returning = null;
+            drag = { id: slot.id, home: slot, start: p, x: p.x, y: p.y, moved: false };
             return true;
         },
         move(p) {
@@ -46,19 +63,21 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
             if (returning && (returning.age += dt) >= 0.25) returning = null;
             if (plop && (plop.age += dt) >= 0.35) plop = null;
         },
-        draw(ctx, session, time) {
+        draw(ctx, session, time, viewTop = 0) {
             atlas.draw(ctx, 'bg.fridge', 0, 0);
             ctx.save(); ctx.globalAlpha = drag && inDrop(drag) ? 0.5 : 0.18;
             ctx.fillStyle = PAL.gold; ctx.fillRect(0, 165, 180, 75); ctx.restore();
             ctx.strokeStyle = PAL.gold; ctx.strokeRect(3, 168, 174, 68);
-            session.recipe.ingredients.forEach((id, i) => {
-                if (session.used.includes(id) || drag?.id === id || returning?.id === id) return;
-                const p = slot(i);
-                atlas.draw(ctx, 'shelf.slot', p.x, p.y + 4);
-                atlas.draw(ctx, 'glow', p.x, p.y + 2, time);
-                if (selected === id) { ctx.strokeStyle = PAL.gold; ctx.strokeRect(p.x - 13, p.y - 21, 26, 26); }
-                atlas.draw(ctx, portionFrame({ id }), p.x, p.y);
-            });
+            for (const { id, x, y } of fridgeSlots(session.recipe, session.used, viewTop)) {
+                if (drag?.id === id || returning?.id === id) continue;
+                atlas.draw(ctx, 'shelf.slot', x, y + 4);
+                atlas.draw(ctx, 'glow', x, y + 2, time);
+                if (selected === id) {
+                    ctx.strokeStyle = PAL.gold;
+                    ctx.strokeRect(x - 13, y - 21, 26, 26);
+                }
+                atlas.draw(ctx, portionFrame({ id }), x, y);
+            }
             if (drag) {
                 const y = inDrop(drag) ? Math.max(165, drag.y - 18) : drag.y - 18;
                 atlas.draw(ctx, portionFrame({ id: drag.id }), drag.x, y);
