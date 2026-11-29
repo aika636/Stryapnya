@@ -1,7 +1,7 @@
-import { BALANCE } from '../core/balance.js?v=0.9.0';
+import { BALANCE } from '../core/balance.js?v=0.10.0';
 
-import { fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.9.0';
-import { COMPOTE, instantiate, TEMPLATES } from './templates.js?v=0.9.0';
+import { fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.10.0';
+import { COMPOTE, instantiate, TEMPLATES } from './templates.js?v=0.10.0';
 
 const fryerHeat = {
     vessel: 'fryer', targetSec: 9, windowSec: 2.5,

@@ -1,4 +1,4 @@
-import { VERSION } from '../version.js?v=0.9.0';
+import { VERSION } from '../version.js?v=0.10.0';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {

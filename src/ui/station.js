@@ -1,15 +1,15 @@
-import { PAL } from './atlas.js?v=0.9.0';
-import { drawPortion } from './portions.js?v=0.9.0';
-import { drawMeter } from './scene.js?v=0.9.0';
-import { cut, cutPieces, cutGuides } from '../core/verbs/cut.js?v=0.9.0';
-import { CUT_BOARD } from '../data/cut-plans.js?v=0.9.0';
-import { BALANCE } from '../core/balance.js?v=0.9.0';
-import { drawPan } from './pan-scene.js?v=0.9.0';
-import { drawBowl } from './bowl-scene.js?v=0.9.0';
-import { mix } from '../core/verbs/mix.js?v=0.9.0';
-import { drawAssembly } from './plate-scene.js?v=0.9.0';
-import { POT, potPosition } from '../core/gesture.js?v=0.9.0';
-import { drawPot } from './pot-scene.js?v=0.9.0';
+import { PAL } from './atlas.js?v=0.10.0';
+import { drawPortion } from './portions.js?v=0.10.0';
+import { drawMeter } from './scene.js?v=0.10.0';
+import { cut, cutPieces, cutGuides } from '../core/verbs/cut.js?v=0.10.0';
+import { CUT_BOARD } from '../data/cut-plans.js?v=0.10.0';
+import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { drawPan } from './pan-scene.js?v=0.10.0';
+import { drawBowl } from './bowl-scene.js?v=0.10.0';
+import { mix } from '../core/verbs/mix.js?v=0.10.0';
+import { drawAssembly } from './plate-scene.js?v=0.10.0';
+import { POT, potPosition } from '../core/gesture.js?v=0.10.0';
+import { drawPot } from './pot-scene.js?v=0.10.0';
 
 const CUT_BOARD_TOP = 121;
 const CUT_COUNTER_GAP_PX = 14;

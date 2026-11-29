@@ -1,10 +1,10 @@
-import { recognize, recognizeOrders } from '../core/recognize.js?v=0.9.0';
-import { appendToDraft, escapeSummary, isSafeSummary } from '../core/proposal.js?v=0.9.0';
-import { deriveSeed } from '../core/rng.js?v=0.9.0';
-import { matchLabel } from '../data/catalog-selection.js?v=0.9.0';
-import { button } from '../ui/dom.js?v=0.9.0';
-import { createQuickOrder } from './quick-order.js?v=0.9.0';
-import { createOrderStore, recipientOptions } from './restaurant.js?v=0.9.0';
+import { recognize, recognizeOrders } from '../core/recognize.js?v=0.10.0';
+import { appendToDraft, escapeSummary, isSafeSummary } from '../core/proposal.js?v=0.10.0';
+import { deriveSeed } from '../core/rng.js?v=0.10.0';
+import { matchLabel } from '../data/catalog-selection.js?v=0.10.0';
+import { button } from '../ui/dom.js?v=0.10.0';
+import { createQuickOrder } from './quick-order.js?v=0.10.0';
+import { createOrderStore, recipientOptions } from './restaurant.js?v=0.10.0';
 
 const RECENT_CHARACTER_MESSAGES = 3;
 const MESSAGE_NODE = '.mes[mesid]';

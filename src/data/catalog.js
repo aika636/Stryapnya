@@ -1,4 +1,4 @@
-import { RECIPES } from './recipes.js?v=0.9.0';
+import { RECIPES } from './recipes.js?v=0.10.0';
 
 const forms = (stem, endings) => endings.map(ending => stem + ending);
 const followedBy = (heads, tails) => heads.flatMap(head => tails.map(tail => `${head} ${tail}`));

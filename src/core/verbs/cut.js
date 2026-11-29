@@ -1,5 +1,5 @@
-import { BALANCE } from '../balance.js?v=0.9.0';
-import { CUT_BOARD, cutPlan } from '../../data/cut-plans.js?v=0.9.0';
+import { BALANCE } from '../balance.js?v=0.10.0';
+import { CUT_BOARD, cutPlan } from '../../data/cut-plans.js?v=0.10.0';
 
 const B = BALANCE.cut;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
