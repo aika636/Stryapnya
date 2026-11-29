@@ -390,13 +390,16 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     });
     subscribe('CHAT_RENAMED', renameOrders);
     subscribe('CHARACTER_MESSAGE_RENDERED', replyChanged);
+    subscribe('GENERATION_STARTED', quickOrder.generationStarted);
     subscribe('GENERATION_AFTER_COMMANDS', (type, options, dryRun) => {
         quickOrder.start(type, options, dryRun);
         onGenerationStarted(type, dryRun);
     });
-    subscribe('TOOL_CALLS_PERFORMED', quickOrder.refresh);
+    subscribe('TOOL_CALLS_PERFORMED', quickOrder.toolsPerformed);
     subscribe('TOOL_CALLS_RENDERED', quickOrder.refresh);
-    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.refresh);
+    subscribe('GROUP_WRAPPER_STARTED', quickOrder.groupStarted);
+    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.groupMemberDrafted);
+    subscribe('GROUP_WRAPPER_FINISHED', quickOrder.groupFinished);
     subscribe('GENERATION_ENDED', () => {
         quickOrder.refresh();
         onGenerationEnded();

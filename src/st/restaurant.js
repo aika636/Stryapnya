@@ -1,5 +1,8 @@
-import { recipientName, recoverWaitingOrders } from '../core/orders.js?v=0.9.0';
+import { MAX_ORDER_PORTIONS, orderRevision, recipientName, recoverWaitingOrders } from '../core/orders.js?v=0.9.0';
+import { deriveSeed } from '../core/rng.js?v=0.9.0';
+import { CATALOG } from '../data/catalog.js?v=0.9.0';
 import { recipeForSelection } from '../data/catalog-selection.js?v=0.9.0';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.9.0';
 import { RECIPES } from '../data/recipes.js?v=0.9.0';
 import { TEMPLATES } from '../data/templates.js?v=0.9.0';
 
@@ -7,6 +10,16 @@ const EMPTY_ORDERS = Object.freeze([]);
 const ORDER_STATUSES = new Set(['waiting', 'active', 'done']);
 const PENDING_ORDER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const UNSUPPORTED_WISH = 'Пожелание недоступно для этого блюда';
+const GENERATED_ID = /^\d{1,16}-\d{1,10}$/u;
+const HASHED_ID = /^import-\d{1,10}$/u;
+const MESSAGE_DATE_FORMATS = [
+    /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z)?$/u,
+    /^\d{4}-\d{1,2}-\d{1,2}@\d{1,2}h\d{1,2}m\d{1,2}s(?:\d{1,3}ms)?$/u,
+    /^\d{4}-\d{1,2}-\d{1,2} @\d{1,2}h \d{1,2}m \d{1,2}s \d{1,3}ms$/u,
+    /^\d{1,16}$/u,
+];
+const MAX_MESSAGE_KEY_CHARS = 96;
+const MAX_TEXT_HASH = 0xffffffff;
 
 function isReadableNote(note) {
     if (note?.kind === 'disliked') return typeof note.ingredient === 'string';
@@ -65,53 +78,114 @@ export function recipientOptions(context, preferred) {
     return [...new Set(names.map(recipientName).filter(Boolean))];
 }
 
-function journalNote(note) {
-    return note.kind === 'unsupported'
-        ? { kind: note.kind, text: UNSUPPORTED_WISH }
-        : { kind: note.kind, ingredient: note.ingredient };
+function journalId(id) {
+    if (GENERATED_ID.test(id) || HASHED_ID.test(id)) return id;
+    return `import-${deriveSeed(0, id)}`;
+}
+
+function journalMessageKey(key) {
+    if (typeof key !== 'string' || key.length > MAX_MESSAGE_KEY_CHARS) return undefined;
+    let parts;
+    try {
+        parts = JSON.parse(key);
+    } catch {
+        return undefined;
+    }
+    if (!Array.isArray(parts) || (parts.length !== 4 && parts.length !== 5) || JSON.stringify(parts) !== key) return undefined;
+    const [index, swipe, date, ...hashes] = parts;
+    const validDate = date === null || Number.isSafeInteger(date) ||
+        (typeof date === 'string' && MESSAGE_DATE_FORMATS.some(format => format.test(date)));
+    if (validDate && [index, swipe].every(value => Number.isSafeInteger(value) && value >= 0) &&
+        hashes.every(hash => Number.isInteger(hash) && hash >= 0 && hash <= MAX_TEXT_HASH)) return key;
+    return undefined;
+}
+
+function isIngredient(value) {
+    return typeof value === 'string' && Object.hasOwn(INGREDIENTS, value);
+}
+
+function journalNotes(notes) {
+    return notes.flatMap(note => {
+        if (note.kind === 'unsupported') return [{ kind: 'unsupported', text: UNSUPPORTED_WISH }];
+        if (isIngredient(note.ingredient)) return [{ kind: 'disliked', ingredient: note.ingredient }];
+        return [];
+    });
 }
 
 function journalResult({ summary, ingredients, stars, R, T, checks }) {
-    const validChecks = Array.isArray(checks) ? checks.filter(Boolean) : EMPTY_ORDERS;
-    const compactChecks = validChecks.map(check => ({
-        ...journalNote(check), met: check.met, weight: check.weight, present: check.present,
-    }));
-    return { summary, ingredients, stars, R, T, checks: compactChecks };
+    const compactChecks = checks?.flatMap(check => {
+        const flags = { met: check.met === true, present: check.present === true,
+            weight: Number.isFinite(check.weight) ? check.weight : undefined };
+        if (check.kind === 'unsupported') return [{ ...flags, kind: 'unsupported', text: UNSUPPORTED_WISH }];
+        if (!isIngredient(check.ingredient)) return [];
+        const kind = check.kind === 'disliked' ? 'disliked' : undefined;
+        return [{ ...flags, kind, ingredient: check.ingredient }];
+    });
+    return {
+        summary: typeof summary === 'string' ? summary : undefined,
+        ingredients: ingredients?.filter(isIngredient), checks: compactChecks,
+        stars: Number.isFinite(stars) ? stars : undefined,
+        R: Number.isFinite(R) ? R : undefined,
+        T: Number.isFinite(T) ? T : undefined,
+    };
 }
 
-function journalOrder({ id, recipient, catalogId, variant, portions, notes, status, sourceMessageKey, createdAt, result }) {
+function journalOrder(ticket, served) {
+    const { id, recipient, catalogId, variant, portions, notes, status, sourceMessageKey, createdAt, operationId } = ticket;
     const { recipeId, templateId, add, remove } = variant;
+    const template = Object.hasOwn(TEMPLATES, templateId) ? TEMPLATES[templateId] : undefined;
     const order = {
-        id, recipient: recipientName(recipient), catalogId, variant: { recipeId, templateId, add, remove },
-        portions, notes: notes.map(journalNote), status, sourceMessageKey, createdAt,
+        id: journalId(id), recipient: recipientName(recipient), status, revision: orderRevision(ticket),
+        catalogId: CATALOG.some(entry => entry.id === catalogId) ? catalogId : recipeId,
+        variant: {
+            recipeId, templateId: template ? templateId : undefined,
+            add: add.filter(product => template?.additions.some(item => item.product === product)),
+            remove: remove.filter(product => template?.exclusions.includes(product)),
+        },
+        portions: Math.min(MAX_ORDER_PORTIONS, Math.max(1, portions)),
+        notes: journalNotes(notes), sourceMessageKey: journalMessageKey(sourceMessageKey),
+        createdAt: Number.isSafeInteger(createdAt) ? createdAt : undefined,
+        operationId: typeof operationId === 'string' && GENERATED_ID.test(operationId) ? operationId : undefined,
     };
-    if (result) order.result = journalResult(result);
+    // Только команда подачи создаёт итог заново. Импортированный тикет может содержать произвольный result.
+    if (served && ticket.result) order.result = journalResult(ticket.result);
     return order;
 }
 
-function orderChanges(before, after) {
+function orderChanges(before, { orders: after, order: target }) {
     const next = new Map(after.map(order => [order.id, order]));
     const changes = [];
-    for (const order of before) {
-        const updated = next.get(order.id);
-        if (updated !== order) changes.push({ id: order.id, order: updated ? journalOrder(updated) : null });
-        next.delete(order.id);
+    for (const previous of before) {
+        const updated = next.get(previous.id);
+        const revision = updated ? orderRevision(updated) : orderRevision(previous) + 1;
+        if (revision > orderRevision(previous)) {
+            const served = updated === target && updated?.status === 'done' && previous.status !== 'done';
+            changes.push({ id: journalId(previous.id), revision, order: updated ? journalOrder(updated, served) : null });
+        }
+        next.delete(previous.id);
     }
-    for (const order of next.values()) changes.push({ id: order.id, order: journalOrder(order) });
+    for (const ticket of next.values()) {
+        const order = journalOrder(ticket);
+        changes.push({ id: order.id, revision: order.revision, order });
+    }
     return changes;
 }
 
 function applyChanges(rawOrders, changes) {
     const orders = uniqueOrderIds(rawOrders.filter(isReadableOrder));
     const next = new Map(orders.map(order => [order.id, order]));
+    const ids = new Map(orders.map(order => [journalId(order.id), order.id]));
     let changed = false;
-    for (const { id, order } of changes) {
-        const current = next.get(id);
+    for (const { id, revision, order } of changes) {
+        const currentId = ids.get(id) ?? id;
+        const current = next.get(currentId);
+        if (revision <= orderRevision(current) || (current?.status === 'done' && order?.status !== 'done')) continue;
         if (order === null) {
-            if (next.delete(id)) changed = true;
-        } else if (!current || JSON.stringify(journalOrder(current)) !== JSON.stringify(order)) {
+            if (next.delete(currentId)) changed = true;
+        } else {
             const notes = current?.notes ?? order.notes;
-            next.set(id, { ...order, notes });
+            const sourceMessageKey = current?.sourceMessageKey ?? order.sourceMessageKey;
+            next.set(currentId, { ...order, id: currentId, notes, sourceMessageKey });
             changed = true;
         }
     }
@@ -122,8 +196,9 @@ function applyChanges(rawOrders, changes) {
 function isPendingEntry(entry, cutoff) {
     return Number.isFinite(entry?.time) && entry.time >= cutoff && typeof entry.sourceKey === 'string' &&
         Array.isArray(entry.changes) && entry.changes.every(change =>
-            typeof change?.id === 'string' && (change.order === null ||
-                (isReadableOrder(change.order) && change.order.id === change.id)));
+            typeof change?.id === 'string' && journalId(change.id) === change.id && orderRevision(change) > 0 &&
+            (change.order === null || (isReadableOrder(change.order) && change.order.id === change.id &&
+                change.order.revision === change.revision)));
 }
 
 export function createOrderStore(getContext, chatKey, onSaveSettled) {
@@ -145,11 +220,13 @@ export function createOrderStore(getContext, chatKey, onSaveSettled) {
     }
 
     function writeJournal(context, entries) {
+        const cutoff = Date.now() - PENDING_ORDER_TTL_MS;
+        const fresh = entries.filter(entry => isPendingEntry(entry, cutoff));
         const settings = journalSettings(context);
         if (settings) {
-            settings.pendingOrders = entries;
+            settings.pendingOrders = fresh;
             context.saveSettingsDebounced?.();
-        } else memoryJournal = entries;
+        } else memoryJournal = fresh;
     }
 
     function removeEntry(context, entry) {
@@ -295,16 +372,20 @@ export function createOrderStore(getContext, chatKey, onSaveSettled) {
             return readOrders(metadata, pendingSave && stored === pendingSave.record ? pendingSave.previous : stored);
         }
 
-        async function update(change) {
+        async function update(change, operationId) {
             if (pendingSave) return { error: 'busy' };
             const before = scope(sourceKey);
             if (before.error) return { error: before.error };
             if (hasPending()) {
                 const recovered = await recover();
                 if (recovered.error) return recovered;
-                return update(change);
+                return update(change, operationId);
             }
             const { orders } = readOrders(before.metadata, before.stored);
+            if (operationId) {
+                const order = orders.find(ticket => ticket.operationId === operationId);
+                if (order) return { orders, order };
+            }
             const result = change(orders);
             if (result.error || result.orders === orders) return result;
             const now = scope(sourceKey);
@@ -314,7 +395,7 @@ export function createOrderStore(getContext, chatKey, onSaveSettled) {
             }
             const rawOrders = Array.isArray(now.rawOrders) ? now.rawOrders : EMPTY_ORDERS;
             const persisted = uniqueOrderIds(rawOrders.filter(isReadableOrder));
-            const changes = structuredClone(orderChanges(persisted, result.orders));
+            const changes = orderChanges(persisted, result);
             const entry = { sourceKey, time: Date.now(), changes };
             writeJournal(now.context, [...journal(now.context), entry]);
             const saved = await save(now, result.orders, entry);
