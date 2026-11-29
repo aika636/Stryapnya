@@ -1,5 +1,5 @@
-import { BALANCE } from '../balance.js?v=0.5.0';
-import { lerpRange, mulberry32 } from '../rng.js?v=0.5.0';
+import { BALANCE } from '../balance.js?v=0.6.0';
+import { lerpRange, mulberry32 } from '../rng.js?v=0.6.0';
 
 const rules = BALANCE.turn;
 const severity = ['golden', 'overdone', 'pale', 'burnt'];

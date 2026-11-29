@@ -1,5 +1,5 @@
-import { portionFrame } from './portions.js?v=0.5.0';
-import { PAL } from './atlas.js?v=0.5.0';
+import { portionFrame } from './portions.js?v=0.6.0';
+import { PAL } from './atlas.js?v=0.6.0';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Два места между декором у краёв; средняя полка остаётся видна при обрезке верха.

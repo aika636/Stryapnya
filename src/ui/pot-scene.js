@@ -1,6 +1,6 @@
-import { POT } from '../core/gesture.js?v=0.5.0';
-import { potHasFoam, potIsCalm } from '../core/pot.js?v=0.5.0';
-import { PAL } from './atlas.js?v=0.5.0';
+import { POT } from '../core/gesture.js?v=0.6.0';
+import { potHasFoam, potIsCalm } from '../core/pot.js?v=0.6.0';
+import { PAL } from './atlas.js?v=0.6.0';
 
 const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
 const VEGETABLES = [[79, 154, PAL.orange], [93, 152, PAL.cream], [98, 156, PAL.teal], [87, 157, PAL.orange]];

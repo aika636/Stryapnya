@@ -1,6 +1,6 @@
-import { createFryer, stepFryer } from '../fryer.js?v=0.5.0';
-import { BALANCE } from '../balance.js?v=0.5.0';
-import { createPot, stepPot } from '../pot.js?v=0.5.0';
+import { createFryer, stepFryer } from '../fryer.js?v=0.6.0';
+import { BALANCE } from '../balance.js?v=0.6.0';
+import { createPot, stepPot } from '../pot.js?v=0.6.0';
 
 const KNOWN_EVENTS = ['separate', 'skim', 'rotate'];
 const IMPLEMENTED = ['separate'];

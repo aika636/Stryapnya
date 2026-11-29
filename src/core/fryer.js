@@ -1,8 +1,8 @@
-import { mulberry32, lerpRange } from './rng.js?v=0.5.0';
-import { BALANCE } from './balance.js?v=0.5.0';
-import { heatWindow, heatQuality, zoneAt } from './heat-timing.js?v=0.5.0';
+import { mulberry32, lerpRange } from './rng.js?v=0.6.0';
+import { BALANCE } from './balance.js?v=0.6.0';
+import { heatWindow, heatQuality, zoneAt } from './heat-timing.js?v=0.6.0';
 
-export { zoneAt } from './heat-timing.js?v=0.5.0';
+export { zoneAt } from './heat-timing.js?v=0.6.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
