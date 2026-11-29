@@ -71,20 +71,26 @@ export function createResultEditor(draft, source, line) {
     const feedback = el('div', 'str-result-feedback');
     feedback.setAttribute('role', 'status');
     let inserted = false;
+    let confirmedVersion;
     const insert = button('str-btn', 'Вставить итог в сообщение', () => {
         if (inserted) return;
-        inserted = draft.insert(source.chatKey, textarea.value) === 'inserted';
+        const { status, version } = draft.insert(source, textarea.value, confirmedVersion);
+        confirmedVersion = version;
+        inserted = status === 'inserted';
         textarea.readOnly = inserted;
         refresh();
     });
 
     function refresh() {
         let status = draft.status(source.chatKey);
+        if (status !== 'ready') confirmedVersion = undefined;
         if (status === 'ready') {
             if (inserted) status = 'inserted';
             else if (!isSafeSummary(textarea.value)) status = 'invalid';
         }
         insert.disabled = status !== 'ready';
+        const label = confirmedVersion === undefined ? 'Вставить итог в сообщение' : 'Сцена изменилась — всё равно вставить?';
+        if (insert.textContent !== label) insert.textContent = label;
         const message = DRAFT_MESSAGES[status] ?? '';
         if (feedback.textContent !== message) feedback.textContent = message;
         feedback.hidden = !message;
