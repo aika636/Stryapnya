@@ -1,0 +1,93 @@
+import { RECIPES } from '../data/recipes.js?v=0.5.0';
+import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.5.0';
+
+const MAX_SUMMARY_CHARS = 160;
+const MAX_SUMMARY_FACTS = 3;
+const DRAFT_SEPARATOR = '\n\n';
+
+export function createProposal({ chatKey, messageKey, match }) {
+    return { chatKey, messageKey, match: { ...match, span: { ...match.span } } };
+}
+
+function stepFacts(output, result) {
+    const phrases = SUMMARY_OUTCOMES[output];
+    if (!phrases || !result) return [];
+    const codes = [result.outcome, ...(result.labels ?? [])];
+    return [...new Set(codes.filter(code => Object.hasOwn(phrases, code)).map(code => phrases[code]))];
+}
+
+function componentFacts(components, recipe) {
+    const primary = [];
+    const secondary = [];
+    const preparation = [];
+    for (const component of components) {
+        const { result: output } = recipe.components.find(item => item.id === component.id);
+        const [main, ...extra] = stepFacts(output, component.result);
+        const prepared = [];
+        for (const { stepId, result } of component.techniques) {
+            const step = recipe.steps.find(item => item.id === stepId);
+            if (step.output !== output) prepared.push(...stepFacts(step.output, result));
+        }
+        if (component.produced && main) {
+            primary.push(output === 'potato.fried' && component.role !== 'base' ? `фри ${main}` : main);
+            secondary.push(...extra);
+        } else if (prepared.length) {
+            primary.push(prepared.shift());
+        }
+        preparation.push(...prepared);
+    }
+    return [...primary, ...secondary, ...preparation];
+}
+
+function formatSummary(heading, facts, status) {
+    const unique = [...new Set(facts)];
+    const available = MAX_SUMMARY_FACTS - status.length;
+    for (let count = Math.min(unique.length, available); count >= 0; count--) {
+        const details = [...unique.slice(0, count), ...status].join(', ');
+        const line = details ? `${heading}: ${details}.` : `${heading}.`;
+        if (line.length <= MAX_SUMMARY_CHARS) return line;
+    }
+    const details = status.join(', ');
+    const suffix = details ? `…: ${details}.` : '…';
+    return heading.slice(0, MAX_SUMMARY_CHARS - suffix.length).trimEnd() + suffix;
+}
+
+/** Строка для черновика из serve(session) и графа рецепта. */
+export function summaryLine(result, recipe = RECIPES[result.recipeId], { early = false } = {}) {
+    const components = [
+        ...result.components.filter(component => component.role === 'base'),
+        ...result.components.filter(component => component.role !== 'base'),
+    ];
+    const missing = components.filter(component => component.required && !component.produced);
+    const incomplete = early || missing.length > 0 ||
+        recipe.steps.some(step => step.verb === 'assemble' && !result.assemblies.some(assembly => assembly.stepId === step.id));
+    const failed = components.some(component => component.critical || component.result?.outcome === 'pale');
+    const name = recipe.name.replace(/\{\{[^{}]*\}\}|[{}<>★☆]/gu, '').replace(/\s+/gu, ' ').trim() || 'Блюдо';
+    const ready = !incomplete && !failed && READY_WORDS[recipe.id];
+    const heading = ready ? `${name} ${ready}` : name;
+
+    const facts = componentFacts(components, recipe);
+    const plate = result.assemblies.flatMap(({ result: assembly }) => stepFacts('dish', assembly));
+    const status = [];
+    const missingAddition = MISSING_ADDITIONS[recipe.id];
+    if (missingAddition && missing.some(component => component.role === 'addition')) status.push(missingAddition);
+    if (incomplete) status.push('не всё готово');
+    return formatSummary(heading, [...facts, ...plate], status);
+}
+
+export function appendToDraft(draft, line, lastInserted) {
+    const paragraph = line.trim();
+    if (!paragraph) return draft;
+    if (!draft.trim()) return paragraph;
+
+    const end = draft.trimEnd();
+    if (end === paragraph || end.endsWith('\n' + paragraph)) return draft;
+    if (lastInserted?.trim() === paragraph) {
+        const lines = draft.split('\n').map(text => text.trimEnd()).join('\n');
+        if (`\n${lines}\n`.includes(`\n${paragraph}\n`)) return draft;
+    }
+
+    if (draft.endsWith(DRAFT_SEPARATOR)) return draft + paragraph;
+    const separator = draft.endsWith('\n') ? '\n' : DRAFT_SEPARATOR;
+    return draft + separator + paragraph;
+}
