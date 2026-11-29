@@ -1,5 +1,7 @@
 import { BALANCE } from '../core/balance.js?v=0.5.0';
+import { CATALOG } from '../data/catalog.js?v=0.5.0';
 import { RECIPES } from '../data/recipes.js?v=0.5.0';
+import { createProposal, summaryLine } from '../core/proposal.js?v=0.5.0';
 import { createSession, takeIngredient, startStep, stepActive, serve } from '../core/session.js?v=0.5.0';
 import { nextHint, stepsForZone, ZONES } from '../core/flow.js?v=0.5.0';
 import { createGesture, gripDown, gripMove, gripUp, gripCancel, press, settle,
@@ -27,6 +29,7 @@ import { createPlateControls } from './plate-controls.js?v=0.5.0';
 import { sceneLayout } from './layout.js?v=0.5.0';
 import { drawFinale, FINAL_PLATE } from './finale.js?v=0.5.0';
 import { saveFinalePng } from './finale-export.js?v=0.5.0';
+import { createResultEditor, renderSceneConfirmation } from './roleplay.js?v=0.5.0';
 
 const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix };
@@ -47,8 +50,12 @@ function fryerHint(state) {
     return state?.phase === 'frying' ? 'Тяни вверх в золотой зоне' : 'Потяни корзину вниз';
 }
 
+export function closeGame() {
+    current?.close();
+}
+
 /** Одна оболочка сессии; browser API используются только при открытии. */
-export function openGame({ reduceMotion = false } = {}) {
+export function openGame({ reduceMotion = false, scene, chatSuggestions } = {}) {
     if (current) return current.close;
     atlas ||= createAtlas();
     const reduce = reduceMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -57,7 +64,11 @@ export function openGame({ reduceMotion = false } = {}) {
     win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', 'Стряпня');
     const bar = el('div', 'str-bar');
     const back = button('str-back', '‹ Кухня', () => {
-        if (!sess || screen === 'final') choose();
+        if (screen === 'choices' && sceneRecipe) showConfirmation(sceneRecipe);
+        else if (screen === 'confirmation') {
+            sceneRecipe = null;
+            showChoices();
+        } else if (!sess || screen === 'final') choose();
         else confirm('Бросить блюдо?', 'Бросить', choose);
     });
     const title = el('div', 'str-title', 'Стряпня');
@@ -111,6 +122,8 @@ export function openGame({ reduceMotion = false } = {}) {
     let g = createGesture(), grip = null, last = 0, time = 0, raf = 0, closed = false;
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
     let finale = null;
+    let sceneRecipe = null, source = null, resultEditor = null;
+    let suggestionsEnabled = chatSuggestions?.enabled;
     const activeStep = () => recipe?.steps.find(s => s.id === sess?.active?.stepId);
     const currentStep = () => activeStep()?.zone === zone ? activeStep() : stepsForZone(sess, recipe, zone)[0];
     const paused = () => pauses.size > 0;
@@ -172,21 +185,87 @@ export function openGame({ reduceMotion = false } = {}) {
     }
 
     function choose() {
+        scene = null;
+        sceneRecipe = source = null;
+        showChoices();
+    }
+
+    function clearResultEditor() {
+        resultEditor?.dispose();
+        resultEditor?.panel.remove();
+        resultEditor = null;
+    }
+
+    function showChoices() {
+        clearResultEditor();
         finale = null;
         releaseGrip(); sess = recipe = null; pauses.clear(); transition = null;
-        hideSheet(); screen = 'choices'; title.textContent = 'Стряпня';
-        choices.replaceChildren(el('h2', 'str-heading', 'Что приготовим?'));
-        for (const r of Object.values(RECIPES)) {
-            const b = button('str-recipe', '', () => begin(r)); b.dataset.strRecipe = r.id;
-            const imgs = el('div', 'str-ingredients');
-            for (const id of r.ingredients) imgs.append(icon(atlas, portionFrame({ id })));
-            b.append(imgs, el('span', 'str-recipe-name', r.name), el('span', 'str-cap', `${r.steps.length} шага · ${r.ingredients.map(portionName).join(', ')}`));
-            choices.append(b);
-        }
+        hideSheet();
+        screen = 'choices';
+        title.textContent = 'Стряпня';
+        title.title = '';
+        renderChoices();
+        choices.scrollTop = 0;
         refresh();
+        (choices.querySelector('button') ?? closeBtn).focus();
+    }
+
+    function renderRecipeCard(dish, suggested = false) {
+        const dishRecipe = RECIPES[dish.recipeId];
+        const className = suggested ? 'str-recipe str-recipe-candidate' : 'str-recipe';
+        const card = button(className, '', () => scene ? showConfirmation(dishRecipe) : begin(dishRecipe));
+        if (suggested) card.dataset.strCandidate = dish.id;
+        else card.dataset.strRecipe = dish.recipeId;
+        const icons = el('span', 'str-ingredients');
+        for (const id of dishRecipe.ingredients) icons.append(icon(atlas, portionFrame({ id })));
+        const details = el('span', 'str-recipe-details');
+        details.append(el('span', 'str-recipe-name', dish.name),
+            el('span', 'str-cap', dishRecipe.ingredients.map(portionName).join(' · ')));
+        card.append(details, icons);
+        return card;
+    }
+
+    function renderChoices() {
+        const candidates = scene && !sceneRecipe
+            ? scene.matches.map(match => CATALOG.find(dish => dish.id === match.catalogId))
+            : [];
+        const heading = scene ? 'Блюдо из этой сцены' : 'Что приготовим?';
+        choices.replaceChildren(el('h2', 'str-heading', heading));
+        if (candidates.length) {
+            choices.append(el('h3', 'str-choice-label', 'Кандидаты из сцены'));
+            for (const dish of candidates) choices.append(renderRecipeCard(dish, true));
+            choices.append(el('h3', 'str-choice-label', 'Весь каталог'));
+        }
+        for (const dish of CATALOG) choices.append(renderRecipeCard(dish));
+        if (!scene && chatSuggestions) {
+            const label = el('label', 'str-chat-setting');
+            const checkbox = el('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = suggestionsEnabled;
+            checkbox.addEventListener('change', () => {
+                suggestionsEnabled = checkbox.checked;
+                chatSuggestions.setEnabled(suggestionsEnabled);
+            });
+            label.append(checkbox, el('span', null, 'Подсказывать блюда в чате'));
+            choices.append(label);
+        }
+    }
+
+    function showConfirmation(dishRecipe) {
+        sceneRecipe = dishRecipe;
+        screen = 'confirmation';
+        const start = renderSceneConfirmation(choices, dishRecipe, showChoices, () => {
+            const match = scene.matches.find(candidate => candidate.recipeId === dishRecipe.id);
+            source = createProposal({ ...scene, match });
+            begin(dishRecipe);
+        });
+        choices.scrollTop = 0;
+        refresh();
+        start.focus();
     }
 
     function begin(r) {
+        clearResultEditor();
         finale = null;
         releaseGrip(); recipe = r; sess = createSession(r, newSeed());
         zone = 'stocks'; screen = 'kitchen'; pauses.clear(); transition = null;
@@ -219,8 +298,11 @@ export function openGame({ reduceMotion = false } = {}) {
 
     function refresh() {
         if (closed) return;
-        choices.hidden = screen !== 'choices'; kitchen.hidden = screen !== 'kitchen'; final.hidden = screen !== 'final';
-        back.hidden = screen === 'choices'; pauseBtn.hidden = screen !== 'kitchen';
+        choices.hidden = screen !== 'choices' && screen !== 'confirmation';
+        kitchen.hidden = screen !== 'kitchen'; final.hidden = screen !== 'final';
+        back.hidden = screen === 'choices' && !sceneRecipe;
+        back.textContent = screen === 'confirmation' || screen === 'choices' ? '‹ Блюда' : '‹ Кухня';
+        pauseBtn.hidden = screen !== 'kitchen';
         if (screen !== 'kitchen') return;
         prepare();
         const next = nextHint(sess, recipe), step = currentStep();
@@ -376,8 +458,12 @@ export function openGame({ reduceMotion = false } = {}) {
         const save = button('str-btn str-save-png', 'Сохранить картинку',
             () => saveFinalePng(atlas, platedRecipe, dish, { stars, title: dishTitle, labels: allLabels }));
         const again = button('str-btn str-btn-alt', 'Ещё раз', () => begin(platedRecipe));
-        card.append(el('div', 'str-ctitle', dishTitle), starsEl, labels, quote, save,
-            again, button('str-btn str-btn-alt', 'Другое блюдо', choose));
+        card.append(el('div', 'str-ctitle', dishTitle), starsEl, labels, quote);
+        if (source) {
+            resultEditor = createResultEditor(scene.draft, source, summaryLine(dish, recipe, { early: incomplete }));
+            card.append(resultEditor.panel);
+        }
+        card.append(save, again, button('str-btn str-btn-alt', 'Другое блюдо', choose));
         final.append(plate, card);
         final.scrollTop = 0;
         refresh();
@@ -570,7 +656,8 @@ export function openGame({ reduceMotion = false } = {}) {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!sheet.hidden) dismissSheet(); else close(); }
         if (e.key === 'Tab') {
             const container = sheet.hidden ? win : sheet;
-            const nodes = [...container.querySelectorAll('button:not(:disabled)')].filter(b => b.getClientRects().length);
+            const nodes = [...container.querySelectorAll('button:not(:disabled), input:not(:disabled), textarea:not(:disabled)')]
+                .filter(control => control.getClientRects().length);
             const first = nodes[0], end = nodes.at(-1);
             if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) { e.preventDefault(); end?.focus(); }
             else if (!e.shiftKey && (document.activeElement === end || !container.contains(document.activeElement))) { e.preventDefault(); first?.focus(); }
@@ -579,15 +666,27 @@ export function openGame({ reduceMotion = false } = {}) {
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
     function close() {
         if (closed) return;
+        clearResultEditor();
         closed = true; releaseGrip(); cancelAnimationFrame(raf); ro?.disconnect();
         document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', onKey, true);
         window.removeEventListener('resize', fit); root.remove(); current = null;
-        if (previousFocus?.isConnected) previousFocus.focus();
+        if (previousFocus?.isConnected && previousFocus.id !== 'send_textarea') previousFocus.focus();
     }
-    document.body.append(root); choose();
+    document.body.append(root);
+    if (scene?.suggested) showConfirmation(RECIPES[scene.suggested.recipeId]);
+    else showChoices();
     document.addEventListener('visibilitychange', onVis); document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', fit); ro?.observe(stage);
-    atlas.load().then(() => { if (!closed) { if (screen === 'choices') choose(); else if (screen === 'kitchen') refreshTray(true); } });
-    raf = requestAnimationFrame(tick); choices.querySelector('button')?.focus();
+    atlas.load().then(() => {
+        if (closed) return;
+        if (screen === 'choices') {
+            const focused = document.activeElement;
+            const controls = [...choices.querySelectorAll('button, input')];
+            const focusIndex = controls.indexOf(focused);
+            renderChoices();
+            choices.querySelectorAll('button, input')[focusIndex]?.focus({ preventScroll: true });
+        } else if (screen === 'kitchen') refreshTray(true);
+    });
+    raf = requestAnimationFrame(tick);
     current = { close }; return close;
 }

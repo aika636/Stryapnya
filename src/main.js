@@ -1,7 +1,11 @@
 import { VERSION } from './version.js?v=0.5.0';
+import { createChatAdapter, getContext } from './st/chat.js?v=0.5.0';
 
 const MODULE_NAME = 'Stryapnya';
-const DEFAULTS = Object.freeze({ reduceMotion: false });
+const DEFAULTS = Object.freeze({ reduceMotion: false, chatSuggestions: true });
+let chatAdapter = null;
+let closeWindow = null;
+let menuTimer = null;
 
 function addStylesheet() {
     if (document.querySelector('link[rel="stylesheet"][data-str-own]')) return;
@@ -12,20 +16,38 @@ function addStylesheet() {
     document.head.append(link);
 }
 
-function getSettings() {
-    const ctx = SillyTavern.getContext();
-    const all = ctx.extensionSettings;
-    const cur = all[MODULE_NAME] && typeof all[MODULE_NAME] === 'object' ? all[MODULE_NAME] : (all[MODULE_NAME] = {});
-    for (const k of Object.keys(DEFAULTS)) {
-        if (typeof cur[k] !== typeof DEFAULTS[k]) cur[k] = DEFAULTS[k];
+function getSettings(context = getContext()) {
+    const settings = context?.extensionSettings;
+    if (!settings) return DEFAULTS;
+    if (!settings[MODULE_NAME] || typeof settings[MODULE_NAME] !== 'object') settings[MODULE_NAME] = {};
+    const current = settings[MODULE_NAME];
+    for (const [key, value] of Object.entries(DEFAULTS)) {
+        if (typeof current[key] !== typeof value) current[key] = value;
     }
-    return cur;
+    return current;
 }
 
-async function openGame() {
+function setChatSuggestions(enabled) {
+    const context = getContext();
+    const settings = getSettings(context);
+    if (settings === DEFAULTS) return;
+    settings.chatSuggestions = enabled;
+    chatAdapter?.refresh();
+    context.saveSettingsDebounced?.();
+}
+
+async function openGame(scene) {
     try {
-        const { openGame: open } = await import('./ui/window.js?v=0.5.0');
-        open({ reduceMotion: getSettings().reduceMotion });
+        const adapter = chatAdapter;
+        const game = await import('./ui/window.js?v=0.5.0');
+        if (!adapter || adapter !== chatAdapter) return;
+        const settings = getSettings();
+        game.openGame({
+            reduceMotion: settings.reduceMotion,
+            scene,
+            chatSuggestions: { enabled: settings.chatSuggestions, setEnabled: setChatSuggestions },
+        });
+        closeWindow = game.closeGame;
     } catch (e) {
         console.error('[Stryapnya] не удалось открыть окно', e);
         globalThis.toastr?.error(String(e?.message || e).slice(0, 300), 'Стряпня: окно не открылось');
@@ -35,9 +57,9 @@ async function openGame() {
 function addMenuItem() {
     const menu = document.getElementById('extensionsMenu');
     if (!menu) return false;
-    if (menu.querySelector('[data-str-own]')) return true;
+    if (menu.querySelector('.str-menu-item[data-str-own]')) return true;
     const item = document.createElement('div');
-    item.className = 'list-group-item flex-container flexGap5';
+    item.className = 'list-group-item flex-container flexGap5 str-menu-item';
     item.dataset.strOwn = '1';
     const icon = document.createElement('div');
     icon.className = 'extensionsMenuExtensionButton';
@@ -45,20 +67,47 @@ function addMenuItem() {
     const label = document.createElement('span');
     label.textContent = 'Стряпня';
     item.append(icon, label);
-    item.addEventListener('click', openGame);
+    item.addEventListener('click', () => openGame());
     menu.append(item);
     return true;
 }
 
-try {
-    addStylesheet();
-    getSettings();
-    if (!addMenuItem()) {
-        let tries = 0;
-        const timer = setInterval(() => {
-            if (addMenuItem() || ++tries > 120) clearInterval(timer);
-        }, 500);
-    }
-} catch (e) {
-    console.error('[Stryapnya] ошибка запуска', e);
+function onPageHide(event) {
+    if (!event.persisted) disable();
 }
+
+export function enable() {
+    if (chatAdapter) return;
+    try {
+        addStylesheet();
+        getSettings();
+        chatAdapter = createChatAdapter({ suggestionsEnabled: () => getSettings().chatSuggestions, openScene: openGame });
+        window.addEventListener('pagehide', onPageHide);
+        if (!addMenuItem()) {
+            let tries = 0;
+            menuTimer = setInterval(() => {
+                if (addMenuItem() || ++tries > 120) {
+                    clearInterval(menuTimer);
+                    menuTimer = null;
+                }
+            }, 500);
+        }
+    } catch (error) {
+        disable();
+        console.error('[Stryapnya] ошибка запуска', error);
+    }
+}
+
+export function disable() {
+    clearInterval(menuTimer);
+    menuTimer = null;
+    window.removeEventListener('pagehide', onPageHide);
+    closeWindow?.();
+    closeWindow = null;
+    chatAdapter?.dispose();
+    chatAdapter = null;
+    document.querySelector('.str-menu-item[data-str-own]')?.remove();
+    document.querySelector('link[rel="stylesheet"][data-str-own]')?.remove();
+}
+
+enable();
