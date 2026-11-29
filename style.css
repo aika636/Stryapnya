@@ -109,7 +109,9 @@
 .str-quick .str-final-plate { width: 288px; }
 .str-quick-choice .str-icon { width: 64px; height: 48px; }
 
-.str-cut-progress { position: absolute; top: 0; padding: 3px 8px; background: var(--str-bg); left: 0; width: 100%; text-align: center; white-space: pre-line; font-size: 14px; line-height: 18px; font-weight: 700; color: var(--str-text); text-shadow: 1px 1px var(--str-ink); pointer-events: none; }
+.str-cut-progress { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%;
+    padding: 3px 8px; background: var(--str-bg); text-align: center; white-space: pre-line;
+    font-size: 14px; line-height: 18px; font-weight: 700; color: var(--str-text); pointer-events: none; }
 .str-hint-cut-result { height: 48px; padding: 6px; white-space: normal; font-size: 13px; line-height: 18px; }
 .str-pan-status { position: absolute; top: 17px; left: 0; width: 100%; padding: 5px 4px; text-align: center;
     background: rgba(33, 28, 43, .88); font-size: 13px; pointer-events: none; }

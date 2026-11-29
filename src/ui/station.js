@@ -11,8 +11,12 @@ import { drawAssembly } from './plate-scene.js?v=0.9.0';
 import { POT, potPosition } from '../core/gesture.js?v=0.9.0';
 import { drawPot } from './pot-scene.js?v=0.9.0';
 
+const CUT_BOARD_TOP = 121;
+const CUT_COUNTER_GAP_PX = 14;
+export const CUT_COUNTER_Y = CUT_BOARD_TOP - CUT_COUNTER_GAP_PX;
+
 function drawBoard(ctx) {
-    ctx.fillStyle = PAL.ink; ctx.fillRect(24, 121, 132, 91);
+    ctx.fillStyle = PAL.ink; ctx.fillRect(24, CUT_BOARD_TOP, 132, 91);
     ctx.fillStyle = PAL.brown; ctx.fillRect(25, 122, 130, 89);
     ctx.fillStyle = PAL.brown; ctx.fillRect(26, 122, 128, 86);
     ctx.fillStyle = PAL.cream; ctx.fillRect(28, 123, 124, 1);

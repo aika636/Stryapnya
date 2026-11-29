@@ -4,6 +4,7 @@ import { CATALOG, COOKING_WORDS, NEGATION_WORDS, ORDER_FILLERS, ORDER_MARKERS,
 import { TEMPLATES } from '../data/templates.js?v=0.9.0';
 import { selectionFor } from '../data/catalog-selection.js?v=0.9.0';
 import { RECIPES } from '../data/recipes.js?v=0.9.0';
+import { BALANCE } from './balance.js?v=0.9.0';
 
 const MAX_MESSAGE_CHARS = 4000;
 const ACTION_WINDOW_WORDS = 8;
@@ -16,6 +17,9 @@ const NEGATION = new Set(NEGATION_WORDS);
 const PAST = new Set(PAST_WORDS);
 const REQUEST_MARKERS = ORDER_MARKERS.map(phrase => phrase.split(' '));
 const REQUEST_FILLERS = new Set(ORDER_FILLERS);
+const PORTION_WORDS = new Set(['порция', 'порцию', 'порции', 'порций']);
+const PORTION_NUMBERS = { один: 1, одна: 1, одну: 1, два: 2, две: 2, три: 3, четыре: 4 };
+const PEOPLE_NUMBERS = { одного: 1, двоих: 2, троих: 3, четверых: 4 };
 
 function indexAliases() {
     const byFirstWord = new Map();
@@ -143,20 +147,67 @@ function weakened(words, first, after, action) {
     return false;
 }
 
-function isOrderRequest(words, first) {
+function portionPhrase(words, index, end) {
+    if (index + 1 >= end) return undefined;
+    const { word } = words[index];
+    const next = words[index + 1].word;
+    if (word === 'на' && Object.hasOwn(PEOPLE_NUMBERS, next)) return PEOPLE_NUMBERS[next];
+    if (!PORTION_WORDS.has(next)) return undefined;
+    if (Object.hasOwn(PORTION_NUMBERS, word)) return PORTION_NUMBERS[word];
+    if (/^\d+$/u.test(word)) return Number(word);
+    return undefined;
+}
+
+function orderRequestStart(words, first) {
     const start = Math.max(0, first - ACTION_WINDOW_WORDS);
     for (let index = start; index < first; index++) {
         const marker = REQUEST_MARKERS.find(phrase => phrase.every((word, offset) => words[index + offset]?.word === word));
         if (!marker) continue;
         const after = index + marker.length;
         if (after > first) continue;
-        const fillers = words.slice(after, first);
-        if (!fillers.every(({ word }) => REQUEST_FILLERS.has(word) || /^\d+$/u.test(word))) continue;
+        let cursor = after;
+        while (cursor < first) {
+            const { word } = words[cursor];
+            if (portionPhrase(words, cursor, first) !== undefined) cursor += 2;
+            else if (REQUEST_FILLERS.has(word) || /^\d+$/u.test(word)) cursor++;
+            else break;
+        }
+        if (cursor !== first) continue;
         const prefix = words.slice(Math.max(0, index - CONTEXT_WINDOW_WORDS), index);
         if (prefix.some(({ word }) => NEGATION.has(word) || PAST.has(word))) continue;
-        return true;
+        return after;
     }
-    return false;
+    return -1;
+}
+
+function explicitPortionCount(words, index, end, visible) {
+    const count = portionPhrase(words, index, end);
+    if (count === undefined) return undefined;
+    const number = words[index];
+    const next = words[index + 1];
+    if (!/^\s+$/u.test(visible.slice(number.end, next.start))) return undefined;
+    if (/^\d+$/u.test(number.word)) {
+        const previous = words[index - 1];
+        const gap = visible.slice(previous?.end ?? 0, number.start);
+        if (/[−–—-]$/u.test(gap)) return undefined;
+        if (/^\d+$/u.test(previous?.word) && /^[\s,–—−-]*$/u.test(gap)) return undefined;
+    }
+    return count;
+}
+
+function orderPortions(words, requestStart, first, after, visible) {
+    const counts = new Set();
+    for (let index = requestStart; index + 1 < first; index++) {
+        const count = explicitPortionCount(words, index, first, visible);
+        if (count !== undefined) counts.add(count);
+    }
+    const suffixStart = words[after]?.word === 'и' ? after + 1 : after;
+    const suffix = explicitPortionCount(words, suffixStart, words.length, visible);
+    if (suffix !== undefined && words[suffixStart + 2]?.word === 'или') return undefined;
+    if (suffix !== undefined && !aliasAt(words, suffixStart + 2)) counts.add(suffix);
+    const [count] = counts;
+    if (counts.size === 1 && count >= 1 && count <= BALANCE.restaurant.maxPortions) return count;
+    return undefined;
 }
 
 const MODIFIERS = { с: 'add', со: 'add', без: 'remove', из: 'from' };
@@ -182,7 +233,7 @@ function aliasAt(words, first) {
         phrase.every((word, index) => word === words[first + index]?.word));
 }
 
-function readModifiers(words, after, mode) {
+function readModifiers(words, after, mode, orders) {
     const wishes = [];
     let index = after;
     for (let count = 0; count < MAX_MODIFIERS; count++) {
@@ -195,6 +246,7 @@ function readModifiers(words, after, mode) {
         else if (connector !== 'и' || !mode) break;
 
         const word = words[index + 1]?.word;
+        if (orders && connector === 'и' && portionPhrase(words, index + 1, words.length) !== undefined) break;
         if (!word || COOKING.has(word) || NEGATION.has(word) || aliasAt(words, index + 1)) break;
         wishes.push({ mode, word: word.slice(0, MAX_MODIFIER_CHARS) });
         index += 2;
@@ -233,7 +285,7 @@ export function resolveOrderSelection(recipeId, wishes) {
     return { selection: { ...selection, add, remove }, adjustments };
 }
 
-function collectMatches(words, start, matches, orders) {
+function collectMatches(words, start, matches, orders, visible) {
     for (let first = 0; first < words.length; first++) {
         const alias = aliasAt(words, first);
         if (!alias) continue;
@@ -241,11 +293,14 @@ function collectMatches(words, start, matches, orders) {
         const { entry, kind } = alias;
         const initialAdd = alias.add ?? entry.add ?? [];
         const template = TEMPLATES[entry.templateId ?? entry.versions?.[0]?.templateId];
-        const { after, wishes } = readModifiers(words, first + alias.words.length, initialAdd.length ? 'add' : null);
+        const { after, wishes } = readModifiers(words, first + alias.words.length, initialAdd.length ? 'add' : null, orders);
         const { add, remove, adjustments } = resolveModifiers(wishes, RECIPES[entry.recipeId], template, initialAdd);
         let confidence = 'sure';
+        let portions;
         if (orders) {
-            if (!entry.recipeId || !isOrderRequest(words, first)) continue;
+            const requestStart = orderRequestStart(words, first);
+            if (!entry.recipeId || requestStart < 0) continue;
+            portions = orderPortions(words, requestStart, first, after, visible);
         } else {
             const action = closestCooking(words, first, after);
             if (kind === 'withCooking' && action < 0) continue;
@@ -254,6 +309,7 @@ function collectMatches(words, start, matches, orders) {
         }
         const span = { start: start + words[first].start, end: start + words[after - 1].end };
         const match = { catalogId: entry.id, recipeId: entry.recipeId, confidence, span };
+        if (portions !== undefined) match.portions = portions;
         if (alias.add || remove.length || add.some(product => !entry.add?.includes(product))) match.variant = { add, remove };
         if (adjustments.length) match.adjustments = adjustments;
         if (orders && (initialAdd.length || wishes.length)) {
@@ -267,6 +323,8 @@ function collectMatches(words, start, matches, orders) {
             // Повышенный кандидат занимает позицию уверенного упоминания.
             matches.delete(variantKey);
             matches.set(variantKey, match);
+        } else if (orders && previous.portions !== portions) {
+            delete previous.portions;
         }
         first = after - 1;
     }
@@ -290,11 +348,11 @@ function scan(text, maxChars, orders) {
         if (wordChar.test(word) && !CLAUSE_BOUNDARIES.has(word)) {
             words.push({ word, start: token.index, end: token.index + token[0].length });
         } else {
-            collectMatches(words, start, matches, orders);
+            collectMatches(words, start, matches, orders, visible);
             words = [];
         }
     }
-    collectMatches(words, start, matches, orders);
+    collectMatches(words, start, matches, orders, visible);
     return [...matches.values()];
 }
 

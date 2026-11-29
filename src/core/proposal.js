@@ -43,21 +43,30 @@ function componentFacts(components, recipe) {
     return [...primary, ...secondary, ...preparation];
 }
 
-function formatSummary(heading, facts, status) {
+function cleanSummaryName(name) {
+    return name.replace(/\{\{[^{}]*\}\}|[{}]/gu, '').replace(/\s+/gu, ' ').trim();
+}
+
+function formatSummary(heading, facts, status, recipient) {
     const unique = [...new Set(facts)];
     const available = MAX_SUMMARY_FACTS - status.length;
+    const intro = recipient ? `${heading} — заказ: ${recipient}` : heading;
+    const detailsSuffix = details => {
+        if (!details) return '.';
+        if (recipient) return `. ${details[0].toLocaleUpperCase('ru')}${details.slice(1)}.`;
+        return `: ${details}.`;
+    };
     for (let count = Math.min(unique.length, available); count >= 0; count--) {
         const details = [...unique.slice(0, count), ...status].join(', ');
-        const line = details ? `${heading}: ${details}.` : `${heading}.`;
+        const line = intro + detailsSuffix(details);
         if (line.length <= MAX_SUMMARY_CHARS) return line;
     }
-    const details = status.join(', ');
-    const suffix = details ? `…: ${details}.` : '…';
-    return heading.slice(0, MAX_SUMMARY_CHARS - suffix.length).trimEnd() + suffix;
+    const suffix = status.length ? '…' + detailsSuffix(status.join(', ')) : '…';
+    return intro.slice(0, MAX_SUMMARY_CHARS - suffix.length).trimEnd() + suffix;
 }
 
 /** Строка для черновика из serve(session) и графа рецепта. */
-export function summaryLine(result, recipe = RECIPES[result.recipeId], { early = false, name = recipe.name, facts = [] } = {}) {
+export function summaryLine(result, recipe = RECIPES[result.recipeId], { early = false, name = recipe.name, facts = [], recipient = '' } = {}) {
     const components = [
         ...result.components.filter(component => component.role === 'base'),
         ...result.components.filter(component => component.role !== 'base'),
@@ -66,7 +75,7 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     const incomplete = early || missing.length > 0 ||
         recipe.steps.some(step => step.verb === 'assemble' && !result.assemblies.some(assembly => assembly.stepId === step.id));
     const failed = components.some(component => component.critical || ['pale', 'lumpy'].includes(component.result?.outcome));
-    const safeName = name.replace(/\{\{[^{}]*\}\}|[{}]/gu, '').replace(/\s+/gu, ' ').trim() || 'Блюдо';
+    const safeName = cleanSummaryName(name) || 'Блюдо';
     const ready = !incomplete && !failed && READY_WORDS[recipe.id];
     const heading = ready ? `${safeName} ${ready}` : safeName;
 
@@ -77,7 +86,7 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     if (missingAddition && missing.some(component => component.role === 'addition')) status.push(missingAddition);
     if (incomplete) status.push('не всё готово');
     const orderFacts = facts.slice(0, Math.max(0, MAX_SUMMARY_FACTS - status.length - 1));
-    return formatSummary(heading, [...properties, ...plate], [...orderFacts, ...status]);
+    return formatSummary(heading, [...properties, ...plate], [...orderFacts, ...status], cleanSummaryName(recipient));
 }
 
 export function isSafeSummary(text) {
