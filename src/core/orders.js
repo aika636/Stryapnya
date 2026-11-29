@@ -93,6 +93,6 @@ export function orderSummary(order, recipe, dish, checks, { early = false } = {}
         const present = dish.ingredients.includes(item.product);
         facts.push(present ? `с ${item.withLabel}` : `${item.withoutLabel} нет`);
     }
-    const safeRecipient = order.recipient.replace(/[{}<>]/gu, '').trim() || 'получателя заказа';
+    const safeRecipient = order.recipient.replace(/\{\{[^{}]*\}\}|[{}]/gu, '').trim() || 'получателя заказа';
     return summaryLine(dish, recipe, { early, name: `${baseName} для «${safeRecipient}»`, facts });
 }

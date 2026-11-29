@@ -1,5 +1,5 @@
 import { recognize, recognizeOrders } from '../core/recognize.js?v=0.9.0';
-import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.9.0';
+import { appendToDraft, escapeSummary, isSafeSummary } from '../core/proposal.js?v=0.9.0';
 import { deriveSeed } from '../core/rng.js?v=0.9.0';
 import { matchLabel } from '../data/catalog-selection.js?v=0.9.0';
 import { button } from '../ui/dom.js?v=0.9.0';
@@ -7,13 +7,13 @@ import { createQuickOrder } from './quick-order.js?v=0.9.0';
 import { createOrderStore, recipientOptions } from './restaurant.js?v=0.9.0';
 
 const RECENT_CHARACTER_MESSAGES = 3;
-const MESSAGE_NODES = '#chat > .mes[mesid]';
+const MESSAGE_NODE = '.mes[mesid]';
 const CHIP = '.str-chat-chip[data-str-own]';
 const MANUAL = '.str-chat-manual[data-str-own]';
 const ORDER_MANUAL = '.str-chat-order[data-str-own]';
 const CHANGE_EVENTS = [
     'USER_MESSAGE_RENDERED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED',
-    'MESSAGE_UPDATED', 'MESSAGE_DELETED', 'MORE_MESSAGES_LOADED',
+    'MESSAGE_UPDATED',
 ];
 
 export const getContext = () => globalThis.SillyTavern?.getContext?.();
@@ -26,24 +26,40 @@ export function chatKey(context) {
     return JSON.stringify(['character', String(context.characterId ?? ''), String(id)]);
 }
 
-export function messageKey(index, message) {
-    const contents = typeof message.mes === 'string' ? message.mes : '';
-    return JSON.stringify([index, message.swipe_id ?? 0, message.send_date ?? null, deriveSeed(0, contents)]);
+function visibleMessageText(message) {
+    const display = message.extra?.display_text;
+    if (typeof display === 'string') return display;
+    const text = message.mes;
+    return typeof text === 'string' ? text : '';
+}
+
+export function messageKey(index, message, text = visibleMessageText(message)) {
+    return JSON.stringify([index, message.swipe_id ?? 0, message.send_date ?? null, deriveSeed(0, text)]);
 }
 
 function isPendingSwipe(message) {
     return Array.isArray(message.swipes) && message.swipe_id >= message.swipes.length;
 }
 
-export function selectChatChips(chat, pendingIndex = -1) {
-    const chips = new Map();
-    let remaining = RECENT_CHARACTER_MESSAGES;
-    for (let index = chat.length - 1; index >= 0 && remaining > 0; index--) {
+function recentMessages(chat, pendingIndex) {
+    const recent = new Set();
+    for (let index = chat.length - 1; index >= 0 && recent.size < RECENT_CHARACTER_MESSAGES; index--) {
         const message = chat[index];
         if (!message || message.is_user || message.is_system ||
             index === pendingIndex || isPendingSwipe(message)) continue;
-        remaining--;
-        const match = recognize(message.mes).matches.find(candidate => candidate.confidence === 'sure');
+        recent.add(index);
+    }
+    return recent;
+}
+
+function sureMatch(matches) {
+    return matches.find(candidate => candidate.confidence === 'sure');
+}
+
+export function selectChatChips(chat, pendingIndex = -1) {
+    const chips = new Map();
+    for (const index of recentMessages(chat, pendingIndex)) {
+        const match = sureMatch(recognize(visibleMessageText(chat[index])).matches);
         if (match) chips.set(index, match);
     }
     return chips;
@@ -56,10 +72,19 @@ export function isSourceChat(sourceKey, context) {
 export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, openRestaurant }) {
     const subscriptions = [];
     const draftListeners = new Set();
+    const recognition = new Map();
+    const dirtyMessages = new Set();
+    let chatNode = null;
+    let recent = new Set();
+    let pendingIndex = -1;
+    let chatLength = 0;
+    let fullRefresh = true;
+    let scheduled = false;
     let continuingIndex = -1;
     let disposed = false;
     let activeChatKey = null;
-    const quickOrder = createQuickOrder(openQuick);
+    let chatChanged = false;
+    const quickOrder = createQuickOrder(openQuick, getContext);
     const orderStore = createOrderStore(getContext, chatKey);
 
     const draftStatus = sourceKey => {
@@ -72,7 +97,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         if (status !== 'ready') return status;
         if (!isSafeSummary(text)) return 'invalid';
         const textarea = document.querySelector('textarea#send_textarea');
-        const next = appendToDraft(textarea.value, text);
+        const next = appendToDraft(textarea.value, escapeSummary(text));
         if (next !== textarea.value) {
             textarea.value = next;
             textarea.dispatchEvent(new Event('input', { bubbles: true }));
@@ -102,23 +127,36 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         return continuingIndex;
     }
 
+    function cachedRecognition(index, message) {
+        const text = visibleMessageText(message);
+        const swipe = message.swipe_id ?? 0;
+        const date = message.send_date;
+        let entry = recognition.get(index);
+        if (!entry || entry.text !== text || entry.swipe !== swipe || entry.date !== date) {
+            entry = { text, swipe, date, key: messageKey(index, message, text) };
+            recognition.set(index, entry);
+        }
+        return entry;
+    }
+
     function activateMessage(node, sourceKey, { expectedKey, suggested, order } = {}) {
         const context = getContext();
         if (!node.isConnected || !isSourceChat(sourceKey, context)) return;
         const index = Number(node.getAttribute('mesid'));
         const message = context.chat?.[index];
         if (!message) return;
-        const key = messageKey(index, message);
+        const entry = cachedRecognition(index, message);
+        const { key, text } = entry;
         if (suggested && (key !== expectedKey || index === pendingMessage(context, context.chat) ||
             isPendingSwipe(message) || !suggestionsEnabled())) return;
         if (order) {
-            const requested = recognizeOrders(message.mes);
-            const matches = requested.length ? requested : recognize(message.mes).matches;
+            const requested = entry.orders ??= recognizeOrders(text);
+            const matches = requested.length ? requested : (entry.matches ??= recognize(text).matches);
             openRestaurant?.(restaurant(sourceKey), {
                 sourceMessageKey: key, matches, names: recipientOptions(context, message.is_system ? undefined : message.name),
             });
         } else {
-            const matches = recognize(message.mes).matches;
+            const matches = entry.matches ??= recognize(text).matches;
             openScene({ chatKey: sourceKey, messageKey: key, matches, suggested, draft });
         }
     }
@@ -141,14 +179,13 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         if (openRestaurant) add(ORDER_MANUAL, 'fa-receipt str-chat-order', 'Добавить заказ', true);
     }
 
-    function updateChip(node, index, sourceKey, message, match, order) {
+    function updateChip(node, key, sourceKey, match, order) {
         const chip = node.querySelector(CHIP);
         const text = match && node.querySelector('.mes_text');
         if (!text) {
             chip?.remove();
             return;
         }
-        const key = messageKey(index, message);
         const intent = order ? 'order' : 'cook';
         if (chip?.dataset.strMessageKey === key && chip.dataset.strIntent === intent) return;
         chip?.remove();
@@ -163,40 +200,98 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         text.after(next);
     }
 
-    function refresh() {
+    function updateMessage(node, chat, sourceKey, showSuggestions) {
+        const index = Number(node.getAttribute('mesid'));
+        const message = chat[index];
+        addManualButtons(node, message ? sourceKey : null);
+        let entry;
+        let order;
+        let match;
+        if (showSuggestions && message && !message.is_system && index !== pendingIndex && !isPendingSwipe(message)) {
+            if (openRestaurant || recent.has(index)) entry = cachedRecognition(index, message);
+            if (openRestaurant) {
+                entry.orders ??= recognizeOrders(entry.text);
+                order = entry.orders[0];
+            }
+            if (!order && recent.has(index)) {
+                entry.matches ??= recognize(entry.text).matches;
+                match = sureMatch(entry.matches);
+            }
+        }
+        updateChip(node, entry?.key, sourceKey, order ?? match, Boolean(order));
+    }
+
+    function flush() {
+        scheduled = false;
         if (disposed) return;
+        collectMutations(observer?.takeRecords() ?? []);
         const context = getContext();
         const sourceKey = chatKey(context);
-        if (sourceKey !== activeChatKey) {
+        if (chatChanged || sourceKey !== activeChatKey) {
             removeControls();
+            chatChanged = false;
             activeChatKey = sourceKey;
             if (sourceKey) orderStore.forChat(sourceKey).read();
+            recognition.clear();
+            fullRefresh = true;
         }
         const chat = Array.isArray(context?.chat) ? context.chat : [];
         const showSuggestions = sourceKey && suggestionsEnabled();
         const pending = pendingMessage(context, chat);
-        const chips = showSuggestions ? selectChatChips(chat, pending) : new Map();
-        for (const node of document.querySelectorAll(MESSAGE_NODES)) {
-            const index = Number(node.getAttribute('mesid'));
-            const message = chat[index];
-            addManualButtons(node, message ? sourceKey : null);
-            const order = showSuggestions && openRestaurant && message && !message.is_system &&
-                index !== pending && !isPendingSwipe(message) ? recognizeOrders(message.mes)[0] : null;
-            updateChip(node, index, sourceKey, message, order ?? chips.get(index), Boolean(order));
+        const nextRecent = showSuggestions ? recentMessages(chat, pending) : new Set();
+        for (const index of recent) if (!nextRecent.has(index)) dirtyMessages.add(index);
+        for (const index of nextRecent) if (!recent.has(index)) dirtyMessages.add(index);
+        if (pending !== pendingIndex) {
+            dirtyMessages.add(pendingIndex);
+            dirtyMessages.add(pending);
         }
+        pendingIndex = pending;
+        recent = nextRecent;
+        if (chat.length < chatLength) {
+            for (const index of recognition.keys()) if (index >= chat.length) recognition.delete(index);
+        }
+        chatLength = chat.length;
+        if (fullRefresh) {
+            for (const node of chatNode?.querySelectorAll(`:scope > ${MESSAGE_NODE}`) ?? []) {
+                updateMessage(node, chat, sourceKey, showSuggestions);
+            }
+        } else {
+            for (const index of dirtyMessages) {
+                if (index < 0) continue;
+                const node = chatNode?.querySelector(`:scope > .mes[mesid="${index}"]`);
+                if (node) updateMessage(node, chat, sourceKey, showSuggestions);
+            }
+        }
+        fullRefresh = false;
+        dirtyMessages.clear();
         for (const listener of draftListeners) listener();
     }
 
-    function onGenerationStarted(type, options, dryRun) {
-        quickOrder.start(type, options, dryRun);
+    function schedule() {
+        if (scheduled || disposed) return;
+        scheduled = true;
+        queueMicrotask(flush);
+    }
+
+    function refresh() {
+        fullRefresh = true;
+        schedule();
+    }
+
+    function messageChanged(index) {
+        if (index != null && Number.isInteger(Number(index))) dirtyMessages.add(Number(index));
+        schedule();
+    }
+
+    function onGenerationStarted(type, dryRun) {
         if (type !== 'continue' || dryRun === true) return;
         continuingIndex = (getContext()?.chat?.length ?? 0) - 1;
-        refresh();
+        schedule();
     }
 
     function onGenerationEnded() {
         continuingIndex = -1;
-        refresh();
+        schedule();
     }
 
     const { eventSource: source, eventTypes, event_types: legacyEventTypes } = getContext() ?? {};
@@ -210,17 +305,42 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
 
     function observeChat() {
         observer?.disconnect();
-        const chat = document.getElementById('chat');
-        if (chat) observer?.observe(chat, { childList: true });
+        chatNode = document.getElementById('chat');
+        if (chatNode) observer?.observe(chatNode, {
+            childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['mesid'],
+        });
     }
 
-    // Служебные сообщения тоже могут появиться через прямое добавление в #chat.
-    const observer = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
-    for (const event of CHANGE_EVENTS) subscribe(event, refresh);
-    subscribe('MESSAGE_RECEIVED', (index, type) => {
-        quickOrder.message(index, type);
-        refresh();
-    });
+    function markNode(node) {
+        if (node.nodeType === 1 && node.matches(MESSAGE_NODE)) {
+            dirtyMessages.add(Number(node.getAttribute('mesid')));
+        }
+    }
+
+    function collectMutations(records) {
+        for (const { type, target, addedNodes, removedNodes } of records) {
+            if (target === chatNode) {
+                for (const node of addedNodes) markNode(node);
+                for (const node of removedNodes) markNode(node);
+                continue;
+            }
+            if (type === 'childList' && [...addedNodes, ...removedNodes]
+                .every(node => node.nodeType === 1 && node.hasAttribute('data-str-own'))) continue;
+            const element = target.nodeType === 1 ? target : target.parentElement;
+            const message = element?.closest(MESSAGE_NODE);
+            if (message?.parentElement === chatNode) markNode(message);
+        }
+    }
+
+    // Перевод и служебные реплики могут обновить DOM без события ST.
+    const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {
+        collectMutations(records);
+        if (dirtyMessages.size) schedule();
+    }) : null;
+    for (const event of CHANGE_EVENTS) subscribe(event, messageChanged);
+    subscribe('MESSAGE_DELETED', schedule);
+    subscribe('MORE_MESSAGES_LOADED', refresh);
+    subscribe('MESSAGE_RECEIVED', messageChanged);
     subscribe('APP_READY', () => {
         observeChat();
         quickOrder.refresh();
@@ -229,14 +349,19 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     subscribe('CHAT_CHANGED', () => {
         quickOrder.stop();
         observeChat();
+        chatChanged = true;
         onGenerationEnded();
     });
     subscribe('CHARACTER_MESSAGE_RENDERED', (index, type) => {
         quickOrder.message(index, type);
-        if (type !== 'quiet') onGenerationEnded();
+        messageChanged(index);
     });
-    subscribe('GENERATION_STARTED', onGenerationStarted);
-    subscribe('GENERATION_AFTER_COMMANDS', quickOrder.start);
+    subscribe('GENERATION_AFTER_COMMANDS', (type, options, dryRun) => {
+        quickOrder.start(type, options, dryRun);
+        onGenerationStarted(type, dryRun);
+    });
+    subscribe('TOOL_CALLS_PERFORMED', quickOrder.followup);
+    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.followup);
     subscribe('GENERATION_ENDED', () => {
         quickOrder.end();
         onGenerationEnded();
