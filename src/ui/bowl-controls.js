@@ -1,0 +1,72 @@
+import { hitsMixBowl, startMixStroke, moveMixStroke, endMixStroke } from '../core/mix.js?v=0.4.0';
+import { labelFor, titleFor } from '../core/titles.js?v=0.4.0';
+import { commentFor } from '../core/comments.js?v=0.4.0';
+import { button, el } from './dom.js?v=0.4.0';
+
+const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
+
+export function bowlFeedback(result, step, seed) {
+    const label = result.labels.map(code => labelFor(code, step)).join(' · ');
+    const title = titleFor(result, seed, step);
+    const comment = commentFor(result, seed, step);
+    return { label, hint: title ? `${title}\n${comment}` : comment };
+}
+
+export function createBowlControls(action) {
+    const row = el('div', 'str-mix-actions');
+    const status = el('div', 'str-mix-status');
+    status.setAttribute('role', 'status');
+    const stir = button('str-btn str-btn-alt str-mix-stir', 'Мешать', () => action({ pass: true }));
+    const done = button('str-btn str-mix-done', 'Готово', () => action({ done: true }));
+    row.append(stir, done);
+    let stroke = null;
+    let tip = null;
+
+    function release() {
+        stroke = tip = null;
+    }
+
+    function move(point, time) {
+        const [next, pass] = moveMixStroke(stroke, point, time);
+        stroke = next;
+        if (pass) action({ stroke: pass });
+        if (!stroke) {
+            tip = null;
+            return;
+        }
+        const dx = point.x - (tip?.x ?? point.x);
+        const dy = point.y - (tip?.y ?? point.y);
+        const tilt = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+        let pose = tip?.pose ?? 'level';
+        if (tilt) pose = tilt < 0 ? 'up' : 'down';
+        tip = { ...point, pose };
+    }
+
+    return {
+        row, status, move, release, hint: MIX_HINT,
+        get tip() { return tip; },
+        down(point, time) {
+            if (!hitsMixBowl(point)) return false;
+            stroke = startMixStroke(point, time);
+            tip = { ...point, pose: 'level' };
+            return true;
+        },
+        up(point, time, cancelled) {
+            if (!cancelled) {
+                move(point, time);
+                const pass = endMixStroke(stroke);
+                if (pass) action({ stroke: pass });
+            }
+            release();
+        },
+        refresh(state, step, paused) {
+            row.hidden = status.hidden = !state;
+            stir.disabled = done.disabled = paused || !state;
+            if (!state) return;
+            const ready = state.uniformity >= state.targetUniformity;
+            const progress = `${ready ? labelFor('smooth', step) : 'Однородность'} ${Math.floor(state.uniformity * 100)}%`;
+            const text = state.splashes ? `${progress} · ${labelFor('splashed', step)}` : progress;
+            if (status.textContent !== text) status.textContent = text;
+        },
+    };
+}

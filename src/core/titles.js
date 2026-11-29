@@ -1,9 +1,10 @@
 import { pickIdx } from './rng.js?v=0.4.0';
 import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.4.0';
 import { cutPresentation } from '../data/cut-outcomes.js?v=0.4.0';
+import { mixPresentation } from '../data/mix-outcomes.js?v=0.4.0';
 import { RECIPES } from '../data/recipes.js?v=0.4.0';
 
-const presentation = step => cutPresentation(step) ?? heatPresentation(step);
+const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? heatPresentation(step);
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 export const LABELS_RU = HEAT_OUTCOMES.fryer.potato.labels;
@@ -17,7 +18,7 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
         const component = recipe?.components.find(x => x.id === c.id);
         const step = recipe?.steps.find(s => s.output === component?.result);
         const entries = [{ step, result: c.result }, ...(c.techniques ?? [])
-            .filter(t => t.stepId !== step?.id && t.result.tags?.includes('cut'))
+            .filter(t => t.stepId !== step?.id && t.result.tags?.some(tag => tag === 'cut' || tag === 'mix'))
             .map(t => ({ step: recipe?.steps.find(s => s.id === t.stepId), result: t.result }))];
         return entries.flatMap(({ step, result }) => {
             if (result.labels?.includes('заглушка')) return [];
@@ -46,7 +47,13 @@ export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId])
     if (bases.some(c => c.required && !c.produced)) return 'Обед без главного';
     const stepFor = c => recipe?.steps.find(s => s.output === recipe.components.find(x => x.id === c.id)?.result);
     const known = c => c.produced && presentation(stepFor(c))?.titles[c.result?.outcome];
-    const pick = bases.find(c => c.critical && known(c)) ?? bases.find(known);
+    const failed = bases.find(c => c.critical && known(c));
+    if (failed) return titleFor(failed.result, seed, stepFor(failed));
+    const lumpy = bases.flatMap(c => c.produced ? c.techniques ?? [] : [])
+        .find(t => t.result.outcome === 'lumpy' && t.result.tags?.includes('mix'));
+    const mixStep = lumpy && recipe?.steps.find(s => s.id === lumpy.stepId);
+    if (mixStep) return titleFor(lumpy.result, seed, mixStep);
+    const pick = bases.find(known);
     if (pick) return titleFor(pick.result, seed, stepFor(pick));
     return GENERIC.find(([max]) => stars <= max)[1];
 }
