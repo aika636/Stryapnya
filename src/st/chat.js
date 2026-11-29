@@ -18,12 +18,17 @@ const CHANGE_EVENTS = [
 
 export const getContext = () => globalThis.SillyTavern?.getContext?.();
 
+function scopedChatKey(kind, owner, id) {
+    return JSON.stringify([kind, String(owner ?? ''), String(id)]);
+}
+
 export function chatKey(context) {
     let id = context?.chatId;
     if (id == null || id === '') id = context?.getCurrentChatId?.();
     if (id == null || id === '') return null;
-    if (context.groupId) return JSON.stringify(['group', String(context.groupId), String(id)]);
-    return JSON.stringify(['character', String(context.characterId ?? ''), String(id)]);
+    if (context.groupId) return scopedChatKey('group', context.groupId, id);
+    const owner = context.characters?.[context.characterId]?.avatar ?? context.characterId;
+    return scopedChatKey('character', owner, id);
 }
 
 function visibleMessageText(message, original = message.mes) {
@@ -93,7 +98,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     let disposed = false;
     let activeChatKey = null;
     let chatChanged = false;
-    const quickOrder = createQuickOrder(openQuick, getContext);
+    const quickOrder = createQuickOrder(openQuick, getContext, chatKey);
     const orderStore = createOrderStore(getContext, chatKey, schedule);
 
     const draftStatus = (sourceKey, context = getContext()) => {
@@ -131,6 +136,16 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     function restaurant(sourceKey = chatKey(getContext())) {
         if (!sourceKey) return null;
         return { ...orderStore.forChat(sourceKey), draft };
+    }
+
+    function renameOrders({ avatarId, groupId, oldFileName, newFileName }) {
+        const owner = groupId || avatarId;
+        if (!owner || !oldFileName || !newFileName) return;
+        const kind = groupId ? 'group' : 'character';
+        const fileId = name => name.replace(/\.jsonl$/u, '');
+        const oldId = fileId(oldFileName);
+        const newId = fileId(newFileName);
+        if (oldId !== newId) void orderStore.rename(scopedChatKey(kind, owner, oldId), scopedChatKey(kind, owner, newId));
     }
 
     function pendingMessage(context, chat) {
@@ -308,8 +323,8 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         schedule();
     }
 
-    function replyChanged(index, type) {
-        if (quickOrder.message(index, type)) onGenerationEnded();
+    function replyChanged(index) {
+        quickOrder.refresh();
         messageChanged(index);
     }
 
@@ -363,23 +378,28 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     subscribe('APP_READY', () => {
         observeChat();
         quickOrder.refresh();
+        void orderStore.recover();
         refresh();
     });
     subscribe('CHAT_CHANGED', () => {
-        quickOrder.stop();
+        quickOrder.chatChanged();
+        void orderStore.chatChanged();
         observeChat();
         chatChanged = true;
         onGenerationEnded();
     });
+    subscribe('CHAT_RENAMED', renameOrders);
     subscribe('CHARACTER_MESSAGE_RENDERED', replyChanged);
     subscribe('GENERATION_AFTER_COMMANDS', (type, options, dryRun) => {
         quickOrder.start(type, options, dryRun);
         onGenerationStarted(type, dryRun);
     });
-    subscribe('TOOL_CALLS_PERFORMED', quickOrder.followup);
-    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.followup);
+    subscribe('TOOL_CALLS_PERFORMED', quickOrder.refresh);
+    subscribe('TOOL_CALLS_RENDERED', quickOrder.refresh);
+    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.refresh);
     subscribe('GENERATION_ENDED', () => {
-        if (quickOrder.end()) onGenerationEnded();
+        quickOrder.refresh();
+        onGenerationEnded();
     });
     subscribe('GENERATION_STOPPED', () => {
         quickOrder.stop();

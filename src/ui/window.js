@@ -5,7 +5,7 @@ import { TEMPLATES } from '../data/templates.js?v=0.9.0';
 import { QUICK_RECIPES, RECIPES } from '../data/recipes.js?v=0.9.0';
 import { createQuickParty, updateQuickParty } from '../core/quick.js?v=0.9.0';
 import { createProposal, summaryLine } from '../core/proposal.js?v=0.9.0';
-import { activateOrder, addOrder, cancelOrder, completeOrder, orderSummary, repeatOrder, scoreOrder } from '../core/orders.js?v=0.9.0';
+import { acceptOrder as acceptTicket, activateOrder, cancelOrder, completeOrder, orderSummary, repeatOrder, scoreOrder } from '../core/orders.js?v=0.9.0';
 import { createSession, takeIngredient, startStep, stepActive, serve } from '../core/session.js?v=0.9.0';
 import { nextHint, prepareIngredients, stepsForZone, ZONES } from '../core/flow.js?v=0.9.0';
 import { createGesture, createGestureQueue, gripDown, gripMove, gripUp, gripCancel, press, settle,
@@ -41,7 +41,7 @@ const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix };
 const QUEUED_VERBS = new Set(['cut', 'mix', 'assemble']);
 const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec, mix: BALANCE.mix.resultSec };
-const QUICK_NOTICES = { ready: 'Ответ готов', cancelled: 'Ответ отменён', failed: 'Ответ не пришёл' };
+const QUICK_NOTICES = { ready: 'Ответ готов', stopped: 'Ответ отменён', failed: 'Ответ не пришёл' };
 const EMPTY_TRAY = {
     cut: 'Продукты на доске',
     mix: 'Продукты в миске',
@@ -74,6 +74,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     if (restaurant && current && !current.minimized()) current.close();
     const previousGame = (scene || restaurant) && current?.minimized() ? current : null;
     if (current && !previousGame) {
+        if (quickReply) quickOrder?.release?.(quickReply);
         current.resume?.();
         return current.close;
     }
@@ -190,6 +191,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     let selectingOrder = false;
     let queuedOrderId = null;
     let orderError;
+    let orderDraft;
+    let needsKitchenSync = true;
     const activeStep = () => recipe?.steps.find(s => s.id === sess?.active?.stepId);
     const currentStep = () => {
         if (quickParty && transition) return null;
@@ -458,6 +461,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function begin(dishRecipe, saved) {
+        orderDraft = null;
         clearResultEditor();
         finale = null;
         releaseGrip();
@@ -495,7 +499,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function refreshOrderAlert() {
-        const error = restaurantStatus !== 'ready' ? restaurantStatus : orderError;
+        let error = restaurantStatus !== 'ready' ? restaurantStatus : orderError;
+        if (restaurant.pending?.()) {
+            if (error === 'changed') error = 'pending';
+            else if (!error && !orderSaving()) error = 'save';
+        }
         const warning = unreadOrders === 1 ? 'Один заказ не прочитан' : `Не прочитано заказов: ${unreadOrders}`;
         const message = ORDER_MESSAGES[error] ?? (orderSaving() ? 'Сохраняем заказ…' : unreadOrders ? warning : '');
         if (orderAlert.textContent !== message) orderAlert.textContent = message;
@@ -505,6 +513,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function setOrders(updated) {
         if (updated === orders) return;
         orders = updated;
+        orderDraft?.refresh();
         renderOrderStrip(orderStrip, orders, selectOrder);
         if (screen === 'order-lobby') renderOrderLobby();
     }
@@ -517,15 +526,24 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             orderError = undefined;
             if (error) {
                 queuedOrderId = null;
+                needsKitchenSync = true;
                 hideSheet();
             }
             pause('restaurant-chat', Boolean(error));
         }
+        if (orderError === 'save' && restaurant.pending && !restaurant.pending()) orderError = undefined;
         unreadOrders = unread;
         if (updated) setOrders(updated);
-        if (reconcileKitchen && screen === 'kitchen' && !orderSaving() && updated &&
-            !updated.some(order => order.id === sessionOrder.id && order.status !== 'done')) {
-            showOrderLobby();
+        if (reconcileKitchen && updated && !orderSaving() && !selectingOrder) {
+            const active = orders.find(order => order.status === 'active');
+            if (screen === 'kitchen') {
+                if (!active) showOrderLobby();
+                else if (active.id !== sessionOrder.id) openBatch(active);
+                else sessionOrder = active;
+            } else if (needsKitchenSync && active && (screen === 'order-lobby' || screen === 'final')) {
+                openBatch(active);
+            }
+            needsKitchenSync = false;
         }
         refreshOrderAlert();
         refresh();
@@ -552,7 +570,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         pause('order-save', false);
         // Окно, запустившее запись, само открывает финал или следующий тикет.
         syncRestaurant(false);
-        if (result.error && canShowOrderChange()) {
+        if (result.error === 'pending' && canShowOrderChange()) {
+            void restaurant.recover?.();
+            syncRestaurant();
+        } else if (result.error && canShowOrderChange()) {
             if (screen !== 'order-confirmation') orderError = result.error;
             refreshOrderAlert();
             fit();
@@ -589,15 +610,17 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         }
         selectingOrder = true;
         let orderId = order.id;
-        let selected;
+        let selectedId;
         do {
             queuedOrderId = null;
             const result = await updateOrders(current => activateOrder(current, orderId));
-            selected = result.order ?? selected;
+            selectedId = result.order?.id ?? selectedId;
             orderId = queuedOrderId;
-        } while (orderId && orderId !== selected?.id && !closed && restaurantStatus === 'ready');
+        } while (orderId && orderId !== selectedId && !closed && restaurantStatus === 'ready');
         selectingOrder = false;
-        if (selected && !closed && restaurantStatus === 'ready') openBatch(selected);
+        if (closed) return;
+        if (selectedId) needsKitchenSync = true;
+        syncRestaurant();
     }
 
     function renderOrderLobby() {
@@ -617,6 +640,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
 
     function showOrderLobby() {
         saveBatch();
+        orderDraft = null;
         clearResultEditor();
         hideSheet();
         screen = 'order-lobby';
@@ -641,9 +665,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     async function acceptOrder(draftOrder) {
-        const result = await updateOrders(current => addOrder(current, { ...draftOrder, ...orderIdentity() }));
-        if (!canShowOrderChange()) return;
+        const result = await updateOrders(current => acceptTicket(current, { ...draftOrder, ...orderIdentity() }));
         if (result.error) return result.error;
+        if (!canShowOrderChange()) return;
         const active = orders.find(order => order.status === 'active');
         if (active) openBatch(active);
         else showOrderLobby();
@@ -1274,6 +1298,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     canvas.addEventListener('pointercancel', cancelGrip);
     canvas.addEventListener('lostpointercapture', cancelGrip);
     const onVis = () => {
+        if (restaurant && !document.hidden) {
+            void restaurant.recover?.();
+            syncRestaurant();
+        }
         if (screen === 'kitchen' && document.hidden) {
             pause('hidden', true);
             refresh();
@@ -1304,7 +1332,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         unsubscribeRestaurant?.();
         clearResultEditor();
         closed = true; releaseGrip(); cancelAnimationFrame(raf); ro?.disconnect();
-        if (quickReply) quickReply.listener = null;
+        if (quickReply) {
+            quickReply.listener = null;
+            quickOrder?.release?.(quickReply);
+        }
         if (quickParty?.minimized) quickOrder?.setResume(null);
         document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', onKey, true);
         window.removeEventListener('resize', fit); root.remove(); current = previousGame;
@@ -1314,15 +1345,19 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     if (quickReply) quickReply.listener = updateParty;
     if (restaurant) {
         root.classList.add('str-restaurant');
-        syncRestaurant();
+        void restaurant.recover?.();
+        syncRestaurant(false);
         if (orderRequest && restaurantStatus === 'ready') {
             screen = 'order-confirmation';
-            const select = renderOrderDraft(choices, orderRequest, acceptOrder);
+            orderDraft = renderOrderDraft(choices, orderRequest, acceptOrder, () => orders);
             refresh();
-            select.focus();
+            orderDraft.select.focus();
         } else {
             const active = orders.find(order => order.status === 'active');
-            if (active && !orderSaving()) openBatch(active);
+            if (active && !orderSaving()) {
+                needsKitchenSync = false;
+                openBatch(active);
+            }
             else showOrderLobby();
         }
     } else if (scene?.suggested) showMatch(scene.suggested);

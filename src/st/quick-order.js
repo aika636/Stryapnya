@@ -1,37 +1,81 @@
 import { BALANCE } from '../core/balance.js?v=0.9.0';
-import { createReplyTracker, isReplyGeneration, updateReplyTracker } from '../core/quick.js?v=0.9.0';
+import { isReplyGeneration, replyStatus } from '../core/quick.js?v=0.9.0';
 import { button, el } from '../ui/dom.js?v=0.9.0';
 
-function isReplyType(type, actual) {
-    if (type === 'continue') return ['continue', 'append', 'appendFinal'].includes(actual);
-    if (type === 'regenerate') return actual === 'regenerate' || actual === 'normal';
-    return (type ?? 'normal') === actual;
+const REPLY_CHECK_MS = 500;
+const REPLACED_MESSAGE_TYPES = new Set(['swipe', 'continue', 'regenerate']);
+
+function messageSnapshot(message) {
+    return {
+        text: message?.mes?.trim() ?? '',
+        mediaCount: message?.extra?.media?.length ?? 0,
+        swipeCount: message?.swipes?.length ?? 0,
+        sentAt: message?.send_date,
+    };
 }
 
-function isCharacterMessage(message) {
-    return Boolean(message && !message.is_user && !message.is_system);
+function replyPresent(chat, { firstIndex, previous, type }, incompleteIndex) {
+    // После системной записи инструмента ищем только реплики следующего шага.
+    for (let index = chat.length - 1; index >= firstIndex; index--) {
+        const message = chat[index];
+        if (message?.extra?.tool_invocations) break;
+        if (!message || message.is_user || message.is_system || index === incompleteIndex) continue;
+        const current = messageSnapshot(message);
+        const baseline = index === firstIndex ? previous : null;
+        if (baseline && type === 'continue') {
+            const added = current.text.slice(baseline.text.length).trim();
+            if ((added && added !== '...') || current.mediaCount > baseline.mediaCount) return true;
+            continue;
+        }
+        const nonempty = (current.text && current.text !== '...') || current.mediaCount > 0;
+        if (nonempty && (!baseline || current.text !== baseline.text || current.sentAt !== baseline.sentAt ||
+            current.swipeCount !== baseline.swipeCount || current.mediaCount !== baseline.mediaCount)) return true;
+    }
+    return false;
 }
 
-function hasReply(message, previous) {
-    if (!isCharacterMessage(message)) return false;
-    const text = (message.mes ?? '').trim().slice(previous?.text.length ?? 0).trim();
-    const mediaCount = message.extra?.media?.length ?? 0;
-    return Boolean((text && text !== '...') || mediaCount > (previous?.mediaCount ?? 0));
-}
-
-export function createQuickOrder(openQuick, getContext) {
-    let generation = null;
+export function createQuickOrder(openQuick, getContext, chatKey) {
+    let offer = null;
+    let ticket = null;
     let resume = null;
-    let endTimer = null;
+    let pollTimer = null;
+    let idleSince = null;
     let form = null;
     let controls = null;
 
+    function stopVisible() {
+        const stop = form?.querySelector('#mes_stop');
+        return Boolean(stop?.getClientRects().length && getComputedStyle(stop).visibility === 'visible');
+    }
+
+    function isGenerating(context) {
+        const stream = context?.streamingProcessor;
+        return stopVisible() || document.body?.dataset.generating === 'true' || context?.isGenerating === true ||
+            Boolean(stream && !stream.isStopped && !stream.abortController?.signal?.aborted &&
+                (!stream.isFinished || stream.toolCalls?.length));
+    }
+
+    function replyAfterGeneration(context) {
+        const stream = ticket.stream;
+        const incomplete = stream?.isStopped || stream?.abortController?.signal?.aborted;
+        return replyPresent(context?.chat ?? [], ticket, incomplete ? stream.messageId : undefined);
+    }
+
+    function openOffer() {
+        if (resume) {
+            resume();
+            return;
+        }
+        if (!offer || ticket || !stopVisible() || offer.sourceKey !== chatKey(getContext())) return;
+        ticket = { ...offer, reply: 'waiting', listener: null, stopped: false };
+        offer = null;
+        openQuick(ticket);
+        refresh();
+    }
+
     function createControls() {
         const row = el('div', 'str-quick-order');
-        const order = button('str-quick-order-button', '', () => {
-            if (resume) resume();
-            else if (generation && stopVisible()) openQuick(generation);
-        });
+        const order = button('str-quick-order-button', '', openOffer);
         const icon = el('span', null, '🍳');
         icon.setAttribute('aria-hidden', 'true');
         const label = el('span');
@@ -40,9 +84,43 @@ export function createQuickOrder(openQuick, getContext) {
         return { row, order, label };
     }
 
-    function stopVisible() {
-        const stop = form?.querySelector('#mes_stop');
-        return !!stop?.getClientRects().length && getComputedStyle(stop).visibility === 'visible';
+    function stopPolling() {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+        idleSince = null;
+    }
+
+    function finish(status) {
+        stopPolling();
+        ticket.reply = status;
+        ticket.listener?.(status);
+    }
+
+    function checkReply(context, generating) {
+        if (ticket?.reply !== 'waiting' || document.hidden) {
+            stopPolling();
+            return;
+        }
+        if (ticket.sourceKey !== chatKey(context)) {
+            finish('failed');
+            return;
+        }
+
+        const stream = context?.streamingProcessor;
+        if (stream && isReplyGeneration(stream.type)) ticket.stream = stream;
+        if (generating) idleSince = null;
+        else {
+            idleSince ??= Date.now();
+            // ST может снять блокировку на переходе между двумя шагами одной генерации.
+            if (Date.now() - idleSince >= REPLY_CHECK_MS) {
+                finish(replyStatus({ generating, hasReply: replyAfterGeneration(context), stopped: ticket.stopped }));
+                return;
+            }
+        }
+        pollTimer ??= setTimeout(() => {
+            pollTimer = null;
+            refresh();
+        }, REPLY_CHECK_MS);
     }
 
     function refresh() {
@@ -57,8 +135,12 @@ export function createQuickOrder(openQuick, getContext) {
                 observer?.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
             }
         }
-        const visible = !!generation && stopVisible();
+        const context = getContext();
+        const generating = isGenerating(context);
+        checkReply(context, generating);
+        if (offer && !generating && replyPresent(context?.chat ?? [], offer)) offer = null;
         if (!form) return;
+        const visible = Boolean(offer && !ticket && stopVisible());
         const { row, label } = controls;
         const hidden = !resume && !visible;
         if (row.hidden !== hidden) row.hidden = hidden;
@@ -66,110 +148,37 @@ export function createQuickOrder(openQuick, getContext) {
         if (label.textContent !== text) label.textContent = text;
     }
 
-    function transition(event) {
-        if (!generation) return;
-        generation.tracker = updateReplyTracker(generation.tracker, event);
-        const { reply } = generation.tracker;
-        if (reply === 'waiting') return;
-        clearTimeout(endTimer);
-        endTimer = null;
-        const ticket = generation;
-        generation = null;
-        ticket.reply = reply;
-        ticket.listener?.(reply);
-        refresh();
-    }
-
-    function currentStream(context) {
-        const stream = context?.streamingProcessor;
-        if (stream && stream !== generation.previousStream &&
-            isReplyType(generation.type, stream.type)) return stream;
-        return null;
-    }
-
-    function finish(hasReply) {
-        transition({ type: 'end', hasReply });
-        const ticket = generation;
-        // ST может отправить GENERATION_ENDED непосредственно перед GENERATION_STOPPED.
-        endTimer = setTimeout(() => {
-            if (generation === ticket) transition({ type: 'settle' });
-        }, 0);
-    }
-
-    function matchesMessage(chat, index) {
-        if (!Number.isInteger(index) || index < generation.firstIndex || !isCharacterMessage(chat?.[index])) return false;
-        if (generation.type === 'continue' || generation.type === 'swipe') return index === generation.firstIndex;
-        // ST может добавить сообщение игрока уже после GENERATION_AFTER_COMMANDS.
-        return !chat.slice(generation.firstIndex, index).some(isCharacterMessage);
-    }
-
-    function streamReply(context, stream) {
-        return !generation.signal?.aborted && stream.isFinished === true && !stream.isStopped &&
-            !stream.abortController?.signal?.aborted && !stream.toolCalls?.length &&
-            matchesMessage(context.chat, stream.messageId) &&
-            hasReply(context.chat[stream.messageId], generation.previousReply);
-    }
-
-    function end() {
-        if (!generation || generation.tracker.ended) return true;
-        const context = getContext();
-        const stream = currentStream(context);
-        // ENDED не сообщает тип запроса. Остановка нашего потока видна в его процессоре.
-        if (generation.overlapped && !stream?.isStopped) return false;
-        // ST снимает блокировку после записи финального текста, до CHARACTER_MESSAGE_RENDERED.
-        const completed = stream ? streamReply(context, stream) : undefined;
-        finish(generation.signal?.aborted ? false : completed);
-        return true;
-    }
-
     const observer = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
+    document.addEventListener('visibilitychange', refresh);
     refresh();
 
     return {
         refresh,
         start(type, options, dryRun) {
-            if (!isReplyGeneration(type, options, dryRun)) {
-                if (generation && dryRun !== true) generation.overlapped = true;
-                return;
-            }
-            if (generation?.tracker.ended) transition({ type: 'settle' });
-            if (generation && !generation.tracker.followup) transition({ type: 'interrupted' });
-            const context = getContext();
-            if (generation) transition({ type: 'stage' });
-            else generation = { reply: 'waiting', tracker: createReplyTracker(), listener: null };
-            generation.type = type;
-            generation.signal = options?.signal;
-            generation.previousStream = context?.streamingProcessor;
-            const length = context?.chat?.length ?? 0;
-            const replacesMessage = ['swipe', 'continue', 'regenerate'].includes(type);
-            generation.firstIndex = replacesMessage ? Math.max(0, length - 1) : length;
-            const previous = type === 'continue' ? context?.chat?.[generation.firstIndex] : null;
-            generation.previousReply = previous ? {
-                text: (previous.mes ?? '').trim(),
-                mediaCount: previous.extra?.media?.length ?? 0,
-            } : null;
+            if (!ticket && isReplyGeneration(type, options, dryRun)) {
+                const context = getContext();
+                const chat = context?.chat ?? [];
+                const replaces = REPLACED_MESSAGE_TYPES.has(type);
+                const firstIndex = replaces ? Math.max(0, chat.length - 1) : chat.length;
+                offer = { sourceKey: chatKey(context), firstIndex, type, previous: replaces ? messageSnapshot(chat[firstIndex]) : null };
+            } else if (!isGenerating(getContext())) offer = null;
             refresh();
         },
-        message(index, type) {
-            if (!generation || generation.tracker.ended || generation.tracker.followup ||
-                !isReplyType(generation.type, type)) return false;
-            const context = getContext();
-            if (!matchesMessage(context?.chat, index)) return false;
-            const stream = currentStream(context);
-            if (stream && (!generation.overlapped || stream.messageId !== index || stream.toolCalls?.length ||
-                !stream.isFinished && !stream.isStopped)) return false;
-            const completed = stream ? streamReply(context, stream)
-                : !generation.signal?.aborted && hasReply(context.chat[index], generation.previousReply);
-            if (!generation.overlapped) {
-                transition({ type: 'message', hasReply: completed });
-                return false;
-            }
-            finish(completed);
-            return true;
+        stop() {
+            if (ticket?.reply === 'waiting') ticket.stopped = true;
+            offer = null;
+            refresh();
         },
-        end,
-        stop() { transition({ type: 'stop' }); },
-        followup() { transition({ type: 'followup' }); },
+        chatChanged() {
+            offer = null;
+            if (ticket?.reply === 'waiting') finish('failed');
+            refresh();
+        },
+        release(closedTicket) {
+            if (ticket !== closedTicket) return;
+            ticket = null;
+            refresh();
+        },
         setResume(callback) {
             resume = callback;
             refresh();
@@ -181,7 +190,8 @@ export function createQuickOrder(openQuick, getContext) {
         },
         dispose() {
             observer?.disconnect();
-            clearTimeout(endTimer);
+            document.removeEventListener('visibilitychange', refresh);
+            stopPolling();
             controls?.row.remove();
         },
     };
