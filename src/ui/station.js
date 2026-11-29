@@ -1,65 +1,65 @@
-import { PAL } from './atlas.js?v=0.3.0';
-import { drawPortion, portionFrame } from './portions.js?v=0.3.0';
-import { drawMeter, drawCutMeter } from './scene.js?v=0.3.0';
-import { cut } from '../core/verbs/cut.js?v=0.3.0';
-import { BALANCE } from '../core/balance.js?v=0.3.0';
+import { PAL } from './atlas.js?v=0.4.0';
+import { drawPortion } from './portions.js?v=0.4.0';
+import { drawMeter } from './scene.js?v=0.4.0';
+import { cut, cutPieces, cutGuides } from '../core/verbs/cut.js?v=0.4.0';
+import { CUT_BOARD } from '../data/cut-plans.js?v=0.4.0';
+import { BALANCE } from '../core/balance.js?v=0.4.0';
 
-/** Обрезка и повтор родного кадра: пиксели еды всегда одного размера. */
-function strip(ctx, atlas, frame, left, bottom, width, tileWidth) {
-    left = Math.round(left); bottom = Math.round(bottom); width = Math.max(1, Math.round(width));
-    ctx.save(); ctx.beginPath(); ctx.rect(left, bottom - 15, width, 16); ctx.clip();
-    for (let x = left; x < left + width; x += tileWidth) {
-        const visible = Math.min(tileWidth, left + width - x);
-        atlas.draw(ctx, frame, x + Math.floor(visible / 2), bottom);
-    }
-    ctx.restore();
+function drawBoard(ctx) {
+    ctx.fillStyle = PAL.ink; ctx.fillRect(24, 121, 132, 91);
+    ctx.fillStyle = PAL.brown; ctx.fillRect(25, 122, 130, 89);
+    ctx.fillStyle = PAL.brown; ctx.fillRect(26, 122, 128, 86);
+    ctx.fillStyle = PAL.cream; ctx.fillRect(28, 123, 124, 1);
+    ctx.fillStyle = PAL.choc;
+    for (const y of [130, 153, 177, 202]) { ctx.fillRect(29, y, 10, 1); ctx.fillRect(143, y + 2, 8, 1); }
 }
 
-function drawCut(ctx, atlas, step, state, knife, viewTop, reduce) {
-    const { p } = state, B = BALANCE.cut, knifeX = 94;
-    const unit = Math.min(24, 66 / p.length), sample = p.target * unit;
-    const raw = portionFrame({ id: step.inputs[0] });
-    const frame = portionFrame({ id: step.output });
-    ctx.save(); ctx.translate(90, 200); ctx.scale(2, 2);
-    atlas.draw(ctx, 'station.board', 0, 0); ctx.restore();
-    drawCutMeter(ctx, state, viewTop);
-    // Полупрозрачный эталон над доской, на той же пиксельной сетке, что и куски.
-    ctx.save(); ctx.globalAlpha = 0.5;
-    strip(ctx, atlas, frame, 55, 132, sample, 24);
-    ctx.restore();
-    ctx.fillStyle = PAL.cream; ctx.fillRect(55, 135, Math.max(1, Math.round(sample)), 1);
-    ctx.fillRect(55, 133, 1, 4); ctx.fillRect(55 + Math.round(sample) - 1, 133, 1, 4);
-    const waiting = Math.max(0, B.entrySec - state.t) * p.speed * unit;
-    const pending = state.feed - state.lastCut;
-    const left = knifeX - pending * unit + waiting;
-    if (p.length - state.lastCut > B.epsilon) strip(ctx, atlas, raw, left, 173, (p.length - state.lastCut) * unit, 16);
-    let cursor = 20;
-    for (const piece of state.pieces) {
-        const width = Math.max(1, Math.round(piece.thickness * unit));
-        ctx.save();
-        if (piece.thickness < p.target / 2) ctx.globalAlpha = 0.45;
-        strip(ctx, atlas, frame, cursor, 192, width, 24);
-        ctx.restore(); cursor += width + 2;
+function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
+    drawBoard(ctx);
+    const { x, y, w } = CUT_BOARD, product = state.p.products[state.productIndex].product;
+    const age = transition?.age ?? 0;
+    const frame = `big.${product}`, pieces = cutPieces(state, !reduce, age);
+    const holdEnd = BALANCE.cut.splitSec + 0.6, gatherEnd = holdEnd + 0.35;
+    const gather = state.phase === 'done' ? Math.min(1, Math.max(0, age - holdEnd) / (gatherEnd - holdEnd)) : 0;
+    const packed = state.phase === 'done' && age >= gatherEnd;
+    if (!packed) for (const piece of pieces) {
+        const move = reduce ? 0 : gather;
+        const px = Math.round(x + piece.x + piece.dx + (90 - x - piece.x - piece.dx - piece.w / 2) * move);
+        const py = Math.round(y + piece.y + piece.dy + (166 - y - piece.y - piece.dy - piece.h / 2) * move);
+        atlas.drawRegion(ctx, frame, piece, px, py);
     }
-    // Метка рубки совмещается с линией ножа, когда проехала нужная толщина.
-    if (p.mode === 'chunks' && state.hits < p.repeats) {
-        const cue = Math.abs(pending / p.target - 1) <= B.cueTolerance;
-        const mark = Math.round(knifeX + (p.target - pending) * unit);
-        ctx.fillStyle = cue ? PAL.gold : PAL.cream;
-        ctx.fillRect(mark, 151, 1, 6); ctx.fillRect(mark - 2, 151, 5, 1);
+    if (packed) {
+        const fly = reduce ? 0 : Math.min(1, Math.max(0, age - gatherEnd - 0.15) / 0.8);
+        drawPortion(ctx, atlas, { id: step.output }, 90, 174 + Math.round(42 * fly));
     }
-    const depth = knife?.depth ?? 0;
-    const bladeY = Math.round(173 - (1 - depth) * BALANCE.knifeGesture.travelPx);
-    atlas.draw(ctx, depth > 0.85 ? 'knife.down' : 'knife.up', knifeX + 9, bladeY);
-    const age = state.t - state.lastHit;
-    if (age >= 0 && age < B.impactSec) atlas.draw(ctx, 'chop', knifeX, 176, reduce ? 0 : age);
+    if (state.phase !== 'done') {
+        for (const line of cutGuides(state)) {
+            for (let pos = line.start; pos < line.end; pos += 6) {
+                const n = Math.min(3, line.end - pos), vertical = line.axis === 'x';
+                ctx.fillStyle = PAL.ink;
+                ctx.fillRect(vertical ? line.at - 1 : pos, vertical ? pos : line.at - 1, vertical ? 3 : n, vertical ? n : 3);
+                ctx.fillStyle = PAL.cream;
+                ctx.fillRect(vertical ? line.at : pos, vertical ? pos : line.at, vertical ? 1 : n, vertical ? n : 1);
+            }
+        }
+        const k = knife ?? { x: x + w / 2, y: y - 8, angle: 0 };
+        ctx.save(); ctx.translate(Math.round(k.x), Math.round(k.y)); ctx.rotate(k.angle);
+        // Лезвие исходного кадра горизонтально; его режущая кромка лежит на пальце.
+        atlas.draw(ctx, k.grabbed ? 'knife.down' : 'knife.up', 9, 0);
+        ctx.restore();
+    }
+    const impact = state.lastImpact, impactAge = impact ? state.t - impact.at + age : Infinity;
+    if (impactAge < BALANCE.cut.impactSec) {
+        if (impact.type === 'cut') atlas.draw(ctx, 'chop', impact.x, impact.y, reduce ? 0 : impactAge);
+        else { ctx.fillStyle = PAL.cream; ctx.fillRect(Math.round(impact.x) - 2, Math.round(impact.y), 5, 1); }
+    }
 }
 
 export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, recipe, time, viewTop, transition, reduce, final = false }) {
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
     const cutStep = transition?.step.verb === 'cut' ? transition.step : step?.verb === 'cut' ? step : null;
     if (cutStep) {
-        drawCut(ctx, atlas, cutStep, state ?? transition?.state ?? cut.create(cutStep.params), knife, viewTop, reduce);
+        drawCut(ctx, atlas, cutStep, state ?? transition?.state ?? cut.create(cutStep.params), knife, transition, reduce);
         return;
     }
     if (!step && !final && !transition) return;

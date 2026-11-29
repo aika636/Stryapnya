@@ -1,7 +1,7 @@
-import { pickIdx } from './rng.js?v=0.3.0';
-import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.3.0';
-import { cutPresentation } from '../data/cut-outcomes.js?v=0.3.0';
-import { RECIPES } from '../data/recipes.js?v=0.3.0';
+import { pickIdx } from './rng.js?v=0.4.0';
+import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.4.0';
+import { cutPresentation } from '../data/cut-outcomes.js?v=0.4.0';
+import { RECIPES } from '../data/recipes.js?v=0.4.0';
 
 const presentation = step => cutPresentation(step) ?? heatPresentation(step);
 

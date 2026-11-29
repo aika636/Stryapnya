@@ -78,5 +78,5 @@
 .str-recipe-steps { padding-left: 24px; line-height: 1.6; }
 .str-recipe-steps li { padding: 4px 0; }
 
-.str-cut-progress { position: absolute; top: 3px; left: 0; width: 100%; text-align: center; font-size: 14px; font-weight: 700; color: var(--str-text); text-shadow: 1px 1px var(--str-ink); pointer-events: none; }
-.str-cut-note { position: absolute; top: 22%; left: 12px; right: 12px; padding: 10px; text-align: center; font-size: 15px; line-height: 1.4; color: var(--str-text); background: rgba(33, 28, 43, .92); border: 2px solid var(--str-gold-d); pointer-events: none; }
+.str-cut-progress { position: absolute; top: 20px; left: 0; width: 100%; text-align: center; white-space: pre-line; font-size: 14px; line-height: 18px; font-weight: 700; color: var(--str-text); text-shadow: 1px 1px var(--str-ink); pointer-events: none; }
+.str-hint-cut-result { height: 48px; padding: 6px; white-space: normal; font-size: 13px; line-height: 18px; }

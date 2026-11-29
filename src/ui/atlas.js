@@ -1,4 +1,4 @@
-import { VERSION } from '../version.js?v=0.3.0';
+import { VERSION } from '../version.js?v=0.4.0';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {
@@ -16,6 +16,8 @@ const FB = {
     'fries.overdone': [24, 16, PAL.brown], 'fries.burnt': [24, 16, PAL.dark], 'fries.clump': [24, 16, PAL.yellow],
     'fries.monolith': [24, 20, PAL.ink], 'potato.raw': [16, 16, PAL.tan], plate: [48, 12, PAL.cream],
     'knife.up': [48, 20, PAL.sand], 'knife.down': [48, 20, PAL.cream], chop: [12, 8, PAL.tan],
+    'big.meat': [96, 64, PAL.red], 'big.potato': [96, 64, PAL.tan],
+    'big.carrot': [96, 64, PAL.orange], 'big.onion': [96, 64, PAL.cream], 'big.tomato': [96, 64, PAL.red],
     spark: [8, 8, PAL.yellow], smoke: [16, 16, PAL.dark], steam: [16, 16, PAL.sand], splash: [12, 8, PAL.sky],
 };
 const FB_ANIMS = {
@@ -93,6 +95,19 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url))
         get ready() { return sources.size > 0; },
         load: () => Promise.all(['atlas', 'kitchen'].map(loadOne)),
         has: name => !!find('frames', name),
+        /** Прямоугольник исходного кадра, 1:1, без растягивания пикселей еды. */
+        drawRegion(ctx, name, region, x, y) {
+            const { x: sx, y: sy, w, h } = region;
+            const found = find('frames', name);
+            if (!found) {
+                ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+                const [fw, fh] = FB[name] ?? [96, 64];
+                fallback(ctx, name, x - sx + fw / 2, y - sy + fh);
+                ctx.restore(); return;
+            }
+            const [source, frame] = found, [rx, ry] = rectOf(frame.rect || frame);
+            ctx.drawImage(source.img, rx + sx, ry + sy, w, h, Math.round(x), Math.round(y), w, h);
+        },
         draw(ctx, name, x, y, t = 0) {
             const an = find('animations', name)?.[1] ?? FB_ANIMS[name];
             const key = an?.frames?.length ? an.frames[Math.floor(Math.max(0, t) * (an.fps || 8)) % an.frames.length] : name;
