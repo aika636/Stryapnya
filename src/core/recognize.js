@@ -1,9 +1,10 @@
-import { CATALOG, COOKING_WORDS, NEGATION_WORDS, PAST_WORDS, UNAVAILABLE_DISHES } from '../data/catalog.js?v=0.8.0';
+import { CATALOG, COOKING_WORDS, NEGATION_WORDS, ORDER_FILLERS, ORDER_MARKERS,
+    PAST_WORDS, UNAVAILABLE_DISHES } from '../data/catalog.js?v=0.8.0';
 
 import { TEMPLATES } from '../data/templates.js?v=0.8.0';
 
 const MAX_MESSAGE_CHARS = 4000;
-const COOKING_WINDOW_WORDS = 8;
+const ACTION_WINDOW_WORDS = 8;
 const CONTEXT_WINDOW_WORDS = 4;
 const HIDDEN_TAGS = new Set(['think', 'thinking', 'details', 'script', 'style', 'template']);
 const BLOCK_TAGS = new Set(['br', 'p', 'div', 'li', 'blockquote', 'section', 'hr']);
@@ -11,6 +12,8 @@ const CLAUSE_BOUNDARIES = new Set(['а', 'но', 'зато', 'однако']);
 const COOKING = new Set(COOKING_WORDS);
 const NEGATION = new Set(NEGATION_WORDS);
 const PAST = new Set(PAST_WORDS);
+const REQUEST_MARKERS = ORDER_MARKERS.map(phrase => phrase.split(' '));
+const REQUEST_FILLERS = new Set(ORDER_FILLERS);
 
 function indexAliases() {
     const byFirstWord = new Map();
@@ -109,7 +112,7 @@ function visibleTail(text, start) {
 }
 
 function closestCooking(words, first, after) {
-    for (let distance = 1; distance <= COOKING_WINDOW_WORDS; distance++) {
+    for (let distance = 1; distance <= ACTION_WINDOW_WORDS; distance++) {
         const left = first - distance;
         if (COOKING.has(words[left]?.word)) return left;
         const right = after + distance - 1;
@@ -134,6 +137,22 @@ function weakened(words, first, after, action) {
         const word = words[end + distance]?.word;
         if (!word || word === 'и' || COOKING.has(word)) break;
         if (PAST.has(word) || NEGATION.has(word)) return true;
+    }
+    return false;
+}
+
+function isOrderRequest(words, first) {
+    const start = Math.max(0, first - ACTION_WINDOW_WORDS);
+    for (let index = start; index < first; index++) {
+        const marker = REQUEST_MARKERS.find(phrase => phrase.every((word, offset) => words[index + offset]?.word === word));
+        if (!marker) continue;
+        const after = index + marker.length;
+        if (after > first) continue;
+        const fillers = words.slice(after, first);
+        if (!fillers.every(({ word }) => REQUEST_FILLERS.has(word) || /^\d+$/u.test(word))) continue;
+        const prefix = words.slice(Math.max(0, index - CONTEXT_WINDOW_WORDS), index);
+        if (prefix.some(({ word }) => NEGATION.has(word) || PAST.has(word))) continue;
+        return true;
     }
     return false;
 }
@@ -186,7 +205,7 @@ function readModifiers(words, after, alias) {
     return { after: index, add: [...add], remove: [...remove], adjustments };
 }
 
-function collectMatches(words, start, matches) {
+function collectMatches(words, start, matches, orders) {
     for (let first = 0; first < words.length; first++) {
         const alias = aliasAt(words, first);
         if (!alias) continue;
@@ -194,11 +213,15 @@ function collectMatches(words, start, matches) {
         const { entry, kind } = alias;
         const modifiers = readModifiers(words, first + alias.words.length, alias);
         const { after, add, remove, adjustments } = modifiers;
-        const action = closestCooking(words, first, after);
-        if (kind === 'withCooking' && action < 0) continue;
-
-        const clarify = kind === 'ambiguous' || adjustments.length > 0 || Object.hasOwn(MODIFIERS, words[after]?.word);
-        const confidence = action >= 0 && !clarify && !weakened(words, first, after, action) ? 'sure' : 'maybe';
+        let confidence = 'sure';
+        if (orders) {
+            if (!entry.recipeId || !isOrderRequest(words, first)) continue;
+        } else {
+            const action = closestCooking(words, first, after);
+            if (kind === 'withCooking' && action < 0) continue;
+            const clarify = kind === 'ambiguous' || adjustments.length > 0 || Object.hasOwn(MODIFIERS, words[after]?.word);
+            if (action < 0 || clarify || weakened(words, first, after, action)) confidence = 'maybe';
+        }
         const span = { start: start + words[first].start, end: start + words[after - 1].end };
         const match = { catalogId: entry.id, recipeId: entry.recipeId, confidence, span };
         if (alias.add || remove.length || add.some(product => !entry.add?.includes(product))) match.variant = { add, remove };
@@ -216,11 +239,10 @@ function collectMatches(words, start, matches) {
     }
 }
 
-/** span — полуинтервал индексов UTF-16 в исходном тексте. */
-export function recognize(text, { maxChars = MAX_MESSAGE_CHARS } = {}) {
-    if (typeof text !== 'string' || !text) return { matches: [] };
+function scan(text, maxChars, orders) {
+    if (typeof text !== 'string' || !text) return [];
     const limit = Number.isFinite(maxChars) ? Math.min(MAX_MESSAGE_CHARS, Math.floor(maxChars)) : MAX_MESSAGE_CHARS;
-    if (limit <= 0) return { matches: [] };
+    if (limit <= 0) return [];
     const start = Math.max(0, text.length - limit);
     let visible = visibleTail(text, start);
     const wordChar = /[\p{L}\p{N}_-]/u;
@@ -235,11 +257,20 @@ export function recognize(text, { maxChars = MAX_MESSAGE_CHARS } = {}) {
         if (wordChar.test(word) && !CLAUSE_BOUNDARIES.has(word)) {
             words.push({ word, start: token.index, end: token.index + token[0].length });
         } else {
-            collectMatches(words, start, matches);
+            collectMatches(words, start, matches, orders);
             words = [];
         }
     }
-    collectMatches(words, start, matches);
-    const candidates = [...matches.values()];
+    collectMatches(words, start, matches, orders);
+    return [...matches.values()];
+}
+
+/** span — полуинтервал индексов UTF-16 в исходном тексте. */
+export function recognize(text, { maxChars = MAX_MESSAGE_CHARS } = {}) {
+    const candidates = scan(text, maxChars, false);
     return { matches: [...candidates.filter(match => match.confidence === 'sure'), ...candidates.filter(match => match.confidence === 'maybe')] };
+}
+
+export function recognizeOrders(text) {
+    return scan(text, MAX_MESSAGE_CHARS, true);
 }
