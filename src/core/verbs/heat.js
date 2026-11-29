@@ -1,6 +1,7 @@
 import { createFryer, stepFryer } from '../fryer.js?v=0.9.0';
 import { BALANCE } from '../balance.js?v=0.9.0';
 import { createPot, stepPot } from '../pot.js?v=0.9.0';
+import { isCooked } from '../heat-timing.js?v=0.9.0';
 
 const EVENTS = ['separate'];
 
@@ -60,7 +61,7 @@ export const heat = {
         const r = state.result;
         if (!r) throw new Error('[heat] результат недоступен до конца шага');
         const tags = [r.outcome];
-        if (!r.auto) tags.push('cooked');
+        if (isCooked(r.outcome)) tags.push('cooked');
         if (r.critical) tags.push('burnt');
         if (r.missed) tags.push('clumped');
         return { ...r, tags };

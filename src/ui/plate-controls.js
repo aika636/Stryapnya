@@ -1,6 +1,6 @@
 import { canServePlate, hitsPlate } from '../core/verbs/assemble.js?v=0.9.0';
 import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.9.0';
-import { button, el } from './dom.js?v=0.9.0';
+import { button, el, updateElement } from './dom.js?v=0.9.0';
 
 const TOUCH_RADIUS_CSS_PX = 24;
 const SOURCE_HALF_WIDTH = 24;
@@ -46,24 +46,21 @@ export function createPlateControls(action) {
         move(point, tap) {
             if (grabbed && !tap) carry = { ...point, portion: grabbed };
         },
-        up(point, tap, cancelled) {
-            if (cancelled) {
-                release();
-                return;
-            }
+        up(point, tap, pointerId) {
             const portion = tap ? selected : grabbed;
             if (portion && (!tap || hitsPlate(point))) {
                 release();
-                action({ place: { ...point, portion } });
+                action({ place: { ...point, portion } }, pointerId);
                 return;
             }
             if (tap && grabbed) selected = grabbed;
             grabbed = carry = null;
         },
         refresh(state, paused) {
-            row.hidden = !state;
-            autoButton.disabled = paused || !state || !!carry;
-            serveButton.disabled = autoButton.disabled || !canServePlate(state);
+            const disabled = paused || !state || Boolean(carry);
+            updateElement(row, { hidden: !state });
+            updateElement(autoButton, { disabled });
+            updateElement(serveButton, { disabled: disabled || !canServePlate(state) });
         },
     };
 }

@@ -5,6 +5,8 @@ export const FINAL_PLATE = { width: 360, height: 200 };
 const PLATE_SCALE = 2.5;
 const SIDE_BY_SIDE_SCALE = 1.5;
 
+export const hasFinaleEffect = recipe => recipe.id !== 'quick_salad' && recipe.id !== 'veg_salad';
+
 function previewPlate(recipe, portions) {
     const step = recipe.steps.find(step => step.verb === 'assemble');
     const layout = step?.params.layout ?? 'single';
@@ -40,7 +42,7 @@ export function drawFinale(ctx, atlas, recipe, dish, time = 0, reduce = false) {
     ctx.clearRect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
     ctx.imageSmoothingEnabled = false;
     drawPlatedDish(ctx, atlas, recipe, dish);
-    if (recipe.id === 'quick_salad' || recipe.id === 'veg_salad') return;
+    if (!hasFinaleEffect(recipe)) return;
     const components = dish.components.filter(component => component.produced);
     const bad = components.some(c => c.critical), base = components.find(c => c.role === 'base');
     const effect = bad ? 'smoke' : base?.result?.outcome === 'golden' || base?.result?.outcome === 'done' ? 'spark' : 'steam';

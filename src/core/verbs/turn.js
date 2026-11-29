@@ -1,5 +1,6 @@
 import { BALANCE } from '../balance.js?v=0.9.0';
 import { lerpRange, mulberry32 } from '../rng.js?v=0.9.0';
+import { isCooked } from '../heat-timing.js?v=0.9.0';
 
 const rules = BALANCE.turn;
 const severity = ['golden', 'overdone', 'pale', 'burnt'];
@@ -54,7 +55,7 @@ function remove(state, sideResult, auto) {
     if (state.tossed) labels.push('tossed');
     const tags = [...labels];
     if (rawCenter) tags.push('raw_center');
-    if (!auto && !rawCenter && outcome !== 'pale' && outcome !== 'burnt') tags.push('cooked');
+    if (isCooked(outcome)) tags.push('cooked');
     return { ...state, phase: 'done', held: false, sides, events: [{ type: 'remove' }],
         result: { outcome, quality, labels, tags, critical: rawCenter || outcome === 'burnt', auto, tossed: state.tossed } };
 }

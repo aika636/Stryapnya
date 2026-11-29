@@ -1,4 +1,5 @@
 import { MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.9.0';
+import { resolveOrderSelection } from '../core/recognize.js?v=0.9.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.9.0';
 import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.9.0';
 import { TEMPLATES } from '../data/templates.js?v=0.9.0';
@@ -81,7 +82,10 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
     const preferences = el('div', 'str-order-controls');
     const dishField = selectField('Блюдо', [['', 'Выбрать блюдо'], ...CATALOG_RECIPES.map(recipeId =>
         [recipeId, recipeForSelection(selectionFor(recipeId)).name])], selection?.recipeId ?? '', value => {
-        selection = value ? selectionFor(value) : null;
+        const updated = value ? resolveOrderSelection(value, match?.wishes ?? []) : null;
+        selection = updated?.selection ?? null;
+        notes = notes.filter(note => note.kind === 'disliked');
+        for (const text of updated?.adjustments ?? []) notes.push({ kind: 'unsupported', text });
         renderDish();
     });
     const portionsField = selectField('Порции', Array.from({ length: MAX_ORDER_PORTIONS },

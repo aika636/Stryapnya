@@ -1,7 +1,7 @@
 import { hitsMixBowl, startMixStroke, moveMixStroke, endMixStroke } from '../core/mix.js?v=0.9.0';
 import { labelFor, titleFor } from '../core/titles.js?v=0.9.0';
 import { commentFor } from '../core/comments.js?v=0.9.0';
-import { button, el } from './dom.js?v=0.9.0';
+import { button, el, updateElement } from './dom.js?v=0.9.0';
 
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
 
@@ -26,10 +26,10 @@ export function createBowlControls(action) {
         stroke = tip = null;
     }
 
-    function move(point, time) {
+    function move(point, time, pointerId) {
         const [next, pass] = moveMixStroke(stroke, point, time);
         stroke = next;
-        if (pass) action({ stroke: pass });
+        if (pass) action({ stroke: pass }, pointerId);
         if (!stroke) {
             tip = null;
             return;
@@ -52,17 +52,17 @@ export function createBowlControls(action) {
             tip = { ...point, pose: 'level' };
             return true;
         },
-        up(point, time, cancelled) {
-            if (!cancelled) {
-                move(point, time);
-                const pass = endMixStroke(stroke);
-                if (pass) action({ stroke: pass });
-            }
+        up(point, time, pointerId) {
+            move(point, time, pointerId);
+            const pass = endMixStroke(stroke);
+            if (pass) action({ stroke: pass }, pointerId);
             release();
         },
         refresh(state, step, paused) {
-            row.hidden = status.hidden = !state;
-            stir.disabled = done.disabled = paused || !state;
+            updateElement(row, { hidden: !state });
+            updateElement(status, { hidden: !state });
+            updateElement(stir, { disabled: paused || !state });
+            updateElement(done, { disabled: paused || !state });
             if (!state) return;
             const ready = state.uniformity >= state.targetUniformity;
             const caption = ready ? labelFor('smooth', step) : state.clumps ? 'Однородность' : 'Перемешано';

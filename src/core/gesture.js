@@ -4,6 +4,20 @@ import { BALANCE } from './balance.js?v=0.9.0';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const ev = type => ({ type });
 
+export function createGestureQueue() {
+    let commands = [];
+    return {
+        add(input, pointerId) { commands.push({ input, pointerId }); },
+        cancel(pointerId) { commands = commands.filter(command => command.pointerId !== pointerId); },
+        clear() { commands = []; },
+        drain() {
+            const inputs = commands.map(command => command.input);
+            commands = [];
+            return inputs;
+        },
+    };
+}
+
 export const createGesture = () => ({
     depth: 0, target: 0, dx: 0, vx: 0, grabbed: false, lowered: false, escaped: false,
     x: 0, legStart: 0, ext: 0, dir: 0, recent: [], batch: [],
@@ -50,7 +64,10 @@ export function gripUp(g, phase, P = BALANCE.gesture) {
 }
 
 /** Обрыв захвата (пауза, отмена касания): без событий. */
-export const gripCancel = (g, phase) => g.grabbed ? { ...g, grabbed: false, target: phase === 'frying' ? 1 : 0 } : g;
+export function gripCancel(gesture, phase, escaped = gesture.escaped) {
+    const lowered = phase === 'frying';
+    return { ...gesture, grabbed: false, lowered, escaped, target: Number(lowered) };
+}
 
 /** Кнопки: то же, что жест. */
 export const press = (g, kind) => kind === 'lower' ? { ...g, target: 1, lowered: true } : { ...g, target: 0, grabbed: false };

@@ -13,4 +13,10 @@ export function button(cls, text, action) {
     return node;
 }
 
+export function updateElement(node, properties) {
+    for (const [property, value] of Object.entries(properties)) {
+        if (node[property] !== value) node[property] = value;
+    }
+}
+
 export const vibrate = () => { try { globalThis.navigator?.vibrate?.(10); } catch { /* Не все устройства поддерживают вибрацию. */ } };
