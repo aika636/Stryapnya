@@ -1,4 +1,4 @@
-import { BALANCE } from './balance.js?v=0.7.0';
+import { BALANCE } from './balance.js?v=0.8.0';
 
 const rules = BALANCE.mix;
 export const MIX_BOWL = { x: 90, y: 160, bottom: 200, radiusX: 37, radiusY: 19 };

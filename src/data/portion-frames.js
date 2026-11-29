@@ -1,4 +1,4 @@
-import { INGREDIENTS } from './ingredients.js?v=0.7.0';
+import { INGREDIENTS } from './ingredients.js?v=0.8.0';
 
 const ALIASES = {
     'vegetables.raw': 'veg.raw', 'vegetables.cut': 'veg.cut', 'egg.fried': 'omelette.cooked',

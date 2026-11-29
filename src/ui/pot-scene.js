@@ -1,7 +1,7 @@
-import { POT } from '../core/gesture.js?v=0.7.0';
-import { potHasFoam, potIsCalm } from '../core/pot.js?v=0.7.0';
-import { drawGarnishes } from './portions.js?v=0.7.0';
-import { PAL } from './atlas.js?v=0.7.0';
+import { POT } from '../core/gesture.js?v=0.8.0';
+import { potHasFoam, potIsCalm } from '../core/pot.js?v=0.8.0';
+import { drawGarnishes } from './portions.js?v=0.8.0';
+import { PAL } from './atlas.js?v=0.8.0';
 
 const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
 const BEET_BROTH_COLORS = { ...BROTH_COLORS, raw: PAL.pink, pale: PAL.pink, golden: PAL.red, overdone: PAL.wine };

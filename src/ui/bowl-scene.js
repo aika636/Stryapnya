@@ -1,8 +1,8 @@
-import { BALANCE } from '../core/balance.js?v=0.7.0';
-import { MIX_BOWL } from '../core/mix.js?v=0.7.0';
-import { mixClump } from '../core/verbs/mix.js?v=0.7.0';
-import { drawGarnishes } from './portions.js?v=0.7.0';
-import { PAL } from './atlas.js?v=0.7.0';
+import { BALANCE } from '../core/balance.js?v=0.8.0';
+import { MIX_BOWL } from '../core/mix.js?v=0.8.0';
+import { mixClump } from '../core/verbs/mix.js?v=0.8.0';
+import { drawGarnishes } from './portions.js?v=0.8.0';
+import { PAL } from './atlas.js?v=0.8.0';
 
 const TEXTURE_CHANGE = 0.45;
 const LIQUID_BOTTOM = MIX_BOWL.y + 21;

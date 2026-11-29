@@ -1,7 +1,7 @@
-import { BALANCE } from '../core/balance.js?v=0.7.0';
-import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.7.0';
-import { drawGarnishes } from './portions.js?v=0.7.0';
-import { PAL } from './atlas.js?v=0.7.0';
+import { BALANCE } from '../core/balance.js?v=0.8.0';
+import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.8.0';
+import { drawGarnishes } from './portions.js?v=0.8.0';
+import { PAL } from './atlas.js?v=0.8.0';
 
 export const PAN = {
     x: 90, y: 168, hitWidth: 100, hitHeight: 48,

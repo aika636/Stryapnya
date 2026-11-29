@@ -1,5 +1,5 @@
-import { portionFrame } from './portions.js?v=0.7.0';
-import { PAL } from './atlas.js?v=0.7.0';
+import { portionFrame } from './portions.js?v=0.8.0';
+import { PAL } from './atlas.js?v=0.8.0';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SHELF_X = [56, 86];
