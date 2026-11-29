@@ -10,11 +10,13 @@ export const HEAT_OUTCOMES = {
     } },
     pan: {
         egg: {
-            labels: { pale: 'Жидковат', golden: 'Пышный', overdone: 'Подгорел', burnt: 'Подошва', monolith: 'Подошва' },
+            labels: { pale: 'Жидковат', golden: 'Пышный', overdone: 'Подгорел', burnt: 'Подошва', monolith: 'Подошва',
+                auto_remove: 'Автоснятие', tossed: 'Подпрыгнул' },
             titles: { pale: ['Омлет в раздумьях'], golden: ['Облако на завтрак'], overdone: ['Завтрак с корочкой'], burnt: ['Омлет для сапожника'], monolith: ['Омлет для сапожника'] },
         },
         meat: {
-            labels: { pale: 'С кровью', golden: 'Румяное', overdone: 'Пересушено', burnt: 'Шайба', monolith: 'Шайба' },
+            labels: { pale: 'С кровью', golden: 'Румяное', overdone: 'Пересушено', burnt: 'Шайба', monolith: 'Шайба',
+                auto_remove: 'Автоснятие', tossed: 'Кусочек вернулся' },
             titles: { done: ['Мясо к столу'], pale: ['Мясо торопится к столу'], golden: ['Румяный ужин'], overdone: ['Мясо на выдержку'], burnt: ['Шайба к ужину'], monolith: ['Шайба к ужину'] },
         },
     },

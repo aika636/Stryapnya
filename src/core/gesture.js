@@ -1,4 +1,4 @@
-// Жесты ведения корзины и ножа: чистые функции над данными, время передаёт вызывающий (секунды).
+// Жесты чистые. Время в секундах и точки в координатах сцены передаёт вызывающий.
 import { BALANCE } from './balance.js?v=0.4.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -86,3 +86,58 @@ export function knifeUp(g, p, tapPx = BALANCE.ui.tapPx) {
     return [{ ...next, grabbed: false, points: [] }, distance < tapPx ? { tap: { ...p } } : { stroke: next.points }];
 }
 export const knifeCancel = () => createKnifeGesture();
+
+const panRules = BALANCE.gesture.pan;
+
+export const panDown = (point, time) => ({ start: point, samples: [{ ...point, time }] });
+
+export function panMove(grip, point, time) {
+    const last = grip.samples.at(-1);
+    if (point.x === last.x && point.y === last.y) return grip;
+    const cutoff = time - panRules.flickWindowSec;
+    const firstRecent = grip.samples.findIndex(sample => sample.time > cutoff);
+    // Сохраняем точку перед быстрым движением, даже если палец долго держал сковороду.
+    const from = firstRecent < 0 ? grip.samples.length - 1 : Math.max(0, firstRecent - 1);
+    return { ...grip, samples: [...grip.samples.slice(from), { ...point, time }] };
+}
+
+function panDelta(grip) {
+    const last = grip.samples.at(-1);
+    return { x: last.x - grip.start.x, y: last.y - grip.start.y };
+}
+
+export function panSlide(grip) {
+    const delta = panDelta(grip);
+    if (Math.abs(delta.x) >= Math.abs(delta.y)) return { x: delta.x, y: 0 };
+    return { x: 0, y: Math.max(0, delta.y) };
+}
+
+function panFlick(grip, time) {
+    const cutoff = time - panRules.flickWindowSec;
+    const end = grip.samples.at(-1);
+    if (end.time <= cutoff) return null;
+    const firstRecent = grip.samples.findIndex(sample => sample.time > cutoff);
+    const starts = grip.samples.slice(Math.max(0, firstRecent - 1), -1);
+    let flick = null;
+    for (const start of starts) {
+        const rise = start.y - end.y;
+        if (rise < panRules.flickTravelPx) continue;
+        const angle = Math.atan2(Math.abs(end.x - start.x), rise) * 180 / Math.PI;
+        if (angle > panRules.flickAngleDeg) continue;
+        const speed = rise / (time - Math.max(cutoff, start.time));
+        if (speed < panRules.flickSpeedPxSec) continue;
+        if (rise >= panRules.strongTravelPx && speed >= panRules.strongSpeedPxSec) return { strength: 'strong' };
+        flick = { strength: 'normal' };
+    }
+    return flick;
+}
+
+export function panUp(grip, point, time, canRemove) {
+    const moved = panMove(grip, point, time);
+    if (canRemove) {
+        const slide = panSlide(moved);
+        return { hold: false, remove: Math.max(Math.abs(slide.x), slide.y) >= panRules.removeTravelPx };
+    }
+    const flick = panFlick(moved, time);
+    return flick ? { hold: false, flick } : { hold: false };
+}

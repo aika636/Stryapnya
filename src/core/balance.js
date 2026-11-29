@@ -32,7 +32,26 @@ export const BALANCE = freeze({
         minPiece: 1, gap: 8, splitSec: 0.15, autoQuality: 0.8,
         even: 0.85, rustic: 0.5, impactSec: 0.25,
     },
+    turn: {
+        targetJitterSec: 0.45,
+        heldHeatRate: 0.05,
+        warningSec: 1.5,
+        overdoneSec: 2,
+        autoRemoveSec: 5,
+        flightSec: 0.55,
+        resultSec: 2.2,
+        quality: { paleMin: 0.12, paleMax: 0.52, goldenEdge: 0.8, overdoneEnd: 0.24, burnt: 0.1 },
+    },
     gesture: {
+        pan: {
+            flickTravelPx: 23,
+            flickSpeedPxSec: 150,
+            flickAngleDeg: 33,
+            flickWindowSec: 0.16,
+            strongTravelPx: 44,
+            strongSpeedPxSec: 430,
+            removeTravelPx: 26,
+        },
         travelPx: 32,       // ход корзины вверх-вниз, логические px (глубина 0..1)
         lowerAt: 0.5,       // глубина, с которой начинается жарка / доезжает вниз
         liftBelow: 0.3,     // отпустил выше этого — «Вытащить»

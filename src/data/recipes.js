@@ -30,7 +30,7 @@ export const RECIPES = {
         ],
         steps: [
             { id: 'cut_meat', label: 'Нарезать мясо', verb: 'cut', zone: 'table', inputs: ['meat'], output: 'meat.cut', params: { product: 'meat', mode: 'chunks' } },
-            { id: 'fry_meat', label: 'Перевернуть мясо', verb: 'turn', zone: 'heat', inputs: ['meat.cut'], output: 'meat.fried', params: { vessel: 'pan', sideTargetSec: [8, 7], windowSec: 2.5, turns: 1 } },
+            { id: 'fry_meat', label: 'Перевернуть мясо', verb: 'turn', zone: 'heat', inputs: ['meat.cut'], output: 'meat.fried', params: { vessel: 'pan', product: 'meat', sideTargetSec: [8.5, 7.5], windowSec: 2.5, turns: 1 } },
             { id: 'cut_potato', label: 'Нарезать картофель', verb: 'cut', zone: 'table', inputs: ['potato'], output: 'potato.cut', params: { product: 'potato', mode: 'sticks' } },
             { id: 'fry_potato', label: 'Пожарить фри', verb: 'heat', zone: 'heat', inputs: ['potato.cut'], output: 'potato.fried', params: fryerHeat },
             { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['meat.fried', 'potato.fried'], output: 'dish', params: { layout: 'main_and_side', snap: true } },
@@ -47,7 +47,7 @@ export const RECIPES = {
         ],
         steps: [
             { id: 'mix_egg', label: 'Смешать яйца', verb: 'mix', zone: 'table', inputs: ['egg'], output: 'egg.mixed', params: { passes: 4, targetUniformity: 0.8 } },
-            { id: 'fry_egg', label: 'Пожарить омлет', verb: 'heat', zone: 'heat', inputs: ['egg.mixed'], output: 'egg.fried', params: { vessel: 'pan', targetSec: 8, windowSec: 2.5, events: [] } },
+            { id: 'fry_egg', label: 'Пожарить омлет', verb: 'turn', zone: 'heat', inputs: ['egg.mixed'], output: 'egg.fried', params: { vessel: 'pan', product: 'egg', sideTargetSec: [9, 7], windowSec: 2.5, turns: 1 } },
             { id: 'cut_tomato', label: 'Нарезать помидор', verb: 'cut', zone: 'table', inputs: ['tomato'], output: 'tomato.cut', params: { product: 'tomato', mode: 'slices' } },
             { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['egg.fried', 'tomato.cut'], output: 'dish', params: { layout: 'main_and_side', snap: true } },
         ],

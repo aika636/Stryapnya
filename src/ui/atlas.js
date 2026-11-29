@@ -18,8 +18,10 @@ const FB = {
     'knife.up': [48, 20, PAL.sand], 'knife.down': [48, 20, PAL.cream], chop: [12, 8, PAL.tan],
     'big.meat': [96, 64, PAL.red], 'big.potato': [96, 64, PAL.tan],
     'big.carrot': [96, 64, PAL.orange], 'big.onion': [96, 64, PAL.cream], 'big.tomato': [96, 64, PAL.red],
+    'turn.pan': [88, 38, PAL.slate], 'turn.pan.tilt': [88, 38, PAL.mid], 'meat.puck': [24, 16, PAL.ink],
     spark: [8, 8, PAL.yellow], smoke: [16, 16, PAL.dark], steam: [16, 16, PAL.sand], splash: [12, 8, PAL.sky],
 };
+const PAN_FOOD_COLORS = { pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, puck: PAL.ink };
 const FB_ANIMS = {
     oil: { frames: [0, 1, 2, 3].map(i => 'oil.' + i), fps: 4 },
     bubble: { frames: [0, 1, 2].map(i => 'bubble.' + i), fps: 6 },
@@ -51,6 +53,11 @@ function fallback(ctx, key, x, y) {
         else if (key.startsWith('glow')) d = [22, 22, PAL.yellow];
         else if (key.startsWith('flame')) d = [40, 10, PAL.orange];
         else if (key.startsWith('shelf.')) d = [20, 4, PAL.cream];
+        else if (key.startsWith('turn.')) {
+            const [, product, outcome] = key.split('.');
+            const color = PAN_FOOD_COLORS[outcome] ?? (product === 'meat' ? PAL.red : PAL.yellow);
+            d = outcome === 'bite' ? [12, 8, color] : [58, 24, color];
+        }
         else d = [key.endsWith('.raw') ? 16 : 24, 16, /burnt|monolith/.test(key) ? PAL.ink
             : /fried|cooked|boiled|golden/.test(key) ? PAL.gold : /meat/.test(key) ? PAL.red
             : /tomato/.test(key) ? PAL.orange : /veg/.test(key) ? PAL.teal : PAL.cream];

@@ -4,6 +4,7 @@ import { drawMeter } from './scene.js?v=0.4.0';
 import { cut, cutPieces, cutGuides } from '../core/verbs/cut.js?v=0.4.0';
 import { CUT_BOARD } from '../data/cut-plans.js?v=0.4.0';
 import { BALANCE } from '../core/balance.js?v=0.4.0';
+import { drawPan } from './pan-scene.js?v=0.4.0';
 
 function drawBoard(ctx) {
     ctx.fillStyle = PAL.ink; ctx.fillRect(24, 121, 132, 91);
@@ -55,8 +56,12 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     }
 }
 
-export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, recipe, time, viewTop, transition, reduce, final = false }) {
+export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, panSlide, recipe, time, viewTop, transition, reduce, final = false }) {
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
+    if (transition?.step.verb === 'turn' || step?.verb === 'turn' && state) {
+        drawPan(ctx, atlas, transition?.state ?? state, panSlide, transition, time, reduce);
+        return;
+    }
     const cutStep = transition?.step.verb === 'cut' ? transition.step : step?.verb === 'cut' ? step : null;
     if (cutStep) {
         drawCut(ctx, atlas, cutStep, state ?? transition?.state ?? cut.create(cutStep.params), knife, transition, reduce);

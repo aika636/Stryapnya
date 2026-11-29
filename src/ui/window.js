@@ -3,11 +3,12 @@ import { RECIPES } from '../data/recipes.js?v=0.4.0';
 import { createSession, takeIngredient, startStep, stepActive, runStub, serve } from '../core/session.js?v=0.4.0';
 import { nextHint, stepsForZone, ZONES } from '../core/flow.js?v=0.4.0';
 import { createGesture, gripDown, gripMove, gripUp, gripCancel, press, settle,
-    createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel } from '../core/gesture.js?v=0.4.0';
+    createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel, panDown, panMove, panSlide, panUp } from '../core/gesture.js?v=0.4.0';
 import { cut } from '../core/verbs/cut.js?v=0.4.0';
+import { lastPanSide } from '../core/verbs/turn.js?v=0.4.0';
 import { CUT_LABELS } from '../data/cut-outcomes.js?v=0.4.0';
 import { scoreDish, starsText } from '../core/score.js?v=0.4.0';
-import { titleForDish, labelsForDish } from '../core/titles.js?v=0.4.0';
+import { titleForDish, labelsForDish, labelFor } from '../core/titles.js?v=0.4.0';
 import { commentFor, commentForDish, COMMENT_CAPTION } from '../core/comments.js?v=0.4.0';
 import { createAtlas } from './atlas.js?v=0.4.0';
 import { createScene, W, H } from './scene.js?v=0.4.0';
@@ -15,10 +16,13 @@ import { el, button, vibrate } from './dom.js?v=0.4.0';
 import { icon, portionFrame, portionName } from './portions.js?v=0.4.0';
 import { createFridge } from './fridge.js?v=0.4.0';
 import { drawStation } from './station.js?v=0.4.0';
+import { hitsPan } from './pan-scene.js?v=0.4.0';
+import { createPanControls, PAN_HINT } from './pan-controls.js?v=0.4.0';
 import { sceneLayout } from './layout.js?v=0.4.0';
 import { drawFinale } from './finale.js?v=0.4.0';
 
-const U = BALANCE.ui, VERB_LABELS = { cut: 'Нарезать', turn: 'Перевернуть', mix: 'Смешать', assemble: 'Собрать', dose: 'Добавить', shape: 'Сформовать' };
+const U = BALANCE.ui, VERB_LABELS = { cut: 'Нарезать', mix: 'Смешать', assemble: 'Собрать', dose: 'Добавить', shape: 'Сформовать' };
+const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec };
 const newSeed = () => (Math.random() * 4294967296) >>> 0;
 let current = null, atlas = null;
 
@@ -50,9 +54,12 @@ export function openGame({ reduceMotion = false } = {}) {
     const cutProgress = el('div', 'str-cut-progress');
     cutProgress.setAttribute('role', 'status');
     const shakeBtn = button('str-shake', 'Встряхнуть', shake);
+    const panControls = createPanControls(input => {
+        if (!paused() && !pan && activeStep()?.verb === 'turn') Object.assign(pending, input);
+    });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
-    viewport.append(canvas, hint, shakeBtn); stage.append(viewport, cutProgress, pauseBox);
+    viewport.append(canvas, hint, shakeBtn, panControls.status); stage.append(viewport, cutProgress, pauseBox);
     const act = button('str-act', '', doAct);
     const tray = el('div', 'str-tray'); tray.setAttribute('aria-label', 'Поднос');
     const tabs = el('nav', 'str-tabs'); tabs.setAttribute('aria-label', 'Станции кухни');
@@ -61,7 +68,7 @@ export function openGame({ reduceMotion = false } = {}) {
         const b = button('str-tab', name, () => setZone(id)); b.dataset.strZone = id;
         tabs.append(b); tabButtons[id] = b;
     }
-    kitchen.append(nowRow, stage, act, tray, tabs);
+    kitchen.append(nowRow, stage, act, panControls.row, tray, tabs);
     const final = el('div', 'str-final');
     const sheet = el('div', 'str-sheet'); sheet.hidden = true;
     win.append(bar, choices, kitchen, final, sheet); root.append(win);
@@ -73,6 +80,7 @@ export function openGame({ reduceMotion = false } = {}) {
     }, { reduce });
     let screen = 'choices', recipe = null, sess = null, zone = 'stocks', pending = {}, transition = null;
     let knife = createKnifeGesture(), cutInputs = [];
+    let pan = null, panRemoval = null;
     let g = createGesture(), grip = null, last = 0, time = 0, raf = 0, closed = false;
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
     let finale = null;
@@ -89,8 +97,12 @@ export function openGame({ reduceMotion = false } = {}) {
     }
 
     function releaseGrip() {
-        if (grip) { try { canvas.releasePointerCapture(grip.id); } catch { /* Захват мог быть отменён браузером. */ } }
-        grip = null; fridge.cancel(); knife = knifeCancel(); g = gripCancel(g, sess?.active?.state.phase);
+        const captured = grip;
+        grip = null;
+        if (captured) { try { canvas.releasePointerCapture(captured.id); } catch { /* Захват мог быть отменён браузером. */ } }
+        pan = panRemoval = null;
+        panControls.release();
+        fridge.cancel(); knife = knifeCancel(); g = gripCancel(g, sess?.active?.state.phase);
         if (sess?.active?.state.phase === 'ready') g = { ...g, lowered: false, target: 0 };
         pending = {}; cutInputs = [];
     }
@@ -121,7 +133,7 @@ export function openGame({ reduceMotion = false } = {}) {
     function prepare() {
         if (screen !== 'kitchen' || sess.active || paused() || transition) return;
         const step = stepsForZone(sess, recipe, zone)[0];
-        if (step?.verb !== 'heat') return;
+        if (step?.verb !== 'heat' && step?.verb !== 'turn') return;
         sess = startStep(sess, step.id); knife = createKnifeGesture(); g = createGesture(); fryer.reset(); pending = {};
     }
 
@@ -187,6 +199,12 @@ export function openGame({ reduceMotion = false } = {}) {
         contBtn.textContent = sess.active && activeStep().zone !== zone ? `Продолжить · ${ZONES[activeStep().zone]}` : 'Продолжить';
         pauseBtn.textContent = paused() ? '▶' : '⏸'; pauseBtn.setAttribute('aria-label', paused() ? 'Продолжить' : 'Пауза');
         const cutFeedback = transition?.step.zone === zone && transition.step.verb === 'cut';
+        const panFeedback = transition?.step.zone === zone && transition.step.verb === 'turn';
+        const panState = step?.verb === 'turn' && !transition ? state : null;
+        panControls.refresh(panState, paused());
+        act.hidden = !!panState;
+        hint.classList.toggle('str-hint-turn', !!panState || !!panFeedback);
+        hint.classList.toggle('str-hint-turn-result', !!panFeedback);
         const cutState = cutFeedback ? transition.state : step?.verb === 'cut' && !transition ? state : null;
         cutProgress.hidden = !cutState;
         if (!cutProgress.hidden) {
@@ -204,12 +222,18 @@ export function openGame({ reduceMotion = false } = {}) {
         } else if (cutFeedback) {
             act.textContent = CUT_LABELS[transition.state.result.outcome]; act.disabled = true;
             hint.textContent = commentFor(transition.state.result, sess.seed, transition.step);
+        } else if (panFeedback) {
+            const { result } = transition.state;
+            act.textContent = labelFor(result.outcome, transition.step); act.disabled = true;
+            hint.textContent = commentFor(result, sess.seed, transition.step);
         } else if (step) {
             if (step.verb === 'heat') {
                 const isFryer = step.params.vessel === 'fryer', frying = state?.phase === 'frying';
                 act.textContent = frying ? (isFryer ? 'Вытащить' : 'Снять') : (isFryer ? 'Опустить' : 'Поставить на огонь');
                 hint.textContent = state?.clump ? 'Слиплось! Встряхни порцию' : frying ? (isFryer ? 'Тяни вверх в золотой зоне' : 'Сними в золотой зоне')
                     : isFryer ? 'Потяни корзину вниз' : 'Шкала покажет время готовности';
+            } else if (step.verb === 'turn') {
+                if (hint.textContent !== PAN_HINT) hint.textContent = PAN_HINT;
             } else if (step.verb === 'cut') {
                 act.textContent = 'Резать';
                 const plan = state.p.products[state.productIndex];
@@ -233,6 +257,7 @@ export function openGame({ reduceMotion = false } = {}) {
             if (zone === 'serve') requestServe(); else setZone(nextHint(sess, recipe).zone);
             return;
         }
+        if (step.verb === 'turn') return;
         if (step.verb === 'heat') {
             const kind = sess.active.state.phase === 'ready' ? 'lower' : 'lift';
             pending[kind] = true; g = press(g, kind);
@@ -317,6 +342,8 @@ export function openGame({ reduceMotion = false } = {}) {
                         if (!sess.active) break;
                         sess = stepActive(sess, dt / inputs.length, input);
                     }
+                } else if (step.verb === 'turn') {
+                    sess = stepActive(sess, dt, { ...pending, hold: !!pan || panControls.held });
                 } else sess = stepActive(sess, dt, pending);
                 pending = {};
                 const state = sess.active?.state ?? sess.last.state;
@@ -326,12 +353,17 @@ export function openGame({ reduceMotion = false } = {}) {
                     knife = { ...knife, x: impact.x, y: impact.y, angle: axis === 'x' ? Math.PI / 2 : 0 };
                 }
                 if (step.params.vessel === 'fryer') { fryer.events(state.events); fryer.update(dt, state, g); }
-                if (prev.phase === 'ready' && state.phase === 'frying' || state.events.some(e => e.type === 'shaken' || e.type === 'cut')) vibrate();
-                if (!sess.active) { releaseGrip(); transition = { step, state, age: 0, portion: sess.tray.find(p => p.id === step.output) }; }
+                if (prev.phase === 'ready' && state.phase === 'frying' ||
+                    state.events.some(event => ['shaken', 'cut', 'flip', 'remove'].includes(event.type))) vibrate();
+                if (!sess.active) {
+                    const slide = state.result?.auto ? null : panRemoval;
+                    releaseGrip();
+                    transition = { step, state, age: 0, slide, portion: sess.tray.find(p => p.id === step.output) };
+                }
             }
             if (transition && !paused()) {
                 transition.age += dt;
-                if (transition.age >= (transition.step.verb === 'cut' ? U.cutResultSec : 0.4)) {
+                if (transition.age >= (RESULT_SEC[transition.step.verb] ?? 0.4)) {
                     const assembled = transition.step.verb === 'assemble'; transition = null;
                     if (assembled) finish();
                 }
@@ -341,7 +373,8 @@ export function openGame({ reduceMotion = false } = {}) {
                 if (zone === 'stocks') fridge.draw(ctx, sess, time);
                 else if (step?.params.vessel === 'fryer' && sess.active) fryer.draw(ctx, sess.active.state, layout.viewTop);
                 else drawStation(ctx, atlas, { zone, step, inputs: sess.active && activeStep().zone === zone ? sess.active.inputs
-                    : (step?.inputs ?? []).map(id => sess.tray.find(p => p.id === id)).filter(Boolean), state: ['heat', 'cut'].includes(step?.verb) ? sess.active?.state : null, knife,
+                    : (step?.inputs ?? []).map(id => sess.tray.find(p => p.id === id)).filter(Boolean), state: ['heat', 'cut', 'turn'].includes(step?.verb) ? sess.active?.state : null, knife,
+                    panSlide: pan && lastPanSide(sess.active.state) ? panSlide(pan) : null,
                     recipe, time, viewTop: layout.viewTop, transition: transition?.step.zone === zone ? transition : null, reduce });
                 refresh();
             }
@@ -366,6 +399,7 @@ export function openGame({ reduceMotion = false } = {}) {
         const r = canvas.getBoundingClientRect();
         return { x: (e.clientX - r.left) / layout.scale, y: (e.clientY - r.top) / layout.scale };
     };
+    const eventTime = event => event.timeStamp / 1000;
     const apply = events => {
         for (const e of events) {
             if (e.type === 'overshake') { pending.escaped = true; fryer.escape(); }
@@ -379,6 +413,9 @@ export function openGame({ reduceMotion = false } = {}) {
         else if (step?.verb === 'cut') {
             if (!sess.active) { sess = startStep(sess, step.id); knife = createKnifeGesture(); }
             knife = knifeDown(knife, p);
+        } else if (step?.verb === 'turn') {
+            if (panControls.held || sess.active.state.flight || !hitsPan(p)) return;
+            pan = panDown(p, eventTime(e));
         } else if (step?.params.vessel !== 'fryer' || !sess.active) return;
         else g = gripDown(g);
         grip = { id: e.pointerId, start: p, last: p, moved: 0 };
@@ -390,6 +427,7 @@ export function openGame({ reduceMotion = false } = {}) {
         const p = point(e); grip.moved = Math.max(grip.moved, Math.hypot(p.x - grip.start.x, p.y - grip.start.y) * layout.scale);
         if (zone === 'stocks') fridge.move(p);
         else if (activeStep()?.verb === 'cut') knife = knifeMove(knife, p);
+        else if (pan) pan = panMove(pan, p, eventTime(e));
         else { const [next, events] = gripMove(g, p.x - grip.last.x, p.y - grip.last.y, performance.now() / 1000, sess.active.state.phase); g = next; apply(events); }
         grip.last = p;
     });
@@ -402,8 +440,18 @@ export function openGame({ reduceMotion = false } = {}) {
                 const [next, input] = knifeUp(knife, point(e), U.tapPx / layout.scale);
                 knife = next; cutInputs.push(input);
             } else knife = knifeCancel();
-        }
-        else if (sess.active) {
+        } else if (pan) {
+            if (e.type === 'pointerup') {
+                const end = point(e);
+                const intent = panUp(pan, end, eventTime(e), lastPanSide(sess.active.state));
+                if (intent.flick) pending.flick = intent.flick;
+                if (intent.remove) {
+                    pending.remove = true;
+                    panRemoval = panSlide(panMove(pan, end, eventTime(e)));
+                }
+            }
+            pan = null;
+        } else if (sess.active) {
             if (e.type !== 'pointerup') g = gripCancel(g, sess.active.state.phase);
             else { const [next, events] = gripUp(g, sess.active.state.phase); g = next; apply(events); if (tap && sess.active.state.phase === 'ready') doAct(); }
         }
