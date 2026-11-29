@@ -12,6 +12,16 @@ export function recipientName(value) {
     return Array.from(plain).slice(0, MAX_RECIPIENT_CHARS).join('').trimEnd();
 }
 
+export function acceptedOrder(orders, sourceMessageKey, recipeId) {
+    if (!sourceMessageKey || !recipeId) return undefined;
+    return orders.find(order => order.sourceMessageKey === sourceMessageKey && order.variant.recipeId === recipeId);
+}
+
+export function acceptOrder(orders, draft) {
+    const order = acceptedOrder(orders, draft.sourceMessageKey, draft.variant?.recipeId);
+    return order ? { orders, order } : addOrder(orders, draft);
+}
+
 // Переходы возвращают новый список либо причину, по которой запись не состоялась.
 export function addOrder(orders, { id, recipient, catalogId, variant, portions = 1, notes = [], sourceMessageKey, createdAt }) {
     if (orders.filter(order => order.status === 'waiting').length >= WAITING_ORDER_LIMIT) {
@@ -93,5 +103,5 @@ export function orderSummary(order, recipe, dish, checks, { early = false } = {}
         const present = dish.ingredients.includes(item.product);
         facts.push(present ? `с ${item.withLabel}` : `${item.withoutLabel} нет`);
     }
-    return summaryLine(dish, recipe, { early, name: baseName, facts, recipient: order.recipient });
+    return summaryLine(dish, recipe, { early, name: baseName, facts, recipient: recipientName(order.recipient) });
 }

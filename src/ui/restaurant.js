@@ -1,4 +1,4 @@
-import { MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.9.0';
+import { acceptedOrder, MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.9.0';
 import { resolveOrderSelection } from '../core/recognize.js?v=0.9.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.9.0';
 import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.9.0';
@@ -14,6 +14,7 @@ export const ORDER_MESSAGES = {
     invalid: 'Укажи получателя, блюдо и число порций.',
     save: 'Не удалось сохранить заказ. Попробуй ещё раз.',
     busy: 'Изменения ещё сохраняются. Попробуй чуть позже.',
+    pending: 'Сохранится, когда вернёшься в чат',
 };
 
 const STATUS = { waiting: 'В очереди', active: 'Готовится', done: 'Подан' };
@@ -48,7 +49,7 @@ export function portionCount(portions) {
     return `${portions} ${portions === 1 ? 'порция' : 'порции'}`;
 }
 
-export function renderOrderDraft(container, { names, matches, sourceMessageKey }, accept) {
+export function renderOrderDraft(container, { names, matches, sourceMessageKey }, accept, getOrders = () => []) {
     const match = matches[0];
     let selection = match?.recipeId ? selectionFor(match.recipeId, match.variant) : null;
     let portions = match?.portions ?? 1;
@@ -103,20 +104,23 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
     const feedback = el('p', 'str-order-feedback');
     feedback.setAttribute('role', 'status');
     feedback.hidden = true;
+    const accepted = el('p', 'str-order-feedback', 'Это блюдо из реплики уже принято.');
     const submit = button('str-btn', 'Принять', async () => {
         feedback.hidden = true;
         const catalogId = CATALOG.find(item => item.recipeId === selection.recipeId)?.id ?? selection.recipeId;
         const error = await accept({
             recipient, catalogId, variant: selection, portions, notes, sourceMessageKey,
         });
-        if (error) {
+        if (error && error !== 'pending') {
             feedback.hidden = false;
             feedback.textContent = ORDER_MESSAGES[error];
         }
     });
 
     function updateAccept() {
-        submit.disabled = !selection || !recipientName(recipient);
+        accepted.hidden = !acceptedOrder(getOrders(), sourceMessageKey, selection?.recipeId);
+        if (!accepted.hidden) feedback.hidden = true;
+        submit.disabled = !accepted.hidden || !selection || !recipientName(recipient);
     }
 
     function updateDishLabel() {
@@ -178,10 +182,10 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
     const actions = el('div', 'str-confirm-actions');
     actions.append(edit, submit);
     panel.append(el('h2', 'str-heading', 'Добавить заказ'), recipientField.label, manualName, dishName,
-        ingredients, notesView, features, feedback, actions);
+        ingredients, notesView, features, feedback, accepted, actions);
     renderDish();
     container.replaceChildren(panel);
-    return recipientField.select;
+    return { select: recipientField.select, refresh: updateAccept };
 }
 
 export function renderOrderStrip(container, orders, pick) {

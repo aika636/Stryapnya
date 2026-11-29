@@ -57,6 +57,7 @@ async function openGame({ scene, quickReply, restaurant, orderRequest } = {}) {
         });
         closeWindow = game.closeGame;
     } catch (e) {
+        if (quickReply) chatAdapter?.quickOrder.release(quickReply);
         console.error('[Stryapnya] не удалось открыть окно', e);
         globalThis.toastr?.error(String(e?.message || e).slice(0, 300), 'Стряпня: окно не открылось');
     }

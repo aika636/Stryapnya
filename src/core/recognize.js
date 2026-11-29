@@ -20,6 +20,7 @@ const REQUEST_FILLERS = new Set(ORDER_FILLERS);
 const PORTION_WORDS = new Set(['порция', 'порцию', 'порции', 'порций']);
 const PORTION_NUMBERS = { один: 1, одна: 1, одну: 1, два: 2, две: 2, три: 3, четыре: 4 };
 const PEOPLE_NUMBERS = { одного: 1, двоих: 2, троих: 3, четверых: 4 };
+const PORTION_CONNECTORS = new Set(['и', 'пожалуйста']);
 
 function indexAliases() {
     const byFirstWord = new Map();
@@ -203,9 +204,16 @@ function orderPortions(words, requestStart, first, after, visible) {
     }
     for (let index = after; index + 1 < words.length && !aliasAt(words, index); index++) {
         const count = explicitPortionCount(words, index, words.length, visible);
-        if (count === undefined) continue;
+        if (count === undefined) {
+            if (PORTION_CONNECTORS.has(words[index].word)) continue;
+            break;
+        }
         if (words[index + 2]?.word === 'или') return undefined;
-        if (aliasAt(words, index + 2)) break;
+        const next = words[index + 2];
+        const gap = visible.slice(words[index + 1].end, next?.start);
+        // Существительное после количества может быть блюдом вне каталога.
+        if (next && /^\s*$/u.test(gap) && !PORTION_CONNECTORS.has(next.word) &&
+            portionPhrase(words, index + 2, words.length) === undefined) break;
         counts.add(count);
         index++;
     }
