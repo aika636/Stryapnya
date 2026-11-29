@@ -19,6 +19,7 @@ const FB = {
     'big.meat': [96, 64, PAL.red], 'big.potato': [96, 64, PAL.tan],
     'big.carrot': [96, 64, PAL.orange], 'big.onion': [96, 64, PAL.cream], 'big.tomato': [96, 64, PAL.red],
     'turn.pan': [88, 38, PAL.slate], 'turn.pan.tilt': [88, 38, PAL.mid], 'meat.puck': [24, 16, PAL.ink],
+    'mix.bowl': [96, 64, PAL.sky], 'mix.whisk': [34, 12, PAL.brown], 'mix.splash': [10, 6, PAL.gold],
     spark: [8, 8, PAL.yellow], smoke: [16, 16, PAL.dark], steam: [16, 16, PAL.sand], splash: [12, 8, PAL.sky],
 };
 const PAN_FOOD_COLORS = { pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, puck: PAL.ink };
@@ -47,7 +48,7 @@ function fallback(ctx, key, x, y) {
         }
         return;
     }
-    let d = FB[key] || FB[key.split('.')[0]];
+    let d = FB[key] || FB[key.slice(0, key.lastIndexOf('.'))] || FB[key.split('.')[0]];
     if (!d) {
         if (key.startsWith('station.')) d = [key.endsWith('board') ? 80 : 56, key.endsWith('pot') ? 44 : 24, PAL.slate];
         else if (key.startsWith('glow')) d = [22, 22, PAL.yellow];

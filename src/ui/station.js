@@ -5,6 +5,8 @@ import { cut, cutPieces, cutGuides } from '../core/verbs/cut.js?v=0.4.0';
 import { CUT_BOARD } from '../data/cut-plans.js?v=0.4.0';
 import { BALANCE } from '../core/balance.js?v=0.4.0';
 import { drawPan } from './pan-scene.js?v=0.4.0';
+import { drawBowl } from './bowl-scene.js?v=0.4.0';
+import { mix } from '../core/verbs/mix.js?v=0.4.0';
 
 function drawBoard(ctx) {
     ctx.fillStyle = PAL.ink; ctx.fillRect(24, 121, 132, 91);
@@ -56,10 +58,14 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     }
 }
 
-export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, panSlide, recipe, time, viewTop, transition, reduce, final = false }) {
+export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, panSlide, whisk, recipe, time, viewTop, transition, reduce, final = false }) {
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
     if (transition?.step.verb === 'turn' || step?.verb === 'turn' && state) {
         drawPan(ctx, atlas, transition?.state ?? state, panSlide, transition, time, reduce);
+        return;
+    }
+    if (transition?.step.verb === 'mix' || step?.verb === 'mix') {
+        drawBowl(ctx, atlas, transition?.state ?? state ?? mix.create(step.params), whisk, transition, reduce);
         return;
     }
     const cutStep = transition?.step.verb === 'cut' ? transition.step : step?.verb === 'cut' ? step : null;
@@ -68,8 +74,7 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
         return;
     }
     if (!step && !final && !transition) return;
-    const vessel = step?.params?.vessel ?? (zone === 'serve' ? (step?.params?.layout === 'bowl' ? 'bowl' : 'plate')
-        : step?.verb === 'mix' ? 'bowl' : 'board');
+    const vessel = step?.params?.vessel ?? (zone === 'serve' ? (step?.params?.layout === 'bowl' ? 'bowl' : 'plate') : 'board');
     if (zone === 'heat' && state?.phase === 'frying') atlas.draw(ctx, 'flame', 90, 199, time);
     atlas.draw(ctx, vessel === 'plate' ? 'plate' : `station.${vessel}`, 90, 190, time);
     if (vessel === 'pot' && state) {
