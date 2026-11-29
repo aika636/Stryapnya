@@ -397,7 +397,9 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     });
     subscribe('TOOL_CALLS_PERFORMED', quickOrder.toolsPerformed);
     subscribe('TOOL_CALLS_RENDERED', quickOrder.refresh);
-    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.refresh);
+    subscribe('GROUP_WRAPPER_STARTED', quickOrder.groupStarted);
+    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.groupMemberDrafted);
+    subscribe('GROUP_WRAPPER_FINISHED', quickOrder.groupFinished);
     subscribe('GENERATION_ENDED', () => {
         quickOrder.refresh();
         onGenerationEnded();

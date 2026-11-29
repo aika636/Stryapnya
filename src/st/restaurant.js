@@ -12,7 +12,12 @@ const PENDING_ORDER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const UNSUPPORTED_WISH = 'Пожелание недоступно для этого блюда';
 const GENERATED_ID = /^\d{1,16}-\d{1,10}$/u;
 const HASHED_ID = /^import-\d{1,10}$/u;
-const MESSAGE_DATE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}\.\d{3}Z)?$/u;
+const MESSAGE_DATE_FORMATS = [
+    /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z)?$/u,
+    /^\d{4}-\d{1,2}-\d{1,2}@\d{1,2}h\d{1,2}m\d{1,2}s(?:\d{1,3}ms)?$/u,
+    /^\d{4}-\d{1,2}-\d{1,2} @\d{1,2}h \d{1,2}m \d{1,2}s \d{1,3}ms$/u,
+    /^\d{1,16}$/u,
+];
 const MAX_MESSAGE_KEY_CHARS = 96;
 const MAX_TEXT_HASH = 0xffffffff;
 
@@ -88,7 +93,8 @@ function journalMessageKey(key) {
     }
     if (!Array.isArray(parts) || (parts.length !== 4 && parts.length !== 5) || JSON.stringify(parts) !== key) return undefined;
     const [index, swipe, date, ...hashes] = parts;
-    const validDate = date === null || Number.isSafeInteger(date) || (typeof date === 'string' && MESSAGE_DATE.test(date));
+    const validDate = date === null || Number.isSafeInteger(date) ||
+        (typeof date === 'string' && MESSAGE_DATE_FORMATS.some(format => format.test(date)));
     if (validDate && [index, swipe].every(value => Number.isSafeInteger(value) && value >= 0) &&
         hashes.every(hash => Number.isInteger(hash) && hash >= 0 && hash <= MAX_TEXT_HASH)) return key;
     return undefined;

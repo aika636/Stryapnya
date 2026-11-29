@@ -42,6 +42,7 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
     let pollTimer = null;
     let idleSince = null;
     let generationEpoch = 0;
+    let groupGenerating = false;
     let toolMessage = null;
     let form = null;
     let controls = null;
@@ -53,12 +54,13 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
 
     function isGenerating(context) {
         const stream = context?.streamingProcessor;
-        return stopVisible() || document.body?.dataset.generating === 'true' || context?.isGenerating === true ||
+        return groupGenerating || stopVisible() || document.body?.dataset.generating === 'true' || context?.isGenerating === true ||
             Boolean(stream && !stream.isStopped && !stream.abortController?.signal?.aborted &&
                 (!stream.isFinished || stream.toolCalls?.length));
     }
 
     function replyAfterGeneration(context) {
+        if (ticket.groupMemberReply) return true;
         const stream = ticket.stream;
         const incomplete = stream?.isStopped || stream?.abortController?.signal?.aborted;
         return replyPresent(context?.chat ?? [], ticket, incomplete ? stream.messageId : undefined);
@@ -97,6 +99,15 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
         stopPolling();
         ticket.reply = status;
         ticket.listener?.(status);
+    }
+
+    function beginGeneration(context) {
+        if (ticket?.reply === 'waiting' && ticket.epoch === generationEpoch) {
+            ticket.previousEpochReply = (idleSince !== null || !isGenerating(context)) && replyAfterGeneration(context);
+        }
+        generationEpoch++;
+        idleSince = null;
+        offer = null;
     }
 
     function checkReply(context, generating) {
@@ -166,16 +177,31 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
             const continuesTool = type === 'normal' && toolMessage && toolMessage === context?.chat?.at(-1) &&
                 ticket?.sourceKey === chatKey(context);
             toolMessage = null;
-            if (continuesTool) {
+            if (groupGenerating || continuesTool) {
                 idleSince = null;
                 return;
             }
-            if (ticket?.reply === 'waiting' && ticket.epoch === generationEpoch) {
-                ticket.previousEpochReply = (idleSince !== null || !isGenerating(context)) && replyAfterGeneration(context);
+            beginGeneration(context);
+        },
+        groupStarted({ type }) {
+            if (type === 'quiet') return;
+            beginGeneration(getContext());
+            groupGenerating = true;
+            refresh();
+        },
+        groupMemberDrafted() {
+            const context = getContext();
+            if (groupGenerating && ticket?.reply === 'waiting' && ticket.epoch === generationEpoch &&
+                ticket.sourceKey === chatKey(context)) {
+                // Запись инструмента следующего участника не должна скрыть готовую реплику предыдущего.
+                ticket.groupMemberReply = replyAfterGeneration(context);
             }
-            generationEpoch++;
-            idleSince = null;
-            offer = null;
+            refresh();
+        },
+        groupFinished({ type }) {
+            if (type === 'quiet') return;
+            groupGenerating = false;
+            refresh();
         },
         start(type, options, dryRun) {
             if (!ticket && isReplyGeneration(type, options, dryRun)) {
@@ -203,6 +229,7 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
             refresh();
         },
         chatChanged() {
+            groupGenerating = false;
             offer = null;
             toolMessage = null;
             if (ticket?.reply === 'waiting') finish('failed');
