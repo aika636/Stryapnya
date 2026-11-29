@@ -18,13 +18,14 @@ function portionId(portion, recipe) {
 export function portionFrame(portion, recipe) {
     const id = portionId(portion, recipe), outcome = outcomeOf(portion);
     if (id === 'potato.fried' && outcome === 'monolith') return 'fries.monolith';
+    if (outcome === 'pale' && id === 'meat.fried') return 'meat.cut';
     if (portion.critical || portion.tags?.includes('burnt') || outcome === 'burnt' || outcome === 'monolith') {
         const base = id.split('.')[0];
+        if (id === 'meat.fried' && outcome === 'burnt') return 'meat.puck';
         return base === 'potato' ? 'fries.burnt' : base === 'egg' ? 'omelette.burnt' : `${base}.burnt`;
     }
     if (id === 'potato.fried' && outcome) return `fries.${outcome}`;
     if (outcome === 'pale' && id === 'egg.fried') return 'egg.mixed';
-    if (outcome === 'pale' && id === 'meat.fried') return 'meat.cut';
     return FRAMES[id] ?? (INGREDIENTS[id]?.asset ? FRAMES[INGREDIENTS[id].asset] ?? INGREDIENTS[id].asset : id);
 }
 

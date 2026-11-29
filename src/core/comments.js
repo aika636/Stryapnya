@@ -4,14 +4,22 @@ import { RECIPES } from '../data/recipes.js?v=0.4.0';
 
 export const COMMENT_CAPTION = 'Комментарий кухни';
 
+function commentKey(result, step) {
+    const outcome = result?.outcome;
+    if (step?.verb === 'turn' && result?.auto) return 'auto_remove';
+    if (outcome === 'done') return 'golden';
+    if (outcome !== 'golden') return outcome;
+    if (result.missed) return 'clumped';
+    if (result.escaped) return 'escaped';
+    if (result.tossed) return 'tossed';
+    return outcome;
+}
+
 /** Реплика по посуде, продукту и исходу; звёзды нужны только для запасной реплики. */
 export function commentFor(result, seed, step, stars = 0) {
     const product = step?.output?.split('.')[0];
     const pool = step ? COMMENTS[step.verb === 'cut' ? 'cut' : step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
-    const outcome = result?.outcome;
-    const key = outcome === 'golden' && result.missed ? 'clumped'
-        : outcome === 'golden' && result.escaped ? 'escaped' : outcome === 'done' ? 'golden' : outcome;
-    const list = pool?.[key] ?? GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
+    const list = pool?.[commentKey(result, step)] ?? GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
     return list[pickIdx(seed, list.length, 7)];
 }
 
