@@ -1,4 +1,4 @@
-import { VERSION } from '../version.js?v=0.2.0';
+import { VERSION } from '../version.js?v=0.3.0';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {
@@ -15,6 +15,7 @@ const FB = {
     'fries.raw': [24, 16, PAL.cream], 'fries.pale': [24, 16, PAL.sand], 'fries.golden': [24, 16, PAL.gold],
     'fries.overdone': [24, 16, PAL.brown], 'fries.burnt': [24, 16, PAL.dark], 'fries.clump': [24, 16, PAL.yellow],
     'fries.monolith': [24, 20, PAL.ink], 'potato.raw': [16, 16, PAL.tan], plate: [48, 12, PAL.cream],
+    'knife.up': [48, 20, PAL.sand], 'knife.down': [48, 20, PAL.cream], chop: [12, 8, PAL.tan],
     spark: [8, 8, PAL.yellow], smoke: [16, 16, PAL.dark], steam: [16, 16, PAL.sand], splash: [12, 8, PAL.sky],
 };
 const FB_ANIMS = {

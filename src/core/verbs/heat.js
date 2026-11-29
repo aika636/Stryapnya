@@ -1,5 +1,5 @@
-import { createFryer, stepFryer } from '../fryer.js?v=0.2.0';
-import { BALANCE } from '../balance.js?v=0.2.0';
+import { createFryer, stepFryer } from '../fryer.js?v=0.3.0';
+import { BALANCE } from '../balance.js?v=0.3.0';
 
 const KNOWN_EVENTS = ['separate', 'skim', 'rotate'];
 const IMPLEMENTED = ['separate'];

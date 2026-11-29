@@ -11,7 +11,7 @@ export const RECIPES = {
         id: 'fries', name: 'Картошка фри',
         ingredients: ['potato'],
         components: [
-            { id: 'main', role: 'base', required: true, result: 'potato.fried', qualityWeight: 1, technique: { fry_potato: 1 } },
+            { id: 'main', role: 'base', required: true, result: 'potato.fried', qualityWeight: 1, technique: { cut_potato: 0.3, fry_potato: 0.7 } },
         ],
         steps: [
             { id: 'cut_potato', label: 'Нарезать картофель', verb: 'cut', zone: 'table', inputs: ['potato'], output: 'potato.cut', params: { mode: 'sticks', targetThickness: 0.4 } },
@@ -61,7 +61,7 @@ export const RECIPES = {
             { id: 'main', role: 'base', required: true, result: 'soup.boiled', qualityWeight: 1, technique: { cut_veg: 0.3, boil_soup: 0.7 } },
         ],
         steps: [
-            { id: 'cut_veg', label: 'Нарезать овощи', verb: 'cut', zone: 'table', inputs: ['vegetables'], output: 'vegetables.cut', params: { mode: 'cubes', targetThickness: 0.4, repeats: 6 } },
+            { id: 'cut_veg', label: 'Нарезать овощи', verb: 'cut', zone: 'table', inputs: ['vegetables'], output: 'vegetables.cut', params: { mode: 'dice', targetThickness: 0.4, repeats: 6 } },
             { id: 'boil_soup', label: 'Сварить суп', verb: 'heat', zone: 'heat', inputs: ['vegetables.cut'], output: 'soup.boiled', params: { vessel: 'pot', targetSec: 12, windowSec: 3, events: [] } },
             { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['soup.boiled'], output: 'dish', params: { layout: 'bowl', snap: true } },
         ],

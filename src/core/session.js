@@ -1,5 +1,5 @@
-import { getVerb } from './verbs/index.js?v=0.2.0';
-import { deriveSeed } from './rng.js?v=0.2.0';
+import { getVerb } from './verbs/index.js?v=0.3.0';
+import { deriveSeed } from './rng.js?v=0.3.0';
 
 const fail = m => { throw new Error(`[session] ${m}`); };
 const stepOf = (s, id) => s.recipe.steps.find(x => x.id === id) ?? fail(`нет шага «${id}»`);
@@ -68,6 +68,7 @@ export function serve(s) {
         const quality = d ? Object.entries(c.technique).reduce((a, [k, w]) => a + w * (s.done[k]?.quality ?? 0), 0) : 0;
         return {
             id: c.id, role: c.role, required: c.required, produced: !!d, quality,
+            techniques: Object.keys(c.technique).filter(id => s.done[id]).map(stepId => ({ stepId, result: s.done[stepId].result })),
             tags: d?.tags ?? [], own: d?.own ?? [], critical: d?.critical ?? false, result: d?.result ?? null,
         };
     });

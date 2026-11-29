@@ -1,13 +1,13 @@
-import { pickIdx } from './rng.js?v=0.2.0';
-import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.2.0';
-import { RECIPES } from '../data/recipes.js?v=0.2.0';
+import { pickIdx } from './rng.js?v=0.3.0';
+import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.3.0';
+import { RECIPES } from '../data/recipes.js?v=0.3.0';
 
 export const COMMENT_CAPTION = 'Комментарий кухни';
 
 /** Реплика по посуде, продукту и исходу; звёзды нужны только для запасной реплики. */
 export function commentFor(result, seed, step, stars = 0) {
     const product = step?.output?.split('.')[0];
-    const pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
+    const pool = step ? COMMENTS[step.verb === 'cut' ? 'cut' : step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
     const outcome = result?.outcome;
     const key = outcome === 'golden' && result.missed ? 'clumped'
         : outcome === 'golden' && result.escaped ? 'escaped' : outcome === 'done' ? 'golden' : outcome;

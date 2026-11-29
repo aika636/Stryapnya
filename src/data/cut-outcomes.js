@@ -1,0 +1,11 @@
+/** Нарезка: подписи общие, титулы и реплики различаются по продукту. */
+export const CUT_LABELS = { even: 'Ровно', rustic: 'По настроению', chaos: 'Строительный набор' };
+
+export const CUT_OUTCOMES = {
+    potato: { labels: CUT_LABELS, titles: { even: ['Картофель по линейке'], rustic: ['Каждой палочке свой размер'], chaos: ['Картофельный конструктор'] } },
+    tomato: { labels: CUT_LABELS, titles: { even: ['Дольки на парад'], rustic: ['Помидор в свободной форме'], chaos: ['Томатная архитектура'] } },
+    vegetables: { labels: CUT_LABELS, titles: { even: ['Кубик к кубику'], rustic: ['Овощная вольница'], chaos: ['Овощной стройматериал'] } },
+    meat: { labels: CUT_LABELS, titles: { even: ['Размеренный обед'], rustic: ['Кусочки с характером'], chaos: ['Мясная мозаика'] } },
+};
+
+export const cutPresentation = step => step?.verb === 'cut' ? CUT_OUTCOMES[step.output?.split('.')[0]] : undefined;

@@ -1,11 +1,19 @@
-import { PAL } from './atlas.js?v=0.2.0';
-import { BALANCE } from '../core/balance.js?v=0.2.0';
+import { PAL } from './atlas.js?v=0.3.0';
+import { BALANCE } from '../core/balance.js?v=0.3.0';
 
 export const W = 180, H = 240;
 const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = UP_Y + BALANCE.gesture.travelPx, IN = 14, PLATE = { x: 90, y: 124 }, PS = 2;
 const M = { x: 24, y: 5, w: 132, h: 10 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+export function drawCutMeter(ctx, state, viewTop = 0) {
+    const y = viewTop + 25;
+    ctx.fillStyle = PAL.ink; ctx.fillRect(22, y - 2, 136, 8);
+    ctx.fillStyle = PAL.sand; ctx.fillRect(24, y, 132, 4);
+    ctx.fillStyle = PAL.gold;
+    ctx.fillRect(24, y, Math.round(132 * state.feed / state.p.length), 4);
+}
 
 export function drawMeter(ctx, st, viewTop = 0) {
     const y = viewTop + M.y;

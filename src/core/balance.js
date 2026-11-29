@@ -27,6 +27,17 @@ export const BALANCE = freeze({
             monolith: 0.02,
         },
     },
+    cut: {
+        mode: 'sticks', targetThickness: 0.4, repeats: 6,
+        minRepeats: 4, maxRepeats: 8, meatMin: 5, meatMax: 7,
+        minThickness: 0.15, maxThickness: 0.8,
+        entrySec: 0.8, feedSec: 13.2, minFeedSec: 11.2, maxFeedSec: 16.2,
+        slowFactor: 0.75, slowPieces: 2, rampSec: 1.5,
+        finishGrace: 2, minSec: 12, cooldown: 0.16, chopCooldown: 1.15,
+        epsilon: 1e-8, errorSlope: 0.9, even: 0.85, rustic: 0.5,
+        cueTolerance: 0.22, impactSec: 0.25,
+    },
+    knifeGesture: { travelPx: 36, boardAt: 1, rearmAt: 0.3, settleSpeed: 7 },
     gesture: {
         travelPx: 32,       // ход корзины вверх-вниз, логические px (глубина 0..1)
         lowerAt: 0.5,       // глубина, с которой начинается жарка / доезжает вниз
@@ -42,5 +53,5 @@ export const BALANCE = freeze({
         springK: 160, springC: 14, // возврат в центр по горизонтали
     },
     score: { wT: 75, wR: 20, wP: 5, criticalCap: 40, extraPenalty: 5, maxPenalty: 10 },
-    ui: { dtMax: 0.1, tapPx: 10, finaleSec: 3 },
+    ui: { dtMax: 0.1, tapPx: 10, finaleSec: 3, cutResultSec: 2.2 },
 });

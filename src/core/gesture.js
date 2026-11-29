@@ -1,5 +1,5 @@
-// Жесты ведения корзины: чистые функции над данными, время передаёт вызывающий (секунды).
-import { BALANCE } from './balance.js?v=0.2.0';
+// Жесты ведения корзины и ножа: чистые функции над данными, время передаёт вызывающий (секунды).
+import { BALANCE } from './balance.js?v=0.3.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const ev = type => ({ type });
@@ -67,4 +67,26 @@ export function settle(g, dt, P = BALANCE.gesture) {
         dx += vx * h;
     }
     return { ...g, depth, dx, vx };
+}
+
+
+export const createKnifeGesture = () => ({ depth: 0, grabbed: false, armed: true });
+export const knifeDown = g => ({ ...g, grabbed: true });
+
+/** Нож следует вертикальной дельте. Один разрез до подъёма выше rearmAt. */
+export function knifeMove(g, ddy, P = BALANCE.knifeGesture) {
+    if (!g.grabbed) return [g, []];
+    const depth = clamp(g.depth + ddy / P.travelPx, 0, P.boardAt);
+    const armed = g.armed || depth <= P.rearmAt;
+    const hit = armed && depth >= P.boardAt;
+    return [{ ...g, depth, armed: armed && !hit }, hit ? [ev('cut')] : []];
+}
+
+export const knifeUp = g => ({ ...g, grabbed: false });
+export const knifeCancel = () => createKnifeGesture();
+export const knifePress = () => ({ depth: 1, grabbed: false, armed: false });
+export function settleKnife(g, dt, P = BALANCE.knifeGesture) {
+    if (!(dt > 0) || g.grabbed) return g;
+    const depth = Math.max(0, g.depth - P.settleSpeed * dt);
+    return { ...g, depth, armed: g.armed || depth <= P.rearmAt };
 }
