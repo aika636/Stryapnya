@@ -23,13 +23,15 @@ export function scoreDish(recipe, dish, B = BALANCE.score) {
         return { ...requirement, met: component.produced && component.own.includes(requirement.state) };
     });
     const composition = (recipe.order ?? []).map(requirement => ({
-        ...requirement, met: Boolean(dish.ingredients?.includes(requirement.ingredient)) === requirement.present,
+        ...requirement,
+        met: requirement.kind !== 'unsupported' &&
+            Boolean(dish.ingredients?.includes(requirement.ingredient)) === requirement.present,
     }));
     const checks = [...requirements, ...composition];
     const totalWeight = checks.reduce((sum, check) => sum + check.weight, 0);
     const metWeight = checks.reduce((sum, check) => sum + (check.met ? check.weight : 0), 0);
     const R = totalWeight ? metWeight / totalWeight : 1;
-    const forbidden = new Set(composition.filter(check => !check.present).map(check => check.ingredient));
+    const forbidden = new Set(composition.filter(check => check.present === false).map(check => check.ingredient));
     const extras = dish.extras.filter(ingredient => !forbidden.has(ingredient));
     const pen = Math.min(B.maxPenalty, extras.length * B.extraPenalty);
     const bases = dish.components.filter(d => d.role === 'base');

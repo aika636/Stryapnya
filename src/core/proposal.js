@@ -56,7 +56,7 @@ function formatSummary(heading, facts, status) {
 }
 
 /** Строка для черновика из serve(session) и графа рецепта. */
-export function summaryLine(result, recipe = RECIPES[result.recipeId], { early = false } = {}) {
+export function summaryLine(result, recipe = RECIPES[result.recipeId], { early = false, name = recipe.name, facts = [] } = {}) {
     const components = [
         ...result.components.filter(component => component.role === 'base'),
         ...result.components.filter(component => component.role !== 'base'),
@@ -65,17 +65,18 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     const incomplete = early || missing.length > 0 ||
         recipe.steps.some(step => step.verb === 'assemble' && !result.assemblies.some(assembly => assembly.stepId === step.id));
     const failed = components.some(component => component.critical || ['pale', 'lumpy'].includes(component.result?.outcome));
-    const name = recipe.name.replace(/\{\{[^{}]*\}\}|[{}<>★☆]/gu, '').replace(/\s+/gu, ' ').trim() || 'Блюдо';
+    const safeName = name.replace(/\{\{[^{}]*\}\}|[{}<>★☆]/gu, '').replace(/\s+/gu, ' ').trim() || 'Блюдо';
     const ready = !incomplete && !failed && READY_WORDS[recipe.id];
-    const heading = ready ? `${name} ${ready}` : name;
+    const heading = ready ? `${safeName} ${ready}` : safeName;
 
-    const facts = componentFacts(components, recipe);
+    const properties = componentFacts(components, recipe);
     const plate = result.assemblies.flatMap(({ result: assembly }) => stepFacts('dish', assembly));
     const status = [];
     const missingAddition = MISSING_ADDITIONS[recipe.id];
     if (missingAddition && missing.some(component => component.role === 'addition')) status.push(missingAddition);
     if (incomplete) status.push('не всё готово');
-    return formatSummary(heading, [...facts, ...plate], status);
+    const orderFacts = facts.slice(0, Math.max(0, MAX_SUMMARY_FACTS - status.length - 1));
+    return formatSummary(heading, [...properties, ...plate], [...orderFacts, ...status]);
 }
 
 export function isSafeSummary(text) {

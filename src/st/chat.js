@@ -1,14 +1,16 @@
-import { recognize } from '../core/recognize.js?v=0.8.0';
+import { recognize, recognizeOrders } from '../core/recognize.js?v=0.8.0';
 import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.8.0';
 import { deriveSeed } from '../core/rng.js?v=0.8.0';
 import { matchLabel } from '../data/catalog-selection.js?v=0.8.0';
 import { button } from '../ui/dom.js?v=0.8.0';
 import { createQuickOrder } from './quick-order.js?v=0.8.0';
+import { createOrderStore, recipientOptions } from './restaurant.js?v=0.8.0';
 
 const RECENT_CHARACTER_MESSAGES = 3;
 const MESSAGE_NODES = '#chat > .mes[mesid]';
 const CHIP = '.str-chat-chip[data-str-own]';
 const MANUAL = '.str-chat-manual[data-str-own]';
+const ORDER_MANUAL = '.str-chat-order[data-str-own]';
 const CHANGE_EVENTS = [
     'USER_MESSAGE_RENDERED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED',
     'MESSAGE_UPDATED', 'MESSAGE_DELETED', 'MORE_MESSAGES_LOADED',
@@ -51,13 +53,14 @@ export function isSourceChat(sourceKey, context) {
     return Boolean(sourceKey) && sourceKey === chatKey(context);
 }
 
-export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) {
+export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, openRestaurant }) {
     const subscriptions = [];
     const draftListeners = new Set();
     let continuingIndex = -1;
     let disposed = false;
     let activeChatKey = null;
     const quickOrder = createQuickOrder(openQuick);
+    const orderStore = createOrderStore(getContext, chatKey);
 
     const draftStatus = sourceKey => {
         if (!isSourceChat(sourceKey, getContext())) return 'changed';
@@ -86,6 +89,11 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
         },
     };
 
+    function restaurant(sourceKey = chatKey(getContext())) {
+        if (!sourceKey) return null;
+        return { ...orderStore.forChat(sourceKey), draft };
+    }
+
     function pendingMessage(context, chat) {
         const stream = context?.streamingProcessor;
         if (stream && !stream.isFinished && !stream.isStopped && stream.type !== 'impersonate') {
@@ -94,7 +102,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
         return continuingIndex;
     }
 
-    function activateMessage(node, sourceKey, expectedKey, suggested) {
+    function activateMessage(node, sourceKey, { expectedKey, suggested, order } = {}) {
         const context = getContext();
         if (!node.isConnected || !isSourceChat(sourceKey, context)) return;
         const index = Number(node.getAttribute('mesid'));
@@ -103,26 +111,37 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
         const key = messageKey(index, message);
         if (suggested && (key !== expectedKey || index === pendingMessage(context, context.chat) ||
             isPendingSwipe(message) || !suggestionsEnabled())) return;
-        const matches = recognize(message.mes).matches;
-        openScene({ chatKey: sourceKey, messageKey: key, matches, suggested, draft });
+        if (order) {
+            const requested = recognizeOrders(message.mes);
+            const matches = requested.length ? requested : recognize(message.mes).matches;
+            openRestaurant?.(restaurant(sourceKey), {
+                sourceMessageKey: key, matches, names: recipientOptions(context, message.is_system ? undefined : message.name),
+            });
+        } else {
+            const matches = recognize(message.mes).matches;
+            openScene({ chatKey: sourceKey, messageKey: key, matches, suggested, draft });
+        }
     }
 
-    function addManualButton(node, sourceKey) {
+    function addManualButtons(node, sourceKey) {
         const menu = node.querySelector('.mes_buttons .extraMesButtons');
         if (!menu) return;
-        const previous = menu.querySelector(MANUAL);
         if (!sourceKey) {
-            previous?.remove();
+            for (const control of menu.querySelectorAll(`${MANUAL}, ${ORDER_MANUAL}`)) control.remove();
             return;
         }
-        if (previous) return;
-        const control = button('mes_button fa-solid fa-utensils str-chat-manual', '', () => activateMessage(node, sourceKey));
-        control.title = 'Приготовить…';
-        control.setAttribute('aria-label', control.title);
-        menu.append(control);
+        function add(selector, classes, label, order) {
+            if (menu.querySelector(selector)) return;
+            const control = button(`mes_button fa-solid ${classes}`, '', () => activateMessage(node, sourceKey, { order }));
+            control.title = label;
+            control.setAttribute('aria-label', label);
+            menu.append(control);
+        }
+        add(MANUAL, 'fa-utensils str-chat-manual', 'Приготовить…', false);
+        if (openRestaurant) add(ORDER_MANUAL, 'fa-receipt str-chat-order', 'Добавить заказ', true);
     }
 
-    function updateChip(node, index, sourceKey, message, match) {
+    function updateChip(node, index, sourceKey, message, match, order) {
         const chip = node.querySelector(CHIP);
         const text = match && node.querySelector('.mes_text');
         if (!text) {
@@ -130,13 +149,17 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
             return;
         }
         const key = messageKey(index, message);
-        if (chip?.dataset.strMessageKey === key) return;
+        const intent = order ? 'order' : 'cook';
+        if (chip?.dataset.strMessageKey === key && chip.dataset.strIntent === intent) return;
         chip?.remove();
         const name = matchLabel(match);
-        const label = match.unavailable ? `Варианты для блюда «${name}»` : `Приготовить ${name.toLocaleLowerCase('ru')}`;
+        let label = `Приготовить ${name.toLocaleLowerCase('ru')}`;
+        if (match.unavailable) label = `Варианты для блюда «${name}»`;
+        if (order) label = `Добавить заказ: ${name.toLocaleLowerCase('ru')}`;
         const next = button('str-chat-chip', label,
-            () => activateMessage(node, sourceKey, key, match));
+            () => activateMessage(node, sourceKey, { expectedKey: key, suggested: match, order }));
         next.dataset.strMessageKey = key;
+        next.dataset.strIntent = intent;
         text.after(next);
     }
 
@@ -147,14 +170,19 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
         if (sourceKey !== activeChatKey) {
             removeControls();
             activeChatKey = sourceKey;
+            if (sourceKey) orderStore.forChat(sourceKey).read();
         }
         const chat = Array.isArray(context?.chat) ? context.chat : [];
-        const chips = sourceKey && suggestionsEnabled() ? selectChatChips(chat, pendingMessage(context, chat)) : new Map();
+        const showSuggestions = sourceKey && suggestionsEnabled();
+        const pending = pendingMessage(context, chat);
+        const chips = showSuggestions ? selectChatChips(chat, pending) : new Map();
         for (const node of document.querySelectorAll(MESSAGE_NODES)) {
             const index = Number(node.getAttribute('mesid'));
             const message = chat[index];
-            addManualButton(node, message ? sourceKey : null);
-            updateChip(node, index, sourceKey, message, chips.get(index));
+            addManualButtons(node, message ? sourceKey : null);
+            const order = showSuggestions && openRestaurant && message && !message.is_system &&
+                index !== pending && !isPendingSwipe(message) ? recognizeOrders(message.mes)[0] : null;
+            updateChip(node, index, sourceKey, message, order ?? chips.get(index), Boolean(order));
         }
         for (const listener of draftListeners) listener();
     }
@@ -221,7 +249,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
     refresh();
 
     function removeControls() {
-        for (const control of document.querySelectorAll(`${CHIP}, ${MANUAL}`)) control.remove();
+        for (const control of document.querySelectorAll(`${CHIP}, ${MANUAL}, ${ORDER_MANUAL}`)) control.remove();
     }
 
     function dispose() {
@@ -234,5 +262,5 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick }) 
         removeControls();
     }
 
-    return { refresh, dispose, quickOrder };
+    return { refresh, dispose, quickOrder, restaurant };
 }
