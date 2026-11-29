@@ -1,4 +1,5 @@
 import { BALANCE } from './balance.js?v=0.9.0';
+import { isCooked } from './heat-timing.js?v=0.9.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -11,7 +12,7 @@ function finalScore({ T, R, P, pen }, capStars, B) {
 
 /** Оценка одиночного результата фритюра. */
 export function scoreFryer(result, B = BALANCE.score) {
-    return finalScore({ T: result.quality, R: result.auto ? 0 : 1, P: 1, pen: 0 }, result.critical ? B.criticalCap / 20 : null, B);
+    return finalScore({ T: result.quality, R: Number(isCooked(result.outcome)), P: 1, pen: 0 }, result.critical ? B.criticalCap / 20 : null, B);
 }
 
 /** Оценка блюда: recipe + итог serve(session). Отсутствующий компонент даёт q = 0 без перенормировки. */

@@ -1,5 +1,7 @@
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+export const isCooked = outcome => outcome === 'golden' || outcome === 'overdone';
+
 export function heatWindow(params, roll) {
     const center = params.center + (roll * 2 - 1) * params.centerJitter;
     const half = params.window / 2;

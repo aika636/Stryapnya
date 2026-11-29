@@ -1,5 +1,5 @@
 import { lastPanSide, panSideResult } from '../core/verbs/turn.js?v=0.9.0';
-import { button, el } from './dom.js?v=0.9.0';
+import { button, el, updateElement } from './dom.js?v=0.9.0';
 
 export const PAN_HINT = 'Держи — подсмотри низ · вверх — перевернуть · вниз — снять';
 const UNDERSIDE = { pale: 'бледный', golden: 'румяный', overdone: 'тёмный', burnt: 'подгорел' };
@@ -26,7 +26,7 @@ export function createPanControls(action) {
         const captured = pointer;
         pointer = key = null;
         if (captured !== null && lift.hasPointerCapture?.(captured)) lift.releasePointerCapture(captured);
-        lift.setAttribute('aria-pressed', 'false');
+        if (lift.getAttribute('aria-pressed') !== 'false') lift.setAttribute('aria-pressed', 'false');
     }
 
     lift.addEventListener('pointerdown', event => {
@@ -52,12 +52,12 @@ export function createPanControls(action) {
         row, status, release,
         get held() { return pointer !== null || key !== null; },
         refresh(state, paused, compact = false) {
-            row.hidden = status.hidden = !state;
-            lift.disabled = paused || !state || !!state.flight;
-            flip.disabled = lift.disabled || lastPanSide(state);
-            remove.disabled = lift.disabled || !lastPanSide(state);
-            flip.hidden = compact && !!state && lastPanSide(state);
-            remove.hidden = compact && !!state && !lastPanSide(state);
+            const disabled = paused || !state || Boolean(state.flight);
+            updateElement(row, { hidden: !state });
+            updateElement(status, { hidden: !state });
+            updateElement(lift, { disabled });
+            updateElement(flip, { disabled: disabled || lastPanSide(state), hidden: compact && Boolean(state) && lastPanSide(state) });
+            updateElement(remove, { disabled: disabled || !lastPanSide(state), hidden: compact && Boolean(state) && !lastPanSide(state) });
             if (state) {
                 const text = statusText(state);
                 if (status.textContent !== text) status.textContent = text;

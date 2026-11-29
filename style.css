@@ -1,3 +1,5 @@
+#extensionsMenu > .str-menu-item[data-str-own] { box-sizing: border-box; min-height: 48px; align-items: center; }
+
 .str-root {
     --str-ink: #211c2b; --str-bg: #393044; --str-panel: #615164; --str-text: #fff1d2;
     --str-gold: #efc45a; --str-gold-d: #a9613d; --str-alt: #968496; --str-danger: #ba493b;

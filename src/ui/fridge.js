@@ -28,6 +28,7 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
     let selected = null, drag = null, returning = null, plop = null;
     return {
         get selected() { return selected; },
+        get animating() { return Boolean(returning || plop); },
         reset() { selected = drag = returning = plop = null; },
         down(p, session, scale, viewTop = 0) {
             const hit = Math.max(12, 24 / scale);
@@ -57,7 +58,8 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
         takeSelected() {
             if (!selected) return;
             const id = selected; selected = null; drag = returning = null;
-            take(id); plop = { frame: portionFrame({ id }), age: 0 };
+            plop = { frame: portionFrame({ id }), age: 0 };
+            take(id);
         },
         update(dt) {
             if (returning && (returning.age += dt) >= 0.25) returning = null;
