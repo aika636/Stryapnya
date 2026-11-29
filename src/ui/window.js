@@ -3,7 +3,9 @@ import { RECIPES } from '../data/recipes.js?v=0.4.0';
 import { createSession, takeIngredient, startStep, stepActive, serve } from '../core/session.js?v=0.4.0';
 import { nextHint, stepsForZone, ZONES } from '../core/flow.js?v=0.4.0';
 import { createGesture, gripDown, gripMove, gripUp, gripCancel, press, settle,
-    createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel, panDown, panMove, panSlide, panUp } from '../core/gesture.js?v=0.4.0';
+    createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel, panDown, panMove, panSlide, panUp,
+    potDown, potMove, potUp } from '../core/gesture.js?v=0.4.0';
+import { potHasFoam } from '../core/pot.js?v=0.4.0';
 import { cut } from '../core/verbs/cut.js?v=0.4.0';
 import { mix } from '../core/verbs/mix.js?v=0.4.0';
 import { canServePlate, isMessyPlate } from '../core/verbs/assemble.js?v=0.4.0';
@@ -23,7 +25,8 @@ import { createPanControls, PAN_HINT } from './pan-controls.js?v=0.4.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.4.0';
 import { createPlateControls } from './plate-controls.js?v=0.4.0';
 import { sceneLayout } from './layout.js?v=0.4.0';
-import { drawFinale } from './finale.js?v=0.4.0';
+import { drawFinale, FINAL_PLATE } from './finale.js?v=0.4.0';
+import { saveFinalePng } from './finale-export.js?v=0.4.0';
 
 const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix };
@@ -31,6 +34,18 @@ const QUEUED_VERBS = new Set(['cut', 'mix', 'assemble']);
 const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec, mix: BALANCE.mix.resultSec };
 const newSeed = () => (Math.random() * 4294967296) >>> 0;
 let current = null, atlas = null;
+
+function potHint(state) {
+    if (state?.phase !== 'frying') return 'Перетащи кастрюлю на конфорку';
+    if (potHasFoam(state)) return 'Пена через край · пора снимать';
+    if (state.zone === 'golden') return 'Наварился · сдвинь кастрюлю с огня';
+    return 'Помешай кругом · снимай за ручку';
+}
+
+function fryerHint(state) {
+    if (state?.clump) return 'Слиплось! Встряхни порцию';
+    return state?.phase === 'frying' ? 'Тяни вверх в золотой зоне' : 'Потяни корзину вниз';
+}
 
 /** Одна оболочка сессии; browser API используются только при открытии. */
 export function openGame({ reduceMotion = false } = {}) {
@@ -92,6 +107,7 @@ export function openGame({ reduceMotion = false } = {}) {
     let screen = 'choices', recipe = null, sess = null, zone = 'stocks', pending = {}, transition = null;
     let knife = createKnifeGesture(), actionInputs = [];
     let pan = null, panRemoval = null;
+    let potGrip = null, potRemoval = null;
     let g = createGesture(), grip = null, last = 0, time = 0, raf = 0, closed = false;
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
     let finale = null;
@@ -112,6 +128,7 @@ export function openGame({ reduceMotion = false } = {}) {
         grip = null;
         if (captured) { try { canvas.releasePointerCapture(captured.id); } catch { /* Захват мог быть отменён браузером. */ } }
         pan = panRemoval = null;
+        potGrip = potRemoval = null;
         panControls.release();
         bowlControls.release();
         plateControls.release();
@@ -180,10 +197,12 @@ export function openGame({ reduceMotion = false } = {}) {
     }
 
     function refreshTray(force = false) {
-        const key = JSON.stringify(sess.tray);
+        let emptyText = 'Пока пусто';
+        if (sess.active) emptyText = activeStep().verb === 'assemble' ? 'Всё на столе подачи' : 'Порция на станции';
+        const key = JSON.stringify([sess.tray, emptyText]);
         if (!force && key === trayKey) return;
         trayKey = key; tray.replaceChildren(el('span', 'str-tray-label', 'Поднос:'));
-        if (!sess.tray.length) tray.append(el('span', 'str-tray-empty', sess.active ? 'Порция на станции' : 'Пока пусто'));
+        if (!sess.tray.length) tray.append(el('span', 'str-tray-empty', emptyText));
         for (const p of sess.tray) {
             const ready = recipe.components.some(c => c.result === p.id) || p.id === 'dish';
             const b = button('str-portion', '', () => {
@@ -218,6 +237,7 @@ export function openGame({ reduceMotion = false } = {}) {
         const cutFeedback = transition?.step.zone === zone && transition.step.verb === 'cut';
         const panFeedback = transition?.step.zone === zone && transition.step.verb === 'turn';
         const mixFeedback = transition?.step.zone === zone && transition.step.verb === 'mix';
+        const potFeedback = transition?.step.zone === zone && transition.step.params?.vessel === 'pot';
         const panState = step?.verb === 'turn' && !transition ? state : null;
         const mixState = step?.verb === 'mix' && !transition ? state : null;
         const plateState = step?.verb === 'assemble' && !transition ? state : null;
@@ -254,12 +274,16 @@ export function openGame({ reduceMotion = false } = {}) {
             const feedback = bowlFeedback(transition.state.result, transition.step, sess.seed);
             act.textContent = feedback.label; act.disabled = true;
             if (hint.textContent !== feedback.hint) hint.textContent = feedback.hint;
+        } else if (potFeedback) {
+            act.textContent = labelFor(transition.state.result.outcome, transition.step);
+            act.disabled = true;
+            hint.textContent = 'Готово! Суп на подносе';
         } else if (step) {
             if (step.verb === 'heat') {
                 const isFryer = step.params.vessel === 'fryer', frying = state?.phase === 'frying';
                 act.textContent = frying ? (isFryer ? 'Вытащить' : 'Снять') : (isFryer ? 'Опустить' : 'Поставить на огонь');
-                hint.textContent = state?.clump ? 'Слиплось! Встряхни порцию' : frying ? (isFryer ? 'Тяни вверх в золотой зоне' : 'Сними в золотой зоне')
-                    : isFryer ? 'Потяни корзину вниз' : 'Шкала покажет время готовности';
+                const instruction = isFryer ? fryerHint(state) : potHint(state);
+                if (hint.textContent !== instruction) hint.textContent = instruction;
             } else if (step.verb === 'turn') {
                 if (hint.textContent !== PAN_HINT) hint.textContent = PAN_HINT;
             } else if (step.verb === 'mix') {
@@ -300,7 +324,9 @@ export function openGame({ reduceMotion = false } = {}) {
         if (step.verb === 'turn' || step.verb === 'mix') return;
         if (step.verb === 'heat') {
             const kind = sess.active.state.phase === 'ready' ? 'lower' : 'lift';
-            pending[kind] = true; g = press(g, kind);
+            if (potGrip) return;
+            pending[kind] = true;
+            if (step.params.vessel === 'fryer') g = press(g, kind);
         } else if (step.verb === 'cut') {
             if (!sess.active) { sess = startStep(sess, step.id); knife = createKnifeGesture(); }
             actionInputs.push({ auto: true });
@@ -328,9 +354,11 @@ export function openGame({ reduceMotion = false } = {}) {
 
     function finish() {
         releaseGrip(); pauses.clear(); hideSheet(); screen = 'final';
-        const dish = serve(sess), { stars } = scoreDish(recipe, dish);
+        const platedRecipe = recipe, dish = serve(sess), { stars } = scoreDish(platedRecipe, dish);
         final.replaceChildren();
-        const plate = el('canvas', 'str-final-plate'); plate.width = 180; plate.height = 112;
+        const plate = el('canvas', 'str-final-plate');
+        plate.width = FINAL_PLATE.width;
+        plate.height = FINAL_PLATE.height;
         plate.setAttribute('aria-label', recipe.name);
         const pc = plate.getContext('2d');
         finale = pc ? { ctx: pc, dish, time: 0 } : null;
@@ -338,16 +366,22 @@ export function openGame({ reduceMotion = false } = {}) {
         const card = el('div', 'str-card'), labels = el('div', 'str-labels');
         const incomplete = recipe.steps.some(s => !sess.done[s.id]);
         const allLabels = labelsForDish(dish, recipe).slice(0, incomplete ? 2 : 3);
+        if (incomplete) allLabels.push('Не всё готово');
         for (const l of allLabels) labels.append(el('span', 'str-chip', l));
-        if (incomplete) labels.append(el('span', 'str-chip', 'Не всё готово'));
         const quote = el('div', 'str-quote');
         const comment = commentForDish(dish, stars, sess.seed, recipe);
         quote.append(el('div', 'str-cap', COMMENT_CAPTION), el('div', null, comment));
         const starsEl = el('div', 'str-stars', starsText(stars)); starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
-        const again = button('str-btn', 'Ещё раз', () => begin(recipe));
-        card.append(el('div', 'str-ctitle', titleForDish(dish, stars, sess.seed, recipe)), starsEl, labels, quote,
-            again, button('str-btn str-btn-alt', 'Другое блюдо', choose), button('str-btn str-btn-alt', 'Закрыть', close));
-        final.append(plate, card); refresh(); again.focus();
+        const dishTitle = titleForDish(dish, stars, sess.seed, recipe);
+        const save = button('str-btn str-save-png', 'Сохранить картинку',
+            () => saveFinalePng(atlas, platedRecipe, dish, { stars, title: dishTitle, labels: allLabels }));
+        const again = button('str-btn str-btn-alt', 'Ещё раз', () => begin(platedRecipe));
+        card.append(el('div', 'str-ctitle', dishTitle), starsEl, labels, quote, save,
+            again, button('str-btn str-btn-alt', 'Другое блюдо', choose));
+        final.append(plate, card);
+        final.scrollTop = 0;
+        refresh();
+        save.focus({ preventScroll: true });
     }
 
     function showSheet(heading) {
@@ -403,8 +437,9 @@ export function openGame({ reduceMotion = false } = {}) {
                 if (!sess.active && step.verb === 'assemble') finish();
                 else if (!sess.active) {
                     const slide = state.result?.auto ? null : panRemoval;
+                    const potPosition = state.result?.auto ? null : potRemoval;
                     releaseGrip();
-                    transition = { step, state, age: 0, slide, portion: sess.tray.find(p => p.id === step.output) };
+                    transition = { step, state, age: 0, slide, potPosition, portion: sess.tray.find(p => p.id === step.output) };
                 }
             }
             if (transition && !paused()) {
@@ -418,7 +453,7 @@ export function openGame({ reduceMotion = false } = {}) {
                 else drawStation(ctx, atlas, { zone, step, inputs: sess.active && activeStep().zone === zone ? sess.active.inputs
                     : (step?.inputs ?? []).map(id => sess.tray.find(p => p.id === id)).filter(Boolean), state: step ? sess.active?.state : null, knife,
                     panSlide: pan && lastPanSide(sess.active.state) ? panSlide(pan) : null, whisk: bowlControls.tip, plateControls,
-                    recipe, time, viewTop: layout.viewTop, transition: transition?.step.zone === zone ? transition : null, reduce });
+                    recipe, time, viewTop: layout.viewTop, transition: transition?.step.zone === zone ? transition : null, potGrip, reduce });
                 refresh();
             }
         }
@@ -464,6 +499,9 @@ export function openGame({ reduceMotion = false } = {}) {
             if (!sess.active) sess = startStep(sess, step.id);
         } else if (step?.verb === 'assemble') {
             if (!plateControls.down(p, sess.active.state, layout.scale)) return;
+        } else if (step?.params.vessel === 'pot' && sess.active) {
+            potGrip = potDown(p, sess.active.state.phase);
+            if (!potGrip) return;
         } else if (step?.params.vessel !== 'fryer' || !sess.active) return;
         else g = gripDown(g);
         grip = { id: e.pointerId, start: p, last: p, moved: 0 };
@@ -478,6 +516,11 @@ export function openGame({ reduceMotion = false } = {}) {
         else if (activeStep()?.verb === 'mix') bowlControls.move(p, eventTime(e));
         else if (activeStep()?.verb === 'assemble') plateControls.move(p, grip.moved < U.tapPx);
         else if (pan) pan = panMove(pan, p, eventTime(e));
+        else if (potGrip) {
+            const [moved, input] = potMove(potGrip, p);
+            potGrip = moved;
+            Object.assign(pending, input);
+        }
         else { const [next, events] = gripMove(g, p.x - grip.last.x, p.y - grip.last.y, performance.now() / 1000, sess.active.state.phase); g = next; apply(events); }
         grip.last = p;
     });
@@ -507,6 +550,13 @@ export function openGame({ reduceMotion = false } = {}) {
                 }
             }
             pan = null;
+        } else if (potGrip) {
+            if (e.type === 'pointerup') {
+                const input = potUp(potGrip, end);
+                if (input.lift) potRemoval = potMove(potGrip, end)[0].position;
+                Object.assign(pending, input);
+            }
+            potGrip = null;
         } else if (sess.active) {
             if (e.type !== 'pointerup') g = gripCancel(g, sess.active.state.phase);
             else { const [next, events] = gripUp(g, sess.active.state.phase); g = next; apply(events); if (tap && sess.active.state.phase === 'ready') doAct(); }

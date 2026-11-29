@@ -3,6 +3,8 @@ import { BALANCE } from '../core/balance.js?v=0.4.0';
 
 export const W = 180, H = 240;
 const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = UP_Y + BALANCE.gesture.travelPx, IN = 14, PLATE = { x: 90, y: 124 }, PS = 2;
+const OIL_SURFACE_Y = 153;
+export const FRYER_GRIP = { x: CX, y: UP_Y - IN };
 const M = { x: 24, y: 5, w: 132, h: 10 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -25,7 +27,7 @@ export function drawMeter(ctx, st, viewTop = 0) {
 }
 
 export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
-    let depthV = 0, time = 0, bubbles = [], fx = [], acc = 0, fxAcc = 0, basketY = UP_Y, bx = CX, tilt = 0, fin = null, shakeOff = [0, 0];
+    let time = 0, bubbles = [], fx = [], acc = 0, fxAcc = 0, basketY = UP_Y, bx = CX, tilt = 0, fin = null, shakeOff = [0, 0];
     let pr = { x: CX, y: UP_Y - IN, vx: 0, vy: 0 };
 
     // [x, y, масштаб] порции
@@ -65,7 +67,6 @@ export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
         },
         update(dt, st, view) {
             time += dt;
-            depthV = view.depth;
             basketY = UP_Y + (DOWN_Y - UP_Y) * view.depth;
             const nbx = CX + view.dx;
             if (dt > 0) tilt += (clamp((nbx - bx) / dt * 0.004, -0.15, 0.15) - tilt) * Math.min(1, dt * 12);
@@ -113,19 +114,22 @@ export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
             ctx.clearRect(-4, -4, W + 8, H + 8);
             atlas.draw(ctx, 'bg.kitchen', 0, 0, time);
             const dy = fin ? Math.round(clamp((fin.t - 0.5) * 400, 0, 200)) : 0;
-            const down = depthV > 0.5;
             if (!fin || fin.t < 1) {
                 ctx.save(); ctx.translate(0, dy);
                 atlas.draw(ctx, 'oil', CX, OIL_Y, time);
+                atlas.draw(ctx, 'fryer.body', CX, BODY_Y, time);
+                // Задний борт остаётся позади корзины, погружённую часть закрывает масло.
+                ctx.beginPath();
+                ctx.rect(0, 0, W, OIL_SURFACE_Y);
+                ctx.clip();
                 ctx.save(); ctx.translate(Math.round(bx), Math.round(basketY)); ctx.rotate(tilt);
-                atlas.draw(ctx, down ? 'basket.down' : 'basket.up', 0, 0, time);
+                atlas.draw(ctx, 'basket.up', 0, 0, time);
                 ctx.restore();
                 if (!fin || fin.t < 0.8) {
                     const z = st.phase === 'ready' ? 'raw' : (fin ? fin.outcome : st.zone);
                     atlas.draw(ctx, 'fries.' + z, Math.round(pr.x), Math.round(pr.y), time);
                     if (st.clump) atlas.draw(ctx, 'fries.clump', Math.round(pr.x + Math.sin(time * 30) * 1.5), Math.round(pr.y) - 8, time);
                 }
-                atlas.draw(ctx, 'fryer.body', CX, BODY_Y, time);
                 ctx.restore();
             }
             if (fin && fin.t >= 0.8) {

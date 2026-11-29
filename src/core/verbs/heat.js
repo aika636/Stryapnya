@@ -1,5 +1,6 @@
 import { createFryer, stepFryer } from '../fryer.js?v=0.4.0';
 import { BALANCE } from '../balance.js?v=0.4.0';
+import { createPot, stepPot } from '../pot.js?v=0.4.0';
 
 const KNOWN_EVENTS = ['separate', 'skim', 'rotate'];
 const IMPLEMENTED = ['separate'];
@@ -16,12 +17,17 @@ function toFryerParams(params = {}) {
     return { ...B, center, window: params.windowSec ?? B.window, clumpRanges };
 }
 
-/** Нагрев: фритюр (вовремя вытащить, встряхнуть слипшееся). input: { lower, lift, shake, escaped }. */
 export const heat = {
     id: 'heat',
     events: KNOWN_EVENTS,
-    create: (params, seed) => createFryer(toFryerParams(params), seed),
-    step: (state, dt, input) => stepFryer(state, dt, input),
+    create(params = {}, seed = 1) {
+        const vessel = params.vessel ?? 'fryer';
+        if (vessel === 'fryer') return createFryer(toFryerParams(params), seed);
+        if (vessel === 'pot' && !params.events?.length) return createPot(params, seed);
+        if (vessel === 'pot') throw new Error('[heat] события для кастрюли не реализованы');
+        throw new Error(`[heat] неподдерживаемая посуда «${vessel}»`);
+    },
+    step: (state, dt, input) => state.vessel === 'pot' ? stepPot(state, dt, input) : stepFryer(state, dt, input),
     isDone: state => state.phase === 'done',
     result(state) {
         const r = state.result;

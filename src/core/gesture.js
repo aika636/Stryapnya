@@ -141,3 +141,70 @@ export function panUp(grip, point, time, canRemove) {
     const flick = panFlick(moved, time);
     return flick ? { hold: false, flick } : { hold: false };
 }
+
+export const POT = {
+    rest: { x: 40, y: 162 },
+    burner: { x: 90, y: 190 },
+    width: 56,
+    height: 44,
+    surface: { rise: 34, radiusX: 22, radiusY: 12 },
+};
+
+const potRules = BALANCE.gesture.pot;
+const potBase = phase => phase === 'ready' ? POT.rest : POT.burner;
+const distance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
+
+function stirPoint(point) {
+    const { rise, radiusX, radiusY } = POT.surface;
+    return { x: (point.x - POT.burner.x) / radiusX, y: (point.y - POT.burner.y + rise) / radiusY };
+}
+
+export function potDown(point, phase) {
+    const base = potBase(phase);
+    if (Math.abs(point.x - base.x) > POT.width / 2 || point.y < base.y - POT.height || point.y > base.y) return null;
+    const relative = stirPoint(point);
+    if (phase === 'frying' && Math.hypot(relative.x, relative.y) <= 1) {
+        return { mode: 'stir', start: point, last: relative, sweep: 0 };
+    }
+    return { mode: 'drag', phase, start: point, position: base };
+}
+
+export function potPosition(grip, phase) {
+    if (grip?.mode !== 'drag') return potBase(phase);
+    if (grip.phase === 'ready' && distance(grip.position, POT.burner) <= potRules.snapPx) return POT.burner;
+    return grip.position;
+}
+
+function stirArc(grip, point) {
+    const radius = Math.hypot(point.x, point.y);
+    const lastRadius = Math.hypot(grip.last.x, grip.last.y);
+    if (Math.min(radius, lastRadius) < potRules.stirRadiusMin || Math.max(radius, lastRadius) > 1) return null;
+    const cross = grip.last.x * point.y - grip.last.y * point.x;
+    const dot = grip.last.x * point.x + grip.last.y * point.y;
+    const angle = Math.atan2(cross, dot) * 180 / Math.PI;
+    return Math.abs(angle) <= potRules.stirMaxArcDeg ? angle : null;
+}
+
+function dragPot(grip, point) {
+    const base = potBase(grip.phase);
+    return { ...grip, position: { x: base.x + point.x - grip.start.x, y: base.y + point.y - grip.start.y } };
+}
+
+export function potMove(grip, point) {
+    if (grip.mode === 'drag') return [dragPot(grip, point), {}];
+    const last = stirPoint(point);
+    if (Math.hypot(last.x, last.y) > potRules.stirExitRadius && distance(grip.start, point) >= potRules.stirExitTravelPx) {
+        return [dragPot({ mode: 'drag', phase: 'frying', start: grip.start }, point), {}];
+    }
+    const arc = stirArc(grip, last);
+    const sweep = arc === null ? 0 : grip.sweep + arc;
+    const stir = Math.abs(sweep) >= potRules.stirSweepDeg - 1e-6;
+    return [{ ...grip, last, sweep: stir ? 0 : sweep }, stir ? { stir } : {}];
+}
+
+export function potUp(grip, point) {
+    const [moved, input] = potMove(grip, point);
+    if (moved.mode === 'stir') return input;
+    if (moved.phase === 'ready') return potPosition(moved, moved.phase) === POT.burner ? { lower: true } : {};
+    return distance(moved.position, POT.burner) >= potRules.removePx ? { lift: true } : {};
+}

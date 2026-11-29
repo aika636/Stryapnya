@@ -1,21 +1,14 @@
 import { mulberry32, lerpRange } from './rng.js?v=0.4.0';
 import { BALANCE } from './balance.js?v=0.4.0';
+import { heatWindow, heatQuality, zoneAt } from './heat-timing.js?v=0.4.0';
+
+export { zoneAt } from './heat-timing.js?v=0.4.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-/** Зона порции по времени: raw | pale | golden | overdone | burnt. */
-export function zoneAt(s, t) {
-    const p = s.p;
-    if (t < s.ws * p.rawUntil) return 'raw';
-    if (t < s.ws) return 'pale';
-    if (t <= s.we) return 'golden';
-    return t <= s.we + p.overdoneSpan ? 'overdone' : 'burnt';
-}
-
 export function createFryer(params = BALANCE.fryer, seed = 1) {
-    const r = mulberry32(seed), p = params, half = p.window / 2;
-    const center = p.center + (r() * 2 - 1) * p.centerJitter;
-    const ws = center - half, we = center + half;
+    const r = mulberry32(seed), p = params;
+    const { center, ws, we } = heatWindow(p, r());
     const clumpAt = [];
     for (const range of p.clumpRanges ?? [p.clump.first, p.clump.second]) {
         const v = lerpRange(range, r()), prev = clumpAt[clumpAt.length - 1];
@@ -29,17 +22,6 @@ export function createFryer(params = BALANCE.fryer, seed = 1) {
     };
 }
 
-function quality(s, t, auto) {
-    const q = s.p.quality, p = s.p;
-    if (auto) return q.monolith;
-    if (t < s.ws) return q.edge * Math.pow(Math.max(0, t) / s.ws, 1.5);
-    if (t <= s.we) return 1 - (1 - q.edge) * Math.abs(t - s.center) / (p.window / 2);
-    const over = t - s.we;
-    if (over <= p.overdoneSpan) return q.edge - (q.edge - q.overdoneEnd) * over / p.overdoneSpan;
-    const k = (over - p.overdoneSpan) / (p.autoLiftAfter - p.overdoneSpan);
-    return q.burntMax * (1 - 0.7 * clamp(k, 0, 1));
-}
-
 function finish(s, t, auto, extra = {}) {
     const zone = auto ? 'monolith' : zoneAt(s, t);
     const outcome = zone === 'raw' ? 'pale' : zone;
@@ -47,7 +29,7 @@ function finish(s, t, auto, extra = {}) {
     const labels = [outcome];
     if (missed) labels.push('clumped');
     if (s.escaped) labels.push('escaped');
-    const q = clamp(quality(s, t, auto) - s.p.clump.penalty * missed, 0, 1);
+    const q = clamp(heatQuality(s, t, auto) - s.p.clump.penalty * missed, 0, 1);
     const result = {
         outcome, quality: q, labels, critical: outcome === 'burnt' || outcome === 'monolith',
         liftTime: t, auto, missed, escaped: s.escaped,
