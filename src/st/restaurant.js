@@ -27,6 +27,25 @@ function isReadableOrder(order) {
     }
 }
 
+function uniqueOrderIds(orders) {
+    const reserved = new Set(orders.map(order => order.id));
+    if (reserved.size === orders.length) return orders;
+    const seen = new Set();
+    let suffix = 1;
+    return orders.map(order => {
+        if (!seen.has(order.id)) {
+            seen.add(order.id);
+            return order;
+        }
+        // Повторное чтение импорта до сохранения должно давать те же идентификаторы.
+        while (reserved.has(`${order.id}-${suffix}`)) suffix++;
+        const id = `${order.id}-${suffix}`;
+        reserved.add(id);
+        suffix++;
+        return { ...order, id };
+    });
+}
+
 export function recipientOptions(context, preferred) {
     const names = [preferred];
     for (const message of context.chat ?? []) {
@@ -73,9 +92,10 @@ export function createOrderStore(getContext, chatKey, onSaveSettled) {
             if (rawOrders === lastRawOrders && inherited === lastInherited && activeId === lastActiveId) return lastRead;
             const valid = rawOrders.filter(isReadableOrder);
             const unread = rawOrders.length - valid.length;
+            const unique = uniqueOrderIds(unread ? valid : rawOrders);
             // Ветка начинает с унаследованного тикета, даже если у неё ещё нет партии в памяти.
-            const currentActive = activeId ?? (inherited ? valid.find(order => order.status === 'active')?.id : null);
-            const orders = recoverWaitingOrders(unread ? valid : rawOrders, currentActive);
+            const currentActive = activeId ?? (inherited ? unique.find(order => order.status === 'active')?.id : null);
+            const orders = recoverWaitingOrders(unique, currentActive);
             lastRawOrders = rawOrders;
             lastActiveId = activeId;
             lastInherited = inherited;
@@ -110,6 +130,10 @@ export function createOrderStore(getContext, chatKey, onSaveSettled) {
                     : await now.context.saveMetadataDebounced();
                 if (saved === false) throw new Error('Metadata save failed');
                 runtime.activeId = result.orders.find(order => order.status === 'active')?.id ?? null;
+                const unfinished = new Set(result.orders.filter(order => order.status !== 'done').map(order => order.id));
+                for (const id of runtime.batches.keys()) {
+                    if (!unfinished.has(id)) runtime.batches.delete(id);
+                }
             } catch {
                 // ST может скопировать метаданные в новый объект во время сохранения.
                 const current = getContext();
@@ -130,6 +154,7 @@ export function createOrderStore(getContext, chatKey, onSaveSettled) {
         return {
             chatKey: sourceKey,
             status: () => scope().error ?? 'ready',
+            saving: () => Boolean(pendingSave),
             read,
             update,
             batches: runtime.batches,

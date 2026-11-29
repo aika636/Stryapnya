@@ -10,6 +10,7 @@ export function createGestureQueue() {
         add(input, pointerId) { commands.push({ input, pointerId }); },
         cancel(pointerId) { commands = commands.filter(command => command.pointerId !== pointerId); },
         clear() { commands = []; },
+        pending() { return commands.length > 0; },
         drain() {
             const inputs = commands.map(command => command.input);
             commands = [];

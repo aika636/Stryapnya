@@ -26,17 +26,17 @@ export function chatKey(context) {
     return JSON.stringify(['character', String(context.characterId ?? ''), String(id)]);
 }
 
-function visibleMessageText(message) {
+function visibleMessageText(message, original = message.mes) {
     const display = message.extra?.display_text;
-    if (typeof display === 'string') return display;
-    const text = message.mes;
-    return typeof text === 'string' ? text : '';
+    if (typeof display === 'string' && display) return display;
+    return typeof original === 'string' ? original : '';
 }
 
-export function messageKey(index, message, text = visibleMessageText(message)) {
-    const original = typeof message.mes === 'string' ? message.mes : '';
+export function messageKey(index, message, visible, original = message.mes) {
+    const text = visible ?? visibleMessageText(message, original);
+    const originalText = typeof original === 'string' ? original : '';
     const key = [index, message.swipe_id ?? 0, message.send_date ?? null, deriveSeed(0, text)];
-    if (original !== text) key.push(deriveSeed(0, original));
+    if (originalText !== text) key.push(deriveSeed(0, originalText));
     return JSON.stringify(key);
 }
 
@@ -142,13 +142,13 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     }
 
     function cachedRecognition(index, message) {
-        const text = visibleMessageText(message);
-        const original = message.mes;
+        const original = message.mes ?? '';
+        const text = visibleMessageText(message, original);
         const swipe = message.swipe_id ?? 0;
         const date = message.send_date;
         let entry = recognition.get(index);
         if (!entry || entry.text !== text || entry.original !== original || entry.swipe !== swipe || entry.date !== date) {
-            entry = { text, original, swipe, date, key: messageKey(index, message, text) };
+            entry = { text, original, swipe, date, key: messageKey(index, message, text, original) };
             recognition.set(index, entry);
         }
         return entry;
@@ -308,6 +308,11 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         schedule();
     }
 
+    function replyChanged(index, type) {
+        if (quickOrder.message(index, type)) onGenerationEnded();
+        messageChanged(index);
+    }
+
     const { eventSource: source, eventTypes, event_types: legacyEventTypes } = getContext() ?? {};
     const removeListener = source?.off ?? source?.removeListener;
     function subscribe(event, listener) {
@@ -354,7 +359,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     for (const event of CHANGE_EVENTS) subscribe(event, messageChanged);
     subscribe('MESSAGE_DELETED', schedule);
     subscribe('MORE_MESSAGES_LOADED', refresh);
-    subscribe('MESSAGE_RECEIVED', messageChanged);
+    subscribe('MESSAGE_RECEIVED', replyChanged);
     subscribe('APP_READY', () => {
         observeChat();
         quickOrder.refresh();
@@ -366,10 +371,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         chatChanged = true;
         onGenerationEnded();
     });
-    subscribe('CHARACTER_MESSAGE_RENDERED', (index, type) => {
-        quickOrder.message(index, type);
-        messageChanged(index);
-    });
+    subscribe('CHARACTER_MESSAGE_RENDERED', replyChanged);
     subscribe('GENERATION_AFTER_COMMANDS', (type, options, dryRun) => {
         quickOrder.start(type, options, dryRun);
         onGenerationStarted(type, dryRun);
@@ -377,8 +379,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     subscribe('TOOL_CALLS_PERFORMED', quickOrder.followup);
     subscribe('GROUP_MEMBER_DRAFTED', quickOrder.followup);
     subscribe('GENERATION_ENDED', () => {
-        quickOrder.end();
-        onGenerationEnded();
+        if (quickOrder.end()) onGenerationEnded();
     });
     subscribe('GENERATION_STOPPED', () => {
         quickOrder.stop();

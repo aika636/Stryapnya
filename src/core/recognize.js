@@ -201,10 +201,14 @@ function orderPortions(words, requestStart, first, after, visible) {
         const count = explicitPortionCount(words, index, first, visible);
         if (count !== undefined) counts.add(count);
     }
-    const suffixStart = words[after]?.word === 'и' ? after + 1 : after;
-    const suffix = explicitPortionCount(words, suffixStart, words.length, visible);
-    if (suffix !== undefined && words[suffixStart + 2]?.word === 'или') return undefined;
-    if (suffix !== undefined && !aliasAt(words, suffixStart + 2)) counts.add(suffix);
+    for (let index = after; index + 1 < words.length && !aliasAt(words, index); index++) {
+        const count = explicitPortionCount(words, index, words.length, visible);
+        if (count === undefined) continue;
+        if (words[index + 2]?.word === 'или') return undefined;
+        if (aliasAt(words, index + 2)) break;
+        counts.add(count);
+        index++;
+    }
     const [count] = counts;
     if (counts.size === 1 && count >= 1 && count <= BALANCE.restaurant.maxPortions) return count;
     return undefined;
@@ -312,7 +316,7 @@ function collectMatches(words, start, matches, orders, visible) {
         if (portions !== undefined) match.portions = portions;
         if (alias.add || remove.length || add.some(product => !entry.add?.includes(product))) match.variant = { add, remove };
         if (adjustments.length) match.adjustments = adjustments;
-        if (orders && (initialAdd.length || wishes.length)) {
+        if (initialAdd.length || wishes.length) {
             match.wishes = [...initialAdd.map(product => ({ mode: 'add', word: BASE_PRODUCT_FORMS[product][0] })), ...wishes];
         }
         if (!entry.recipeId) match.unavailable = { name: entry.name, notice: entry.notice, similar: entry.similar, versions: entry.versions ?? [] };

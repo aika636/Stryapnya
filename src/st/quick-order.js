@@ -8,10 +8,15 @@ function isReplyType(type, actual) {
     return (type ?? 'normal') === actual;
 }
 
-function hasReply(message) {
-    if (!message || message.is_user || message.is_system) return false;
-    const text = message.mes?.trim();
-    return Boolean((text && text !== '...') || message.extra?.media?.length);
+function isCharacterMessage(message) {
+    return Boolean(message && !message.is_user && !message.is_system);
+}
+
+function hasReply(message, previous) {
+    if (!isCharacterMessage(message)) return false;
+    const text = (message.mes ?? '').trim().slice(previous?.text.length ?? 0).trim();
+    const mediaCount = message.extra?.media?.length ?? 0;
+    return Boolean((text && text !== '...') || mediaCount > (previous?.mediaCount ?? 0));
 }
 
 export function createQuickOrder(openQuick, getContext) {
@@ -82,24 +87,39 @@ export function createQuickOrder(openQuick, getContext) {
         return null;
     }
 
-    function end() {
-        if (!generation || generation.tracker.ended) return;
-        const context = getContext();
-        const stream = currentStream(context);
-        let completed;
-        if (generation.signal?.aborted) completed = false;
-        else if (stream) {
-            // ST снимает блокировку после записи финального текста, до CHARACTER_MESSAGE_RENDERED.
-            completed = stream.messageId >= generation.firstIndex &&
-                stream.isFinished === true && !stream.isStopped && !stream.abortController?.signal?.aborted &&
-                !stream.toolCalls?.length && hasReply(context.chat?.[stream.messageId]);
-        }
-        transition({ type: 'end', hasReply: completed });
+    function finish(hasReply) {
+        transition({ type: 'end', hasReply });
         const ticket = generation;
         // ST может отправить GENERATION_ENDED непосредственно перед GENERATION_STOPPED.
         endTimer = setTimeout(() => {
             if (generation === ticket) transition({ type: 'settle' });
         }, 0);
+    }
+
+    function matchesMessage(chat, index) {
+        if (!Number.isInteger(index) || index < generation.firstIndex || !isCharacterMessage(chat?.[index])) return false;
+        if (generation.type === 'continue' || generation.type === 'swipe') return index === generation.firstIndex;
+        // ST может добавить сообщение игрока уже после GENERATION_AFTER_COMMANDS.
+        return !chat.slice(generation.firstIndex, index).some(isCharacterMessage);
+    }
+
+    function streamReply(context, stream) {
+        return !generation.signal?.aborted && stream.isFinished === true && !stream.isStopped &&
+            !stream.abortController?.signal?.aborted && !stream.toolCalls?.length &&
+            matchesMessage(context.chat, stream.messageId) &&
+            hasReply(context.chat[stream.messageId], generation.previousReply);
+    }
+
+    function end() {
+        if (!generation || generation.tracker.ended) return true;
+        const context = getContext();
+        const stream = currentStream(context);
+        // ENDED не сообщает тип запроса. Остановка нашего потока видна в его процессоре.
+        if (generation.overlapped && !stream?.isStopped) return false;
+        // ST снимает блокировку после записи финального текста, до CHARACTER_MESSAGE_RENDERED.
+        const completed = stream ? streamReply(context, stream) : undefined;
+        finish(generation.signal?.aborted ? false : completed);
+        return true;
     }
 
     const observer = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
@@ -108,7 +128,10 @@ export function createQuickOrder(openQuick, getContext) {
     return {
         refresh,
         start(type, options, dryRun) {
-            if (!isReplyGeneration(type, options, dryRun)) return;
+            if (!isReplyGeneration(type, options, dryRun)) {
+                if (generation && dryRun !== true) generation.overlapped = true;
+                return;
+            }
             if (generation?.tracker.ended) transition({ type: 'settle' });
             if (generation && !generation.tracker.followup) transition({ type: 'interrupted' });
             const context = getContext();
@@ -120,13 +143,29 @@ export function createQuickOrder(openQuick, getContext) {
             const length = context?.chat?.length ?? 0;
             const replacesMessage = ['swipe', 'continue', 'regenerate'].includes(type);
             generation.firstIndex = replacesMessage ? Math.max(0, length - 1) : length;
+            const previous = type === 'continue' ? context?.chat?.[generation.firstIndex] : null;
+            generation.previousReply = previous ? {
+                text: (previous.mes ?? '').trim(),
+                mediaCount: previous.extra?.media?.length ?? 0,
+            } : null;
             refresh();
         },
         message(index, type) {
-            if (!generation || !isReplyType(generation.type, type) || index < generation.firstIndex) return;
+            if (!generation || generation.tracker.ended || generation.tracker.followup ||
+                !isReplyType(generation.type, type)) return false;
             const context = getContext();
-            if (!stopVisible() || currentStream(context)) return;
-            transition({ type: 'message', hasReply: hasReply(context.chat?.[index]) });
+            if (!matchesMessage(context?.chat, index)) return false;
+            const stream = currentStream(context);
+            if (stream && (!generation.overlapped || stream.messageId !== index || stream.toolCalls?.length ||
+                !stream.isFinished && !stream.isStopped)) return false;
+            const completed = stream ? streamReply(context, stream)
+                : !generation.signal?.aborted && hasReply(context.chat[index], generation.previousReply);
+            if (!generation.overlapped) {
+                transition({ type: 'message', hasReply: completed });
+                return false;
+            }
+            finish(completed);
+            return true;
         },
         end,
         stop() { transition({ type: 'stop' }); },
