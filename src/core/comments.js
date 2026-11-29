@@ -1,6 +1,6 @@
-import { pickIdx } from './rng.js?v=0.6.0';
-import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.6.0';
-import { RECIPES } from '../data/recipes.js?v=0.6.0';
+import { pickIdx } from './rng.js?v=0.7.0';
+import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.7.0';
+import { RECIPES } from '../data/recipes.js?v=0.7.0';
 
 export const COMMENT_CAPTION = 'Комментарий кухни';
 

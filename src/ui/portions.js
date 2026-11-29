@@ -1,6 +1,6 @@
-import { INGREDIENTS } from '../data/ingredients.js?v=0.6.0';
-import { el } from './dom.js?v=0.6.0';
-import { PAL } from './atlas.js?v=0.6.0';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.7.0';
+import { el } from './dom.js?v=0.7.0';
+import { PAL } from './atlas.js?v=0.7.0';
 
 const FRAMES = { 'vegetables.raw': 'veg.raw', 'vegetables.cut': 'veg.cut', 'egg.fried': 'omelette.cooked',
     'egg.burnt': 'omelette.burnt', 'soup.boiled': 'soup.cooked', 'potato.fried': 'fries.golden' };

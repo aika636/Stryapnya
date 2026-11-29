@@ -1,5 +1,5 @@
 // Жесты чистые. Время в секундах и точки в координатах сцены передаёт вызывающий.
-import { BALANCE } from './balance.js?v=0.6.0';
+import { BALANCE } from './balance.js?v=0.7.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const ev = type => ({ type });

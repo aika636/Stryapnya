@@ -1,5 +1,5 @@
-import { lastPanSide, panSideResult } from '../core/verbs/turn.js?v=0.6.0';
-import { button, el } from './dom.js?v=0.6.0';
+import { lastPanSide, panSideResult } from '../core/verbs/turn.js?v=0.7.0';
+import { button, el } from './dom.js?v=0.7.0';
 
 export const PAN_HINT = 'Держи — подсмотри низ · вверх — перевернуть · вниз — снять';
 const UNDERSIDE = { pale: 'бледный', golden: 'румяный', overdone: 'тёмный', burnt: 'подгорел' };

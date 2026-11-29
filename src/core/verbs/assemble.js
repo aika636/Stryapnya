@@ -1,5 +1,5 @@
-import { BALANCE } from '../balance.js?v=0.6.0';
-import { PLATE, PLATE_LAYOUTS } from '../../data/plate-layouts.js?v=0.6.0';
+import { BALANCE } from '../balance.js?v=0.7.0';
+import { PLATE, PLATE_LAYOUTS } from '../../data/plate-layouts.js?v=0.7.0';
 
 const rules = BALANCE.assemble;
 const inside = (point, { x, y, radiusX, radiusY }) =>

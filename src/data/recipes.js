@@ -1,4 +1,4 @@
-import { BALANCE } from '../core/balance.js?v=0.6.0';
+import { BALANCE } from '../core/balance.js?v=0.7.0';
 
 const scoring = (extra = {}) => ({
     criticalBaseTags: ['burnt', 'raw_center'], criticalBaseStarCap: 2, missingBaseStarCap: 2, incompatibleExtras: [], ...extra,

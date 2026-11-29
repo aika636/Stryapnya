@@ -1,6 +1,6 @@
-import { BALANCE } from './balance.js?v=0.6.0';
-import { heatWindow, heatQuality, zoneAt } from './heat-timing.js?v=0.6.0';
-import { mulberry32 } from './rng.js?v=0.6.0';
+import { BALANCE } from './balance.js?v=0.7.0';
+import { heatWindow, heatQuality, zoneAt } from './heat-timing.js?v=0.7.0';
+import { mulberry32 } from './rng.js?v=0.7.0';
 
 export function createPot(params, seed) {
     const p = { ...BALANCE.heat, center: params.targetSec ?? BALANCE.heat.center, window: params.windowSec ?? BALANCE.heat.window };

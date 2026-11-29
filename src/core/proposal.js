@@ -1,5 +1,5 @@
-import { RECIPES } from '../data/recipes.js?v=0.6.0';
-import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.6.0';
+import { RECIPES } from '../data/recipes.js?v=0.7.0';
+import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.7.0';
 
 const MAX_SUMMARY_CHARS = 160;
 const MAX_SUMMARY_FACTS = 3;

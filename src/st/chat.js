@@ -1,9 +1,9 @@
-import { recognize } from '../core/recognize.js?v=0.6.0';
-import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.6.0';
-import { deriveSeed } from '../core/rng.js?v=0.6.0';
-import { CATALOG } from '../data/catalog.js?v=0.6.0';
-import { button } from '../ui/dom.js?v=0.6.0';
-import { createQuickOrder } from './quick-order.js?v=0.6.0';
+import { recognize } from '../core/recognize.js?v=0.7.0';
+import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.7.0';
+import { deriveSeed } from '../core/rng.js?v=0.7.0';
+import { CATALOG } from '../data/catalog.js?v=0.7.0';
+import { button } from '../ui/dom.js?v=0.7.0';
+import { createQuickOrder } from './quick-order.js?v=0.7.0';
 
 const RECENT_CHARACTER_MESSAGES = 3;
 const MESSAGE_NODES = '#chat > .mes[mesid]';
