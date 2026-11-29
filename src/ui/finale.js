@@ -40,6 +40,7 @@ export function drawFinale(ctx, atlas, recipe, dish, time = 0, reduce = false) {
     ctx.clearRect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
     ctx.imageSmoothingEnabled = false;
     drawPlatedDish(ctx, atlas, recipe, dish);
+    if (recipe.id === 'quick_salad') return;
     const components = dish.components.filter(component => component.produced);
     const bad = components.some(c => c.critical), base = components.find(c => c.role === 'base');
     const effect = bad ? 'smoke' : base?.result?.outcome === 'golden' || base?.result?.outcome === 'done' ? 'spark' : 'steam';

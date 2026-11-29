@@ -7,7 +7,7 @@
 }
 .str-root *, .str-root *::before, .str-root *::after { box-sizing: border-box; }
 .str-root [hidden] { display: none !important; }
-.str-root button { font-family: inherit; cursor: pointer; border-radius: 0; }
+.str-root button { font-family: inherit; cursor: pointer; border-radius: 0; touch-action: manipulation; }
 .str-root button:focus-visible { outline: 3px solid var(--str-text); outline-offset: -4px; }
 .str-root button:disabled { opacity: .5; cursor: default; }
 .str-win {
@@ -96,6 +96,17 @@
 .str-recipe-steps { padding-left: 24px; line-height: 1.6; }
 .str-recipe-steps li { padding: 4px 0; }
 
+.str-root[hidden], #send_form .str-quick-order[hidden] { display: none !important; }
+.str-quick-row { height: 48px; flex: none; background: var(--str-panel); }
+.str-quick-progress { padding: 0 10px; line-height: 48px; font-size: 14px; }
+.str-quick-notice { display: flex; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; padding: 0 4px 0 10px; }
+.str-quick-notice span { margin-right: auto; font-size: 13px; }
+.str-quick-notice .str-btn { padding: 4px 6px; font-size: 13px; }
+.str-quick .str-sheet { inset-block-start: 96px; }
+.str-quick .str-final { justify-content: safe center; }
+.str-quick .str-final-plate { width: 288px; }
+.str-quick-choice .str-icon { width: 64px; height: 48px; }
+
 .str-cut-progress { position: absolute; top: 20px; left: 0; width: 100%; text-align: center; white-space: pre-line; font-size: 14px; line-height: 18px; font-weight: 700; color: var(--str-text); text-shadow: 1px 1px var(--str-ink); pointer-events: none; }
 .str-hint-cut-result { height: 48px; padding: 6px; white-space: normal; font-size: 13px; line-height: 18px; }
 .str-pan-status { position: absolute; top: 17px; left: 0; width: 100%; padding: 5px 4px; text-align: center;
@@ -121,6 +132,9 @@
     border: 1px solid var(--SmartThemeBorderColor, currentColor); font: inherit; font-size: 14px;
     cursor: pointer;
 }
+#chat .mes:has(.swipes-counter) .str-chat-chip {
+    margin-bottom: calc(var(--swipeCounterHeight, 14px) + var(--swipeCounterMargin, 4px) + 4px);
+}
 #chat .str-chat-manual {
     flex: none; min-width: 48px; min-height: 48px; padding: 0; border: 0;
     color: var(--SmartThemeBodyColor, inherit); background: transparent;
@@ -129,3 +143,15 @@
 #chat .str-chat-chip:focus-visible, #chat .str-chat-manual:focus-visible {
     outline: 2px solid var(--SmartThemeQuoteColor, currentColor); outline-offset: -3px;
 }
+#send_form .str-quick-order {
+    order: 24; flex: 0 0 100%; min-width: 0; display: flex; justify-content: center;
+    box-sizing: border-box; padding-inline: 4px;
+}
+.str-quick-order-button {
+    display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box;
+    min-width: 48px; min-height: 48px; max-width: 100%; padding: 0 12px; border-radius: 8px;
+    border: 1px solid var(--SmartThemeBorderColor, currentColor);
+    color: var(--SmartThemeBodyColor, inherit); background: var(--SmartThemeBlurTintColor, transparent);
+    font: inherit; font-size: 14px; cursor: pointer; touch-action: manipulation;
+}
+.str-quick-order-button:focus-visible { outline: 2px solid var(--SmartThemeQuoteColor, currentColor); outline-offset: -3px; }

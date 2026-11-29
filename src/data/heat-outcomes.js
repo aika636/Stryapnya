@@ -9,6 +9,14 @@ export const HEAT_OUTCOMES = {
         },
     } },
     pan: {
+        toast: {
+            labels: { pale: 'Бледновата', golden: 'Хрустящая', overdone: 'С подпалинами', burnt: 'Сгорела', auto_remove: 'Автоснятие' },
+            titles: { pale: ['Гренка на полпути'], golden: ['Хруст на завтрак'], overdone: ['Гренка с загаром'], burnt: ['Тост для датчика дыма'] },
+        },
+        sandwich: {
+            labels: { pale: 'Бледноват', golden: 'Румяный', overdone: 'С подпалинами', burnt: 'Сгорел', auto_remove: 'Автоснятие', tossed: 'Подпрыгнул' },
+            titles: { pale: ['Сыр ещё держит форму'], golden: ['Сыр тянется'], overdone: ['Хлеб перестарался'], burnt: ['Уголь с сыром'] },
+        },
         egg: {
             labels: { pale: 'Жидковат', golden: 'Пышный', overdone: 'Подгорел', burnt: 'Подошва', monolith: 'Подошва',
                 auto_remove: 'Автоснятие', tossed: 'Подпрыгнул' },

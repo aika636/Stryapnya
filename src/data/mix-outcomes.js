@@ -3,4 +3,12 @@ const MIX_OUTCOMES = {
     titles: { lumpy: ['Архипелаг комочков'] },
 };
 
-export const mixPresentation = step => step?.verb === 'mix' ? MIX_OUTCOMES : undefined;
+const SALAD_OUTCOMES = {
+    labels: { smooth: 'Перемешано', lumpy: 'Овощи кучками', splashed: 'Разлетелось' },
+    titles: { lumpy: ['Каждый овощ сам по себе'] },
+};
+
+export function mixPresentation(step) {
+    if (step?.verb !== 'mix') return;
+    return step.params?.product === 'salad' ? SALAD_OUTCOMES : MIX_OUTCOMES;
+}

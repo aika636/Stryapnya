@@ -6,8 +6,12 @@ export const CUT_PLANS = {
     potato: { sticks: [stage('y', 3), stage('x', 3)] },
     carrot: { dice: [stage('x', 4), stage('y', 1)] },
     meat: { chunks: [stage('x', 3), stage('y', 2)] },
-    tomato: { slices: [stage('x', 3)] },
+    tomato: { slices: [stage('x', 3)], quick: [stage('x', 2)] },
     onion: { dice: [stage('x', 3), stage('y', 2)] },
+    bread: { quick: [stage('x', 1)] },
+    mushroom: { quick: [stage('x', 2)] },
+    cucumber: { quick: [stage('x', 2)] },
+    cheese: { quick: [stage('x', 1)] },
 };
 
 export function cutPlan(product, mode) {

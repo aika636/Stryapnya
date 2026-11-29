@@ -18,7 +18,7 @@ function commentKey(result, step) {
 /** Реплика по посуде, продукту и исходу; звёзды нужны только для запасной реплики. */
 export function commentFor(result, seed, step, stars = 0) {
     const product = step?.output?.split('.')[0];
-    const pool = step?.verb === 'mix' ? COMMENTS.mix
+    const pool = step?.verb === 'mix' ? (step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix)
         : step ? COMMENTS[step.verb === 'cut' ? 'cut' : step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
     const list = pool?.[commentKey(result, step)] ?? GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
     return list[pickIdx(seed, list.length, 7)];

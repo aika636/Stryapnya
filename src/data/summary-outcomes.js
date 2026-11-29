@@ -4,6 +4,9 @@ export const READY_WORDS = {
     omelette: 'готов',
     veg_soup: 'готов',
     omelette_plain: 'готов',
+    mushroom_toast: 'готова',
+    quick_salad: 'готов',
+    cheese_sandwich: 'готов',
 };
 
 export const MISSING_ADDITIONS = {
@@ -27,7 +30,7 @@ export const SUMMARY_OUTCOMES = {
         golden: 'наваристый', pale: 'недоварен', overdone: 'переварен', burnt: 'выкипел', monolith: 'выкипел',
     },
     'egg.mixed': {
-        smooth: 'смесь однородная', lumpy: 'в смеси остались комочки',
+        smooth: 'яйца взбиты ровно', lumpy: 'в яйцах остались комочки',
     },
     'potato.cut': {
         even: 'картофель нарезан ровно', rustic: 'палочки разной толщины', chaos: 'картофель нарезан неровно',
@@ -39,7 +42,13 @@ export const SUMMARY_OUTCOMES = {
         even: 'помидор нарезан ровно', rustic: 'дольки помидора разной толщины', chaos: 'помидор нарезан неровно',
     },
     'vegetables.cut': {
-        even: 'овощи нарезаны ровно', rustic: 'овощи нарезаны разными кусочками', chaos: 'овощи нарезаны неровно',
+        even: 'овощи нарезаны ровно', rustic: 'кусочки овощей разного размера', chaos: 'овощи нарезаны неровно',
     },
+    'toast.fried': { golden: 'хрустящая', pale: 'хлеб едва подрумянился', overdone: 'с подпалинами', burnt: 'сгорела' },
+    'toast.cut': { even: 'хлеб и грибы нарезаны ровно', rustic: 'грибы нарезаны неровными ломтиками', chaos: 'нарезка неровная' },
+    'salad.mixed': { smooth: 'овощи перемешаны', lumpy: 'огурцы и помидоры остались по отдельности' },
+    'salad.cut': { even: 'огурец и помидор нарезаны ровно', rustic: 'ломтики разной толщины', chaos: 'овощи нарезаны неровно' },
+    'sandwich.fried': { golden: 'хлеб румяный, сыр расплавился', pale: 'хлеб едва подрумянился', overdone: 'хлеб с подпалинами', burnt: 'сгорел' },
+    'sandwich.cut': { even: 'хлеб и сыр нарезаны ровно', rustic: 'ломтики разной толщины', chaos: 'нарезка неровная' },
     dish: { messy: 'порции разложены небрежно' },
 };

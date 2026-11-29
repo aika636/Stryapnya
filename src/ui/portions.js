@@ -5,7 +5,11 @@ import { PAL } from './atlas.js?v=0.6.0';
 const FRAMES = { 'vegetables.raw': 'veg.raw', 'vegetables.cut': 'veg.cut', 'egg.fried': 'omelette.cooked',
     'egg.burnt': 'omelette.burnt', 'soup.boiled': 'soup.cooked', 'potato.fried': 'fries.golden' };
 const NAMES = { 'potato.cut': 'Брусочки', 'potato.fried': 'Фри', 'meat.cut': 'Кусочки', 'meat.fried': 'Мясо',
-    'egg.mixed': 'Смесь', 'egg.fried': 'Омлет', 'tomato.cut': 'Дольки', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп', dish: 'Блюдо' };
+    'egg.mixed': 'Смесь', 'egg.fried': 'Омлет', 'tomato.cut': 'Дольки', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп',
+    'toast.cut': 'Хлеб и грибы', 'toast.fried': 'Гренка', 'salad.cut': 'Ломтики овощей', 'salad.mixed': 'Салат',
+    'sandwich.cut': 'Хлеб и сыр', 'sandwich.fried': 'Бутерброд', dish: 'Блюдо' };
+
+const QUICK_PAN_PORTIONS = { 'toast.fried': 'toast', 'sandwich.fried': 'sandwich' };
 
 export const portionName = id => NAMES[id] ?? INGREDIENTS[id]?.name ?? id;
 const outcomeOf = portion => portion.outcome ?? ['monolith', 'burnt', 'overdone', 'golden', 'pale'].find(t => portion.tags?.includes(t));
@@ -17,6 +21,8 @@ function portionId(portion, recipe) {
 
 export function portionFrame(portion, recipe) {
     const id = portionId(portion, recipe), outcome = outcomeOf(portion);
+    if (QUICK_PAN_PORTIONS[id]) return `${QUICK_PAN_PORTIONS[id]}.${outcome ?? 'golden'}`;
+    if (id === 'salad.mixed' && (portion.outcome === 'lumpy' || portion.tags?.includes('lumpy'))) return 'salad.cut';
     if (id === 'potato.fried' && outcome === 'monolith') return 'fries.monolith';
     if (outcome === 'pale' && id === 'meat.fried') return 'meat.cut';
     if (portion.critical || portion.tags?.includes('burnt') || outcome === 'burnt' || outcome === 'monolith') {
