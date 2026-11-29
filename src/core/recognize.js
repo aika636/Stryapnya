@@ -1,0 +1,188 @@
+import { CATALOG, COOKING_WORDS, NEGATION_WORDS, PAST_WORDS } from '../data/catalog.js?v=0.5.0';
+
+const MAX_MESSAGE_CHARS = 4000;
+const COOKING_WINDOW_WORDS = 8;
+const CONTEXT_WINDOW_WORDS = 4;
+const HIDDEN_TAGS = new Set(['think', 'thinking', 'details', 'script', 'style', 'template']);
+const BLOCK_TAGS = new Set(['br', 'p', 'div', 'li', 'blockquote', 'section', 'hr']);
+const CLAUSE_BOUNDARIES = new Set(['а', 'но', 'зато', 'однако']);
+const COOKING = new Set(COOKING_WORDS);
+const NEGATION = new Set(NEGATION_WORDS);
+const PAST = new Set(PAST_WORDS);
+
+function indexAliases() {
+    const byFirstWord = new Map();
+    for (const entry of CATALOG) {
+        const groups = [
+            [entry.synonyms, 'exact'],
+            [entry.needsClarify ?? [], 'ambiguous'],
+            [entry.withCooking ?? [], 'withCooking'],
+        ];
+        for (const [phrases, kind] of groups) {
+            for (const phrase of phrases) {
+                const words = phrase.split(' ');
+                const aliases = byFirstWord.get(words[0]) ?? [];
+                aliases.push({ entry, words, kind });
+                byFirstWord.set(words[0], aliases);
+            }
+        }
+    }
+    for (const aliases of byFirstWord.values()) aliases.sort((left, right) => right.words.length - left.words.length);
+    return byFirstWord;
+}
+
+const ALIASES = indexAliases();
+
+function tagEnd(text, start) {
+    let quote = '';
+    for (let index = start; index < text.length; index++) {
+        const char = text[index];
+        if (quote) {
+            if (char === quote) quote = '';
+        } else if (char === '"' || char === "'") {
+            quote = char;
+        } else if (char === '>') {
+            return index + 1;
+        } else if (char === '<') {
+            return index;
+        }
+    }
+    return text.length;
+}
+
+function fenceEnd(text, start, fenceLength) {
+    const fences = /`{3,}/g;
+    fences.lastIndex = start;
+    for (const fence of text.matchAll(fences)) {
+        if (fence[0].length >= fenceLength) return fence.index + fence[0].length;
+    }
+    return text.length;
+}
+
+function visibleTail(text, start) {
+    // Начало скрытого блока может быть до хвоста, а его содержимое — внутри хвоста.
+    const markup = /<!--|`{3,}|<\/?([a-z][\w:-]*)(?=[\s/>])|<!doctype(?=[\s>])|&(?:nbsp|#160|#xa0|#8199|#x2007);/gi;
+    const hidden = [];
+    const parts = [];
+    let cursor = 0;
+    const append = (end, mask = false, boundary = false) => {
+        const from = Math.max(cursor, start);
+        if (end > from) {
+            if (mask) parts.push((boundary ? '\n' : '') + ' '.repeat(end - from - Number(boundary)));
+            else parts.push(text.slice(from, end));
+        }
+        cursor = end;
+    };
+    let marker;
+    while ((marker = markup.exec(text))) {
+        append(marker.index, hidden.length > 0);
+        const [token, tag] = marker;
+        let end = markup.lastIndex;
+        let boundary = false;
+        if (token === '<!--') {
+            const close = text.indexOf('-->', end);
+            end = close < 0 ? text.length : close + '-->'.length;
+        } else if (token[0] === '`') {
+            end = fenceEnd(text, end, token.length);
+            boundary = hidden.length === 0;
+        } else if (token[0] === '<') {
+            end = tagEnd(text, end);
+            const name = tag?.toLowerCase();
+            boundary = hidden.length === 0 && (BLOCK_TAGS.has(name) || HIDDEN_TAGS.has(name));
+            if (HIDDEN_TAGS.has(name)) {
+                if (token.startsWith('</')) {
+                    if (hidden.at(-1) === name) hidden.pop();
+                    boundary = hidden.length === 0;
+                } else {
+                    hidden.push(name);
+                }
+            }
+        }
+        append(end, true, boundary);
+        markup.lastIndex = end;
+    }
+    append(text.length, hidden.length > 0);
+    return parts.join('');
+}
+
+function closestCooking(words, first, after) {
+    for (let distance = 1; distance <= COOKING_WINDOW_WORDS; distance++) {
+        const left = first - distance;
+        if (COOKING.has(words[left]?.word)) return left;
+        const right = after + distance - 1;
+        if (COOKING.has(words[right]?.word)) return right;
+    }
+    return -1;
+}
+
+function weakened(words, first, after, action) {
+    const start = Math.min(first, action);
+    const end = Math.max(after, action + 1);
+    for (let index = start; index < end; index++) {
+        const { word } = words[index];
+        if (PAST.has(word) || NEGATION.has(word)) return true;
+    }
+    for (let distance = 1; distance <= CONTEXT_WINDOW_WORDS; distance++) {
+        const word = words[start - distance]?.word;
+        if (!word || word === 'и' || COOKING.has(word)) break;
+        if (PAST.has(word) || NEGATION.has(word)) return true;
+    }
+    for (let distance = 0; distance < CONTEXT_WINDOW_WORDS; distance++) {
+        const word = words[end + distance]?.word;
+        if (!word || word === 'и' || COOKING.has(word)) break;
+        if (PAST.has(word) || NEGATION.has(word)) return true;
+    }
+    return false;
+}
+
+function collectMatches(words, start, matches) {
+    for (let first = 0; first < words.length; first++) {
+        const aliases = ALIASES.get(words[first].word);
+        const alias = aliases?.find(({ words: phrase }) => phrase.every((word, index) => word === words[first + index]?.word));
+        if (!alias) continue;
+
+        const { entry, kind } = alias;
+        const after = first + alias.words.length;
+        const action = closestCooking(words, first, after);
+        if (kind === 'withCooking' && action < 0) continue;
+
+        const clarify = kind === 'ambiguous' || entry.clarifyBefore?.includes(words[after]?.word);
+        const confidence = action >= 0 && !clarify && !weakened(words, first, after, action) ? 'sure' : 'maybe';
+        const span = { start: start + words[first].start, end: start + words[after - 1].end };
+        const previous = matches.get(entry.id);
+        if (!previous || (previous.confidence === 'maybe' && confidence === 'sure')) {
+            // Повышенный кандидат должен занять позицию своего уверенного упоминания.
+            matches.delete(entry.id);
+            matches.set(entry.id, { catalogId: entry.id, recipeId: entry.recipeId, confidence, span });
+        }
+        first = after - 1;
+    }
+}
+
+/** span — полуинтервал индексов UTF-16 в исходном тексте. */
+export function recognize(text, { maxChars = MAX_MESSAGE_CHARS } = {}) {
+    if (typeof text !== 'string' || !text) return { matches: [] };
+    const limit = Number.isFinite(maxChars) ? Math.min(MAX_MESSAGE_CHARS, Math.floor(maxChars)) : MAX_MESSAGE_CHARS;
+    if (limit <= 0) return { matches: [] };
+    const start = Math.max(0, text.length - limit);
+    let visible = visibleTail(text, start);
+    const wordChar = /[\p{L}\p{N}_-]/u;
+    if (start && wordChar.test(text[start - 1])) {
+        visible = visible.replace(/^[\p{L}\p{N}_-]+/u, prefix => ' '.repeat(prefix.length));
+    }
+
+    const matches = new Map();
+    let words = [];
+    for (const token of visible.matchAll(/[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*|[.!?…;|\r\n\u2028\u2029]+/gu)) {
+        const word = token[0].toLowerCase().replaceAll('ё', 'е');
+        if (wordChar.test(word) && !CLAUSE_BOUNDARIES.has(word)) {
+            words.push({ word, start: token.index, end: token.index + token[0].length });
+        } else {
+            collectMatches(words, start, matches);
+            words = [];
+        }
+    }
+    collectMatches(words, start, matches);
+    const candidates = [...matches.values()];
+    return { matches: [...candidates.filter(match => match.confidence === 'sure'), ...candidates.filter(match => match.confidence === 'maybe')] };
+}

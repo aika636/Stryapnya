@@ -5,6 +5,8 @@ const fryerHeat = {
     vessel: 'fryer', targetSec: 9, windowSec: 2.5,
     events: [{ type: 'separate', atProgress: 0.34 }, { type: 'separate', atProgress: 0.69 }],
 };
+const mixEgg = { id: 'mix_egg', label: 'Смешать яйца', verb: 'mix', zone: 'table', inputs: ['egg'], output: 'egg.mixed', params: { product: 'egg', passes: 4, targetUniformity: 0.8 } };
+const fryEgg = { id: 'fry_egg', label: 'Пожарить омлет', verb: 'turn', zone: 'heat', inputs: ['egg.mixed'], output: 'egg.fried', params: { vessel: 'pan', product: 'egg', sideTargetSec: [9, 7], windowSec: 2.5, turns: 1 } };
 
 export const RECIPES = {
     fries: {
@@ -46,8 +48,8 @@ export const RECIPES = {
             { id: 'side', role: 'addition', required: true, result: 'tomato.cut', qualityWeight: 0.3, technique: { cut_tomato: 1 } },
         ],
         steps: [
-            { id: 'mix_egg', label: 'Смешать яйца', verb: 'mix', zone: 'table', inputs: ['egg'], output: 'egg.mixed', params: { product: 'egg', passes: 4, targetUniformity: 0.8 } },
-            { id: 'fry_egg', label: 'Пожарить омлет', verb: 'turn', zone: 'heat', inputs: ['egg.mixed'], output: 'egg.fried', params: { vessel: 'pan', product: 'egg', sideTargetSec: [9, 7], windowSec: 2.5, turns: 1 } },
+            mixEgg,
+            fryEgg,
             { id: 'cut_tomato', label: 'Нарезать помидор', verb: 'cut', zone: 'table', inputs: ['tomato'], output: 'tomato.cut', params: { product: 'tomato', mode: 'slices' } },
             { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['egg.fried', 'tomato.cut'], output: 'dish', params: { layout: 'main_and_side', snap: true } },
         ],
@@ -64,6 +66,20 @@ export const RECIPES = {
             { id: 'cut_veg', label: 'Нарезать овощи', verb: 'cut', zone: 'table', inputs: ['vegetables'], output: 'vegetables.cut', params: { products: [{ product: 'carrot', mode: 'dice' }, { product: 'onion', mode: 'dice' }] } },
             { id: 'boil_soup', label: 'Сварить суп', verb: 'heat', zone: 'heat', inputs: ['vegetables.cut'], output: 'soup.boiled', params: { vessel: 'pot', targetSec: 12, windowSec: 3, events: [] } },
             { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['soup.boiled'], output: 'dish', params: { layout: 'bowl', snap: true } },
+        ],
+        requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
+        scoring: scoring(),
+    },
+    omelette_plain: {
+        id: 'omelette_plain', name: 'Омлет',
+        ingredients: ['egg'],
+        components: [
+            { id: 'main', role: 'base', required: true, result: 'egg.fried', qualityWeight: 1, technique: { mix_egg: 0.4, fry_egg: 0.6 } },
+        ],
+        steps: [
+            mixEgg,
+            fryEgg,
+            { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['egg.fried'], output: 'dish', params: { layout: 'single', snap: true } },
         ],
         requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
         scoring: scoring(),
