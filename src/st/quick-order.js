@@ -1,8 +1,20 @@
 import { BALANCE } from '../core/balance.js?v=0.9.0';
-import { isReplyGeneration } from '../core/quick.js?v=0.9.0';
+import { createReplyTracker, isReplyGeneration, updateReplyTracker } from '../core/quick.js?v=0.9.0';
 import { button, el } from '../ui/dom.js?v=0.9.0';
 
-export function createQuickOrder(openQuick) {
+function isReplyType(type, actual) {
+    if (type === 'continue') return ['continue', 'append', 'appendFinal'].includes(actual);
+    if (type === 'regenerate') return actual === 'regenerate' || actual === 'normal';
+    return (type ?? 'normal') === actual;
+}
+
+function hasReply(message) {
+    if (!message || message.is_user || message.is_system) return false;
+    const text = message.mes?.trim();
+    return Boolean((text && text !== '...') || message.extra?.media?.length);
+}
+
+export function createQuickOrder(openQuick, getContext) {
     let generation = null;
     let resume = null;
     let endTimer = null;
@@ -41,8 +53,6 @@ export function createQuickOrder(openQuick) {
             }
         }
         const visible = !!generation && stopVisible();
-        if (visible) generation.seenStop = true;
-        else if (generation?.seenStop) endSoon();
         if (!form) return;
         const { row, label } = controls;
         const hidden = !resume && !visible;
@@ -51,22 +61,45 @@ export function createQuickOrder(openQuick) {
         if (label.textContent !== text) label.textContent = text;
     }
 
-    function finish(reply) {
+    function transition(event) {
+        if (!generation) return;
+        generation.tracker = updateReplyTracker(generation.tracker, event);
+        const { reply } = generation.tracker;
+        if (reply === 'waiting') return;
         clearTimeout(endTimer);
         endTimer = null;
         const ticket = generation;
         generation = null;
-        if (ticket) {
-            ticket.reply = reply;
-            ticket.listener?.(reply);
-        }
+        ticket.reply = reply;
+        ticket.listener?.(reply);
         refresh();
     }
 
-    function endSoon() {
-        if (!generation || endTimer !== null) return;
+    function currentStream(context) {
+        const stream = context?.streamingProcessor;
+        if (stream && stream !== generation.previousStream &&
+            isReplyType(generation.type, stream.type)) return stream;
+        return null;
+    }
+
+    function end() {
+        if (!generation || generation.tracker.ended) return;
+        const context = getContext();
+        const stream = currentStream(context);
+        let completed;
+        if (generation.signal?.aborted) completed = false;
+        else if (stream) {
+            // ST снимает блокировку после записи финального текста, до CHARACTER_MESSAGE_RENDERED.
+            completed = stream.messageId >= generation.firstIndex &&
+                stream.isFinished === true && !stream.isStopped && !stream.abortController?.signal?.aborted &&
+                !stream.toolCalls?.length && hasReply(context.chat?.[stream.messageId]);
+        }
+        transition({ type: 'end', hasReply: completed });
+        const ticket = generation;
         // ST может отправить GENERATION_ENDED непосредственно перед GENERATION_STOPPED.
-        endTimer = setTimeout(() => finish('ready'), 0);
+        endTimer = setTimeout(() => {
+            if (generation === ticket) transition({ type: 'settle' });
+        }, 0);
     }
 
     const observer = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
@@ -75,20 +108,29 @@ export function createQuickOrder(openQuick) {
     return {
         refresh,
         start(type, options, dryRun) {
-            if (!isReplyGeneration(type, options, dryRun)) {
-                // STARTED также приходит перед обработкой слэш-команд, которые могут отменить запуск.
-                if (dryRun !== true && generation && !generation.seenStop) finish('cancelled');
-                return;
-            }
-            if (endTimer !== null) finish('ready');
-            generation ??= { reply: 'waiting', seenStop: false, listener: null };
+            if (!isReplyGeneration(type, options, dryRun)) return;
+            if (generation?.tracker.ended) transition({ type: 'settle' });
+            if (generation && !generation.tracker.followup) transition({ type: 'interrupted' });
+            const context = getContext();
+            if (generation) transition({ type: 'stage' });
+            else generation = { reply: 'waiting', tracker: createReplyTracker(), listener: null };
+            generation.type = type;
+            generation.signal = options?.signal;
+            generation.previousStream = context?.streamingProcessor;
+            const length = context?.chat?.length ?? 0;
+            const replacesMessage = ['swipe', 'continue', 'regenerate'].includes(type);
+            generation.firstIndex = replacesMessage ? Math.max(0, length - 1) : length;
             refresh();
         },
-        message(_index, type) {
-            if (type !== 'first_message' && isReplyGeneration(type)) endSoon();
+        message(index, type) {
+            if (!generation || !isReplyType(generation.type, type) || index < generation.firstIndex) return;
+            const context = getContext();
+            if (!stopVisible() || currentStream(context)) return;
+            transition({ type: 'message', hasReply: hasReply(context.chat?.[index]) });
         },
-        end: endSoon,
-        stop() { finish('cancelled'); },
+        end,
+        stop() { transition({ type: 'stop' }); },
+        followup() { transition({ type: 'followup' }); },
         setResume(callback) {
             resume = callback;
             refresh();

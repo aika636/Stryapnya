@@ -5,7 +5,7 @@ import { portionName } from './portions.js?v=0.9.0';
 const DRAFT_MESSAGES = {
     changed: 'Чат сменился — итог не вставлен',
     missing: 'Поле сообщения недоступно',
-    invalid: 'Введите итог без угловых скобок и макросов.',
+    invalid: 'Введите непустой итог без макросов.',
     inserted: 'Итог в черновике',
 };
 

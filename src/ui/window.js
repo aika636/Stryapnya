@@ -41,6 +41,7 @@ const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix };
 const QUEUED_VERBS = new Set(['cut', 'mix', 'assemble']);
 const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec, mix: BALANCE.mix.resultSec };
+const QUICK_NOTICES = { ready: 'Ответ готов', cancelled: 'Ответ отменён', failed: 'Ответ не пришёл' };
 const newSeed = () => (Math.random() * 4294967296) >>> 0;
 let current = null, atlas = null;
 
@@ -165,6 +166,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     let unavailableMatch = null, showCandidates = true, source = null, resultEditor = null;
     let suggestionsEnabled = chatSuggestions?.enabled;
     let quickParty = quickReply ? createQuickParty(quickReply.reply) : null;
+    let quickExit = null;
     let quickChoice = quickReply ? Math.floor(Math.random() * QUICK_RECIPES.length) : 0;
     let focusBeforeMinimize = null;
     let orders = [];
@@ -611,14 +613,16 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             return;
         }
         const { reply, noticeDismissed } = quickParty;
-        const showNotice = !noticeDismissed && (reply === 'ready' || reply === 'cancelled');
+        const text = QUICK_NOTICES[reply];
+        const showNotice = !noticeDismissed && Boolean(text);
         quickRow.hidden = !showNotice && screen !== 'kitchen';
         notice.hidden = !showNotice;
         quickProgress.hidden = showNotice || screen !== 'kitchen';
         readBtn.hidden = reply !== 'ready';
-        if (showNotice) {
-            const text = reply === 'ready' ? 'Ответ готов' : 'Ответ отменён';
-            if (noticeText.textContent !== text) noticeText.textContent = text;
+        if (showNotice && noticeText.textContent !== text) noticeText.textContent = text;
+        if (screen === 'final' && quickExit) {
+            const label = reply === 'ready' ? 'К ответу' : 'К чату';
+            if (quickExit.textContent !== label) quickExit.textContent = label;
         }
         if (!quickProgress.hidden) {
             const stepIndex = recipe.steps.indexOf(transition?.step ?? currentStep());
@@ -858,15 +862,15 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const starsEl = el('div', 'str-stars', starsText(stars)); starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
         const dishTitle = titleForDish(dish, stars, sess.seed, recipe);
         if (quickParty) {
-            const done = button('str-btn', quickReply ? 'К ответу' : 'К чату', () => {
+            quickExit = button('str-btn', '', () => {
                 close();
-                if (quickReply) quickOrder?.scrollToReply();
+                if (quickParty.reply === 'ready') quickOrder?.scrollToReply();
             });
-            card.append(el('div', 'str-ctitle', recipe.name), starsEl, metrics, labels, done);
+            card.append(el('div', 'str-ctitle', recipe.name), starsEl, metrics, labels, quickExit);
             final.append(plate, card);
             final.scrollTop = 0;
             refresh();
-            done.focus({ preventScroll: true });
+            quickExit.focus({ preventScroll: true });
             return;
         }
         const save = button('str-btn str-save-png', 'Сохранить картинку',
