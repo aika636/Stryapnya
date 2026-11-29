@@ -1,15 +1,20 @@
 // Все числа игры в одном месте.
 const freeze = o => { Object.values(o).forEach(v => v && typeof v === 'object' && freeze(v)); return Object.freeze(o); };
 
+const heatTiming = {
+    center: 9,            // центр золотого окна, с после начала нагрева
+    centerJitter: 1,      // разброс центра по seed, ±с
+    window: 2.5,          // ширина золотого окна, с
+    overdoneSpan: 2,      // время от конца окна до подгорания, с
+    autoLiftAfter: 5,     // время от конца окна до монолита, с
+    rawUntil: 0.3,        // доля времени до окна, пока порция ещё «сырая»
+    quality: { edge: 0.8, overdoneEnd: 0.2, burntMax: 0.15, monolith: 0.02 },
+};
+
 export const BALANCE = freeze({
     fryer: {
-        center: 9,            // центр золотого окна, с после опускания
-        centerJitter: 1,      // разброс центра по seed, ±с
-        window: 2.5,          // ширина золотого окна, с
+        ...heatTiming,
         tMax: 16,             // время, к которому шкала доходит до 1
-        overdoneSpan: 2,      // сколько после окна длится «пережарена», с
-        autoLiftAfter: 5,     // после конца окна автоподъём (монолит), с
-        rawUntil: 0.3,        // доля времени до окна, пока порция ещё «сырая»
         clump: {
             first: [3, 3.8],  // момент первого комка, с
             second: [6.2, 7], // момент второго комка, с
@@ -20,12 +25,12 @@ export const BALANCE = freeze({
         },
         splashCount: 5,
         splashSpan: [1.5, 13],
-        quality: {
-            edge: 0.8,        // качество на краях окна (в центре 1)
-            overdoneEnd: 0.2, // качество в конце «пережарена»
-            burntMax: 0.15,   // потолок для угля
-            monolith: 0.02,
-        },
+    },
+    heat: {
+        ...heatTiming,
+        tMax: 20,
+        stirCalmSec: 2,
+        foamLeadSec: 0.65,
     },
     cut: {
         capture: 10, tapCapture: 12, minCoverage: 0.6, maxAngle: 25,
@@ -64,6 +69,15 @@ export const BALANCE = freeze({
         quality: { paleMin: 0.12, paleMax: 0.52, goldenEdge: 0.8, overdoneEnd: 0.24, burnt: 0.1 },
     },
     gesture: {
+        pot: {
+            snapPx: 17,
+            removePx: 30,
+            stirRadiusMin: 0.32,
+            stirSweepDeg: 270,
+            stirMaxArcDeg: 100,
+            stirExitRadius: 1.25,
+            stirExitTravelPx: 24,
+        },
         pan: {
             flickTravelPx: 23,
             flickSpeedPxSec: 150,

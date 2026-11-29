@@ -8,6 +8,8 @@ import { drawPan } from './pan-scene.js?v=0.4.0';
 import { drawBowl } from './bowl-scene.js?v=0.4.0';
 import { mix } from '../core/verbs/mix.js?v=0.4.0';
 import { drawAssembly } from './plate-scene.js?v=0.4.0';
+import { POT, potPosition } from '../core/gesture.js?v=0.4.0';
+import { drawPot } from './pot-scene.js?v=0.4.0';
 
 function drawBoard(ctx) {
     ctx.fillStyle = PAL.ink; ctx.fillRect(24, 121, 132, 91);
@@ -59,7 +61,7 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     }
 }
 
-export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, panSlide, whisk, plateControls, recipe, time, viewTop, transition, reduce }) {
+export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, potGrip, panSlide, whisk, plateControls, recipe, time, viewTop, transition, reduce }) {
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
     if (step?.verb === 'assemble' && state) {
         drawAssembly(ctx, atlas, state, inputs, recipe, plateControls);
@@ -79,28 +81,20 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
         return;
     }
     if (!step && !transition) return;
-    const vessel = step?.params?.vessel ?? 'board';
-    if (zone === 'heat' && state?.phase === 'frying') atlas.draw(ctx, 'flame', 90, 199, time);
-    atlas.draw(ctx, `station.${vessel}`, 90, 190, time);
-    if (vessel === 'pot' && state) {
-        // Поверхность внутри верхнего обода, а не кубики на передней стенке кастрюли.
-        const colors = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
-        ctx.fillStyle = colors[state.zone] ?? PAL.sand;
-        ctx.fillRect(77, 151, 26, 10); ctx.fillRect(73, 153, 34, 6);
-        const burnt = state.zone === 'burnt' || state.zone === 'monolith';
-        for (const [x, y, color] of [[79, 154, PAL.orange], [93, 152, PAL.cream], [98, 156, PAL.teal], [87, 157, PAL.orange]]) {
-            ctx.fillStyle = burnt ? PAL.ink : color; ctx.fillRect(x, y, 3, 2);
-        }
-        if (state.phase === 'frying') atlas.draw(ctx, burnt ? 'smoke' : 'steam', 90, 148, time);
-        drawMeter(ctx, state, viewTop);
+    if ((transition?.step ?? step).params?.vessel === 'pot' && (transition || state)) {
+        const soup = transition?.state ?? state;
+        const position = transition ? transition.potPosition ?? POT.rest : potPosition(potGrip, soup.phase);
+        drawPot(ctx, atlas, soup, position, time, reduce);
+        drawMeter(ctx, soup, viewTop);
         return;
     }
+    atlas.draw(ctx, 'station.board', 90, 190, time);
     let portions = inputs;
     if (transition) portions = [transition.portion ?? { id: transition.step.output }];
     portions.forEach((portion, i) => {
         const shown = state && state.zone !== 'raw' ? { id: step.output, outcome: state.zone } : portion;
         const bounce = transition && !reduce ? Math.sin(transition.age / 0.4 * Math.PI) * 10 : 0;
-        drawPortion(ctx, atlas, shown, (vessel === 'pan' ? 81 : 90) + (i - (portions.length - 1) / 2) * 28, 176 - bounce, recipe, time);
+        drawPortion(ctx, atlas, shown, 90 + (i - (portions.length - 1) / 2) * 28, 176 - bounce, recipe, time);
     });
     if (state) drawMeter(ctx, state, viewTop);
 }

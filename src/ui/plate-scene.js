@@ -35,15 +35,15 @@ function drawLadle(ctx, atlas, portion, x, y) {
     drawBroth(ctx, atlas, portion, x - 16, y + 1, 1);
 }
 
-function drawLargePortion(ctx, atlas, portion, { x, y }, recipe) {
+function drawLargePortion(ctx, atlas, portion, { x, y }, recipe, scale = LARGE_FOOD_SCALE) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
-    ctx.scale(LARGE_FOOD_SCALE, LARGE_FOOD_SCALE);
+    ctx.scale(scale, scale);
     drawPortion(ctx, atlas, portion, 0, FOOD_PIVOT_Y, recipe);
     ctx.restore();
 }
 
-export function drawPlate(ctx, atlas, state, portions, recipe, controls) {
+export function drawPlate(ctx, atlas, state, portions, recipe, controls, sideBySideScale = 1) {
     const { layout, placements } = state;
     const carried = controls?.carry;
     const { frame, zones } = PLATE_LAYOUTS[layout];
@@ -72,6 +72,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, controls) {
             drawSoup(ctx, atlas, portion);
             if (placed.zone === 'rim') atlas.draw(ctx, 'serve.spill', placed.x, placed.y + 4);
         } else if (layout === 'single') drawLargePortion(ctx, atlas, portion, placed, recipe);
+        else if (sideBySideScale > 1) drawLargePortion(ctx, atlas, portion, placed, recipe, sideBySideScale);
         else drawPortion(ctx, atlas, portion, placed.x, placed.y + FOOD_PIVOT_Y, recipe);
     }
 }

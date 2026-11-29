@@ -1,0 +1,110 @@
+import { PAL } from './atlas.js?v=0.4.0';
+import { el } from './dom.js?v=0.4.0';
+import { drawPlatedDish, FINAL_PLATE } from './finale.js?v=0.4.0';
+import { starsText } from '../core/score.js?v=0.4.0';
+
+const CARD_WIDTH = 720;
+const MARGIN = 32;
+const LABEL_GAP = 12;
+const LABEL_HEIGHT = 42;
+const LABEL_PADDING = 28;
+const MAX_LABELS = 3;
+const LABEL_FONT = '600 22px system-ui, sans-serif';
+const REVOKE_DELAY_MS = 1000;
+const PNG = { type: 'image/png', extension: 'png' };
+
+export function layoutExportCard(labelWidths) {
+    const innerWidth = CARD_WIDTH - 2 * MARGIN;
+    const plate = { x: MARGIN, y: 92, width: innerWidth, height: Math.round(innerWidth * FINAL_PLATE.height / FINAL_PLATE.width) };
+    const starsY = plate.y + plate.height + 42;
+    const titleY = starsY + 54;
+    const labelTop = titleY + 40;
+    const rows = [];
+    let row = { widths: [], width: 0 };
+    for (const textWidth of labelWidths.slice(0, MAX_LABELS)) {
+        const width = Math.min(innerWidth, Math.ceil(textWidth) + LABEL_PADDING);
+        if (row.width + LABEL_GAP + width > innerWidth && row.width) {
+            rows.push(row);
+            row = { widths: [], width: 0 };
+        }
+        if (row.widths.length) row.width += LABEL_GAP;
+        row.widths.push(width);
+        row.width += width;
+    }
+    if (row.widths.length) rows.push(row);
+    const labels = rows.flatMap(({ widths, width }, index) => {
+        let x = Math.floor((CARD_WIDTH - width) / 2);
+        const y = labelTop + index * (LABEL_HEIGHT + LABEL_GAP);
+        return widths.map(width => {
+            const label = { x, y, width, height: LABEL_HEIGHT };
+            x += width + LABEL_GAP;
+            return label;
+        });
+    });
+    const bottom = labels.at(-1) ? labels.at(-1).y + LABEL_HEIGHT : titleY + 20;
+    return { width: CARD_WIDTH, height: bottom + MARGIN, nameY: 51, starsY, titleY, plate, labels };
+}
+
+function renderCard(canvas, atlas, recipe, dish, { stars, title, labels }) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D недоступен');
+    ctx.font = LABEL_FONT;
+    const layout = layoutExportCard(labels.map(label => ctx.measureText(label).width));
+    canvas.width = layout.width;
+    canvas.height = layout.height;
+    ctx.fillStyle = PAL.dark;
+    ctx.fillRect(0, 0, layout.width, layout.height);
+    ctx.strokeStyle = PAL.gold;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, layout.width - 20, layout.height - 20);
+
+    const { plate } = layout;
+    ctx.save();
+    ctx.translate(plate.x, plate.y);
+    ctx.scale(plate.width / FINAL_PLATE.width, plate.height / FINAL_PLATE.height);
+    ctx.imageSmoothingEnabled = false;
+    drawPlatedDish(ctx, atlas, recipe, dish);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const center = layout.width / 2;
+    ctx.fillStyle = PAL.cream;
+    ctx.font = '700 34px system-ui, sans-serif';
+    ctx.fillText(recipe.name, center, layout.nameY, plate.width);
+    ctx.fillStyle = PAL.gold;
+    ctx.font = '36px system-ui, sans-serif';
+    ctx.fillText(starsText(stars), center, layout.starsY, plate.width);
+    ctx.font = '800 40px system-ui, sans-serif';
+    ctx.fillText(title, center, layout.titleY, plate.width);
+    ctx.font = LABEL_FONT;
+    for (const [index, { x, y, width, height }] of layout.labels.entries()) {
+        ctx.fillStyle = PAL.mid;
+        ctx.fillRect(x, y, width, height);
+        ctx.fillStyle = PAL.cream;
+        ctx.fillText(labels[index], x + width / 2, y + height / 2, width - LABEL_PADDING);
+    }
+}
+
+export async function saveFinalePng(atlas, recipe, dish, details) {
+    try {
+        const canvas = el('canvas');
+        renderCard(canvas, atlas, recipe, dish, details);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, PNG.type));
+        if (!blob) throw new Error('Canvas не создал PNG');
+        const link = el('a');
+        const url = URL.createObjectURL(blob);
+        try {
+            link.href = url;
+            link.download = `stryapnya-${recipe.id}.${PNG.extension}`;
+            document.body.append(link);
+            link.click();
+        } finally {
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+        }
+    } catch (error) {
+        if (typeof globalThis.toastr?.error === 'function') globalThis.toastr.error('Не удалось сохранить картинку.');
+        else console.warn('[Stryapnya] Не удалось сохранить картинку.', error);
+    }
+}
