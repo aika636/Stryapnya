@@ -11,6 +11,8 @@ export const ORDER_MESSAGES = {
     full: `Уже ждут ${WAITING_ORDER_LIMIT} заказов. Начните или отмените один из них.`,
     missing: 'Этот заказ уже недоступен',
     invalid: 'Укажите получателя, блюдо и число порций',
+    save: 'Не удалось сохранить заказ. Попробуйте ещё раз.',
+    busy: 'Предыдущий заказ ещё сохраняется. Попробуйте ещё раз.',
 };
 
 const STATUS = { waiting: 'Ожидает', active: 'Готовится', done: 'Подан' };
@@ -97,9 +99,10 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
     const feedback = el('p', 'str-order-feedback');
     feedback.setAttribute('role', 'status');
     feedback.hidden = true;
-    const submit = button('str-btn', 'Принять', () => {
+    const submit = button('str-btn', 'Принять', async () => {
+        feedback.hidden = true;
         const catalogId = CATALOG.find(item => item.recipeId === selection.recipeId)?.id ?? selection.recipeId;
-        const error = accept({
+        const error = await accept({
             recipient, catalogId, variant: selection, portions, notes, sourceMessageKey,
         });
         if (error) {

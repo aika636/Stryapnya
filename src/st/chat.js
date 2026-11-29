@@ -34,7 +34,10 @@ function visibleMessageText(message) {
 }
 
 export function messageKey(index, message, text = visibleMessageText(message)) {
-    return JSON.stringify([index, message.swipe_id ?? 0, message.send_date ?? null, deriveSeed(0, text)]);
+    const original = typeof message.mes === 'string' ? message.mes : '';
+    const key = [index, message.swipe_id ?? 0, message.send_date ?? null, deriveSeed(0, text)];
+    if (original !== text) key.push(deriveSeed(0, original));
+    return JSON.stringify(key);
 }
 
 function isPendingSwipe(message) {
@@ -69,6 +72,12 @@ export function isSourceChat(sourceKey, context) {
     return Boolean(sourceKey) && sourceKey === chatKey(context);
 }
 
+function sourceMessageVersion(context, sourceKey) {
+    const [index] = JSON.parse(sourceKey);
+    const message = context.chat?.[index];
+    return message ? messageKey(index, message) : null;
+}
+
 export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, openRestaurant }) {
     const subscriptions = [];
     const draftListeners = new Set();
@@ -85,24 +94,29 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     let activeChatKey = null;
     let chatChanged = false;
     const quickOrder = createQuickOrder(openQuick, getContext);
-    const orderStore = createOrderStore(getContext, chatKey);
+    const orderStore = createOrderStore(getContext, chatKey, schedule);
 
-    const draftStatus = sourceKey => {
-        if (!isSourceChat(sourceKey, getContext())) return 'changed';
+    const draftStatus = (sourceKey, context = getContext()) => {
+        if (!isSourceChat(sourceKey, context)) return 'changed';
         return document.querySelector('textarea#send_textarea') ? 'ready' : 'missing';
     };
 
-    function insertDraft(sourceKey, text) {
-        const status = draftStatus(sourceKey);
-        if (status !== 'ready') return status;
-        if (!isSafeSummary(text)) return 'invalid';
+    function insertDraft(source, text, confirmedVersion) {
+        const context = getContext();
+        const status = draftStatus(source.chatKey, context);
+        if (status !== 'ready') return { status };
+        if (!isSafeSummary(text)) return { status: 'invalid' };
+        if (source.messageKey) {
+            const version = sourceMessageVersion(context, source.messageKey);
+            if (version !== source.messageKey && version !== confirmedVersion) return { status: 'scene-changed', version };
+        }
         const textarea = document.querySelector('textarea#send_textarea');
         const next = appendToDraft(textarea.value, escapeSummary(text));
         if (next !== textarea.value) {
             textarea.value = next;
             textarea.dispatchEvent(new Event('input', { bubbles: true }));
         }
-        return 'inserted';
+        return { status: 'inserted' };
     }
 
     const draft = {
@@ -129,11 +143,12 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
 
     function cachedRecognition(index, message) {
         const text = visibleMessageText(message);
+        const original = message.mes;
         const swipe = message.swipe_id ?? 0;
         const date = message.send_date;
         let entry = recognition.get(index);
-        if (!entry || entry.text !== text || entry.swipe !== swipe || entry.date !== date) {
-            entry = { text, swipe, date, key: messageKey(index, message, text) };
+        if (!entry || entry.text !== text || entry.original !== original || entry.swipe !== swipe || entry.date !== date) {
+            entry = { text, original, swipe, date, key: messageKey(index, message, text) };
             recognition.set(index, entry);
         }
         return entry;
@@ -231,7 +246,6 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
             removeControls();
             chatChanged = false;
             activeChatKey = sourceKey;
-            if (sourceKey) orderStore.forChat(sourceKey).read();
             recognition.clear();
             fullRefresh = true;
         }
