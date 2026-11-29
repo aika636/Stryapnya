@@ -7,6 +7,7 @@ import { BALANCE } from '../core/balance.js?v=0.4.0';
 import { drawPan } from './pan-scene.js?v=0.4.0';
 import { drawBowl } from './bowl-scene.js?v=0.4.0';
 import { mix } from '../core/verbs/mix.js?v=0.4.0';
+import { drawAssembly } from './plate-scene.js?v=0.4.0';
 
 function drawBoard(ctx) {
     ctx.fillStyle = PAL.ink; ctx.fillRect(24, 121, 132, 91);
@@ -58,8 +59,12 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     }
 }
 
-export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, panSlide, whisk, recipe, time, viewTop, transition, reduce, final = false }) {
+export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, panSlide, whisk, plateControls, recipe, time, viewTop, transition, reduce }) {
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
+    if (step?.verb === 'assemble' && state) {
+        drawAssembly(ctx, atlas, state, inputs, recipe, plateControls);
+        return;
+    }
     if (transition?.step.verb === 'turn' || step?.verb === 'turn' && state) {
         drawPan(ctx, atlas, transition?.state ?? state, panSlide, transition, time, reduce);
         return;
@@ -73,10 +78,10 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
         drawCut(ctx, atlas, cutStep, state ?? transition?.state ?? cut.create(cutStep.params), knife, transition, reduce);
         return;
     }
-    if (!step && !final && !transition) return;
-    const vessel = step?.params?.vessel ?? (zone === 'serve' ? (step?.params?.layout === 'bowl' ? 'bowl' : 'plate') : 'board');
+    if (!step && !transition) return;
+    const vessel = step?.params?.vessel ?? 'board';
     if (zone === 'heat' && state?.phase === 'frying') atlas.draw(ctx, 'flame', 90, 199, time);
-    atlas.draw(ctx, vessel === 'plate' ? 'plate' : `station.${vessel}`, 90, 190, time);
+    atlas.draw(ctx, `station.${vessel}`, 90, 190, time);
     if (vessel === 'pot' && state) {
         // Поверхность внутри верхнего обода, а не кубики на передней стенке кастрюли.
         const colors = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
@@ -92,7 +97,6 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
     }
     let portions = inputs;
     if (transition) portions = [transition.portion ?? { id: transition.step.output }];
-    if (final) portions = recipe.components.map(c => ({ id: c.result, ...inputs.find(p => p.id === c.result) }));
     portions.forEach((portion, i) => {
         const shown = state && state.zone !== 'raw' ? { id: step.output, outcome: state.zone } : portion;
         const bounce = transition && !reduce ? Math.sin(transition.age / 0.4 * Math.PI) * 10 : 0;

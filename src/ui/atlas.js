@@ -20,6 +20,9 @@ const FB = {
     'big.carrot': [96, 64, PAL.orange], 'big.onion': [96, 64, PAL.cream], 'big.tomato': [96, 64, PAL.red],
     'turn.pan': [88, 38, PAL.slate], 'turn.pan.tilt': [88, 38, PAL.mid], 'meat.puck': [24, 16, PAL.ink],
     'mix.bowl': [96, 64, PAL.sky], 'mix.whisk': [34, 12, PAL.brown], 'mix.splash': [10, 6, PAL.gold],
+    'serve.plate': [100, 62, PAL.cream], 'serve.bowl': [100, 62, PAL.sky], 'serve.ladle': [46, 30, PAL.slate],
+    'serve.shadow': [42, 10, PAL.mid], 'serve.spill': [16, 9, PAL.gold],
+    'soup.cooked': [24, 16, PAL.gold], 'soup.burnt': [24, 16, PAL.dark],
     spark: [8, 8, PAL.yellow], smoke: [16, 16, PAL.dark], steam: [16, 16, PAL.sand], splash: [12, 8, PAL.sky],
 };
 const PAN_FOOD_COLORS = { pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, puck: PAL.ink };

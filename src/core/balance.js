@@ -47,6 +47,12 @@ export const BALANCE = freeze({
         splashSec: 0.45,
         resultSec: 2.2,
     },
+    assemble: {
+        autoQuality: 0.85,
+        messyQuality: 0.55,
+        clearanceX: 18,     // горизонтальный зазор между центрами порций, логические px
+        clearanceY: 16,     // вертикальный зазор между центрами порций, логические px
+    },
     turn: {
         targetJitterSec: 0.45,
         heldHeatRate: 0.05,

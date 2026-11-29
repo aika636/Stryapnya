@@ -93,3 +93,5 @@
     background: rgba(33, 28, 43, .88); font-size: 14px; pointer-events: none; }
 .str-mix-actions { display: flex; flex: none; height: 64px; }
 .str-mix-actions .str-btn { flex: 1; min-width: 48px; padding: 4px; }
+.str-plate-actions { display: flex; flex: none; height: 64px; }
+.str-plate-actions .str-btn { flex: 1; min-width: 48px; padding: 4px; touch-action: manipulation; }
