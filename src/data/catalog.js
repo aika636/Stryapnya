@@ -10,6 +10,7 @@ const soup = forms('суп', ['', 'а', 'у', 'ом', 'е']);
 export const CATALOG = [
     {
         id: 'fries', recipeId: 'fries', name: RECIPES.fries.name, family: 'fryer',
+        accusative: 'картошку фри',
         synonyms: followedBy(potato, ['фри']),
         withCooking: ['фри'],
     },

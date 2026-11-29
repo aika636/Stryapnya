@@ -1,3 +1,4 @@
+let main;
 try {
     let version;
     try {
@@ -9,7 +10,10 @@ try {
         console.warn('[Stryapnya] не удалось прочитать версию, используется резервная', e);
         ({ VERSION: version } = await import('./src/version.js'));
     }
-    await import(new URL(`./src/main.js?v=${version}`, import.meta.url).href);
+    main = await import(new URL(`./src/main.js?v=${version}`, import.meta.url).href);
 } catch (e) {
     console.error('[Stryapnya] ошибка загрузки', e);
 }
+
+export function enable() { main?.enable?.(); }
+export function disable() { main?.disable?.(); }

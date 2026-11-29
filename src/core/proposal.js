@@ -6,7 +6,7 @@ const MAX_SUMMARY_FACTS = 3;
 const DRAFT_SEPARATOR = '\n\n';
 
 export function createProposal({ chatKey, messageKey, match }) {
-    return { chatKey, messageKey, match: { ...match, span: { ...match.span } } };
+    return { chatKey, messageKey, match: match ? { ...match, span: { ...match.span } } : null };
 }
 
 function stepFacts(output, result) {
@@ -73,6 +73,11 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     if (missingAddition && missing.some(component => component.role === 'addition')) status.push(missingAddition);
     if (incomplete) status.push('не всё готово');
     return formatSummary(heading, [...facts, ...plate], status);
+}
+
+export function isSafeSummary(text) {
+    // Макросы ST раскрываются при отправке сообщения.
+    return Boolean(text.trim()) && !/[<>]|\{\{/u.test(text);
 }
 
 export function appendToDraft(draft, line, lastInserted) {
