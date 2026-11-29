@@ -26,7 +26,7 @@ import { createScene, W, H } from './scene.js?v=0.9.0';
 import { el, button, updateElement, vibrate } from './dom.js?v=0.9.0';
 import { icon, portionFrame, portionName } from './portions.js?v=0.9.0';
 import { createFridge } from './fridge.js?v=0.9.0';
-import { drawStation } from './station.js?v=0.9.0';
+import { CUT_COUNTER_Y, drawStation } from './station.js?v=0.9.0';
 import { hitsPan } from './pan-scene.js?v=0.9.0';
 import { createPanControls, PAN_HINT } from './pan-controls.js?v=0.9.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.9.0';
@@ -42,6 +42,13 @@ const TABLE_VERBS = { cut, mix };
 const QUEUED_VERBS = new Set(['cut', 'mix', 'assemble']);
 const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec, mix: BALANCE.mix.resultSec };
 const QUICK_NOTICES = { ready: 'Ответ готов', cancelled: 'Ответ отменён', failed: 'Ответ не пришёл' };
+const EMPTY_TRAY = {
+    cut: 'Продукты на доске',
+    mix: 'Продукты в миске',
+    heat: 'Продукты на плите',
+    turn: 'Продукты на сковороде',
+    assemble: 'Всё на столе подачи',
+};
 const newSeed = () => (Math.random() * 4294967296) >>> 0;
 let current = null, atlas = null;
 
@@ -90,7 +97,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const pauseBtn = button('str-ibtn', '⏸', () => togglePause()); pauseBtn.setAttribute('aria-label', 'Пауза');
     const closeBtn = button('str-ibtn', '✕', close); closeBtn.setAttribute('aria-label', 'Закрыть');
     const minimizeBtn = button('str-back str-minimize', 'Свернуть', () => minimize('minimize'));
-    const ticketBtn = button('str-back str-ticket-button', 'Тикет', () => showTicket(sessionOrder));
+    const ticketBtn = button('str-back str-ticket-button', 'Заказ', () => showTicket(sessionOrder));
     ticketBtn.hidden = true;
     bar.append(back, title, ticketBtn, pauseBtn, minimizeBtn, closeBtn);
     const orderRow = el('div', 'str-order-row');
@@ -132,7 +139,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
-    viewport.append(canvas, hint, shakeBtn, panControls.status, bowlControls.status); stage.append(viewport, cutProgress, pauseBox);
+    viewport.append(canvas, hint, cutProgress, shakeBtn, panControls.status, bowlControls.status);
+    stage.append(viewport, pauseBox);
     const act = button('str-act', '', () => doAct());
     const tray = el('div', 'str-tray'); tray.setAttribute('aria-label', 'Поднос');
     const tabs = el('nav', 'str-tabs'); tabs.setAttribute('aria-label', 'Станции кухни');
@@ -194,6 +202,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         layout = sceneLayout(stage.clientWidth, stage.clientHeight);
         updateElement(viewport.style, { width: `${layout.width}px`, height: `${layout.height}px` });
         updateElement(canvas.style, { width: `${layout.width}px`, height: `${H * layout.scale}px` });
+        updateElement(cutProgress.style, { bottom: `${(H - CUT_COUNTER_Y) * layout.scale}px` });
         drawKitchen();
     }
 
@@ -583,7 +592,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function renderOrderLobby() {
         const heading = el('h2', 'str-heading', 'Ресторан');
         const open = orders.some(order => order.status !== 'done');
-        const help = open ? 'Нажми на заказ над кухней, чтобы готовить.'
+        const help = open ? 'Выбери заказ в верхней строке, чтобы начать готовить.'
             : 'Добавь заказ из сообщения в чате.';
         choices.replaceChildren(heading, el('p', 'str-order-help', help), button('str-btn str-btn-alt', 'К чату', close));
         const complete = orders.filter(order => order.status === 'done').reverse();
@@ -646,11 +655,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
 
     function showTicket(order) {
         if (!order || restaurantStatus !== 'ready') return;
-        showSheet('Тикет');
+        showSheet('Заказ');
         const details = ticketDetails(order);
-        const done = button('str-btn', 'Закрыть тикет', dismissSheet);
+        const done = button('str-btn', 'Назад', dismissSheet);
         const action = order.status === 'done'
-            ? button('str-btn str-btn-alt', 'Подготовить тот же набор', () => prepareSameSet(order))
+            ? button('str-btn str-btn-alt', 'Повторить заказ', () => prepareSameSet(order))
             : button('str-btn str-btn-alt', 'Отменить заказ', () =>
                 confirm('Отменить этот заказ?', 'Отменить заказ', () => discardOrder(order)));
         sheet.append(details, done, action);
@@ -697,8 +706,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function refreshTray(force = false) {
-        let emptyText = 'Пока пусто';
-        if (sess.active) emptyText = activeStep().verb === 'assemble' ? 'Всё на столе подачи' : 'Порция на станции';
+        const emptyText = EMPTY_TRAY[activeStep()?.verb] ?? 'Пока пусто';
         const key = JSON.stringify([sess.tray, emptyText]);
         if (!force && key === trayKey) return;
         trayKey = key; tray.replaceChildren(el('span', 'str-tray-label', 'Поднос:'));
@@ -849,8 +857,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 } else if (canServePlate(plateState)) hintText = 'Всё на тарелке';
             } else if (step.verb === 'cut') {
                 actionText = 'Резать';
-                const plan = state.p.products[state.productIndex];
-                hintText = `Проведи ножом по пунктиру · этап ${state.stage + 1} из ${plan.stages.length}`;
+                hintText = 'Проведи ножом по пунктиру';
             }
         } else {
             if (transition) hintText = 'Готово! Порция на подносе';
@@ -928,7 +935,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         metrics.append(el('div', null, `${fitLabel}: ${Math.round(R * 100)}%`),
             el('div', null, `Техника: ${Math.round(T * 100)}%`));
         if (sessionOrder) {
-            for (const check of composition) metrics.append(el('div', null, orderCheckLabel(check)));
+            for (const check of composition) {
+                metrics.append(el('div', null, orderCheckLabel(check, sessionOrder.variant.templateId)));
+            }
         } else for (const item of composition.filter(check => !check.met)) {
             const product = portionName(item.ingredient);
             metrics.append(el('div', null, item.present ? `Не хватает: ${product}` : `Добавлено вопреки просьбе: ${product}`));
@@ -962,8 +971,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const save = button('str-btn str-save-png', 'Сохранить картинку',
             () => saveFinalePng(atlas, platedRecipe, dish, { stars, title: dishTitle, labels: allLabels }));
         const again = button('str-btn str-btn-alt', 'Ещё раз', () => begin(platedRecipe));
-        const finalName = sessionOrder ? `Заказ — ${recipe.name}` : recipe.name;
-        card.append(el('div', 'str-final-name', finalName), el('div', 'str-ctitle', dishTitle), starsEl, metrics, labels);
+        card.append(el('div', 'str-final-name', recipe.name), el('div', 'str-ctitle', dishTitle), starsEl, metrics, labels);
         if (sessionOrder) {
             card.prepend(el('div', 'str-final-recipient', `${sessionOrder.recipient} · ${portionCount(sessionOrder.portions)}`));
         }
@@ -979,7 +987,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (sessionOrder) {
             resultEditor = createResultEditor(restaurant.draft, restaurant, restaurantLine);
             card.append(resultEditor.panel, save,
-                button('str-btn str-btn-alt str-repeat-order', 'Подготовить тот же набор', () => prepareSameSet(sessionOrder)),
+                button('str-btn str-btn-alt str-repeat-order', 'Повторить заказ', () => prepareSameSet(sessionOrder)),
                 button('str-btn str-btn-alt', 'К заказам', showOrderLobby));
         } else if (source) {
             resultEditor = createResultEditor(scene.draft, source, summaryLine(dish, recipe, { early: incomplete }));

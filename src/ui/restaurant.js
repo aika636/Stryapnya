@@ -7,16 +7,16 @@ import { button, el } from './dom.js?v=0.9.0';
 import { portionName } from './portions.js?v=0.9.0';
 
 export const ORDER_MESSAGES = {
-    changed: 'Заказы другого чата',
-    unavailable: 'Не удалось открыть заказы этого чата',
-    full: `Уже ждут ${WAITING_ORDER_LIMIT} заказов. Начните или отмените один из них.`,
-    missing: 'Этот заказ уже недоступен',
-    invalid: 'Укажите получателя, блюдо и число порций',
-    save: 'Не удалось сохранить заказ. Попробуйте ещё раз.',
-    busy: 'Предыдущий заказ ещё сохраняется. Попробуйте ещё раз.',
+    changed: 'Открой чат, в котором сделан заказ.',
+    unavailable: 'Не удалось открыть заказы этого чата.',
+    full: `В очереди уже ${WAITING_ORDER_LIMIT} заказов. Начни или отмени один из них.`,
+    missing: 'Этот заказ уже недоступен.',
+    invalid: 'Укажи получателя, блюдо и число порций.',
+    save: 'Не удалось сохранить заказ. Попробуй ещё раз.',
+    busy: 'Изменения ещё сохраняются. Попробуй чуть позже.',
 };
 
-const STATUS = { waiting: 'Ожидает', active: 'Готовится', done: 'Подан' };
+const STATUS = { waiting: 'В очереди', active: 'Готовится', done: 'Подан' };
 const CATALOG_RECIPES = [...new Set(FAMILIES.flatMap(family => family.variants.map(variant => variant.recipeId)))];
 
 function selectField(title, values, selected, change) {
@@ -51,7 +51,7 @@ export function portionCount(portions) {
 export function renderOrderDraft(container, { names, matches, sourceMessageKey }, accept) {
     const match = matches[0];
     let selection = match?.recipeId ? selectionFor(match.recipeId, match.variant) : null;
-    let portions = 1;
+    let portions = match?.portions ?? 1;
     let recipient = '';
     let notes = (match?.adjustments ?? []).map(text => ({ kind: 'unsupported', text }));
     const panel = el('div', 'str-confirm str-order-draft');
@@ -89,7 +89,7 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
         renderDish();
     });
     const portionsField = selectField('Порции', Array.from({ length: MAX_ORDER_PORTIONS },
-        (_, index) => [String(index + 1), portionCount(index + 1)]), '1', value => {
+        (_, index) => [String(index + 1), portionCount(index + 1)]), String(portions), value => {
         portions = Number(value);
         updateDishLabel();
     });
@@ -121,7 +121,8 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
 
     function updateDishLabel() {
         const recipe = selection && recipeForSelection(selection);
-        dishName.textContent = recipe ? `${recipe.name} · ${portionCount(portions)}` : 'Выберите вариант из каталога';
+        const amount = portionCount(portions).replace(' ', '\u00a0');
+        dishName.textContent = recipe ? `${recipe.name} ·\u00a0${amount}` : 'Выбери блюдо из каталога';
         ingredients.textContent = recipe?.ingredients.map(portionName).join(' · ') ?? '';
         ingredients.hidden = !recipe;
         const dislikes = notes.filter(note => note.kind === 'disliked').map(note => portionName(note.ingredient));
@@ -192,7 +193,7 @@ export function renderOrderStrip(container, orders, pick) {
         const shortName = FAMILIES.find(family => family.id === familyId)?.name ?? recipe.name;
         const control = button('str-order-ticket', `${order.recipient}: ${shortName.toLocaleLowerCase('ru')}`, () => pick(order));
         control.dataset.strOrder = order.status;
-        control.title = `${order.recipient} · ${recipe.name} · ${STATUS[order.status]}`;
+        control.title = `${order.recipient} · ${recipe.name} · ${portionCount(order.portions)} · ${STATUS[order.status]}`;
         control.setAttribute('aria-label', control.title);
         if (order.status === 'active') control.setAttribute('aria-current', 'true');
         container.append(control);
@@ -213,12 +214,13 @@ export function ticketDetails(order) {
     return details;
 }
 
-export function orderCheckLabel(check) {
-    if (check.kind === 'unsupported') return `✗ Не удалось выполнить: ${check.text}`;
+export function orderCheckLabel(check, templateId) {
+    if (check.kind === 'unsupported') return `✗ Пожелание не выполнено: ${check.text}`;
     const product = portionName(check.ingredient);
-    if (check.kind === 'disliked') {
-        return check.met ? `✓ Нелюбимый продукт отсутствует: ${product}` : `✗ Нелюбимый продукт в блюде: ${product}`;
-    }
-    if (check.present) return check.met ? `✓ В блюде: ${product}` : `✗ Не хватает: ${product}`;
-    return check.met ? `✓ Исключение соблюдено: ${product}` : `✗ Добавлено вопреки просьбе: ${product}`;
+    const item = TEMPLATES[templateId]?.additions.find(addition => addition.product === check.ingredient);
+    const without = item?.withoutLabel ?? `продукта «${product}»`;
+    if (check.present) return check.met ? `✓ В блюде есть ${product.toLocaleLowerCase('ru')}` : `✗ Не хватает ${without}`;
+    if (check.met) return `✓ Без ${without}`;
+    if (check.kind === 'disliked') return `✗ В блюде есть нелюбимый продукт «${product}»`;
+    return `✗ В блюде остался продукт «${product}»`;
 }
