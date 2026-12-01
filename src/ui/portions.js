@@ -1,12 +1,13 @@
 import { INGREDIENTS } from '../data/ingredients.js?v=0.10.0';
 import { el } from './dom.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
+import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
 
 import { GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
 
 const NAMES = { 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики картофеля', 'potato.fried': 'Фри',
     'meat.cut': 'Кусочки', 'meat.fried': 'Мясо', 'egg.mixed': 'Смесь', 'egg.fried': 'Омлет',
-    'tomato.cut': 'Дольки', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп', 'beet_soup.boiled': 'Суп со свёклой',
+    'tomato.cut': 'Кружки помидора', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп', 'beet_soup.boiled': 'Суп со свёклой',
     'compote.boiled': 'Компот', 'toast.cut': 'Хлеб и грибы', 'toast.fried': 'Гренка', 'plain_toast.fried': 'Гренки',
     'salad.cut': 'Ломтики овощей', 'salad.mixed': 'Салат', 'sandwich.cut': 'Хлеб и сыр',
     'sandwich.fried': 'Бутерброд', dish: 'Блюдо' };
@@ -21,6 +22,12 @@ export function portionFrame(portion, recipe) {
 }
 
 const GARNISH_SPOTS = [[-5, 0], [4, 0], [-2, -3], [6, -3]];
+const CUT_GROUPS = {
+    'salad.cut': ['cucumber.cut', 'tomato.cut'],
+    'toast.cut': ['bread.cut', 'mushroom.cut'],
+    'sandwich.cut': ['bread.cut', 'cheese.cut'],
+};
+const HALF_PORTION = { w: 18, h: 12, spread: 14 };
 
 export function drawGarnishes(ctx, atlas, id, ingredients, x, y, scale = 1) {
     const garnishes = portionGarnishes(id, ingredients);
@@ -43,13 +50,23 @@ const SCORCH = {
     'soup.plain': [[6, 4, 4, 2], [11, 6, 4, 2], [15, 4, 3, 2], [7, 7, 3, 1], [15, 7, 3, 1]],
 };
 
+function drawCutGroup(ctx, atlas, frames, x, y) {
+    if (!frames?.every(frame => atlas.has?.(frame))) return false;
+    const { w, h, spread } = HALF_PORTION;
+    for (const [index, frame] of frames.entries()) {
+        const left = x - w / 2 + (index - (frames.length - 1) / 2) * spread;
+        atlas.drawFrameBox(ctx, frame, { x: left, y: y - h + index, w, h });
+    }
+    return true;
+}
+
 /** Некритичный перебор сохраняет готовую форму; подпалины — целыми пикселями палитры. */
 export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     const frame = portionFrame(portion, recipe);
     x = Math.round(x); y = Math.round(y);
-    atlas.draw(ctx, frame, x, y, time);
     const outcome = outcomeOf(portion);
     const id = portionId(portion, recipe);
+    if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, frame, x, y, time);
     const isBurnt = portion.critical || outcome === 'burnt' || outcome === 'monolith';
     if (!isBurnt && recipe?.showComposition) {
         const broth = id.endsWith('.boiled');
@@ -66,11 +83,13 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     ctx.restore();
 }
 
-export function icon(atlas, frame, scale = 1, recipe) {
-    const canvas = el('canvas', 'str-icon'); canvas.width = 32 * scale; canvas.height = 24 * scale;
+export function icon(atlas, frame, recipe) {
+    const canvas = el('canvas', 'str-icon');
+    canvas.width = 32 * SCENE_SCALE;
+    canvas.height = 24 * SCENE_SCALE;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-        ctx.imageSmoothingEnabled = false; ctx.scale(scale, scale);
+        resetScene(ctx);
         if (typeof frame === 'string') atlas.draw(ctx, frame, 16, 22);
         else drawPortion(ctx, atlas, frame, 16, 22, recipe);
     }

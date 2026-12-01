@@ -1,13 +1,38 @@
 import { PAL } from './atlas.js?v=0.10.0';
 import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { resetScene, snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
 export const W = 180, H = 240;
-const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = UP_Y + BALANCE.gesture.travelPx, IN = 14, PLATE = { x: 90, y: 124 }, PS = 2;
+const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = UP_Y + BALANCE.gesture.travelPx, IN = 14;
 const OIL_SURFACE_Y = 153;
+const TOSS_SEC = 0.32;
+const PILE_HOP_PX = 2;
+const FRY_FLIGHTS = [
+    { x: -8, drift: -9, height: 17, angle: -0.9 },
+    { x: -3, drift: -5, height: 25, angle: -0.45 },
+    { x: 3, drift: 6, height: 21, angle: 0.65 },
+    { x: 8, drift: 10, height: 16, angle: 0.9 },
+];
 export const FRYER_GRIP = { x: CX, y: UP_Y - IN };
 const M = { x: 24, y: 5, w: 132, h: 10 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function fryFrames(atlas, zone) {
+    return [0, 1, 2].map(index => `fry.${zone}.${index}`).filter(frame => atlas.has?.(frame));
+}
+
+function drawFryToss(ctx, atlas, toss, x, y) {
+    const progress = toss.age / TOSS_SEC;
+    const arc = 4 * progress * (1 - progress);
+    for (const [index, flight] of FRY_FLIGHTS.entries()) {
+        ctx.save();
+        ctx.translate(snapToScenePixel(x + flight.x + flight.drift * arc), snapToScenePixel(y - flight.height * arc));
+        ctx.rotate(flight.angle * arc);
+        atlas.draw(ctx, toss.frames[index % toss.frames.length], 0, 0);
+        ctx.restore();
+    }
+}
 
 export function drawMeter(ctx, st, viewTop = 0) {
     const y = viewTop + M.y;
@@ -26,40 +51,30 @@ export function drawMeter(ctx, st, viewTop = 0) {
     }
 }
 
-export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
-    let time = 0, bubbles = [], fx = [], acc = 0, fxAcc = 0, basketY = UP_Y, bx = CX, tilt = 0, fin = null, shakeOff = [0, 0];
+export function createScene(atlas, { reduce = false } = {}) {
+    let time = 0, bubbles = [], fx = [], acc = 0, basketY = UP_Y, bx = CX, tilt = 0;
     let pr = { x: CX, y: UP_Y - IN, vx: 0, vy: 0 };
-
-    // [x, y, масштаб] порции
-    function portionPos() {
-        if (!fin) return [pr.x, pr.y, 1];
-        const t = fin.t, ex = PLATE.x, ey = PLATE.y - 22 * PS;
-        if (t < 0.8) return [pr.x, pr.y, 1];
-        if (t >= 1.4) return [ex, ey, PS];
-        const k = (t - 0.8) / 0.6;
-        return [pr.x + (ex - pr.x) * k, UP_Y - IN + (ey - UP_Y + IN) * k - Math.sin(k * Math.PI) * 14, 1 + (PS - 1) * k];
-    }
-
-    function sprite(ctx, name, x, y, sc, t) {
-        if (sc === 1) return atlas.draw(ctx, name, x, y, t);
-        ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(sc, sc);
-        atlas.draw(ctx, name, 0, 0, t); ctx.restore();
-    }
+    let toss = null;
 
     return {
-        get finaleDone() { return !!fin && fin.t >= finaleSec; },
-        get inFinale() { return !!fin; },
-        reset() { bubbles = []; fx = []; fin = null; basketY = UP_Y; bx = CX; tilt = 0; pr = { x: CX, y: UP_Y - IN, vx: 0, vy: 0 }; shakeOff = [0, 0]; },
+        reset() { bubbles = []; fx = []; toss = null; basketY = UP_Y; bx = CX; tilt = 0; pr = { x: CX, y: UP_Y - IN, vx: 0, vy: 0 }; },
         // тряска корзиной: подпрыгивают палочки, брызги
-        bump() { pr.vy -= 60; for (let i = 0; i < 2; i++) fx.push({ k: 'splash', x: bx + rnd(-14, 14), y: 142, age: 0, life: 0.3 }); },
+        bump(zone) {
+            if (!reduce && !fryFrames(atlas, zone).length) pr.vy -= 60;
+            for (let i = 0; i < 2; i++) fx.push({ k: 'splash', x: bx + rnd(-14, 14), y: 142, age: 0, life: 0.3 });
+        },
         // одна палочка выпрыгивает на стол
         escape() {
             for (let i = 0; i < 3; i++) fx.push({ k: 'splash', x: bx + rnd(-16, 16), y: 140, age: 0, life: 0.3 });
             const d = Math.random() < 0.5 ? -1 : 1;
             fx.push({ k: 'stick', x: bx, y: 138, vx: d * rnd(30, 45), vy: -110, age: 0, life: 1e9 });
         },
-        startFinale(result) { fin = { t: 0, outcome: result.outcome }; },
-        events(list) {
+        events(list, { lowered, zone } = {}) {
+            const shaken = list.some(event => event.type === 'shaken');
+            if (!reduce && (lowered || shaken)) {
+                const frames = fryFrames(atlas, zone);
+                if (frames.length) toss = { frames, age: 0 };
+            }
             for (const e of list) {
                 if (e.type === 'splash') fx.push({ k: 'splash', x: CX + rnd(-14, 14), y: 142, age: 0, life: 0.3 });
                 else if (e.type === 'shaken') for (let i = 0; i < 4; i++) fx.push({ k: 'splash', x: pr.x + rnd(-14, 14), y: pr.y - rnd(0, 10), age: 0, life: 0.35 });
@@ -67,6 +82,10 @@ export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
         },
         update(dt, st, view) {
             time += dt;
+            if (toss) {
+                toss.age += dt;
+                if (toss.age >= TOSS_SEC) toss = null;
+            }
             basketY = UP_Y + (DOWN_Y - UP_Y) * view.depth;
             const nbx = CX + view.dx;
             if (dt > 0) tilt += (clamp((nbx - bx) / dt * 0.004, -0.15, 0.15) - tilt) * Math.min(1, dt * 12);
@@ -86,67 +105,43 @@ export function createScene(atlas, { reduce = false, finaleSec = 3 } = {}) {
             }
             for (const b of bubbles) { b.age += dt; b.y -= 14 * dt; }
             bubbles = bubbles.filter(b => b.age < b.life);
-            if (fin) {
-                fin.t += dt;
-                const o = fin.outcome, bad = o === 'burnt' || o === 'monolith';
-                if (fin.t >= 1.4 && fin.t < finaleSec) {
-                    fxAcc += dt;
-                    const every = o === 'golden' ? 0.1 : bad ? 0.12 : 0.2;
-                    while (fxAcc >= every) {
-                        fxAcc -= every;
-                        const k = o === 'golden' ? 'spark' : bad ? 'smoke' : 'steam';
-                        fx.push({ k, x: PLATE.x + rnd(-30, 30), y: PLATE.y - (k === 'spark' ? rnd(30, 90) : 40), age: 0, life: k === 'spark' ? 0.35 : 0.9 });
-                    }
-                }
-                const sh = bad && !reduce && fin.t >= 1.4 && fin.t < 1.6;
-                shakeOff = sh ? [Math.round(rnd(-2, 2)), Math.round(rnd(-2, 2))] : [0, 0];
-            }
             for (const f of fx) {
                 f.age += dt;
-                if (f.k === 'smoke' || f.k === 'steam') f.y -= 16 * dt;
-                else if (f.k === 'stick' && f.y < 190) { f.vy += 300 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y >= 190) { f.y = 190; f.vx = f.vy = 0; } }
+                if (f.k === 'stick' && f.y < 190) { f.vy += 300 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y >= 190) { f.y = 190; f.vx = f.vy = 0; } }
             }
             fx = fx.filter(f => f.age < f.life);
         },
         draw(ctx, st, viewTop = 0) {
-            ctx.setTransform(1, 0, 0, 1, shakeOff[0], shakeOff[1]);
-            ctx.imageSmoothingEnabled = false;
+            resetScene(ctx);
             ctx.clearRect(-4, -4, W + 8, H + 8);
             atlas.draw(ctx, 'bg.kitchen', 0, 0, time);
-            const dy = fin ? Math.round(clamp((fin.t - 0.5) * 400, 0, 200)) : 0;
-            if (!fin || fin.t < 1) {
-                ctx.save(); ctx.translate(0, dy);
-                atlas.draw(ctx, 'oil', CX, OIL_Y, time);
-                atlas.draw(ctx, 'fryer.body', CX, BODY_Y, time);
-                // Задний борт остаётся позади корзины, погружённую часть закрывает масло.
-                ctx.beginPath();
-                ctx.rect(0, 0, W, OIL_SURFACE_Y);
-                ctx.clip();
-                ctx.save(); ctx.translate(Math.round(bx), Math.round(basketY)); ctx.rotate(tilt);
-                atlas.draw(ctx, 'basket.up', 0, 0, time);
-                ctx.restore();
-                if (!fin || fin.t < 0.8) {
-                    const z = st.phase === 'ready' ? 'raw' : (fin ? fin.outcome : st.zone);
-                    atlas.draw(ctx, 'fries.' + z, Math.round(pr.x), Math.round(pr.y), time);
-                    if (st.clump) atlas.draw(ctx, 'fries.clump', Math.round(pr.x + Math.sin(time * 30) * 1.5), Math.round(pr.y) - 8, time);
-                }
-                ctx.restore();
-            }
-            if (fin && fin.t >= 0.8) {
-                sprite(ctx, 'plate', PLATE.x, PLATE.y, PS, time);
-                const [px, py, sc] = portionPos();
-                sprite(ctx, 'fries.' + fin.outcome, px, py, sc, time);
-            }
-            if (!fin) for (const b of bubbles) atlas.draw(ctx, 'bubble', b.x, Math.round(b.y), b.age);
+            atlas.draw(ctx, 'oil', CX, OIL_Y, time);
+            atlas.draw(ctx, 'fryer.body', CX, BODY_Y, time);
+            // Задний борт остаётся позади корзины, погружённую часть закрывает масло.
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, W, OIL_SURFACE_Y);
+            ctx.clip();
+            ctx.save(); ctx.translate(Math.round(bx), Math.round(basketY)); ctx.rotate(tilt);
+            atlas.draw(ctx, 'basket.up', 0, 0, time);
+            ctx.restore();
+            const zone = st.phase === 'ready' ? 'raw' : st.zone;
+            const tossProgress = toss ? toss.age / TOSS_SEC : 0;
+            const hop = Math.round(PILE_HOP_PX * 4 * tossProgress * (1 - tossProgress));
+            atlas.draw(ctx, 'fries.' + zone, Math.round(pr.x), Math.round(pr.y) - hop, time);
+            if (st.clump) atlas.draw(ctx, 'fries.clump', Math.round(pr.x + Math.sin(time * 30) * 1.5), Math.round(pr.y) - 8, time);
+            if (toss) drawFryToss(ctx, atlas, toss, pr.x, pr.y);
+            ctx.restore();
+            for (const b of bubbles) atlas.draw(ctx, 'bubble', b.x, Math.round(b.y), b.age);
             for (const f of fx) {
                 if (f.k !== 'stick') atlas.draw(ctx, f.k, f.x, Math.round(f.y), f.age);
-                else if (!fin) {
+                else {
                     const x = Math.round(f.x), y = Math.round(f.y);
                     ctx.fillStyle = PAL.ink; ctx.fillRect(x - 4, y - 2, 8, 4);
                     ctx.fillStyle = PAL.gold; ctx.fillRect(x - 3, y - 1, 6, 2);
                 }
             }
-            if (!fin) drawMeter(ctx, st, viewTop);
+            drawMeter(ctx, st, viewTop);
         },
     };
 }

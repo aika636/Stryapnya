@@ -1,23 +1,39 @@
-// Координаты центров в сцене 180×240, радиусы — в логических px.
-export const PLATE = { x: 90, y: 156, radiusX: 47, radiusY: 25 };
+// Центры и радиусы в логических пикселях сцены 180×240.
+export const PLATE = { x: 90, y: 156, radiusX: 47, radiusY: 28 };
+const MAIN = { id: 'main', x: PLATE.x, y: PLATE.y, radiusX: 33, radiusY: 19 };
+const HOME = { x: 90, y: 207 };
+const single = (frame, tool, label, hint) => ({ frame, tools: [tool], label, hint, zones: [MAIN], homes: [HOME] });
+
+const plate = 'serve.plate';
+const bowl = 'serve.bowl';
+const meat = single(plate, 'meat', 'Выложить мясо', 'Перенеси мясо на тарелку');
 
 export const PLATE_LAYOUTS = {
-    single: {
-        frame: 'serve.plate',
-        zones: [{ id: 'main', x: 90, y: 156, radiusX: 27, radiusY: 16 }],
-        homes: [{ x: 90, y: 204 }],
-    },
-    main_and_side: {
-        frame: 'serve.plate',
+    fries: single(plate, 'basket', 'Высыпать фри', 'Перенеси корзину к тарелке'),
+    meat,
+    meat_with_fries: {
+        ...meat, label: 'Выложить мясо и фри', hint: 'Перенеси мясо и фри на тарелку',
         zones: [
-            { id: 'main', x: 71, y: 156, radiusX: 17, radiusY: 15 },
-            { id: 'side', x: 109, y: 156, radiusX: 17, radiusY: 15 },
+            { ...MAIN, x: 101, radiusX: 25 },
+            { ...MAIN, id: 'side', x: 72, radiusX: 25 },
         ],
-        homes: [{ x: 53, y: 204 }, { x: 127, y: 204 }],
+        homes: [{ x: 53, y: HOME.y }, { x: 127, y: HOME.y }],
+        tools: ['meat', 'basket'],
     },
-    bowl: {
-        frame: 'serve.bowl',
-        zones: [{ id: 'main', x: 90, y: 156, radiusX: 28, radiusY: 16 }],
-        homes: [{ x: 90, y: 204 }],
+    omelette: {
+        ...single(plate, 'tomato', 'Положить помидоры', 'Перенеси помидоры на омлет'),
+        zones: [MAIN, { ...MAIN, id: 'filling' }],
+        homes: [null, HOME],
+        tools: [null, 'tomato'],
+        preplaced: 1,
+    },
+    omelette_single: single(plate, 'omelette', 'Переложить омлет', 'Перенеси омлет на тарелку'),
+    soup: single(bowl, 'ladle', 'Налить суп', 'Перенеси половник к миске'),
+    salad: single(bowl, 'salad', 'Выложить салат', 'Перенеси салат в миску'),
+    toast: single(plate, 'bread', 'Подать гренки', 'Перенеси гренки на тарелку'),
+    sandwich: single(plate, 'bread', 'Положить начинку', 'Перенеси начинку на хлеб'),
+    compote: {
+        ...single(null, 'ladle', 'Налить компот', 'Перенеси половник к стакану'),
+        zones: [{ ...MAIN, y: 151, radiusX: 25, radiusY: 23 }],
     },
 };

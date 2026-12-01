@@ -6,7 +6,7 @@ export const CUT_OUTCOMES = {
     salad: { labels: CUT_LABELS, titles: { even: ['Ровный хруст'], rustic: ['Овощи вразнобой'], chaos: ['Салатный конструктор'] } },
     sandwich: { labels: CUT_LABELS, titles: { even: ['Сыр по размеру'], rustic: ['Щедрый край'], chaos: ['Бутерброд с перекосом'] } },
     potato: { labels: CUT_LABELS, titles: { even: ['Картофель по линейке'], rustic: ['Каждой палочке свой размер'], chaos: ['Картофельный конструктор'] } },
-    tomato: { labels: CUT_LABELS, titles: { even: ['Дольки на парад'], rustic: ['Помидор в свободной форме'], chaos: ['Томатная архитектура'] } },
+    tomato: { labels: CUT_LABELS, titles: { even: ['Кружки на парад'], rustic: ['Помидор в свободной форме'], chaos: ['Томатная архитектура'] } },
     vegetables: { labels: CUT_LABELS, titles: { even: ['Кубик к кубику'], rustic: ['Овощная вольница'], chaos: ['Овощной стройматериал'] } },
     meat: { labels: CUT_LABELS, titles: { even: ['Размеренный обед'], rustic: ['Кусочки с характером'], chaos: ['Мясная мозаика'] } },
 };

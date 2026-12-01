@@ -12,9 +12,7 @@ export function createGestureQueue() {
         clear() { commands = []; },
         pending() { return commands.length > 0; },
         drain() {
-            const inputs = commands.map(command => command.input);
-            commands = [];
-            return inputs;
+            return commands.splice(0).map(command => command.input);
         },
     };
 }
@@ -89,13 +87,13 @@ export function settle(g, dt, P = BALANCE.gesture) {
 
 
 /** Нож хранит весь штрих в координатах сцены; скорость и время жеста не участвуют. */
-export const createKnifeGesture = () => ({ grabbed: false, points: [], x: 104, y: 125, angle: 0 });
+export const createKnifeGesture = () => ({ grabbed: false, points: [] });
 export const knifeDown = (g, p) => ({ ...g, grabbed: true, points: [{ ...p }], x: p.x, y: p.y });
 export function knifeMove(g, p) {
     if (!g.grabbed) return g;
     const previous = g.points.at(-1), dx = p.x - previous.x, dy = p.y - previous.y;
     if (!dx && !dy) return g;
-    return { ...g, x: p.x, y: p.y, angle: Math.atan2(dy, dx), points: [...g.points, { ...p }] };
+    return { ...g, x: p.x, y: p.y, points: [...g.points, { ...p }] };
 }
 export function knifeUp(g, p, tapPx = BALANCE.ui.tapPx) {
     if (!g.grabbed) return [g, {}];

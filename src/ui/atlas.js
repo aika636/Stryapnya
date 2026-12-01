@@ -34,13 +34,21 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-
+const SOURCE_PRIORITY = ['food', 'kitchen', 'atlas'];
 const rectOf = r => Array.isArray(r) ? r : [r.x, r.y, r.w, r.h];
 const pivotOf = (f, w, h) => {
     const p = f.pivot;
     if (!p) return [w >> 1, h];
     return Array.isArray(p) ? p : [p.x, p.y];
 };
+
+function drawFrame(ctx, source, frame, x, y, scale = source.scale) {
+    const [rx, ry, width, height] = rectOf(frame.rect || frame);
+    const [px, py] = pivotOf(frame, width, height);
+    ctx.drawImage(source.img, rx, ry, width, height,
+        Math.round(x * scale - px) / scale, Math.round(y * scale - py) / scale,
+        width / scale, height / scale);
+}
 
 function fallback(ctx, key, x, y) {
     if (key.startsWith('bg.')) {
@@ -77,36 +85,53 @@ function fallback(ctx, key, x, y) {
     ctx.restore();
 }
 
-/** Каждый источник независим: отсутствие кухни не мешает фритюру. Повторный load перечитывает отсутствующие атласы. */
-export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url)) {
+/** Каждый источник загружается независимо. Повторный load перечитывает отсутствующие атласы. */
+export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl) {
     const sources = new Map(), loading = new Map();
     async function loadOne(name) {
         if (sources.has(name)) return;
         if (loading.has(name)) return loading.get(name);
+        const sourceUrl = name === 'food' ? foodUrl : baseUrl;
         const task = (async () => {
             try {
-                const res = await fetch(new URL(`${name}.json?v=${VERSION}`, baseUrl));
+                const res = await fetch(new URL(`${name}.json?v=${VERSION}`, sourceUrl));
                 if (!res.ok) return;
                 const data = await res.json(), img = new Image();
-                await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = new URL(`${name}.png?v=${VERSION}`, baseUrl).href; });
-                sources.set(name, { ...data, img });
-            } catch (e) { console.debug('[Stryapnya] atlas unavailable, fallback', e); }
+                await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = new URL(`${name}.png?v=${VERSION}`, sourceUrl).href; });
+                const scale = Number.isInteger(data.scale) && data.scale > 0 ? data.scale : 1;
+                sources.set(name, { ...data, img, scale });
+            } catch (e) {
+                if (name !== 'food') console.debug('[Stryapnya] atlas unavailable, fallback', e);
+            }
         })();
         loading.set(name, task);
         try { await task; } finally { loading.delete(name); }
     }
     const find = (field, key) => {
-        for (const name of ['kitchen', 'atlas']) {
+        for (const name of SOURCE_PRIORITY) {
             const source = sources.get(name);
             if (source?.[field]?.[key]) return [source, source[field][key]];
         }
         return null;
     };
-    return {
+    const atlas = {
         get ready() { return sources.size > 0; },
-        load: () => Promise.all(['atlas', 'kitchen'].map(loadOne)),
+        load: () => Promise.all(SOURCE_PRIORITY.map(loadOne)),
         has: name => !!find('frames', name),
-        /** Прямоугольник исходного кадра, 1:1, без растягивания пикселей еды. */
+        /** Целый кадр в заданных границах сцены, без вырезки из исходника. */
+        drawFrameBox(ctx, name, { x, y, w, h }) {
+            const found = find('frames', name);
+            if (!found) return;
+            const [source, frame] = found;
+            const { scale } = source;
+            const left = Math.round(x * scale) / scale;
+            const top = Math.round(y * scale) / scale;
+            const right = Math.round((x + w) * scale) / scale;
+            const bottom = Math.round((y + h) * scale) / scale;
+            ctx.drawImage(source.img, ...rectOf(frame.rect || frame),
+                left, top, right - left, bottom - top);
+        },
+        /** Регион кадра в логических координатах. */
         drawRegion(ctx, name, region, x, y) {
             const { x: sx, y: sy, w, h } = region;
             const found = find('frames', name);
@@ -117,16 +142,17 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url))
                 ctx.restore(); return;
             }
             const [source, frame] = found, [rx, ry] = rectOf(frame.rect || frame);
-            ctx.drawImage(source.img, rx + sx, ry + sy, w, h, Math.round(x), Math.round(y), w, h);
+            const { scale } = source;
+            ctx.drawImage(source.img, rx + sx * scale, ry + sy * scale, w * scale, h * scale,
+                Math.round(x * scale) / scale, Math.round(y * scale) / scale, w, h);
         },
         draw(ctx, name, x, y, t = 0) {
             const an = find('animations', name)?.[1] ?? FB_ANIMS[name];
             const key = an?.frames?.length ? an.frames[Math.floor(Math.max(0, t) * (an.fps || 8)) % an.frames.length] : name;
             const found = find('frames', key);
             if (!found) return fallback(ctx, String(key), x, y);
-            const [source, frame] = found;
-            const [rx, ry, rw, rh] = rectOf(frame.rect || frame), [px, py] = pivotOf(frame, rw, rh);
-            ctx.drawImage(source.img, rx, ry, rw, rh, Math.round(x - px), Math.round(y - py), rw, rh);
+            drawFrame(ctx, ...found, x, y);
         },
     };
+    return atlas;
 }

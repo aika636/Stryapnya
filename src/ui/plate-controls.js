@@ -1,21 +1,19 @@
-import { canServePlate, hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
+import { hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
 import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { button, el, updateElement } from './dom.js?v=0.10.0';
 
 const TOUCH_RADIUS_CSS_PX = 24;
 const SOURCE_HALF_WIDTH = 24;
-const SOURCE_HALF_HEIGHT = 15;
-const PORTION_HALF_SIZE = 12;
+const SOURCE_HALF_HEIGHT = 18;
 
 function portionAt(point, state, scale) {
     const hit = TOUCH_RADIUS_CSS_PX / scale;
     const { homes } = PLATE_LAYOUTS[state.layout];
     return state.portions.find((portion, index) => {
-        const placed = state.placements[index];
-        const { x, y } = placed ?? homes[index];
-        const halfWidth = placed ? PORTION_HALF_SIZE : SOURCE_HALF_WIDTH;
-        const halfHeight = placed ? PORTION_HALF_SIZE : SOURCE_HALF_HEIGHT;
-        return Math.abs(point.x - x) <= Math.max(hit, halfWidth) && Math.abs(point.y - y) <= Math.max(hit, halfHeight);
+        if (state.placements[index]) return false;
+        const { x, y } = homes[index];
+        return Math.abs(point.x - x) <= Math.max(hit, SOURCE_HALF_WIDTH) &&
+            Math.abs(point.y - y) <= Math.max(hit, SOURCE_HALF_HEIGHT);
     });
 }
 
@@ -24,12 +22,11 @@ export function createPlateControls(action) {
     let selected = null;
     let grabbed = null;
     let carry = null;
-    const autoButton = button('str-btn str-btn-alt str-plate-auto', 'Разложить', () => {
+    const autoButton = button('str-btn str-btn-alt str-plate-auto', 'Подать блюдо', () => {
         release();
         action({ auto: true });
     });
-    const serveButton = button('str-btn str-plate-serve', 'Подать', () => action({ serve: true }));
-    row.append(autoButton, serveButton);
+    row.append(autoButton);
 
     function release() {
         selected = grabbed = carry = null;
@@ -38,17 +35,18 @@ export function createPlateControls(action) {
     return {
         row, release,
         get selected() { return selected; },
+        get targetPortion() { return grabbed ?? selected; },
         get carry() { return carry; },
         down(point, state, scale) {
             grabbed = portionAt(point, state, scale);
-            return !!grabbed || !!selected && hitsPlate(point);
+            return Boolean(grabbed || selected && hitsPlate(point));
         },
         move(point, tap) {
             if (grabbed && !tap) carry = { ...point, portion: grabbed };
         },
         up(point, tap, pointerId) {
             const portion = tap ? selected : grabbed;
-            if (portion && (!tap || hitsPlate(point))) {
+            if (portion && hitsPlate(point) && (!tap || !grabbed)) {
                 release();
                 action({ place: { ...point, portion } }, pointerId);
                 return;
@@ -57,10 +55,9 @@ export function createPlateControls(action) {
             grabbed = carry = null;
         },
         refresh(state, paused) {
-            const disabled = paused || !state || Boolean(carry);
             updateElement(row, { hidden: !state });
-            updateElement(autoButton, { disabled });
-            updateElement(serveButton, { disabled: disabled || !canServePlate(state) });
+            if (!state) return;
+            updateElement(autoButton, { textContent: PLATE_LAYOUTS[state.layout].label, disabled: paused || Boolean(carry) });
         },
     };
 }

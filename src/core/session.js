@@ -38,10 +38,11 @@ function finishStep(s, state) {
     const item = {
         id: st.output, from: st.id,
         ingredients: union(a.inputs.map(input => input.ingredients)),
+        uneven: union([...a.inputs.map(input => input.uneven ?? []), r.uneven ?? []]),
         tags: union([...a.inputs.map(i => i.tags), r.tags ?? []]),
         critical: a.inputs.some(i => i.critical) || !!r.critical,
     };
-    const rec = { verb: st.verb, quality: r.quality, outcome: r.outcome, labels: r.labels ?? [], tags: item.tags, own: r.tags ?? [], critical: item.critical, ingredients: item.ingredients, result: r };
+    const rec = { verb: st.verb, quality: r.quality, outcome: r.outcome, labels: r.labels ?? [], tags: item.tags, own: r.tags ?? [], critical: item.critical, ingredients: item.ingredients, uneven: item.uneven, result: r };
     return { ...s, tray: [...s.tray, item], done: { ...s.done, [st.id]: rec }, active: null, last: { stepId: st.id, state } };
 }
 
@@ -71,7 +72,7 @@ export function serve(s) {
         return {
             id: c.id, role: c.role, required: c.required, produced: !!d, quality,
             techniques: Object.keys(c.technique).filter(id => s.done[id]).map(stepId => ({ stepId, result: s.done[stepId].result })),
-            ingredients: d?.ingredients ?? [],
+            ingredients: d?.ingredients ?? [], uneven: d?.uneven ?? [],
             tags: d?.tags ?? [], own: d?.own ?? [], critical: d?.critical ?? false, result: d?.result ?? null,
         };
     });
@@ -82,7 +83,9 @@ export function serve(s) {
     const plate = r.steps.find(step => step.verb === 'assemble');
     const plated = assemblies.at(-1)?.result.placements.map(item => item.portion) ?? plate?.inputs;
     const served = plated
-        ? plated.map(output => s.done[r.steps.find(step => step.output === output)?.id]?.ingredients ?? [])
-        : components.map(component => component.ingredients);
-    return { recipeId: r.id, components, assemblies, P, extras, ingredients: union(served) };
+        ? plated.map(output => s.done[r.steps.find(step => step.output === output)?.id]).filter(Boolean)
+        : components;
+    return { recipeId: r.id, components, assemblies, P, extras,
+        ingredients: union(served.map(item => item.ingredients ?? [])),
+        uneven: union(served.map(item => item.uneven ?? [])) };
 }

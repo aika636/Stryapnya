@@ -1,0 +1,186 @@
+import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { PLATE } from '../data/plate-layouts.js?v=0.10.0';
+
+const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
+const TOMATO = 'tomato';
+const OMELETTE = 'plated.omelette';
+const OMELETTE_TARGET_ALPHA = 0.48;
+const TARGET_ALPHA = 0.58;
+
+const DISH_FAMILY = {
+    'potato.fried': 'fries', 'meat.fried': 'meat', 'egg.fried': 'omelette',
+    'soup.boiled': 'soup', 'beet_soup.boiled': 'beet', 'salad.mixed': 'salad',
+    'toast.fried': 'toast', 'plain_toast.fried': 'toast',
+    'sandwich.fried': 'sandwich', 'compote.boiled': 'compote',
+};
+
+function heatOutcome(portion) {
+    return portion.outcome ?? ['monolith', ...HEATS].find(heat => portion.tags?.includes(heat));
+}
+
+function heatOf(portion) {
+    const heat = heatOutcome(portion);
+    if (heat === 'monolith' || !heat && portion.critical) return 'burnt';
+    return HEATS.includes(heat) ? heat : 'golden';
+}
+
+function potatoFrame(portion) {
+    if (heatOutcome(portion) === 'monolith') return 'monolith';
+    if (portion.tags?.includes('clumped')) return `clump.${heatOf(portion)}`;
+    return heatOf(portion);
+}
+
+function drawFries(draw, portion, uneven, side) {
+    const prefix = side ? 'fries.side' : 'fries';
+    const frame = potatoFrame(portion);
+    const clumped = frame.startsWith('clump.');
+    const separateFries = HEATS.includes(frame);
+    const thick = separateFries && uneven.includes('potato');
+    const contact = separateFries ? 'golden' : frame.split('.')[0];
+    draw(`${prefix}.contact.${thick ? 'thick.' : ''}${contact}`);
+    draw(`${prefix}.${frame}`);
+    if (thick) draw(`${prefix}.thick.${frame}`);
+    if (frame !== 'monolith') draw(`${prefix}.${clumped ? 'clump.' : ''}salt`);
+}
+
+function thickness(uneven, product) {
+    return uneven.includes(product) ? '.thick' : '';
+}
+
+function drawOmelette(draw, portion, ingredients, uneven, tomatoTarget) {
+    const heat = heatOf(portion);
+    const tomato = ingredients.includes(TOMATO);
+    const tomatoThickness = thickness(uneven, TOMATO);
+    if (tomato) draw(`omelette.contact.tomato${tomatoThickness}`);
+    else draw('omelette.shadow');
+    const cheese = ingredients.includes('cheese');
+    const cheeseThickness = thickness(uneven, 'cheese');
+    if (cheese) draw(`omelette.contact.cheese${cheeseThickness}`);
+    draw(`omelette.${heat}.body`);
+    const cheeseCrust = heat === 'burnt' ? '.burnt' : '';
+    if (cheese) draw(`omelette.cheese${cheeseThickness}${cheeseCrust}`);
+    const mushroom = ingredients.includes('mushroom');
+    const mushroomThickness = thickness(uneven, 'mushroom');
+    if (mushroom) draw(`omelette.mushroom${mushroomThickness}`);
+    if (tomato) draw(`omelette.tomato${tomatoThickness}`);
+    else if (tomatoTarget) draw('omelette.tomato', OMELETTE_TARGET_ALPHA);
+    draw(`omelette.${heat}.front`);
+    if (mushroom) draw(`omelette.mushroom.top${mushroomThickness}.${heat}`);
+    if (ingredients.includes('herbs')) draw(`omelette.herbs${thickness(uneven, 'herbs')}`);
+}
+
+function drawSoup(draw, family, portion, ingredients, uneven) {
+    const heat = heatOf(portion);
+    const filling = ingredients.includes('onion') ? 'onion' : 'plain';
+    draw(`${family}.bowl.${filling}.${heat}`);
+    const thick = ['carrot', 'potato', 'beet', 'onion'].find(product =>
+        ingredients.includes(product) && uneven.includes(product));
+    if (thick) draw(`${family}.detail.${filling}.${thick}.${heat}`);
+}
+
+function drawSalad(draw, ingredients, uneven) {
+    draw('salad.body');
+    if (ingredients.includes('onion')) draw('salad.onion');
+    if (ingredients.includes('herbs')) draw(`salad.herbs${uneven.includes('herbs') ? '.thick' : ''}`);
+    for (const product of ['onion', TOMATO, 'cucumber']) {
+        if (ingredients.includes(product) && uneven.includes(product)) draw(`salad.${product}.thick`);
+    }
+    draw('salad.oil');
+}
+
+function breadToppings(draw, family, heat, ingredients, uneven, preparing = false) {
+    if (ingredients.includes('cheese')) {
+        const toastThickness = family === 'toast' ? thickness(uneven, 'cheese') : '';
+        const cheese = preparing && family === 'sandwich' ? 'sandwich.cheese.source'
+            : `${family}.cheese${toastThickness}.${heat}`;
+        draw(cheese);
+        if (!preparing && family === 'sandwich' && uneven.includes('cheese')) draw(`${family}.cheese.thick.${heat}`);
+    }
+    const cooked = preparing ? '' : `.${heat}`;
+    if (ingredients.includes(TOMATO)) draw(`${family}.tomato${thickness(uneven, TOMATO)}${cooked}`);
+    if (ingredients.includes('mushroom')) draw(`${family}.mushroom${thickness(uneven, 'mushroom')}${cooked}`);
+    if (ingredients.includes('herbs')) draw(`${family}.herbs${thickness(uneven, 'herbs')}`);
+}
+
+export function hasBreadFilling(portion) {
+    return portion.ingredients?.some(product => ['cheese', 'mushroom', TOMATO, 'herbs'].includes(product));
+}
+
+export function drawBreadFilling(ctx, atlas, portion, x, y) {
+    const family = DISH_FAMILY[portion.id];
+    const draw = name => atlas.draw(ctx, `plated.${name}`, x, y);
+    breadToppings(draw, family, heatOf(portion), portion.ingredients, portion.uneven ?? [], true);
+}
+
+function drawBread(draw, family, portion, ingredients, uneven, filling) {
+    const heat = heatOf(portion);
+    draw(`${family}.contact${thickness(uneven, 'bread')}.${heat}`);
+    draw(`${family}.${heat}.body`);
+    if (uneven.includes('bread')) draw(`${family}.thick.${heat}`);
+    if (filling) breadToppings(draw, family, heat, ingredients, uneven);
+}
+
+function drawCompote(draw, portion, ingredients, uneven) {
+    const heat = heatOf(portion);
+    const appleThickness = ingredients.includes('apple') && heat !== 'burnt' ? thickness(uneven, 'apple') : '';
+    draw(`compote.${heat}${appleThickness}`);
+}
+
+export function hasPlatedArt(atlas) {
+    return atlas.has?.('plated.fries.contact.golden');
+}
+
+export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingredients, uneven, target, preparing, mainId }) {
+    const draw = (name, alpha) => {
+        if (alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+        }
+        const frame = `plated.${name}`;
+        if (atlas.has(frame)) atlas.draw(ctx, frame, PLATE.x, PLATE.y);
+        if (alpha) ctx.restore();
+    };
+    const [main, side] = portions;
+    const mainFamily = DISH_FAMILY[mainId];
+    const meatAndFries = layout === 'meat_with_fries';
+    const mainPlaced = Boolean(placements[0] && main);
+    const family = mainFamily === 'beet' && !ingredients.includes('beet') && mainPlaced ? 'soup' : mainFamily;
+    const friesPlaced = meatAndFries && placements[1] && side;
+    const tomatoTarget = layout === 'omelette' && target === 'tomato.cut';
+
+    if (family === 'salad') draw('soup.bowl');
+    if ((family === 'soup' || family === 'beet') && !mainPlaced) draw(`${family}.empty`);
+    if (family === 'compote' && !mainPlaced) draw('compote.empty');
+    if (meatAndFries && mainPlaced) draw('meat.side.shadow');
+    if (friesPlaced) drawFries(draw, side, uneven, true);
+    const friesTarget = meatAndFries && target === 'potato.fried';
+    if (friesTarget) draw('target.side', TARGET_ALPHA);
+
+    const breadWaiting = preparing && main && ['sandwich', 'toast'].includes(family) && hasBreadFilling(main);
+    if (mainPlaced || breadWaiting) {
+        switch (family) {
+            case 'fries': drawFries(draw, main, uneven, false); break;
+            case 'meat': {
+                const prefix = meatAndFries ? 'meat.side' : 'meat';
+                if (!meatAndFries) draw('meat.shadow');
+                draw(`${prefix}.${heatOf(main)}`);
+                if (uneven.includes('meat')) draw(`${prefix}.thick.${heatOf(main)}`);
+                break;
+            }
+            case 'omelette': drawOmelette(draw, main, ingredients, uneven, tomatoTarget); break;
+            case 'soup':
+            case 'beet': drawSoup(draw, family, main, ingredients, uneven); break;
+            case 'salad': drawSalad(draw, ingredients, uneven); break;
+            case 'toast':
+            case 'sandwich': drawBread(draw, family, main, ingredients, uneven, mainPlaced); break;
+            case 'compote': drawCompote(draw, main, ingredients, uneven); break;
+        }
+    }
+
+    if (target && !tomatoTarget && !friesTarget) draw(`target.${meatAndFries ? 'meat_side' : family}`, TARGET_ALPHA);
+    const spill = family === 'soup' || family === 'beet' || family === 'compote' ? 'serve.spill'
+        : family === 'omelette' && ingredients.includes(TOMATO) ? `${OMELETTE}.juice` : 'plated.crumbs';
+    for (const item of placements) {
+        if (item?.quality === BALANCE.assemble.messyQuality) atlas.draw(ctx, spill, item.x, item.y);
+    }
+}

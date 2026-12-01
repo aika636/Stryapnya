@@ -35,7 +35,7 @@ export const BALANCE = freeze({
     cut: {
         capture: 10, tapCapture: 12, minCoverage: 0.6, maxAngle: 25,
         minPiece: 1, gap: 8, splitSec: 0.15, autoQuality: 0.8,
-        even: 0.85, rustic: 0.5, impactSec: 0.25,
+        even: 0.85, rustic: 0.5, impactSec: 0.25, visibleOffsetPx: 4,
     },
     mix: {
         defaultPasses: 4,
@@ -55,8 +55,6 @@ export const BALANCE = freeze({
     assemble: {
         autoQuality: 0.85,
         messyQuality: 0.55,
-        clearanceX: 18,     // горизонтальный зазор между центрами порций, логические px
-        clearanceY: 16,     // вертикальный зазор между центрами порций, логические px
     },
     turn: {
         targetJitterSec: 0.45,
@@ -117,5 +115,5 @@ export const BALANCE = freeze({
     },
     quick: { sideSec: 4.5, panWindowSec: 2.5, saladPasses: 3, resultSec: 1.3, orderSec: 35 },
     restaurant: { waitingLimit: 5, maxPortions: 4, recipientChars: 40, noteWeight: 1 },
-    ui: { dtMax: 0.1, tapPx: 10, finaleSec: 3, cutResultSec: 2.2 },
+    ui: { dtMax: 0.1, tapPx: 10, cutResultSec: 2.2 },
 });

@@ -1,24 +1,57 @@
 /** Координаты продукта на доске, в логических пикселях сцены. */
 export const CUT_BOARD = Object.freeze({ x: 42, y: 134, w: 96, h: 64 });
+const STOCK_BOARDS = {
+    'potato.sticks': { x: 87, y: 132, w: 50, h: 64 },
+    'potato.dice': { x: 78, y: 137, w: 72, h: 42 },
+    'tomato': { x: 86, y: 137, w: 50, h: 47 },
+    'cheese': { x: 86, y: 137, w: 50, h: 49 },
+    'meat': { x: 77, y: 143, w: 76, h: 38 },
+    'carrot': { x: 77, y: 136, w: 72, h: 44 },
+    'onion': { x: 82, y: 137, w: 66, h: 44 },
+    'cucumber': { x: 78, y: 141, w: 75, h: 39 },
+    'mushroom': { x: 84, y: 137, w: 60, h: 43 },
+    'bread': { x: 82, y: 138, w: 66, h: 43 },
+    'apple': { x: 83, y: 136, w: 64, h: 47 },
+    'beet': { x: 75, y: 139, w: 74, h: 40 },
+    'herbs': { x: 77, y: 138, w: 75, h: 40 },
+};
 
-const stage = (axis, count) => ({ axis, positions: Array.from({ length: count }, (_, i) => (i + 1) / (count + 1)) });
+export const cutStockKey = (product, mode) => product === 'potato' ? `${product}.${mode}` : product;
+
+const fromEdge = (stock, count) => [{
+    axis: 'x',
+    positions: Array.from({ length: count }, (_, index) => (index + 1) / (count + 1)),
+    board: STOCK_BOARDS[stock],
+    sequential: true,
+}];
+
 export const CUT_PLANS = {
-    potato: { sticks: [stage('y', 3), stage('x', 3)], dice: [stage('x', 3), stage('y', 2)] },
-    carrot: { dice: [stage('x', 4), stage('y', 1)] },
-    meat: { chunks: [stage('x', 3), stage('y', 2)] },
-    tomato: { slices: [stage('x', 3)], quick: [stage('x', 2)] },
-    onion: { dice: [stage('x', 3), stage('y', 2)] },
-    bread: { slices: [stage('x', 2)], quick: [stage('x', 1)] },
-    mushroom: { slices: [stage('x', 3)], quick: [stage('x', 2)] },
-    cucumber: { slices: [stage('x', 4)], quick: [stage('x', 2)] },
-    cheese: { slices: [stage('x', 2)], quick: [stage('x', 1)] },
-    herbs: { chop: [stage('x', 4)] },
-    apple: { slices: [stage('x', 4)] },
-    beet: { dice: [stage('x', 3), stage('y', 2)] },
+    potato: { sticks: fromEdge('potato.sticks', 4), dice: fromEdge('potato.dice', 3) },
+    carrot: { dice: fromEdge('carrot', 3) },
+    meat: { chunks: fromEdge('meat', 3) },
+    tomato: { slices: fromEdge('tomato', 3), quick: fromEdge('tomato', 2) },
+    onion: { dice: fromEdge('onion', 2) },
+    bread: { slices: fromEdge('bread', 2), quick: fromEdge('bread', 1) },
+    mushroom: { slices: fromEdge('mushroom', 3), quick: fromEdge('mushroom', 2) },
+    cucumber: { slices: fromEdge('cucumber', 3), quick: fromEdge('cucumber', 2) },
+    cheese: { slices: fromEdge('cheese', 2), quick: fromEdge('cheese', 1) },
+    herbs: { chop: fromEdge('herbs', 3) },
+    apple: { slices: fromEdge('apple', 3) },
+    beet: { dice: fromEdge('beet', 3) },
 };
 
 export function cutPlan(product, mode) {
     const stages = CUT_PLANS[product]?.[mode];
     if (!stages) throw new Error(`[cut] нет плана «${product}/${mode}»`);
-    return { product, mode, stages: stages.map(s => ({ axis: s.axis, positions: [...s.positions] })) };
+    return { product, mode, stages: stages.map(({ positions, ...stage }) => ({ ...stage, positions: [...positions] })) };
+}
+
+/** Координата на исходной вырезке для запасной отрисовки. */
+export function cutSourcePosition(plan, cut) {
+    const stageIndex = Number(cut.id.split(':')[0]);
+    const board = plan.stages[stageIndex].board;
+    if (!board) return cut.at;
+    const size = cut.axis === 'x' ? 'w' : 'h';
+    const fraction = (cut.at - board[cut.axis]) / board[size];
+    return CUT_BOARD[cut.axis] + Math.round(fraction * CUT_BOARD[size]);
 }

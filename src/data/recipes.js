@@ -9,11 +9,6 @@ const fryerHeat = {
 };
 const quick = BALANCE.quick;
 const quickCuts = (...products) => ({ products: products.map(product => ({ product, mode: 'quick' })) });
-const quickPlate = input => ({
-    id: 'plate', label: 'Переложить на тарелку', verb: 'assemble', zone: 'serve',
-    inputs: [input], output: 'dish', params: { layout: 'single', snap: true },
-});
-
 export const RECIPES = {
     fries: {
         id: 'fries', name: 'Картошка фри',
@@ -24,7 +19,7 @@ export const RECIPES = {
         steps: [
             { id: 'cut_potato', label: 'Нарезать картофель', verb: 'cut', zone: 'table', inputs: ['potato'], output: 'potato.cut', params: { product: 'potato', mode: 'sticks' } },
             { id: 'fry_potato', label: 'Пожарить фри', verb: 'heat', zone: 'heat', inputs: ['potato.cut'], output: 'potato.fried', params: fryerHeat },
-            { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['potato.fried'], output: 'dish', params: { layout: 'single', snap: true } },
+            plate('potato.fried'),
         ],
         requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
         scoring: scoring(),
@@ -41,7 +36,7 @@ export const RECIPES = {
             { id: 'fry_meat', label: 'Перевернуть мясо', verb: 'turn', zone: 'heat', inputs: ['meat.cut'], output: 'meat.fried', params: { vessel: 'pan', product: 'meat', sideTargetSec: [8.5, 7.5], windowSec: 2.5, turns: 1 } },
             { id: 'cut_potato', label: 'Нарезать картофель', verb: 'cut', zone: 'table', inputs: ['potato'], output: 'potato.cut', params: { product: 'potato', mode: 'sticks' } },
             { id: 'fry_potato', label: 'Пожарить фри', verb: 'heat', zone: 'heat', inputs: ['potato.cut'], output: 'potato.fried', params: fryerHeat },
-            { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['meat.fried', 'potato.fried'], output: 'dish', params: { layout: 'main_and_side', snap: true } },
+            plate('meat.fried', 'potato.fried'),
         ],
         requirements: [{ component: 'main', state: 'cooked', weight: 0.7 }, { component: 'side', state: 'cooked', weight: 0.3 }],
         scoring: scoring(),
@@ -57,7 +52,7 @@ export const RECIPES = {
             mixEgg,
             fryEgg,
             { id: 'cut_tomato', label: 'Нарезать помидор', verb: 'cut', zone: 'table', inputs: ['tomato'], output: 'tomato.cut', params: { product: 'tomato', mode: 'slices' } },
-            { id: 'plate', label: 'Собрать блюдо', verb: 'assemble', zone: 'serve', inputs: ['egg.fried', 'tomato.cut'], output: 'dish', params: { layout: 'main_and_side', snap: true } },
+            plate('egg.fried', 'tomato.cut'),
         ],
         requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
         order: [{ ingredient: 'tomato', present: true, weight: 1 }],
@@ -80,7 +75,7 @@ export const RECIPES = {
             { id: 'cut_toast', label: 'Нарезать хлеб и грибы', verb: 'cut', zone: 'table', inputs: ['bread', 'mushroom'], output: 'toast.cut', params: quickCuts('bread', 'mushroom') },
             { id: 'fry_toast', label: 'Подрумянить гренку', verb: 'turn', zone: 'heat', inputs: ['toast.cut'], output: 'toast.fried',
                 params: { vessel: 'pan', product: 'toast', sideTargetSec: [quick.sideSec], windowSec: quick.panWindowSec, turns: 0 } },
-            quickPlate('toast.fried'),
+            plate('toast.fried'),
         ],
         requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
         scoring: scoring(),
@@ -95,7 +90,7 @@ export const RECIPES = {
             { id: 'cut_salad', label: 'Нарезать огурец и помидор', verb: 'cut', zone: 'table', inputs: ['cucumber', 'tomato'], output: 'salad.cut', params: quickCuts('cucumber', 'tomato') },
             { id: 'mix_salad', label: 'Перемешать овощи', verb: 'mix', zone: 'table', inputs: ['salad.cut'], output: 'salad.mixed',
                 params: { product: 'salad', passes: quick.saladPasses, targetUniformity: 1, clumps: false } },
-            quickPlate('salad.mixed'),
+            plate('salad.mixed'),
         ],
         requirements: [{ component: 'main', state: 'smooth', weight: 1 }],
         scoring: scoring(),
@@ -110,7 +105,7 @@ export const RECIPES = {
             { id: 'cut_sandwich', label: 'Нарезать хлеб и сыр', verb: 'cut', zone: 'table', inputs: ['bread', 'cheese'], output: 'sandwich.cut', params: quickCuts('bread', 'cheese') },
             { id: 'fry_sandwich', label: 'Поджарить бутерброд', verb: 'turn', zone: 'heat', inputs: ['sandwich.cut'], output: 'sandwich.fried',
                 params: { vessel: 'pan', product: 'sandwich', sideTargetSec: [quick.sideSec, quick.sideSec], windowSec: quick.panWindowSec, turns: 1 } },
-            quickPlate('sandwich.fried'),
+            plate('sandwich.fried'),
         ],
         requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
         scoring: scoring(),

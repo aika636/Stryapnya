@@ -1,9 +1,10 @@
 import { PAL } from './atlas.js?v=0.10.0';
 import { el } from './dom.js?v=0.10.0';
-import { drawPlatedDish, FINAL_PLATE } from './finale.js?v=0.10.0';
+import { drawFinale, FINAL_PLATE } from './finale.js?v=0.10.0';
 import { starsText } from '../core/score.js?v=0.10.0';
+import { SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
 
-const CARD_WIDTH = 720;
+const CARD_WIDTH = FINAL_PLATE.width * SCENE_SCALE;
 const MARGIN = 32;
 const LABEL_GAP = 12;
 const LABEL_HEIGHT = 42;
@@ -52,6 +53,7 @@ function renderCard(canvas, atlas, recipe, dish, { stars, title, labels }) {
     const layout = layoutExportCard(labels.map(label => ctx.measureText(label).width));
     canvas.width = layout.width;
     canvas.height = layout.height;
+    ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = PAL.dark;
     ctx.fillRect(0, 0, layout.width, layout.height);
     ctx.strokeStyle = PAL.gold;
@@ -59,12 +61,13 @@ function renderCard(canvas, atlas, recipe, dish, { stars, title, labels }) {
     ctx.strokeRect(10, 10, layout.width - 20, layout.height - 20);
 
     const { plate } = layout;
-    ctx.save();
-    ctx.translate(plate.x, plate.y);
-    ctx.scale(plate.width / FINAL_PLATE.width, plate.height / FINAL_PLATE.height);
-    ctx.imageSmoothingEnabled = false;
-    drawPlatedDish(ctx, atlas, recipe, dish);
-    ctx.restore();
+    const artwork = el('canvas');
+    artwork.width = FINAL_PLATE.width;
+    artwork.height = FINAL_PLATE.height;
+    const artworkContext = artwork.getContext('2d');
+    if (!artworkContext) throw new Error('Canvas 2D недоступен');
+    drawFinale(artworkContext, atlas, recipe, dish);
+    ctx.drawImage(artwork, plate.x, plate.y, plate.width, plate.height);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
