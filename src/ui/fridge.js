@@ -4,6 +4,7 @@ import { PAL } from './atlas.js?v=0.10.0';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SHELF_X = [56, 86];
 const SHELF_Y = [85, 130, 40];
+const DROP_HIGHLIGHT = { x: 3, y: 168, width: 174, height: 47 };
 export const FRIDGE_SPRITE_HEIGHT = 16;
 
 function shelfSlot(index) {
@@ -23,6 +24,18 @@ export function fridgeSlots(recipe, used, viewTop) {
 }
 
 const inDrop = p => p.x >= -10 && p.x <= 190 && p.y >= 155 && p.y <= 252;
+
+function drawDropHighlight(ctx, hovering) {
+    const { x, y, width, height } = DROP_HIGHLIGHT;
+    ctx.save();
+    ctx.globalAlpha = hovering ? 0.3 : 0.12;
+    ctx.fillStyle = PAL.gold;
+    ctx.fillRect(x, y, width, height);
+    ctx.globalAlpha = 0.8;
+    ctx.strokeStyle = PAL.gold;
+    ctx.strokeRect(x, y, width, height);
+    ctx.restore();
+}
 
 export function createFridge(atlas, take, { reduce = false } = {}) {
     let selected = null, drag = null, returning = null, plop = null;
@@ -67,9 +80,7 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
         },
         draw(ctx, session, time, viewTop = 0) {
             atlas.draw(ctx, 'bg.fridge', 0, 0);
-            ctx.save(); ctx.globalAlpha = drag && inDrop(drag) ? 0.5 : 0.18;
-            ctx.fillStyle = PAL.gold; ctx.fillRect(0, 165, 180, 75); ctx.restore();
-            ctx.strokeStyle = PAL.gold; ctx.strokeRect(3, 168, 174, 68);
+            if (selected) drawDropHighlight(ctx, drag && inDrop(drag));
             for (const { id, x, y } of fridgeSlots(session.recipe, session.used, viewTop)) {
                 if (drag?.id === id || returning?.id === id) continue;
                 atlas.draw(ctx, 'shelf.slot', x, y + 4);
