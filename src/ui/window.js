@@ -139,6 +139,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     if (restaurant) nowBtn.append(orderHeading, nowLabel);
     nowRow.append(nowBtn);
     const stage = el('div', 'str-stage'), viewport = el('div', 'str-viewport');
+    const sceneArea = el('div', 'str-scene-area');
+    const sceneFrame = el('div', 'str-scene-frame');
     const canvas = el('canvas', 'str-canvas');
     canvas.width = W * SCENE_SCALE;
     canvas.height = H * SCENE_SCALE;
@@ -159,7 +161,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
     viewport.append(canvas, hint, shakeBtn, panControls.status, bowlControls.status);
-    stage.append(viewport, pauseBox);
+    sceneArea.append(viewport);
+    stage.append(sceneArea, sceneFrame, pauseBox);
     const act = button('str-act', '', () => doAct());
     const tray = el('div', 'str-tray'); tray.setAttribute('aria-label', 'Поднос');
     const tabs = el('nav', 'str-tabs'); tabs.setAttribute('aria-label', 'Станции кухни');
@@ -221,7 +224,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
 
     function fit() {
         if (screen !== 'kitchen') return;
-        layout = sceneLayout(stage.clientWidth, stage.clientHeight);
+        layout = sceneLayout(sceneArea.clientWidth, sceneArea.clientHeight);
+        updateElement(sceneFrame.style, {
+            width: `calc(${layout.width}px + 2 * var(--str-frame-edge))`,
+            height: `calc(${layout.height}px + 2 * var(--str-frame-edge))`,
+        });
         updateElement(viewport.style, { width: `${layout.width}px`, height: `${layout.height}px` });
         updateElement(canvas.style, { width: `${layout.width}px`, height: `${H * layout.scale}px` });
         drawKitchen();
@@ -862,6 +869,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         hint.classList.toggle('str-hint-turn-result', !!panFeedback);
         hint.classList.toggle('str-hint-mix', !!(mixState || mixFeedback));
         hint.classList.toggle('str-hint-mix-result', !!mixFeedback);
+        hint.classList.toggle('str-hint-serve', !!plateState);
         const cutComment = cutFeedback ? commentFor(transition.state.result, sess.seed, shownStep) : '';
         updateElement(cutResult, { hidden: !cutFeedback, textContent: cutComment });
         updateElement(shakeBtn, { hidden: paused() || !step || step.verb !== 'heat' || !state?.clump });
