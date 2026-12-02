@@ -34,7 +34,7 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-const SOURCE_PRIORITY = ['food', 'kitchen', 'atlas'];
+const SOURCE_PRIORITY = ['food', 'kitchen2', 'kitchen', 'atlas'];
 const rectOf = r => Array.isArray(r) ? r : [r.x, r.y, r.w, r.h];
 const pivotOf = (f, w, h) => {
     const p = f.pivot;
@@ -101,7 +101,7 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
                 const scale = Number.isInteger(data.scale) && data.scale > 0 ? data.scale : 1;
                 sources.set(name, { ...data, img, scale });
             } catch (e) {
-                if (name !== 'food') console.debug('[Stryapnya] atlas unavailable, fallback', e);
+                if (name === 'kitchen' || name === 'atlas') console.debug('[Stryapnya] atlas unavailable, fallback', e);
             }
         })();
         loading.set(name, task);

@@ -197,7 +197,8 @@
 
 ### Кадры атласа
 
-`assets/atlas.png` + `assets/atlas.json` (`frames` с `rect` и `pivot`, `animations` с `frames` и `fps`).
+`assets/kitchen2.*` даёт корпус, корзину и масло в масштабе ×2. `assets/atlas.*` даёт
+запасные кадры. Прямоугольник и опора записаны в `rect` и `pivot`, анимации — в `animations`.
 Без атласа или кадра рисуются цветные прямоугольники. Кадры: `bg.kitchen`, `fryer.body`, `oil.0..3`
 (`oil`), `bubble.0..2` (`bubble`), `basket.up`, `basket.down`, `fries.raw|pale|golden|overdone|burnt|clump|monolith`,
 `potato.raw`, `plate`, `spark.0..2` (`spark`), `smoke.0..3` (`smoke`), `steam.0..3` (`steam`),

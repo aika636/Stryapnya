@@ -6,6 +6,14 @@ const TOMATO = 'tomato';
 const OMELETTE = 'plated.omelette';
 const OMELETTE_TARGET_ALPHA = 0.48;
 const TARGET_ALPHA = 0.58;
+const DEEP_PLATE = 'serve.bowl.plated';
+// Центры и полуоси видимой жидкости в логических координатах цельных кадров супа.
+const SOUP_SURFACE = {
+    pale: { x: 0, y: -5, rx: 33, ry: 11 },
+    golden: { x: 0, y: -5, rx: 33, ry: 11 },
+    overdone: { x: 0, y: -4, rx: 31, ry: 10 },
+    burnt: { x: -0.5, y: 3, rx: 18, ry: 4 },
+};
 
 const DISH_FAMILY = {
     'potato.fried': 'fries', 'meat.fried': 'meat', 'egg.fried': 'omelette',
@@ -69,13 +77,21 @@ function drawOmelette(draw, portion, ingredients, uneven, tomatoTarget) {
     if (ingredients.includes('herbs')) draw(`omelette.herbs${thickness(uneven, 'herbs')}`);
 }
 
-function drawSoup(draw, family, portion, ingredients, uneven) {
+function drawSoup(ctx, draw, family, portion, ingredients, uneven, deepPlate) {
     const heat = heatOf(portion);
     const filling = ingredients.includes('onion') ? 'onion' : 'plain';
+    if (deepPlate) {
+        const { x, y, rx, ry } = SOUP_SURFACE[heat];
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(PLATE.x + x, PLATE.y + y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.clip();
+    }
     draw(`${family}.bowl.${filling}.${heat}`);
     const thick = ['carrot', 'potato', 'beet', 'onion'].find(product =>
         ingredients.includes(product) && uneven.includes(product));
     if (thick) draw(`${family}.detail.${filling}.${thick}.${heat}`);
+    if (deepPlate) ctx.restore();
 }
 
 function drawSalad(draw, ingredients, uneven) {
@@ -147,9 +163,12 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
     const family = mainFamily === 'beet' && !ingredients.includes('beet') && mainPlaced ? 'soup' : mainFamily;
     const friesPlaced = meatAndFries && placements[1] && side;
     const tomatoTarget = layout === 'omelette' && target === 'tomato.cut';
+    const soup = family === 'soup' || family === 'beet';
+    const deepPlate = (soup || family === 'salad') && atlas.has(DEEP_PLATE);
 
-    if (family === 'salad') draw('soup.bowl');
-    if ((family === 'soup' || family === 'beet') && !mainPlaced) draw(`${family}.empty`);
+    if (deepPlate) atlas.draw(ctx, DEEP_PLATE, PLATE.x, PLATE.y);
+    else if (family === 'salad') draw('soup.bowl');
+    else if (soup && !mainPlaced) draw(`${family}.empty`);
     if (family === 'compote' && !mainPlaced) draw('compote.empty');
     if (meatAndFries && mainPlaced) draw('meat.side.shadow');
     if (friesPlaced) drawFries(draw, side, uneven, true);
@@ -169,7 +188,7 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
             }
             case 'omelette': drawOmelette(draw, main, ingredients, uneven, tomatoTarget); break;
             case 'soup':
-            case 'beet': drawSoup(draw, family, main, ingredients, uneven); break;
+            case 'beet': drawSoup(ctx, draw, family, main, ingredients, uneven, deepPlate); break;
             case 'salad': drawSalad(draw, ingredients, uneven); break;
             case 'toast':
             case 'sandwich': drawBread(draw, family, main, ingredients, uneven, mainPlaced); break;

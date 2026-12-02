@@ -17,6 +17,7 @@ import { drawCutKnife } from './cut-knife.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
 const CUT_BOARD_TOP = 121;
+const CUT_BOARD_LEFT = 24;
 const GATHER_POINT = { x: 90, y: 166 };
 const PACKED_Y = 174;
 const FACE_WIDTH_PX = 12;
@@ -30,10 +31,15 @@ const GUIDE_PERIOD_PX = 6;
 const GUIDE_OUTLINE_PX = 3;
 const GUIDE_STRIPE_PX = 1;
 
-function drawBoard(ctx, roomy) {
+function drawBoard(ctx, atlas, roomy) {
+    const frame = roomy ? 'cut.board.wide' : 'cut.board';
+    if (atlas.has?.(frame)) {
+        atlas.draw(ctx, frame, CUT_BOARD_LEFT, CUT_BOARD_TOP);
+        return;
+    }
     const extension = roomy ? CUT_ART_BOARD_EXTENSION_PX : 0;
     const depth = roomy ? CUT_ART_BOARD_DEPTH_PX : 0;
-    ctx.fillStyle = PAL.ink; ctx.fillRect(24, CUT_BOARD_TOP, 132 + extension, 91 + depth);
+    ctx.fillStyle = PAL.ink; ctx.fillRect(CUT_BOARD_LEFT, CUT_BOARD_TOP, 132 + extension, 91 + depth);
     ctx.fillStyle = PAL.brown; ctx.fillRect(25, 122, 130 + extension, 89 + depth);
     ctx.fillStyle = PAL.cream; ctx.fillRect(28, 123, 124 + extension, 1);
     ctx.fillStyle = PAL.choc;
@@ -151,7 +157,7 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     const plan = state.p.products[state.productIndex];
     const { product } = plan;
     const art = resolveCutArt(plan, atlas.has);
-    drawBoard(ctx, Boolean(art));
+    drawBoard(ctx, atlas, Boolean(art));
     if (art) {
         drawEdgeCut(ctx, atlas, art, state, knife, transition, reduce);
         return;
