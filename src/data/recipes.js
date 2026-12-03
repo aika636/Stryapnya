@@ -65,6 +65,10 @@ export const RECIPES = {
     hot_sandwich: instantiate(TEMPLATES.sandwich),
     apple_compote: COMPOTE,
     beet_soup: instantiate(TEMPLATES.beet_soup),
+    buckwheat_mushrooms: instantiate(TEMPLATES.buckwheat_mushrooms),
+    fried_egg: instantiate(TEMPLATES.fried_egg),
+    pasta_cheese: instantiate(TEMPLATES.pasta_cheese),
+    dragon_egg: instantiate(TEMPLATES.dragon_egg),
     mushroom_toast: {
         id: 'mushroom_toast', name: 'Грибная гренка', quick: true,
         ingredients: ['bread', 'mushroom'],

@@ -10,7 +10,8 @@ const NAMES = { 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики 
     'tomato.cut': 'Кружки помидора', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп', 'beet_soup.boiled': 'Суп со свёклой',
     'compote.boiled': 'Компот', 'toast.cut': 'Хлеб и грибы', 'toast.fried': 'Гренка', 'plain_toast.fried': 'Гренки',
     'salad.cut': 'Ломтики овощей', 'salad.mixed': 'Салат', 'sandwich.cut': 'Хлеб и сыр',
-    'sandwich.fried': 'Бутерброд', dish: 'Блюдо' };
+    'sandwich.fried': 'Бутерброд', 'fried_egg.fried': 'Глазунья', 'dragon_egg.fried': 'Драконья яичница',
+    'mushroom_onion.fried': 'Грибы с луком', dish: 'Блюдо' };
 
 export const portionName = id => NAMES[id] ?? INGREDIENTS[id.split('.')[0]]?.name ?? id;
 const outcomeOf = portion => portion.outcome ?? ['monolith', 'burnt', 'overdone', 'golden', 'pale', 'lumpy'].find(tag => portion.tags?.includes(tag));

@@ -17,7 +17,8 @@ import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.10.0';
 import { knifeContact, knifeHandleOffset } from './cut-knife.js?v=0.10.0';
 import { mix } from '../core/verbs/mix.js?v=0.10.0';
 import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
-import { lastPanSide, panSideResult } from '../core/verbs/turn.js?v=0.10.0';
+import { lastPanSide, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.10.0';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
 import { scoreDish, starsText } from '../core/score.js?v=0.10.0';
 import { titleForDish, labelsForDish, labelFor } from '../core/titles.js?v=0.10.0';
@@ -30,7 +31,7 @@ import { icon, portionFrame, portionName } from './portions.js?v=0.10.0';
 import { createFridge } from './fridge.js?v=0.10.0';
 import { drawStation } from './station.js?v=0.10.0';
 import { hitsPan } from './pan-scene.js?v=0.10.0';
-import { createPanControls, PAN_HINT } from './pan-controls.js?v=0.10.0';
+import { createPanControls, panHint } from './pan-controls.js?v=0.10.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.10.0';
 import { createPlateControls } from './plate-controls.js?v=0.10.0';
 import { hasBreadFilling } from './dish-art.js?v=0.10.0';
@@ -903,10 +904,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 else actionText = frying ? 'Снять' : 'Поставить на огонь';
                 hintText = isFryer ? fryerHint(state) : potHint(state);
             } else if (step.verb === 'turn') {
-                hintText = PAN_HINT;
-                if (quickParty) hintText = lastPanSide(state)
-                    ? 'Держи — подсмотри низ · сдвинь, чтобы снять'
-                    : 'Держи — подсмотри низ · флик вверх — переворот';
+                hintText = panHint(state, !!quickParty);
             } else if (step.verb === 'mix') {
                 hintText = bowlControls.hint(step);
             } else if (plateState) {
@@ -1126,7 +1124,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         }
         if (step.verb === 'turn') {
             return before.held !== after.held || Boolean(before.flight) !== Boolean(after.flight) ||
-                after.held && panSideResult(before).outcome !== panSideResult(after).outcome;
+                panHasSparks(before) !== panHasSparks(after) ||
+                (after.held || DISH_OUTCOMES.pan[after.product]) && panSideResult(before).outcome !== panSideResult(after).outcome;
         }
         return false;
     }
@@ -1159,7 +1158,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             fryer.update(dt, state, fryerGrip);
         }
         if (before.phase === 'ready' && state.phase === 'frying' ||
-            state.events.some(event => ['shaken', 'cut', 'flip', 'remove'].includes(event.type))) vibrate();
+            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks'].includes(event.type))) vibrate();
         if (sess.active) return inputs.length > 0 || stationChanged(step, before, state);
         if (step.verb === 'assemble') {
             finish();
@@ -1287,11 +1286,15 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else if (activeStep()?.verb === 'assemble') {
             plateControls.up(end, tap, e.pointerId);
         } else if (pan) {
-            const intent = panUp(pan, end, eventTime(e), lastPanSide(sess.active.state));
-            if (intent.flick) commands.add({ flick: intent.flick }, e.pointerId);
-            if (intent.remove) {
-                const panPosition = panSlide(panMove(pan, end, eventTime(e)));
-                commands.add({ remove: true, panPosition }, e.pointerId);
+            if (sess.active.state.phase === 'ready') {
+                if (tap && hitsPan(end)) commands.add({ crack: true }, e.pointerId);
+            } else {
+                const intent = panUp(pan, end, eventTime(e), lastPanSide(sess.active.state));
+                if (intent.flick) commands.add({ flick: intent.flick }, e.pointerId);
+                if (intent.remove) {
+                    const panPosition = panSlide(panMove(pan, end, eventTime(e)));
+                    commands.add({ remove: true, panPosition }, e.pointerId);
+                }
             }
             pan = null;
         } else if (potGrip) {

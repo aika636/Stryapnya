@@ -8,6 +8,14 @@ const plate = 'serve.plate';
 const bowl = 'serve.bowl';
 const meat = single(plate, 'meat', 'Выложить мясо', 'Перенеси мясо на тарелку');
 
+function withTopping(label, hint) {
+    return {
+        frame: plate, label, hint, zones: [MAIN, { ...MAIN, id: 'topping', y: MAIN.y - 7 }],
+        homes: [{ x: 54, y: HOME.y }, { x: 126, y: HOME.y }],
+        tools: [null, null],
+    };
+}
+
 export const PLATE_LAYOUTS = {
     fries: single(plate, 'basket', 'Высыпать фри', 'Перенеси корзину к тарелке'),
     meat,
@@ -28,6 +36,10 @@ export const PLATE_LAYOUTS = {
         preplaced: 1,
     },
     omelette_single: single(plate, 'omelette', 'Переложить омлет', 'Перенеси омлет на тарелку'),
+    buckwheat: withTopping('Подать гречку с грибами', 'Выложи гречку и грибы с луком на тарелку'),
+    pasta: withTopping('Подать макароны с сыром', 'Выложи макароны и сыр на тарелку'),
+    fried_egg: single(plate, null, 'Переложить глазунью', 'Перенеси глазунью на тарелку'),
+    dragon_egg: single('serve.plate.dragon', null, 'Подать драконью яичницу', 'Перенеси драконью яичницу на большую тарелку'),
     soup: single(bowl, 'ladle', 'Налить суп', 'Перенеси половник к миске'),
     salad: single(bowl, 'salad', 'Выложить салат', 'Перенеси салат в миску'),
     toast: single(plate, 'bread', 'Подать гренки', 'Перенеси гренки на тарелку'),

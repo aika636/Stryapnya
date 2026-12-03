@@ -1,10 +1,23 @@
-import { lastPanSide, panSideResult } from '../core/verbs/turn.js?v=0.10.0';
+import { lastPanSide, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.10.0';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { button, el, updateElement } from './dom.js?v=0.10.0';
 
 export const PAN_HINT = 'Держи — подсмотри низ · вверх — перевернуть · вниз — снять';
 const UNDERSIDE = { pale: 'бледный', golden: 'румяный', overdone: 'тёмный', burnt: 'подгорел' };
 
+export function panHint(state, compact) {
+    if (state.phase === 'ready') return 'Коснись сковороды, чтобы разбить яйцо';
+    if (DISH_OUTCOMES.pan[state.product]) return 'Сдвинь сковороду с огня, когда будет готово';
+    if (!compact) return PAN_HINT;
+    return lastPanSide(state) ? 'Держи — подсмотри низ · сдвинь, чтобы снять'
+        : 'Держи — подсмотри низ · флик вверх — переворот';
+}
+
 function statusText(state) {
+    if (state.phase === 'ready') return 'Яйцо в скорлупе';
+    if (panHasSparks(state)) return 'Со сковороды вылетели искры!';
+    const labels = DISH_OUTCOMES.pan[state.product]?.labels;
+    if (labels) return labels[panSideResult(state).outcome];
     if (state.flight) return state.flight.tossed ? 'Кусочек выпрыгнул!' : 'Переворот!';
     const side = `Сторона ${state.side + 1} из ${state.windows.length}`;
     if (state.held) return `${side} · низ ${UNDERSIDE[panSideResult(state).outcome]}`;
@@ -18,7 +31,8 @@ export function createPanControls(action) {
     const lift = button('str-btn str-pan-lift', 'Приподнять');
     const flip = button('str-btn str-pan-flip', 'Перевернуть', () => action({ flip: true }));
     const remove = button('str-btn str-pan-remove', 'Снять', () => action({ remove: true }));
-    row.append(lift, flip, remove);
+    const crack = button('str-btn str-pan-crack', 'Разбить яйцо', () => action({ crack: true }));
+    row.append(crack, lift, flip, remove);
     let pointer = null;
     let key = null;
 
@@ -53,11 +67,16 @@ export function createPanControls(action) {
         get held() { return pointer !== null || key !== null; },
         refresh(state, paused, compact = false) {
             const disabled = paused || !state || Boolean(state.flight);
+            const ready = state?.phase === 'ready';
+            const singleSide = Boolean(state && DISH_OUTCOMES.pan[state.product]);
             updateElement(row, { hidden: !state });
             updateElement(status, { hidden: !state });
-            updateElement(lift, { disabled });
-            updateElement(flip, { disabled: disabled || lastPanSide(state), hidden: compact && Boolean(state) && lastPanSide(state) });
-            updateElement(remove, { disabled: disabled || !lastPanSide(state), hidden: compact && Boolean(state) && !lastPanSide(state) });
+            updateElement(crack, { disabled: disabled || !ready, hidden: !ready });
+            updateElement(lift, { disabled: disabled || ready, hidden: ready });
+            updateElement(flip, { disabled: disabled || lastPanSide(state),
+                hidden: ready || (compact || singleSide) && Boolean(state) && lastPanSide(state) });
+            updateElement(remove, { disabled: disabled || ready || !lastPanSide(state),
+                hidden: ready || compact && Boolean(state) && !lastPanSide(state) });
             if (state) {
                 const text = statusText(state);
                 if (status.textContent !== text) status.textContent = text;

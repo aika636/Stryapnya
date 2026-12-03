@@ -7,8 +7,13 @@ const ALIASES = {
 };
 const BROTH_OUTCOMES = ['compote.boiled', 'beet_soup.boiled'];
 const BREAD = { 'toast.fried': 'toast', 'plain_toast.fried': 'plain_toast', 'sandwich.fried': 'sandwich' };
+const DISH_PORTIONS = ['buckwheat.boiled', 'mushroom_onion.fried', 'pasta.boiled', 'fried_egg.fried', 'dragon_egg.fried'];
 
 export function portionFrameFor(id, outcome, critical = false) {
+    if (DISH_PORTIONS.includes(id)) {
+        const heat = critical || outcome === 'monolith' ? 'burnt' : outcome ?? 'golden';
+        return `${id}.${heat}`;
+    }
     if (BREAD[id]) return `${BREAD[id]}.${outcome ?? 'golden'}`;
     if (id === 'salad.mixed' && outcome === 'lumpy') return 'salad.cut';
     if (id === 'potato.fried') {
@@ -43,5 +48,7 @@ export function portionGarnishes(id, ingredients) {
     if (id === 'salad.mixed') shown = ['onion', 'herbs'];
     if (id === 'soup.boiled' || id === 'beet_soup.boiled') shown = ['carrot', 'potato', 'onion', 'beet'];
     if (id === 'compote.boiled') shown = ['apple'];
+    if (id === 'fried_egg.fried') shown = ['tomato', 'cheese', 'herbs'];
+    if (id === 'mushroom_onion.fried') shown = ['herbs'];
     return shown.filter(product => ingredients.includes(product));
 }

@@ -7,21 +7,28 @@ const severity = ['golden', 'overdone', 'pale', 'burnt'];
 const lerp = (from, to, fraction) => from + (to - from) * fraction;
 
 export const lastPanSide = state => state.side === state.windows.length - 1;
+export const panHasSparks = state => Number.isFinite(state.sparkAge) && state.sparkAge < rules.sparkSec;
 
-function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec }, seed = 1) {
+function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec, crack = false, events = [] }, seed = 1) {
     if (vessel !== 'pan') throw new Error('[turn] для переворота нужна сковорода');
     if (!Number.isInteger(turns) || turns < 0 || turns > BALANCE.recipe.maxPanTurns || !Array.isArray(sideTargetSec) || sideTargetSec.length !== turns + 1 ||
         !Number.isFinite(windowSec) || windowSec <= 0 || windowSec > BALANCE.recipe.maxHeatWindowSec ||
         sideTargetSec.some(target => !Number.isFinite(target) || target <= windowSec / 2 + rules.targetJitterSec || target > BALANCE.recipe.maxPanSideSec)) {
         throw new Error('[turn] неверное время сторон или число переворотов');
     }
+    if (typeof crack !== 'boolean' || crack && turns !== 0 || !Array.isArray(events) ||
+        events.length > 1 || events.some(event => event?.type !== 'sparks' ||
+            !(event.atProgress > 0 && event.atProgress < 1) || !Number.isFinite(event.atProgress))) {
+        throw new Error('[turn] неверные параметры разбивания яйца или искр');
+    }
     const random = mulberry32(seed);
     const windows = sideTargetSec.map(target => {
         const center = target + lerpRange([-rules.targetJitterSec, rules.targetJitterSec], random());
         return { center, start: center - windowSec / 2, end: center + windowSec / 2 };
     });
+    const sparkAt = events.length ? events[0].atProgress * windows[0].center : null;
     return { product, windows, side: 0, elapsed: 0, held: false, sides: [], flight: null, tossed: false,
-        phase: 'frying', events: [], result: null };
+        phase: crack ? 'ready' : 'frying', events: [], result: null, sparkAt, sparkAge: null };
 }
 
 export function panSideResult(state) {
@@ -53,6 +60,7 @@ function remove(state, sideResult, auto) {
     const labels = [outcome];
     if (auto) labels.push('auto_remove');
     if (state.tossed) labels.push('tossed');
+    if (Number.isFinite(state.sparkAge)) labels.push('sparks');
     const tags = [...labels];
     if (rawCenter) tags.push('raw_center');
     if (isCooked(outcome)) tags.push('cooked');
@@ -62,6 +70,9 @@ function remove(state, sideResult, auto) {
 
 function step(state, dt, input = {}) {
     if (!(dt > 0) || state.phase === 'done') return state;
+    if (state.phase === 'ready') {
+        return input.crack ? { ...state, phase: 'frying', events: [{ type: 'crack' }] } : state;
+    }
     if (state.flight) {
         const age = state.flight.age + dt;
         if (age < rules.flightSec) return { ...state, flight: { ...state.flight, age }, events: [] };
@@ -78,23 +89,30 @@ function step(state, dt, input = {}) {
     const held = input.hold ?? state.held;
     const limit = state.windows[state.side].end + rules.autoRemoveSec;
     const elapsed = Math.min(limit, state.elapsed + dt * (held ? rules.heldHeatRate : 1));
-    const next = { ...state, elapsed, held, events: [] };
+    const spark = state.sparkAt !== null && state.sparkAge === null && elapsed >= state.sparkAt;
+    let sparkAge = state.sparkAge;
+    if (spark) sparkAge = 0;
+    else if (sparkAge !== null && sparkAge < rules.sparkSec) sparkAge += dt;
+    const next = { ...state, elapsed, held, sparkAge, events: spark ? [{ type: 'sparks' }] : [] };
     if (elapsed >= limit) return remove(next, panSideResult(next), true);
     return next;
 }
 
 export const turn = {
-    params: ['vessel', 'product', 'turns', 'sideTargetSec', 'windowSec'],
+    params: ['vessel', 'product', 'turns', 'sideTargetSec', 'windowSec', 'crack', 'events'],
     zone: 'heat',
     estimateSec: (state, params) => params.sideTargetSec.reduce((sum, target) => sum + target + rules.targetJitterSec, 0)
-        + (state.windows.length - 1) * rules.flightSec + BALANCE.recipe.actionSec,
-    framesFor: ({ product, windows }) => {
+        + (state.windows.length - 1) * rules.flightSec + (params.crack ? 2 : 1) * BALANCE.recipe.actionSec,
+    framesFor: ({ product, windows, phase }) => {
         const poses = windows.length > 1 ? ['edge.0', 'edge.1', 'bite'] : [];
         if (product === 'meat') poses.push('puck');
-        return ['turn.pan', 'turn.pan.tilt', ...['raw', ...severity, ...poses].map(pose => `turn.${product}.${pose}`)];
+        const frames = ['turn.pan', 'turn.pan.tilt', ...['raw', ...severity, ...poses].map(pose => `turn.${product}.${pose}`)];
+        if (phase === 'ready' && product === 'dragon_egg') frames.push('big.dragon_egg', 'turn.dragon_egg.crack');
+        else if (phase === 'ready') frames.push('big.egg');
+        return frames;
     },
     outcomes: severity,
-    id: 'turn', events: [], create, step,
+    id: 'turn', events: ['sparks'], create, step,
     isDone: state => state.phase === 'done',
     result(state) {
         if (!state.result) throw new Error('[turn] результат недоступен до конца шага');

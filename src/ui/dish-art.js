@@ -20,7 +20,11 @@ const DISH_FAMILY = {
     'soup.boiled': 'soup', 'beet_soup.boiled': 'beet', 'salad.mixed': 'salad',
     'toast.fried': 'toast', 'plain_toast.fried': 'toast',
     'sandwich.fried': 'sandwich', 'compote.boiled': 'compote',
+    'buckwheat.boiled': 'buckwheat', 'pasta.boiled': 'pasta',
+    'fried_egg.fried': 'fried_egg', 'dragon_egg.fried': 'dragon_egg',
 };
+const WHOLE_DISHES = ['buckwheat', 'pasta', 'fried_egg', 'dragon_egg'];
+const EGG_TOPPINGS = [TOMATO, 'cheese', 'herbs'];
 
 function heatOutcome(portion) {
     return portion.outcome ?? ['monolith', ...HEATS].find(heat => portion.tags?.includes(heat));
@@ -142,7 +146,30 @@ function drawCompote(draw, portion, ingredients, uneven) {
     draw(`compote.${heat}${appleThickness}`);
 }
 
-export function hasPlatedArt(atlas) {
+function drawWholeDish(draw, family, [main, side], placements, ingredients) {
+    const mainPlaced = placements[0] && main;
+    const sidePlaced = placements[1] && side;
+    const heat = mainPlaced && heatOf(main);
+    if (family === 'fried_egg') {
+        const toppings = EGG_TOPPINGS.filter(product => ingredients.includes(product)).join('-');
+        if (mainPlaced) draw(`fried_egg.${heat}${toppings ? `.${toppings}` : ''}`);
+        return;
+    }
+    if (family === 'dragon_egg') {
+        if (mainPlaced) draw(`dragon_egg.${heat}`);
+        return;
+    }
+    const herbs = family === 'buckwheat' && ingredients.includes('herbs') ? '.herbs' : '';
+    const mushroomHeat = family === 'buckwheat' && sidePlaced ? heatOf(side) : 'golden';
+    const topping = mushroomHeat === 'golden' ? '' : `.mushrooms-${mushroomHeat}`;
+    if (mainPlaced && sidePlaced) draw(`${family}.${heat}${topping}${herbs}`);
+    else if (mainPlaced) draw(`${family}.base.${heat}`);
+    else if (sidePlaced) draw(`${family}.topping${topping}${herbs}`);
+}
+
+export function hasPlatedArt(atlas, mainId) {
+    const family = DISH_FAMILY[mainId];
+    if (WHOLE_DISHES.includes(family)) return atlas.has?.(`plated.${family}.golden`);
     return atlas.has?.('plated.fries.contact.golden');
 }
 
@@ -175,6 +202,7 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
     const friesTarget = meatAndFries && target === 'potato.fried';
     if (friesTarget) draw('target.side', TARGET_ALPHA);
 
+    if (WHOLE_DISHES.includes(family)) drawWholeDish(draw, family, portions, placements, ingredients);
     const breadWaiting = preparing && main && ['sandwich', 'toast'].includes(family) && hasBreadFilling(main);
     if (mainPlaced || breadWaiting) {
         switch (family) {

@@ -1,3 +1,5 @@
+import { DISH_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
+
 /** Подписи и титулы нагрева: сначала посуда, затем продукт на выходе шага. */
 export const HEAT_OUTCOMES = {
     fryer: { potato: {
@@ -9,6 +11,7 @@ export const HEAT_OUTCOMES = {
         },
     } },
     pan: {
+        ...DISH_OUTCOMES.pan,
         toast: {
             labels: { pale: 'Бледновата', golden: 'Хрустящая', overdone: 'С подпалинами', burnt: 'Сгорела', auto_remove: 'Автоснятие' },
             titles: { pale: ['Гренка на полпути'], golden: ['Хруст на завтрак'], overdone: ['Гренка с загаром'], burnt: ['Тост для датчика дыма'] },
@@ -33,6 +36,7 @@ export const HEAT_OUTCOMES = {
         },
     },
     pot: {
+        ...DISH_OUTCOMES.pot,
         compote: {
             labels: { pale: 'Недоварен', golden: 'Фруктовый', overdone: 'Яблоки разварились', burnt: 'Выкипел', monolith: 'Выкипел' },
             titles: { golden: ['Яблоки в своей стихии'], pale: ['Яблоки ещё хрустят'], burnt: ['Компот ушёл паром'], monolith: ['Компот ушёл паром'] },

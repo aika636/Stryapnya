@@ -16,6 +16,11 @@ const salad = forms('салат', ['', 'а', 'у', 'ом', 'е']);
 const toast = forms('гренк', ['а', 'у', 'и', 'ой', 'ами', 'ам', 'ах']);
 const sandwich = forms('бутерброд', ['', 'а', 'у', 'ом', 'е']);
 const compote = forms('компот', ['', 'а', 'у', 'ом', 'е']);
+const buckwheat = forms('гречк', ['а', 'у', 'и', 'ой', 'ою', 'е']);
+const mushroomBuckwheat = followedBy(buckwheat, ['с грибами', 'с шампиньонами']);
+const friedEgg = forms('яичниц', ['а', 'у', 'ы', 'ей', 'е']);
+const sunnySideUp = forms('глазунь', ['я', 'ю', 'и', 'ей', 'е']);
+const pasta = forms('макарон', ['ы', '', 'ам', 'ами', 'ах']);
 
 function entry(id, family, data) {
     const recipe = RECIPES[id];
@@ -58,6 +63,27 @@ export const CATALOG = [
     entry('apple_compote', 'compote', {
         synonyms: [...compote, ...followedBy(compote, ['из яблок']), 'яблочный компот', 'яблочного компота'],
     }),
+    entry('buckwheat_mushrooms', 'buckwheat', {
+        templateId: 'buckwheat_mushrooms', accusative: 'гречку с грибами',
+        synonyms: [...mushroomBuckwheat, 'гречневая каша с грибами', 'гречневую кашу с грибами', 'гречневой каши с грибами'],
+        needsClarify: buckwheat,
+        presetAliases: [{ phrases: followedBy(mushroomBuckwheat, ['и зеленью', 'и укропом', 'и петрушкой']), add: ['herbs'] }],
+    }),
+    entry('fried_egg', 'fried_egg', {
+        templateId: 'fried_egg', accusative: 'яичницу-глазунью',
+        synonyms: [...friedEgg, ...sunnySideUp,
+            ...friedEgg.flatMap((form, index) => [`${form}-${sunnySideUp[index]}`, `${form} ${sunnySideUp[index]}`])],
+    }),
+    entry('pasta_cheese', 'pasta', {
+        templateId: 'pasta_cheese', synonyms: [...followedBy(pasta, ['с сыром']),
+            ...followedBy(forms('паст', ['а', 'у', 'ы', 'ой', 'е']), ['с сыром']), 'мак энд чиз', 'mac and cheese'],
+        needsClarify: pasta,
+    }),
+    entry('dragon_egg', 'dragon_egg', {
+        templateId: 'dragon_egg', accusative: 'драконью яичницу',
+        synonyms: ['драконья яичница', 'драконью яичницу', 'драконьей яичницы', 'драконьей яичницей',
+            'драконьей яичнице', ...followedBy(forms('яйц', ['о', 'а', 'у', 'ом', 'е']), ['дракона'])],
+    }),
 ];
 
 export const FAMILIES = [
@@ -70,16 +96,19 @@ export const FAMILIES = [
     { id: 'toast', name: 'Гренки', variants: [{ recipeId: 'toast_plain', label: 'Простые' }, { recipeId: 'toast_plain', add: ['mushroom'], label: 'С грибами' }, { recipeId: 'toast_plain', add: ['cheese'], label: 'С сыром' }] },
     { id: 'sandwich', name: 'Горячий бутерброд', variants: [{ recipeId: 'hot_sandwich', label: 'С сыром и добавками' }] },
     { id: 'compote', name: 'Компот', variants: [{ recipeId: 'apple_compote', label: 'Из яблок' }] },
+    { id: 'buckwheat', name: 'Гречка с грибами', variants: [{ recipeId: 'buckwheat_mushrooms', label: 'С луком и с зеленью по желанию' }] },
+    { id: 'fried_egg', name: 'Яичница-глазунья', variants: [{ recipeId: 'fried_egg', label: 'Простая и с добавками' }] },
+    { id: 'pasta', name: 'Макароны с сыром', variants: [{ recipeId: 'pasta_cheese', label: 'С сыром' }] },
+    { id: 'dragon_egg', name: 'Драконья яичница', variants: [{ recipeId: 'dragon_egg', label: 'Из драконьего яйца' }] },
 ];
 
 export const UNAVAILABLE_DISHES = [
     { id: 'borsch', name: 'Борщ', synonyms: forms('борщ', ['', 'а', 'у', 'ом', 'е']),
         similar: ['veg_soup'], versions: [{ recipeId: 'beet_soup', templateId: 'beet_soup', description: 'Овощной суп со свёклой' }] },
-    { id: 'fried_egg', name: 'Яичница', synonyms: forms('яичниц', ['а', 'у', 'ы', 'ей', 'е']), similar: ['omelette_plain'] },
     { id: 'pancakes', name: 'Блины', synonyms: forms('блин', ['ы', 'ов', 'ами', 'чики', 'чиков']), similar: ['toast_plain'],
         notice: 'Пока не умеем печь блины. Можно выбрать:' },
-    { id: 'porridge', name: 'Каша', synonyms: forms('каш', ['а', 'у', 'и', 'ей', 'е']), similar: ['veg_soup'],
-        notice: 'Пока не умеем варить кашу. Можно выбрать:' },
+    { id: 'porridge', name: 'Каша', synonyms: forms('каш', ['а', 'у', 'и', 'ей', 'е']), similar: ['buckwheat_mushrooms'],
+        notice: 'Из круп можно приготовить:' },
 ];
 
 const cookingEndings = ['ить', 'ю', 'ишь', 'ит', 'им', 'ите', 'ят', 'ил', 'ила', 'ило', 'или', 'ь', 'ьте'];

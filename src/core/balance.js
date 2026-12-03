@@ -63,6 +63,8 @@ export const BALANCE = freeze({
         overdoneSec: 2,
         autoRemoveSec: 5,
         flightSec: 0.55,
+        shellFlashSec: 0.2,
+        sparkSec: 1.4,
         resultSec: 2.2,
         quality: { paleMin: 0.12, paleMax: 0.52, goldenEdge: 0.8, overdoneEnd: 0.24, burnt: 0.1 },
     },

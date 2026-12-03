@@ -7,7 +7,7 @@ export function createPot(params, seed) {
     const roll = mulberry32(seed);
     return {
         vessel: 'pot', phase: 'ready', t: 0, p, ...heatWindow(p, roll()),
-        doneness: 0, zone: 'raw', calmUntil: 0, events: [], result: null,
+        doneness: 0, zone: 'raw', calmUntil: 0, events: [], result: null, autoOutcome: params.autoOutcome ?? 'monolith',
     };
 }
 
@@ -15,7 +15,7 @@ export const potIsCalm = state => state.t < state.calmUntil;
 export const potHasFoam = state => state.phase === 'frying' && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
 
 function finishPot(state, time, auto) {
-    const zone = auto ? 'monolith' : zoneAt(state, time);
+    const zone = auto ? state.autoOutcome : zoneAt(state, time);
     const outcome = zone === 'raw' ? 'pale' : zone;
     const result = {
         outcome, quality: heatQuality(state, time, auto), labels: [outcome],

@@ -19,7 +19,8 @@ function drawSourcePortion(ctx, atlas, portion, point, recipe, scale = SOURCE_SC
 
 function drawFallback(ctx, atlas, state, portions, recipe, target) {
     const { frame, zones } = PLATE_LAYOUTS[state.layout];
-    atlas.draw(ctx, frame ?? 'serve.bowl', PLATE.x, PLATE_BOTTOM);
+    const plate = frame === PLATE_LAYOUTS.dragon_egg.frame && !atlas.has?.(frame) ? 'serve.plate' : frame;
+    atlas.draw(ctx, plate ?? 'serve.bowl', PLATE.x, PLATE_BOTTOM);
     for (const [index, portion] of [...portions.entries()].reverse()) {
         const zone = zones[index];
         if (state.placements[index] && portion) drawSourcePortion(ctx, atlas, portion, zone, recipe);
@@ -36,12 +37,12 @@ function drawFallback(ctx, atlas, state, portions, recipe, target) {
 export function drawPlate(ctx, atlas, state, portions, recipe, { target, preparing = false, ingredients, uneven } = {}) {
     const step = recipe.steps.find(step => step.verb === 'assemble');
     const { layout, placements } = state;
-    if (!hasPlatedArt(atlas)) {
+    if (!hasPlatedArt(atlas, step.inputs[0])) {
         drawFallback(ctx, atlas, state, portions, recipe, target);
         return;
     }
     const { frame } = PLATE_LAYOUTS[layout];
-    if (frame === 'serve.plate') atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
+    if (frame?.startsWith('serve.plate')) atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
     const served = portions.filter((portion, index) => portion && placements[index]);
     drawDishLayers(ctx, atlas, {
         layout, portions, placements, target, preparing, mainId: step.inputs[0],

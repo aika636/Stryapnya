@@ -2,6 +2,7 @@ import { createFryer, stepFryer } from '../fryer.js?v=0.10.0';
 import { BALANCE } from '../balance.js?v=0.10.0';
 import { createPot, stepPot } from '../pot.js?v=0.10.0';
 import { isCooked } from '../heat-timing.js?v=0.10.0';
+import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.10.0';
 
 const EVENTS = ['separate'];
 
@@ -35,18 +36,28 @@ function toFryerParams(params = {}) {
 }
 
 export const heat = {
-    params: ['vessel', 'targetSec', 'windowSec', 'events'],
+    params: ['vessel', 'targetSec', 'windowSec', 'events', 'autoOutcome'],
     id: 'heat',
     zone: 'heat',
     events: EVENTS,
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
     estimateSec: state => state.p.center + state.p.centerJitter + 2 * BALANCE.recipe.actionSec,
     framesFor: (state, step) => {
-        if (state.vessel === 'pot') return [step.output === 'compote.boiled' ? 'station.compote' : 'station.pot'];
+        if (state.vessel === 'pot') {
+            const product = step.output.split('.')[0];
+            const frames = [product === 'compote' ? 'station.compote' : 'station.pot'];
+            if (DISH_OUTCOMES.pot[product]) {
+                for (const zone of ['raw', 'pale', 'golden', 'overdone', 'burnt']) frames.push(`pot.${product}.${zone}`);
+            }
+            return frames;
+        }
         return ['fryer.body', 'basket.up', 'basket.down', 'fries.raw', 'fries.clump'];
     },
     create(params = {}, seed = 1) {
         const vessel = params.vessel ?? 'fryer';
+        if (params.autoOutcome !== undefined && (vessel !== 'pot' || params.autoOutcome !== 'burnt')) {
+            throw new Error('[heat] неверный исход автоснятия');
+        }
         if (vessel === 'fryer') return createFryer(toFryerParams(params), seed);
         if (vessel === 'pot' && !params.events?.length) {
             validateTiming(params, BALANCE.heat);

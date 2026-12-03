@@ -189,7 +189,9 @@
 .str-card .str-result-editor .str-btn { font-size: 16px; }
 .str-result-feedback { font-size: 14px; }
 @media (max-height: 700px) {
-    .str-card { padding: 8px; gap: 6px; }
+    .str-final { padding-block: 6px; gap: 6px; }
+    .str-card { padding: 8px; gap: 4px; }
+    .str-final .str-final-composition { margin-block: 2px; }
     .str-ctitle { font-size: 20px; }
     .str-stars { font-size: 26px; }
     .str-chip { font-size: 12px; }

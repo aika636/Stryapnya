@@ -9,6 +9,7 @@ const tomato = cutIngredient('tomato', 'slices', 'помидор');
 const bread = cutIngredient('bread', 'slices', 'хлеб');
 const cheese = cutIngredient('cheese', 'slices', 'сыр');
 const apple = cutIngredient('apple', 'slices', 'яблоки');
+const mushroom = cutIngredient('mushroom', 'slices', 'грибы');
 
 function base(id, name, ingredients, steps, technique, state) {
     const result = steps.at(-1).output;
@@ -31,7 +32,7 @@ function addition(step, attachTo, withLabel, withoutLabel, forms, included = fal
 
 const withTomato = target => addition(tomato, target, 'помидором', 'помидора',
     ['помидор', 'помидором', 'помидорами', 'помидора', 'помидоров', 'томат', 'томатом', 'томатами', 'томатов']);
-const withMushroom = target => addition(cutIngredient('mushroom', 'slices', 'грибы'), target, 'грибами', 'грибов',
+const withMushroom = target => addition(mushroom, target, 'грибами', 'грибов',
     ['грибы', 'грибами', 'грибов', 'грибом', 'шампиньонами', 'шампиньонов']);
 const withCheese = target => addition(cheese, target, 'сыром', 'сыра', ['сыр', 'сыром', 'сыра']);
 const withHerbs = target => addition(cutIngredient('herbs', 'chop', 'зелень'), target, 'зеленью', 'зелени',
@@ -45,6 +46,36 @@ function panStep(id, label, product, inputs, turns, sideTargetSec) {
         params: { vessel: 'pan', product, turns, sideTargetSec, windowSec: 2.5 } };
 }
 
+function boilStaple(product, label, targetSec) {
+    return { id: `boil_${product}`, label, verb: 'heat', zone: 'heat',
+        inputs: [product], output: `${product}.boiled`, params: { vessel: 'pot', targetSec, windowSec: 3, autoOutcome: 'burnt' } };
+}
+
+function eggStep(product, label, ingredient, targetSec, events = []) {
+    const step = panStep(`fry_${product}`, label, product, [ingredient], 0, [targetSec]);
+    return { ...step, params: { ...step.params, crack: true, events } };
+}
+
+const boilBuckwheat = boilStaple('buckwheat', 'Сварить гречку', 11);
+const fryMushrooms = panStep('fry_mushrooms', 'Обжарить грибы с луком', 'mushroom_onion', [mushroom.output, onion.output], 0, [7]);
+const boilPasta = boilStaple('pasta', 'Сварить макароны', 9);
+const frySunnySideUp = eggStep('fried_egg', 'Пожарить глазунью', 'egg', 7);
+const fryDragonEgg = eggStep('dragon_egg', 'Пожарить драконье яйцо', 'dragon_egg', 10,
+    [{ type: 'sparks', atProgress: 0.6 }]);
+
+function withSide(recipe, side, qualityWeight, technique, state) {
+    const [main] = recipe.components;
+    return {
+        ...recipe,
+        steps: [...recipe.steps.slice(0, -1), plate(main.result, side)],
+        components: [
+            { ...main, qualityWeight: 1 - qualityWeight },
+            { id: 'side', role: 'addition', required: true, result: side, qualityWeight, technique },
+        ],
+        requirements: [{ ...recipe.requirements[0], weight: 1 - qualityWeight }, { component: 'side', state, weight: qualityWeight }],
+    };
+}
+
 const boilSoup = { id: 'boil_soup', label: 'Сварить суп', verb: 'heat', zone: 'heat',
     inputs: [carrot.output, potato.output], output: 'soup.boiled',
     params: { vessel: 'pot', targetSec: 12, windowSec: 3, events: [] } };
@@ -53,6 +84,30 @@ const mixSalad = { id: 'mix_salad', label: 'Перемешать овощи', ve
     params: { product: 'salad', passes: 4, targetUniformity: 1, clumps: false } };
 
 export const TEMPLATES = {
+    buckwheat_mushrooms: {
+        base: withSide(base('buckwheat_mushrooms', 'Гречка с грибами', ['buckwheat', 'mushroom', 'onion'],
+            [mushroom, onion, fryMushrooms, boilBuckwheat], { boil_buckwheat: 1 }, 'cooked'),
+        fryMushrooms.output, 0.4, { cut_mushroom: 0.2, cut_onion: 0.2, fry_mushrooms: 0.6 }, 'cooked'),
+        additions: [withHerbs(fryMushrooms.id)],
+        additionConnector: ' и ',
+        exclusions: [],
+    },
+    fried_egg: {
+        base: base('fried_egg', 'Яичница-глазунья', ['egg'], [frySunnySideUp], { fry_fried_egg: 1 }, 'cooked'),
+        additions: [withTomato(frySunnySideUp.id), withCheese(frySunnySideUp.id), withHerbs(frySunnySideUp.id)],
+        exclusions: [],
+    },
+    pasta_cheese: {
+        base: withSide(base('pasta_cheese', 'Макароны с сыром', ['pasta', 'cheese'],
+            [cheese, boilPasta], { boil_pasta: 1 }, 'cooked'), cheese.output, 0.25, { cut_cheese: 1 }, 'cut'),
+        additions: [],
+        exclusions: [],
+    },
+    dragon_egg: {
+        base: base('dragon_egg', 'Драконья яичница', ['dragon_egg'], [fryDragonEgg], { fry_dragon_egg: 1 }, 'cooked'),
+        additions: [],
+        exclusions: [],
+    },
     omelette: {
         base: base('omelette_plain', 'Омлет', ['egg'], [mixEgg, fryEgg], { mix_egg: 0.4, fry_egg: 0.6 }, 'cooked'),
         additions: [withTomato('fry_egg'), withMushroom('fry_egg'), withCheese('fry_egg'), withHerbs('fry_egg')],
@@ -112,7 +167,7 @@ const normalizeWeights = components => {
 };
 
 export function instantiate(template, { add = [], remove = [] } = {}) {
-    const { base: recipe, additions, exclusions, gameVersion } = template;
+    const { base: recipe, additions, exclusions, gameVersion, additionConnector = ' с ' } = template;
     const allowed = additions.filter(item => !item.included).map(item => item.product);
     if (add.some(product => !allowed.includes(product)) || remove.some(product => !exclusions.includes(product))) {
         throw new Error(`[template] недоступный состав для «${recipe.id}»`);
@@ -122,7 +177,7 @@ export function instantiate(template, { add = [], remove = [] } = {}) {
     const excluded = additions.filter(item => remove.includes(item.product));
     const withExtras = dishList.format(extras.map(item => item.withLabel));
     const without = dishList.format(excluded.map(item => item.withoutLabel));
-    const name = recipe.name + (withExtras ? ` с ${withExtras}` : '') + (without ? ` без ${without}` : '');
+    const name = recipe.name + (withExtras ? additionConnector + withExtras : '') + (without ? ` без ${without}` : '');
     const steps = recipe.steps.flatMap(step => {
         const attachments = selected.filter(item => item.attachTo === step.id);
         if (!attachments.length) return [step];

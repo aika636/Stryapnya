@@ -13,4 +13,7 @@ export const INGREDIENTS = {
     apple: { id: 'apple', name: 'Яблоки', asset: 'apple.raw', states: ['raw', 'cut'] },
     beet: { id: 'beet', name: 'Свёкла', asset: 'beet.raw', states: ['raw', 'cut'] },
     cheese: { id: 'cheese', name: 'Сыр', asset: 'cheese.raw', states: ['raw', 'cut'] },
+    buckwheat: { id: 'buckwheat', name: 'Гречка', asset: 'buckwheat.raw', states: ['raw', 'boiled'] },
+    pasta: { id: 'pasta', name: 'Макароны', asset: 'pasta.raw', states: ['raw', 'boiled'] },
+    dragon_egg: { id: 'dragon_egg', name: 'Яйцо дракона', asset: 'dragon_egg.raw', states: ['raw', 'fried'] },
 };

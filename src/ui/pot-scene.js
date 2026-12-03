@@ -1,5 +1,6 @@
 import { POT } from '../core/gesture.js?v=0.10.0';
 import { potHasFoam, potIsCalm } from '../core/pot.js?v=0.10.0';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 
@@ -54,6 +55,9 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     ctx.fillRect(77, 151, 26, 10);
     ctx.fillRect(73, 153, 34, 6);
     const burnt = state.zone === 'burnt' || state.zone === 'monolith';
+    const product = output?.split('.')[0];
+    const frame = `pot.${product}.${state.zone}`;
+    if (DISH_OUTCOMES.pot[product] && atlas.has(frame)) atlas.draw(ctx, frame, x, 159);
     if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
     if (state.phase === 'frying') drawBoil(ctx, atlas, state, time, burnt, reduce);
     ctx.restore();

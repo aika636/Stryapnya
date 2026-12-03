@@ -13,15 +13,37 @@ export const READY_WORDS = {
     hot_sandwich: 'готов',
     apple_compote: 'готов',
     beet_soup: 'готов',
+    buckwheat_mushrooms: 'готова',
+    fried_egg: 'готова',
+    pasta_cheese: 'готовы',
+    dragon_egg: 'готова',
 };
 
 export const MISSING_ADDITIONS = {
     meat_with_fries: 'без гарнира',
     omelette: 'без помидора',
+    pasta_cheese: 'без сыра',
 };
 
 // Фразы для черновика привязаны к продукту и согласованы с названием блюда.
 export const SUMMARY_OUTCOMES = {
+    'buckwheat.boiled': {
+        pale: 'хрустит', golden: 'рассыпчатая', overdone: 'разварилась в кашу', burnt: 'пригорела ко дну',
+    },
+    'mushroom_onion.fried': {
+        pale: 'грибы едва прогрелись', golden: 'грибы с луком подрумянились',
+        overdone: 'грибы подсохли', burnt: 'грибы с луком подгорели',
+    },
+    'pasta.boiled': {
+        pale: 'рожки остались твёрдыми', golden: 'аль денте', overdone: 'рожки разварились', burnt: 'рожки слиплись комом',
+    },
+    'fried_egg.fried': {
+        pale: 'белок жидковат', golden: 'желток жидкий', overdone: 'желток затвердел', burnt: 'кайма подгорела',
+    },
+    'dragon_egg.fried': {
+        pale: 'белок ещё дрожит', golden: 'желток блестит', overdone: 'желток затвердел', burnt: 'кайма стала угольной',
+        sparks: 'со сковороды вылетели искры',
+    },
     'potato.fried': {
         golden: 'золотистая', pale: 'недожарена', overdone: 'пережарена', burnt: 'сгорела', monolith: 'сгорела и слиплась',
         clumped: 'палочки слиплись', escaped: 'одной палочки не хватает',
