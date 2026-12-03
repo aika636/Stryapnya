@@ -30,7 +30,7 @@ import { el, button, updateElement, vibrate } from './dom.js?v=0.10.0';
 import { icon, portionFrame, portionName } from './portions.js?v=0.10.0';
 import { createFridge } from './fridge.js?v=0.10.0';
 import { drawStation } from './station.js?v=0.10.0';
-import { hitsPan } from './pan-scene.js?v=0.10.0';
+import { createPanMotion, hitsPan } from './pan-scene.js?v=0.10.0';
 import { createPanControls, panHint } from './pan-controls.js?v=0.10.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.10.0';
 import { createPlateControls } from './plate-controls.js?v=0.10.0';
@@ -153,7 +153,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const panControls = createPanControls(input => {
         if (!paused() && !pan && activeStep()?.verb === 'turn') commands.add(input);
     });
-    const bowlControls = createBowlControls(mixAction);
+    const bowlControls = createBowlControls(mixAction, reduce);
+    const panMotion = reduce ? null : createPanMotion();
     const plateControls = createPlateControls((input, pointerId) => {
         if (paused() || transition || activeStep()?.verb !== 'assemble') return;
         commands.add(input, pointerId);
@@ -191,7 +192,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }, { reduce });
     const commands = createGestureQueue();
     let screen = 'choices', recipe = null, sess = null, zone = 'stocks', transition = null;
-    let knife = createKnifeGesture(), pan = null, potGrip = null;
+    let knife = createKnifeGesture(), pan = null, panOffset = null, potGrip = null;
     let fryerGrip = createGesture();
     let grip = null, last = null, time = 0, raf = 0, closed = false;
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
@@ -239,7 +240,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const captured = grip;
         grip = null;
         if (captured) { try { canvas.releasePointerCapture(captured.id); } catch { /* Захват мог быть отменён браузером. */ } }
-        pan = potGrip = null;
+        pan = panOffset = potGrip = null;
         bowlControls.release();
         plateControls.release();
         fridge.cancel();
@@ -495,6 +496,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (recipe.quick) quickParty ??= createQuickParty();
         if (saved) {
             ({ sess, zone, transition, fryerGrip, knife } = saved);
+            if (transition?.step.verb === 'mix') bowlControls.begin(transition.state);
+            else if (activeStep()?.verb === 'mix') bowlControls.begin(sess.active.state);
             for (const reason of saved.reasons) pauses.add(reason);
         } else {
             sess = createSession(recipe, newSeed());
@@ -957,6 +960,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const step = currentStep();
         if (step?.verb !== 'mix') return;
         if (!sess.active) {
+            bowlControls.begin();
             sess = startStep(sess, step.id);
             syncFrame();
         }
@@ -1092,9 +1096,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else {
             const active = sess.active && activeStep().zone === zone ? sess.active : null;
             const inputs = active?.inputs ?? (step?.inputs ?? []).map(id => sess.tray.find(p => p.id === id)).filter(Boolean);
-            drawStation(ctx, atlas, { zone, step, inputs, state: active?.state, knife,
-                panSlide: pan && lastPanSide(active.state) ? panSlide(pan) : null, whisk: bowlControls.tip, plateControls,
-                recipe, time, viewTop: layout.viewTop, transition: transition?.step.zone === zone ? transition : null, potGrip, reduce });
+            const shown = transition?.step.zone === zone ? transition : null;
+            drawStation(ctx, atlas, { zone, step, inputs, state: active?.state, knife, panSlide: panOffset, panMotion,
+                whisk: bowlControls.tip, bowlMotion: active || shown ? bowlControls.motion : undefined, plateControls,
+                recipe, time, viewTop: layout.viewTop, transition: shown, potGrip, reduce });
         }
     }
 
@@ -1141,6 +1146,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (QUEUED_VERBS.has(step.verb) && inputs.length) {
             for (const command of inputs) {
                 if (!sess.active) break;
+                if (step.verb === 'mix' && command.pass) bowlControls.sweep(sess.active.state);
                 sess = stepActive(sess, stepDt / inputs.length, command);
             }
         } else {
@@ -1179,11 +1185,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         let changed = sess.active && advanceStep(dt);
         if (transition) {
             transition.age += dt;
+            if (transition.step.verb === 'mix') bowlControls.advance(transition.state, dt);
             if (!transition.toHeat && transition.age >= transition.duration) {
                 transition = null;
                 changed = true;
             }
-        }
+        } else if (activeStep()?.verb === 'mix') bowlControls.advance(sess.active.state, dt);
         if (screen !== 'kitchen') return;
         if (changed) refreshControls();
         drawKitchen();
@@ -1231,7 +1238,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             pan = panDown(p, eventTime(e));
         } else if (step?.verb === 'mix') {
             if (!bowlControls.down(p, eventTime(e))) return;
-            if (!sess.active) sess = startStep(sess, step.id);
+            if (!sess.active) {
+                bowlControls.begin();
+                sess = startStep(sess, step.id);
+            }
         } else if (step?.verb === 'assemble') {
             if (!plateControls.down(p, sess.active.state, layout.scale)) return;
         } else if (step?.params.vessel === 'pot' && sess.active) {
@@ -1257,6 +1267,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (!carrying && plateControls.carry) refreshControls();
         } else if (pan) {
             pan = panMove(pan, position, eventTime(e));
+            if (lastPanSide(sess.active.state)) panOffset = panSlide(pan);
         } else if (potGrip) {
             const [moved, input] = potMove(potGrip, position);
             potGrip = moved;
@@ -1296,7 +1307,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                     commands.add({ remove: true, panPosition }, e.pointerId);
                 }
             }
-            pan = null;
+            pan = panOffset = null;
         } else if (potGrip) {
             const input = potUp(potGrip, end);
             if (input.lift) input.potPosition = potMove(potGrip, end)[0].position;

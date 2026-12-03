@@ -88,6 +88,7 @@ function fallback(ctx, key, x, y) {
 /** Каждый источник загружается независимо. Повторный load перечитывает отсутствующие атласы. */
 export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl) {
     const sources = new Map(), loading = new Map();
+    const frames = new Map(), animations = new Map();
     async function loadOne(name) {
         if (sources.has(name)) return;
         if (loading.has(name)) return loading.get(name);
@@ -100,6 +101,8 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
                 await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = new URL(`${name}.png?v=${VERSION}`, sourceUrl).href; });
                 const scale = Number.isInteger(data.scale) && data.scale > 0 ? data.scale : 1;
                 sources.set(name, { ...data, img, scale });
+                frames.clear();
+                animations.clear();
             } catch (e) {
                 if (name === 'kitchen' || name === 'atlas') console.debug('[Stryapnya] atlas unavailable, fallback', e);
             }
@@ -108,9 +111,16 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
         try { await task; } finally { loading.delete(name); }
     }
     const find = (field, key) => {
+        const cache = field === 'frames' ? frames : animations;
+        const cached = cache.get(key);
+        if (cached) return cached;
         for (const name of SOURCE_PRIORITY) {
             const source = sources.get(name);
-            if (source?.[field]?.[key]) return [source, source[field][key]];
+            const entry = source?.[field]?.[key];
+            if (!entry) continue;
+            const found = [source, entry];
+            cache.set(key, found);
+            return found;
         }
         return null;
     };
@@ -151,7 +161,7 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
             const key = an?.frames?.length ? an.frames[Math.floor(Math.max(0, t) * (an.fps || 8)) % an.frames.length] : name;
             const found = find('frames', key);
             if (!found) return fallback(ctx, String(key), x, y);
-            drawFrame(ctx, ...found, x, y);
+            drawFrame(ctx, found[0], found[1], x, y);
         },
     };
     return atlas;
