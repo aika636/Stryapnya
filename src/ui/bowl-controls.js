@@ -64,6 +64,8 @@ export function createBowlControls(action, reduce) {
         hint(step) {
             if (step.params.product === 'shortcrust') return 'Собери масло, сахар и муку в тесто';
             if (step.params.product === 'lemonade') return 'Води ложкой по льду · размешай лимонад';
+            if (step.params.product === 'moon_porridge') return 'Води ложкой · подними звёздные крупинки';
+            if (step.params.product === 'cream') return 'Води венчиком, пока крем не встанет пиками';
             if (step.params.product === 'porridge') return 'Размешай комочки в кастрюле';
             if (step.params.product === 'blini_batter') return 'Води венчиком, пока тесто не станет гладким';
             if (step.params.product === 'mince') return 'Разомни фарш ложкой до однородности';
@@ -110,7 +112,9 @@ export function createBowlControls(action, reduce) {
             if (!state) return;
             const ready = state.uniformity >= state.targetUniformity;
             let caption = state.clumps ? 'Однородность' : 'Перемешано';
-            if (state.product === 'sponge_foam') caption = 'Взбито';
+            if (['sponge_foam', 'cream'].includes(state.product)) caption = 'Взбито';
+            if (state.product === 'cream') updateElement(stir, { textContent: 'Взбивать' });
+            else updateElement(stir, { textContent: 'Мешать' });
             if (ready) caption = labelFor('smooth', step);
             const progress = `${caption} ${Math.floor(state.uniformity * 100)}%`;
             const text = state.splashes ? `${progress} · ${labelFor('splashed', step)}` : progress;

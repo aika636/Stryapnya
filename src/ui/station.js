@@ -234,7 +234,7 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
     }
     if (transition?.step.verb === 'mix' || step?.verb === 'mix') {
         drawBowl(ctx, atlas, transition?.state ?? state ?? mix.create(step.params), whisk, transition, reduce,
-            composition, bowlMotion);
+            composition, bowlMotion, time);
         return;
     }
     const cutStep = transition?.step.verb === 'cut' ? transition.step : step?.verb === 'cut' ? step : null;

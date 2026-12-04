@@ -1,4 +1,10 @@
 export const INGREDIENTS = {
+    moon_rice: { id: 'moon_rice', name: 'Лунный рис', asset: 'moon_rice.raw', states: ['raw', 'soaked', 'boiled'] },
+    star_sugar: { id: 'star_sugar', name: 'Звёздный сахар', asset: 'star_sugar.raw', states: ['raw'] },
+    biscuit: { id: 'biscuit', name: 'Печенье', asset: 'biscuit.raw', states: ['raw'] },
+    cream: { id: 'cream', name: 'Сливки', asset: 'cream.raw', states: ['raw', 'whipped'] },
+    chocolate_syrup: { id: 'chocolate_syrup', name: 'Шоколадный сироп', asset: 'chocolate_syrup.raw', states: ['raw'] },
+    berries: { id: 'berries', name: 'Ягоды', asset: 'berries.raw', states: ['raw'] },
     chicken: { id: 'chicken', name: 'Курица', asset: 'chicken.raw', states: ['raw'] },
     noodles: { id: 'noodles', name: 'Лапша', asset: 'noodles.raw', states: ['raw'] },
     icing: { id: 'icing', name: 'Глазурь', asset: 'icing.raw', states: ['raw'] },

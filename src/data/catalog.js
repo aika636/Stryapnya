@@ -39,6 +39,15 @@ const charlotte = [...forms('шарлотк', ['а', 'у', 'и', 'е', 'ой', '
 const semolinaPorridge = [...forms('манк', ['а', 'у', 'и', 'е', 'ой', 'ою']),
     ...followedBy(forms('каш', ['а', 'у', 'и', 'е', 'ей', 'ею']), ['из манки', 'из манной крупы']),
     'манная каша', 'манную кашу', 'манной каши', 'манной каше', 'манной кашей', 'манной кашею'];
+const moonPorridge = [
+    'лунная каша', 'лунную кашу', 'лунной каши', 'лунной каше', 'лунной кашей', 'лунной кашею',
+    ...followedBy(forms('каш', ['а', 'у', 'и', 'е', 'ей', 'ею']), ['из лунного риса']),
+];
+const cookieTrifle = [
+    ...followedBy(forms('десерт', ['', 'а', 'у', 'ом', 'е']), ['из печенья', 'из печенья с кремом', 'из печенья и крема']),
+    ...forms('трайфл', ['', 'а', 'у', 'ом', 'е', 'ы', 'ов', 'ам', 'ами', 'ах']),
+    ...followedBy(['печенье', 'печенья', 'печенью', 'печеньем', 'печеньи'], ['с кремом']),
+];
 const blini = [...forms('блин', ['а', 'у', 'ом', 'е', 'ы', 'ов', 'ам', 'ами', 'ах']),
     ...forms('блинчик', ['', 'а', 'у', 'ом', 'е', 'и', 'ов', 'ам', 'ами', 'ах']),
     'тонкие блины', 'тонких блинов', 'тонкими блинами', 'кружевные блины', 'блины на молоке',
@@ -69,6 +78,14 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('moon_porridge', 'moon_porridge', {
+        templateId: 'moon_porridge', accusative: 'лунную кашу', synonyms: moonPorridge,
+        presetAliases: [{ phrases: followedBy(moonPorridge, ['со звездным сахаром']), add: ['star_sugar'] }],
+    }),
+    entry('cookie_trifle', 'cookie_trifle', {
+        templateId: 'cookie_trifle', synonyms: cookieTrifle,
+        presetAliases: [{ phrases: followedBy(cookieTrifle, ['с ягодами', 'и ягодами']), add: ['berries'] }],
+    }),
     entry('chicken_broth', 'chicken_broth', {
         templateId: 'chicken_broth', synonyms: chickenBroth,
         presetAliases: [{ phrases: followedBy(chickenBroth, ['и зеленью', 'с зеленью', 'с укропом', 'с петрушкой']), add: ['herbs'] }],
@@ -204,6 +221,8 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'moon_porridge', name: 'Лунная каша', variants: [{ recipeId: 'moon_porridge', label: 'Из лунного риса · звёздный сахар по желанию' }] },
+    { id: 'cookie_trifle', name: 'Десерт из печенья с кремом', variants: [{ recipeId: 'cookie_trifle', label: 'С шоколадным сиропом · ягоды по желанию' }] },
     { id: 'cookies', name: 'Песочное печенье', variants: [{ recipeId: 'cookies', label: 'Круг, звезда или сердце · глазурь по желанию' }] },
     { id: 'lemonade', name: 'Лимонад', variants: [{ recipeId: 'lemonade', label: 'Со льдом · мята по желанию' }] },
     { id: 'dragon_punch', name: 'Драконий пунш', variants: [{ recipeId: 'dragon_punch', label: 'Из огненных ягод' }] },

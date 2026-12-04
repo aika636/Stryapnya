@@ -36,6 +36,11 @@ function plateToppings(main, toppingHint, secondTopping) {
 }
 
 const porridge = single('serve.bowl.plated', 'ladle', 'Налить кашу', 'Перенеси кашу в глубокую тарелку');
+const moonPorridge = single('serve.moon_bowl', 'ladle', 'Налить кашу', 'Перенеси кашу в тёмную миску');
+const trifle = single('serve.trifle_glass', null, 'Подать десерт', 'Поставь стакан с десертом на стол');
+const TRIFLE_BISCUIT = { x: 54, y: HOME.y };
+const TRIFLE_CREAM = { x: 126, y: HOME.y };
+const TRIFLE_RIM = { ...MAIN, y: 139, radiusX: 24, radiusY: 15 };
 const blini = single(plate, null, 'Выложить блины', 'Перенеси стопку на тарелку');
 
 const pelmeni = single(plate, null, 'Выложить пельмени', 'Перенеси пельмени на тарелку');
@@ -58,6 +63,17 @@ const chickenBroth = {
 };
 
 export const PLATE_LAYOUTS = {
+    moon_porridge: moonPorridge,
+    moon_porridge_topped: plateToppings(moonPorridge, 'Посыпь кашу звёздным сахаром'),
+    cookie_trifle: trifle,
+    cookie_trifle_topped: plateToppings(trifle, 'Положи ягоды на десерт'),
+    trifle_layers: {
+        zone: 'table', frame: 'serve.trifle_glass', layers: [0, 1, 0],
+        labels: ['Положить печенье', 'Добавить крем', 'Положить печенье'],
+        hint: 'На дно печенье, затем крем и ещё печенье',
+        zones: Array.from({ length: 3 }, (_, index) => ({ ...TRIFLE_RIM, id: `layer_${index}` })),
+        homes: [TRIFLE_BISCUIT, TRIFLE_CREAM, TRIFLE_BISCUIT], tools: [null, null, null],
+    },
     chicken_broth: chickenBroth,
     chicken_broth_herbs: {
         ...chickenBroth, ordered: true,

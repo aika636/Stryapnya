@@ -6,6 +6,7 @@ export const mixEgg = { id: 'mix_egg', label: 'Смешать яйца', verb: '
 export const fryEgg = { id: 'fry_egg', label: 'Пожарить омлет', verb: 'turn', zone: 'heat', inputs: ['egg.mixed'], output: 'egg.fried', params: { vessel: 'pan', product: 'egg', sideTargetSec: [9, 7], windowSec: 2.5, turns: 1 } };
 
 const SERVING = {
+    'moon_porridge.mixed': 'moon_porridge', 'cookie_trifle.poured': 'cookie_trifle',
     'chicken_broth.boiled': 'chicken_broth',
     'cookie_round.baked': 'cookies', 'cookie_star.baked': 'cookies', 'cookie_heart.baked': 'cookies',
     'lemonade.mixed': 'lemonade', 'dragon_punch.poured': 'dragon_punch',

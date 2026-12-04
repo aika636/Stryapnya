@@ -1,5 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.10.0';
+import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, trifleOutcome } from '../data/portion-frames.js?v=0.10.0';
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.10.0';
 
@@ -22,6 +22,8 @@ const DRINKS = {
 const DEEP_PLATE = 'serve.bowl.plated';
 const GLOWCAP_SURFACE = { x: PLATE.x, y: PLATE.y - 7, radiusX: 34, radiusY: 14 };
 // Центры и полуоси видимой жидкости в логических координатах цельных кадров супа.
+const MOON_GLINTS = [[-18, -13], [14, -10], [-6, -7], [24, -4]];
+const GLINT_SPEED = 1.8;
 const SOUP_SURFACE = {
     pale: { x: 0, y: -5, rx: 33, ry: 11 },
     golden: { x: 0, y: -5, rx: 33, ry: 11 },
@@ -130,6 +132,10 @@ function drawSoup(ctx, draw, family, portion, ingredients, uneven, deepPlate) {
     const thick = ['carrot', 'potato', 'beet', 'onion'].find(product =>
         ingredients.includes(product) && uneven.includes(product));
     if (thick) draw(`${family}.detail.${filling}.${thick}.${heat}`);
+    if (portion.tags?.includes('cloudy') || portion.tags?.includes('foam_cap')) {
+        draw(`soup.cloudy.${family}.${heat}`);
+        if (portion.tags.includes('foam_cap')) draw(`soup.foam_cap.${heat}`);
+    }
     if (deepPlate) ctx.restore();
 }
 
@@ -203,6 +209,7 @@ function drawWholeDish(draw, family, [main, side], placements, ingredients) {
 }
 
 export function hasPlatedArt(atlas, mainId) {
+    if (mainId === 'cookie_trifle.poured') return atlas.has?.('plated.cookie_trifle.layered');
     if (mainId === 'chicken_broth.boiled') return atlas.has?.('plated.chicken_broth.golden');
     const topped = TOPPED_PORTIONS[mainId];
     if (topped) return atlas.has?.(`plated.${topped}.${DRINKS[topped]?.ideal ?? 'golden'}`);
@@ -217,6 +224,21 @@ function outlineTarget(ctx, zone = PLATE) {
     ctx.ellipse(zone.x, zone.y, zone.radiusX, zone.radiusY, 0, 0, Math.PI * 2);
     ctx.strokeStyle = '#FFF1D2';
     ctx.stroke();
+}
+
+function drawMoonGlints(ctx, time) {
+    if (!Number.isFinite(time)) return;
+    ctx.save();
+    ctx.fillStyle = '#F3F4FF';
+    const opacity = ctx.globalAlpha;
+    for (const [index, [dx, dy]] of MOON_GLINTS.entries()) {
+        const pulse = Math.max(0, Math.sin(time * GLINT_SPEED + index * 2));
+        if (pulse < 0.35) continue;
+        ctx.globalAlpha = opacity * pulse * 0.85;
+        ctx.fillRect(PLATE.x + dx - 2, PLATE.y + dy, 5, 1);
+        ctx.fillRect(PLATE.x + dx, PLATE.y + dy - 2, 1, 5);
+    }
+    ctx.restore();
 }
 
 export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingredients, uneven, target, preparing, mainId, glowTime }) {
@@ -249,6 +271,18 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
         return;
     }
     const topped = TOPPED_PORTIONS[mainId];
+    if (topped === 'moon_porridge' || topped === 'cookie_trifle') {
+        const moon = topped === 'moon_porridge';
+        const { frame, zones } = PLATE_LAYOUTS[layout];
+        const outcome = moon ? main && heatOf(main) : trifleOutcome(main);
+        if (placements[0] && main) {
+            const garnish = placements[1] ? `.${placements[1].portion}` : '';
+            draw(`${topped}.${outcome}${garnish}`);
+            if (moon && outcome === 'golden') drawMoonGlints(ctx, glowTime);
+        } else atlas.draw(ctx, frame, PLATE.x, PLATE.y);
+        if (target) outlineTarget(ctx, zones[placements.indexOf(null)]);
+        return;
+    }
     if (topped) {
         const toppings = placements.slice(1).filter(Boolean).map(item => item.portion).join('-');
         const drink = DRINKS[topped];

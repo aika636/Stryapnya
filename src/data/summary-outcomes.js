@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    moon_porridge: 'готова', cookie_trifle: 'готов',
     chicken_broth: 'готов',
     cookies: 'готово', lemonade: 'готов', dragon_punch: 'готов',
     pelmeni: 'готовы', syrniki: 'готовы',
@@ -41,6 +42,11 @@ const COOKIES = { pale: 'бледное и ещё сырое', golden: 'золо
 const SOUP_FOAM = { cloudy: 'бульон мутный', foam_cap: 'пена полезла через край' };
 
 export const SUMMARY_OUTCOMES = {
+    'moon_rice.boiled': { pale: 'лунный рис ещё сырой', golden: 'лунный рис сварился', burnt: 'лунный рис пригорел' },
+    'moon_porridge.mixed': { pale: 'сырая, как в новолуние', golden: 'мягкая и сияет, как полная луна',
+        overdone: 'с комками и лунными кратерами', burnt: 'пригорела до затмения' },
+    'cookie_trifle.poured': { runny: 'крем поплыл', layered: 'слои ровные',
+        drowned: 'печенье утонуло в шоколадном сиропе', scrambled: 'слои перепутаны' },
     'chicken_broth.boiled': {
         ...SOUP_FOAM, pale: 'пустоватый', golden: 'золотистый и прозрачный', burnt: 'выкипел',
     },

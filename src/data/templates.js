@@ -219,7 +219,40 @@ const heatPunch = { id: 'heat_punch', label: 'Нагреть ягоды в ко�
 const pourPunch = { id: 'pour_punch', label: 'Разлить пунш по кружкам', verb: 'dose', zone: 'table',
     inputs: [heatPunch.output], output: 'dragon_punch.poured', params: { source: 'punch' } };
 
+const soakMoonRice = {
+    ...pourMilk, inputs: ['moon_rice', 'milk'], output: 'moon_rice.soaked',
+};
+const boilMoonRice = { id: 'boil_moon_rice', label: 'Сварить лунный рис', verb: 'heat', zone: 'heat',
+    inputs: [soakMoonRice.output], output: 'moon_rice.boiled',
+    params: { vessel: 'pot', targetSec: BALANCE.moonPorridge.targetSec, windowSec: BALANCE.moonPorridge.windowSec,
+        events: [{ type: 'moon' }], autoOutcome: 'burnt' } };
+const stirMoonPorridge = { id: 'stir_moon_porridge', label: 'Перемешать лунную кашу', verb: 'mix', zone: 'heat',
+    inputs: [boilMoonRice.output], output: 'moon_porridge.mixed',
+    params: { product: 'moon_porridge', passes: BALANCE.moonPorridge.passes, targetUniformity: 1, clumps: false } };
+
+const whipCream = { id: 'whip_cream', label: 'Взбить сливки до пиков', verb: 'mix', zone: 'table',
+    inputs: ['cream'], output: 'cream.whipped',
+    params: { product: 'cream', passes: BALANCE.cookieTrifle.whipPasses, targetUniformity: 1, clumps: false } };
+const stackTrifle = { id: 'stack_trifle', label: 'Собрать слои в стакане', verb: 'assemble', zone: 'table',
+    inputs: ['biscuit', whipCream.output], output: 'cookie_trifle.stacked', params: { layout: 'trifle_layers' } };
+const drizzleTrifle = { id: 'drizzle_trifle', label: 'Полить шоколадным сиропом', verb: 'dose', zone: 'table',
+    inputs: [stackTrifle.output, 'chocolate_syrup'], output: 'cookie_trifle.poured', params: { source: 'chocolate' } };
+
 export const TEMPLATES = {
+    moon_porridge: {
+        base: base('moon_porridge', 'Лунная каша', ['moon_rice', 'milk'], [soakMoonRice, boilMoonRice, stirMoonPorridge],
+            { pour_milk: 0.2, boil_moon_rice: 0.45, stir_moon_porridge: 0.35 }, 'cooked'),
+        additions: [topping('star_sugar', 'moon_porridge_topped', 'звёздным сахаром', 'звёздного сахара',
+            ['звездный сахар', 'звездным сахаром', 'звездного сахара'])],
+        exclusions: [],
+    },
+    cookie_trifle: {
+        base: base('cookie_trifle', 'Десерт из печенья с кремом', ['biscuit', 'cream', 'chocolate_syrup'],
+            [whipCream, stackTrifle, drizzleTrifle], { whip_cream: 0.35, stack_trifle: 0.4, drizzle_trifle: 0.25 }, 'layered'),
+        additions: [topping('berries', 'cookie_trifle_topped', 'ягодами', 'ягод', ['ягоды', 'ягодами', 'ягод', 'ягодой'])],
+        additionConnector: ' и ',
+        exclusions: [],
+    },
     chicken_broth: {
         base: {
             ...base('chicken_broth', 'Куриный бульон с лапшой', ['chicken', 'carrot', 'onion', 'noodles'],

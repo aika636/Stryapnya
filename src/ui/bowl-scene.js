@@ -22,6 +22,8 @@ const DROP_GRAVITY_PX_SEC2 = 510;
 const PORRIDGE_POT_SCALE = 1.78;
 const PORRIDGE_POT_BOTTOM = MIX_BOWL.y + 59;
 const PORRIDGE_LIQUID_BOTTOM = MIX_BOWL.y + 12;
+const MOON_GRAINS = [[-26, 4], [22, -1], [-11, -7], [9, 7], [0, -13], [30, 5]];
+const GRAIN_RISE_PX = 12;
 const ROCK_RADIANS_PER_PX = 0.017;
 
 function drawMixture(ctx, atlas, product, progress, animated) {
@@ -157,7 +159,29 @@ function drawLemonade(ctx, atlas, progress, angle) {
     }
 }
 
-export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients, motion = RESTING_MIXTURE) {
+function drawMoonPorridge(ctx, atlas, state, progress, reduce, time) {
+    const heat = state.moonTags?.find(tag => ['burnt', 'overdone', 'pale'].includes(tag));
+    let texture = state.result?.outcome ?? heat;
+    if (texture === 'overdone' && !state.result) texture = 'burnt';
+    if (!texture) {
+        texture = 'patches';
+        if (progress >= 1) texture = 'smooth';
+        else if (progress >= TEXTURE_CHANGE) texture = 'ribbons';
+    }
+    atlas.draw(ctx, `mix.moon_porridge.${texture}`, MIX_BOWL.x, MIX_BOWL.y);
+    if (!progress || texture === 'burnt' || texture === 'pale') return;
+    ctx.fillStyle = '#F0F6FF';
+    const grains = Math.ceil(progress * MOON_GRAINS.length);
+    for (const [index, [dx, dy]] of MOON_GRAINS.slice(0, grains).entries()) {
+        const lift = reduce ? 0 : Math.round((0.5 + 0.5 * Math.sin(time * 4 + index)) * GRAIN_RISE_PX * progress);
+        const x = MIX_BOWL.x + dx;
+        const y = MIX_BOWL.y + dy - lift;
+        ctx.fillRect(x - 2, y, 5, 1);
+        ctx.fillRect(x, y - 2, 1, 5);
+    }
+}
+
+export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients, motion = RESTING_MIXTURE, time = 0) {
     const progress = state.uniformity / state.targetUniformity;
     const lemonade = state.product === 'lemonade';
     const animated = motion && !reduce && (state.product === 'egg' || state.product === 'salad');
@@ -178,8 +202,10 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         ctx.scale(PORRIDGE_POT_SCALE, PORRIDGE_POT_SCALE);
         atlas.draw(ctx, 'station.pot', 0, 0);
         ctx.restore();
-    } else atlas.draw(ctx, 'mix.bowl', MIX_BOWL.x, MIX_BOWL.bottom);
-    if (salad && animated) {
+    } else if (state.product !== 'moon_porridge') atlas.draw(ctx, 'mix.bowl', MIX_BOWL.x, MIX_BOWL.bottom);
+    if (state.product === 'moon_porridge') {
+        drawMoonPorridge(ctx, atlas, state, progress, reduce, time);
+    } else if (salad && animated) {
         drawSalad(ctx, motion);
     } else if (!lemonade) {
         if (state.product === 'porridge' && state.result) {

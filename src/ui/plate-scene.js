@@ -6,6 +6,8 @@ import { drawBreadFilling, drawDishLayers, hasBreadFilling, hasPlatedArt } from 
 import { PAL } from './atlas.js?v=0.10.0';
 import { drawPortion } from './portions.js?v=0.10.0';
 
+const TRIFLE_LAYER_BOTTOM = PLATE.y + 20;
+const TRIFLE_LAYER_PX = 10;
 const PLATE_BOTTOM = PLATE.y + 35;
 const CARRY_LIFT_PX = 12;
 const SOURCE_SCALE = 1.5;
@@ -57,7 +59,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, { target, prepari
 }
 
 function drawLadle(ctx, atlas, portion, { x, y }) {
-    const colors = { 'soup.boiled': PAL.gold, 'beet_soup.boiled': PAL.wine, 'compote.boiled': PAL.tan, 'porridge.mixed': PAL.cream };
+    const colors = { 'soup.boiled': PAL.gold, 'beet_soup.boiled': PAL.wine, 'compote.boiled': PAL.tan, 'moon_porridge.mixed': '#B7BCDF', 'porridge.mixed': PAL.cream };
     const glowcapColors = { pale: '#92BCC3', golden: '#79E2D9', overdone: '#649FA3', burnt: '#5D6976' };
     atlas.draw(ctx, 'serve.ladle', x, y + 11);
     const heat = Object.keys(glowcapColors).find(outcome => portion.tags?.includes(outcome)) ?? 'golden';
@@ -96,11 +98,31 @@ function drawSource(ctx, atlas, portion, point, tool, recipe) {
     drawSourcePortion(ctx, atlas, portion, point, recipe);
 }
 
-export function drawAssembly(ctx, atlas, state, portions, recipe, controls) {
+function drawTrifleAssembly(ctx, atlas, state, portions, target) {
+    const { frame, zones } = PLATE_LAYOUTS[state.layout];
+    atlas.draw(ctx, frame, PLATE.x, PLATE.y);
+    for (const [layer, index] of state.layerOrder.entries()) {
+        const portion = portions[index];
+        let texture = 'biscuit';
+        if (portion.id === 'cream.whipped') texture = portion.tags?.includes('lumpy') ? 'runny' : 'cream';
+        atlas.draw(ctx, `trifle.layer.${texture}`, PLATE.x, TRIFLE_LAYER_BOTTOM - layer * TRIFLE_LAYER_PX);
+    }
+    if (target) {
+        const { x, y, radiusX, radiusY } = zones[0];
+        ctx.beginPath();
+        ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = PAL.cream;
+        ctx.stroke();
+    }
+}
+
+export function drawAssembly(ctx, atlas, state, inputs, recipe, controls) {
     const { carry, targetPortion } = controls;
     const { layout, placements } = state;
-    const { homes, tools } = PLATE_LAYOUTS[layout];
-    if (layout === 'cake_tin') {
+    const { homes, tools, layers } = PLATE_LAYOUTS[layout];
+    const portions = layers ? layers.map(index => inputs[index]) : inputs;
+    if (layers) drawTrifleAssembly(ctx, atlas, state, portions, targetPortion);
+    else if (layout === 'cake_tin') {
         const contents = placements[1] ? 'batter' : placements[0] ? 'apples' : 'empty';
         atlas.draw(ctx, `cake_tin.${contents}`, PLATE.x, PLATE.y);
         if (targetPortion) {
@@ -112,7 +134,7 @@ export function drawAssembly(ctx, atlas, state, portions, recipe, controls) {
         }
     } else drawPlate(ctx, atlas, state, portions, recipe, { target: targetPortion, preparing: true });
     for (const [index, portion] of portions.entries()) {
-        if (placements[index] || carry?.portion === portion.id) continue;
+        if (placements[index] || carry?.portion === portion.id || layers && !acceptsPortion(state, index)) continue;
         const home = homes[index];
         ctx.save();
         if (!acceptsPortion(state, index)) ctx.globalAlpha *= 0.5;
@@ -121,7 +143,7 @@ export function drawAssembly(ctx, atlas, state, portions, recipe, controls) {
         ctx.restore();
     }
     if (!carry) return;
-    const index = portions.findIndex(item => item.id === carry.portion);
+    const index = portions.findIndex((item, slot) => item.id === carry.portion && acceptsPortion(state, slot));
     ctx.save();
     ctx.globalAlpha = hitsPlate(carry) ? 0.67 : 0.42;
     atlas.draw(ctx, 'serve.shadow', carry.x, carry.y + 5);

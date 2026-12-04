@@ -35,7 +35,7 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-const SOURCE_PRIORITY = ['skim', 'broth', 'garnishes', 'cookies', 'drinks', 'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
+const SOURCE_PRIORITY = ['moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks', 'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
 const KITCHEN_SOURCES = ['stations', 'kitchen2', 'kitchen', 'atlas', 'food'];
 const DISH_SOURCES = {
     buckwheat_mushrooms: ['dishes'], fried_egg: ['dishes'], pasta_cheese: ['dishes'], dragon_egg: ['dishes'],
@@ -44,6 +44,8 @@ const DISH_SOURCES = {
     semolina_porridge: ['breakfast', 'garnishes'], blini: ['breakfast', 'garnishes'],
     pelmeni: ['dumplings', 'garnishes'], syrniki: ['dumplings', 'garnishes'],
     cookies: ['baking', 'cookies', 'garnishes'], lemonade: ['drinks'], dragon_punch: ['drinks'],
+    moon_porridge: ['moon-porridge', 'breakfast'], cookie_trifle: ['cookie-trifle'],
+    veg_soup: ['cloudy-soups'], beet_soup: ['cloudy-soups'],
     chicken_broth: ['broth'],
 };
 const SOURCE_TIMEOUT_MS = 10000;

@@ -7,6 +7,8 @@ const rules = BALANCE.dose;
 const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 97, emptyY: 159, rise: 6, radiusX: 18, radiusY: 5 };
 const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 178, rise: 7, radiusX: 27, radiusY: 8 };
 const DOSE_GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 182, rise: 24, radiusX: 13, radiusY: 4 };
+const TRIFLE = { x: 118, y: 170, rimY: 145, markX: 147 };
+const TRIFLE_MARK_PX = 12;
 const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 169, rise: 6, radiusX: 13, radiusY: 4 };
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
 const MAX_VISIBLE_LEVEL = 1.22;
@@ -18,6 +20,7 @@ const NOZZLES = {
     sugar: { x: 13, y: -17, color: '#FFF1D2' },
     water: { x: 8, y: -20, color: '#ACDFEF' },
     syrup: { x: 12, y: -16, color: '#E8B75A' },
+    chocolate: { x: 17, y: -14, color: '#79402D' },
     punch: { x: 17, y: -13, color: '#E7783C' },
 };
 const MAX_ANGLE = 0.94;
@@ -74,16 +77,18 @@ function drawContents(ctx, atlas, state, vessel) {
         ctx.globalAlpha /= 0.62;
         atlas.draw(ctx, 'mix.lemonade.lemon', centerX, emptyY + 3);
     }
+    if (state.rice) atlas.draw(ctx, 'dose.moon_rice', centerX, emptyY + 2);
     if (state.source === 'semolina') atlas.draw(ctx, 'pot.milk.golden', centerX, targetY + 6);
     if (state.amount > 0) {
         const shortRadius = Math.max(2, Math.floor(radiusY * spread));
         const surfaceY = Math.min(levelY, emptyY - shortRadius + RIM_INSET_PX);
         drawSurface(ctx, centerX, surfaceY, Math.round(radiusX * spread), shortRadius, color);
     }
-    // Риска и индекс фактического уровня закреплены на стенке посуды.
-    const bottom = emptyY + radiusY;
-    const top = targetY - radiusY;
-    const markX = centerX + radiusX;
+    drawDoseMark(ctx, state, centerX + radiusX, targetY - radiusY, emptyY + radiusY, targetY, levelY);
+    return { x: centerX - 4, y: levelY - 1 };
+}
+
+function drawDoseMark(ctx, state, markX, top, bottom, targetY, levelY) {
     ctx.fillStyle = PAL.ink;
     ctx.fillRect(markX - 2, top - 1, 7, bottom - top + 2);
     ctx.fillStyle = PAL.slate;
@@ -92,7 +97,22 @@ function drawContents(ctx, atlas, state, vessel) {
     if (state.amount > 0) ctx.fillRect(markX, levelY, 3, bottom - levelY);
     ctx.fillStyle = PAL.yellow;
     ctx.fillRect(markX - 3, targetY - 1, 9, 2);
-    return { x: centerX - 4, y: levelY - 1 };
+}
+
+function drawTrifleDose(ctx, atlas, state) {
+    const { x, y, rimY, markX } = TRIFLE;
+    const excess = state.amount > rules.exactThrough;
+    atlas.draw(ctx, `trifle.stack.${excess ? 'drowned' : state.stack}`, x, y);
+    const levelY = Math.round(y + TRIFLE_MARK_PX * (1 - state.amount));
+    drawDoseMark(ctx, state, markX, y - TRIFLE_MARK_PX, y + TRIFLE_MARK_PX, y, levelY);
+    if (state.amount > 0 && !excess) {
+        const length = Math.round(14 * state.amount);
+        ctx.fillStyle = '#51251E';
+        ctx.fillRect(x - length, rimY, length * 2, 2);
+        ctx.fillStyle = '#A66442';
+        ctx.fillRect(x - length + 1, rimY, length, 1);
+    }
+    return { x, y: rimY };
 }
 
 function drawStream(ctx, state, from, to, time, reduce) {
@@ -112,7 +132,7 @@ function drawStream(ctx, state, from, to, time, reduce) {
         const y = Math.round(from.y + offset);
         ctx.fillRect(x - thickness / 2, y, dripping ? 1.5 : thickness, STREAM_STEP_PX);
         if (!reduce && !dripping && !grains && (offset + phase) % DROP_SPACING_PX <= 1) {
-            ctx.fillStyle = PAL.white;
+            ctx.fillStyle = state.source === 'chocolate' ? '#BD856B' : PAL.white;
             ctx.fillRect(x - thickness / 2, y, 1, STREAM_STEP_PX);
             ctx.fillStyle = NOZZLES[state.source].color;
         }
@@ -121,7 +141,8 @@ function drawStream(ctx, state, from, to, time, reduce) {
 
 export function drawDose(ctx, atlas, state, time, reduce) {
     let target;
-    if (state.vessel === 'mug') {
+    if (state.vessel === 'trifle') target = drawTrifleDose(ctx, atlas, state);
+    else if (state.vessel === 'mug') {
         const half = state.amount * 2;
         const first = drawContents(ctx, atlas, { ...state, amount: Math.min(1, half) }, FIRST_MUG);
         const second = drawContents(ctx, atlas, { ...state, amount: Math.max(0, half - 1) }, SECOND_MUG);

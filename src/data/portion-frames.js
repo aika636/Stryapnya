@@ -11,10 +11,11 @@ const ALIASES = {
 const BROTH_OUTCOMES = ['compote.boiled', 'beet_soup.boiled'];
 const BREAD = { 'toast.fried': 'toast', 'plain_toast.fried': 'plain_toast', 'sandwich.fried': 'sandwich' };
 export const BAKED_PORTIONS = ['pirozhki_cabbage.baked', 'pirozhki_apple.baked', 'home_bread.baked', 'charlotte.baked'];
-const BREAKFAST_PORTIONS = { 'porridge.mixed': 'porridge', 'blini.fried': 'blini' };
+const BREAKFAST_PORTIONS = { 'moon_porridge.mixed': 'moon_porridge', 'porridge.mixed': 'porridge', 'blini.fried': 'blini' };
 const COOKIE_PORTIONS = { 'cookie_round.baked': 'cookie_round', 'cookie_star.baked': 'cookie_star', 'cookie_heart.baked': 'cookie_heart' };
 export const LEMONADE_OUTCOMES = ['sour', 'balanced', 'sweet', 'diluted'];
 export const PUNCH_PORTIONS = ['dragon_punch.heated', 'dragon_punch.poured'];
+export const TRIFLE_OUTCOMES = ['runny', 'layered', 'drowned', 'scrambled'];
 export const CHICKEN_BROTH_OUTCOMES = ['pale', 'golden', 'cloudy', 'burnt'];
 
 export function chickenBrothOutcome(outcome) {
@@ -24,7 +25,7 @@ export function chickenBrothOutcome(outcome) {
 }
 
 export const TOPPED_PORTIONS = {
-    ...BREAKFAST_PORTIONS, ...COOKIE_PORTIONS, 'lemonade.mixed': 'lemonade', 'dragon_punch.poured': 'dragon_punch',
+    ...BREAKFAST_PORTIONS, 'cookie_trifle.poured': 'cookie_trifle', ...COOKIE_PORTIONS, 'lemonade.mixed': 'lemonade', 'dragon_punch.poured': 'dragon_punch',
     'pelmeni.boiled': 'pelmeni', 'syrniki.fried': 'syrniki',
 };
 
@@ -38,7 +39,18 @@ const DISH_PORTIONS = [
     ...BAKED_PORTIONS, 'glowcap_soup.boiled', 'buckwheat.boiled', 'mushroom_onion.fried', 'pasta.boiled', 'fried_egg.fried', 'dragon_egg.fried',
 ];
 
+export function trifleOutcome(portion) {
+    const tag = portion?.tags?.find(value => value.startsWith('cookie_trifle_'));
+    return portion?.outcome ?? tag?.slice('cookie_trifle_'.length) ?? 'layered';
+}
+
 export function portionFrameFor(id, outcome, critical = false) {
+    if (id === 'cookie_trifle.poured') return `${id}.${TRIFLE_OUTCOMES.includes(outcome) ? outcome : 'layered'}`;
+    if (id === 'cookie_trifle.stacked') return `${id}.${['scrambled', 'runny'].includes(outcome) ? outcome : 'layered'}`;
+    if (id === 'cream.whipped') return `${id}.${outcome === 'lumpy' ? 'runny' : 'peaks'}`;
+    if (id === 'moon_rice.boiled') {
+        return `${id}.${['pale', 'golden', 'overdone', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden'}`;
+    }
     if (id === 'chicken_broth.boiled') return `${id}.${chickenBrothOutcome(outcome ?? (critical ? 'burnt' : undefined))}`;
     if (id === 'lemonade.mixed') {
         return `lemonade.mixed.${LEMONADE_OUTCOMES.includes(outcome) ? outcome : 'balanced'}`;

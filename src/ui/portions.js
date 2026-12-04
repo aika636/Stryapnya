@@ -1,11 +1,14 @@
+import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.10.0';
 import { INGREDIENTS } from '../data/ingredients.js?v=0.10.0';
 import { el } from './dom.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
 
-import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
+import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.10.0';
 
 const NAMES = {
+    'moon_rice.soaked': 'Лунный рис в молоке', 'moon_rice.boiled': 'Варёный лунный рис', 'moon_porridge.mixed': 'Лунная каша',
+    'cream.whipped': 'Крем', 'cookie_trifle.stacked': 'Десерт слоями', 'cookie_trifle.poured': 'Трайфл',
     'chicken_broth.boiled': 'Куриный бульон',
     'shortcrust.mixed': 'Песочное тесто', 'cookie_round.shaped': 'Кружочки из теста', 'cookie_star.shaped': 'Звёздочки из теста',
     'cookie_heart.shaped': 'Сердечки из теста', 'cookie_round.baked': 'Печенье', 'cookie_star.baked': 'Печенье', 'cookie_heart.baked': 'Печенье',
@@ -37,6 +40,8 @@ export function portionFrame(portion, recipe) {
     const id = portionId(portion, recipe);
     const shapeOutcome = id === 'pelmeni.shaped' && ['overpressed', 'underpressed', 'crooked'].find(tag => portion.tags?.includes(tag));
     const heat = PUNCH_PORTIONS.includes(id) && portion.tags?.find(tag => ['pale', 'golden', 'overdone', 'burnt'].includes(tag));
+    if (id === 'cookie_trifle.poured') return portionFrameFor(id, trifleOutcome(portion));
+    if (id === 'cookie_trifle.stacked') return portionFrameFor(id, trifleStackOutcome(portion.tags));
     return portionFrameFor(id, shapeOutcome || heat || outcomeOf(portion), portion.critical);
 }
 

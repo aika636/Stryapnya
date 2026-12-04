@@ -20,6 +20,7 @@ export function createPot(params, seed) {
         doneness: 0, zone: 'raw', calmUntil: 0, events: [], result: null, autoOutcome: params.autoOutcome ?? 'monolith',
         glows: params.events?.some(event => event.type === 'glow') ?? false,
         flares: params.events?.some(event => event.type === 'flare') ?? false,
+        moon: params.events?.some(event => event.type === 'moon') ?? false,
         floats: params.events?.some(event => event.type === 'float') ?? false,
         skim: skims ? createSkim(window.ws) : null,
         cloudyAsOutcome: params.cloudyAsOutcome ?? false,
@@ -28,7 +29,7 @@ export function createPot(params, seed) {
 
 export const potIsCalm = state => state.t < state.calmUntil;
 export const potHasFoam = state => state.phase === 'frying' && !state.skim && !state.glows && !state.floats &&
-    !state.flares && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
+    !state.flares && !state.moon && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
 export const canSkimPot = state => state?.phase === 'frying' && state.t <= state.we && Boolean(state.skim);
 export const potHasFoamCap = state => Boolean(state.skim?.overflow) && state.skim.islands.length === islandLimit;
 
@@ -92,6 +93,13 @@ export function potGlow(state) {
     return Math.max(0, Math.min(1, rise, fade));
 }
 
+export function moonPhase(state) {
+    if (state.zone === 'golden') return 'golden';
+    if (state.zone === 'burnt' || state.zone === 'overdone') return state.zone;
+    if (state.phase !== 'frying') return state.zone;
+    return state.t < state.ws * BALANCE.moonPorridge.waxingAt ? 'crescent' : 'waxing';
+}
+
 export function potRise(state) {
     const remaining = (state.ws - state.t) / BALANCE.pelmeni.riseSec;
     return Math.max(0, Math.min(1, 1 - remaining));
@@ -134,6 +142,7 @@ export function stepPot(state, dt, input = {}) {
         if (state.glows) events.push({ type: 'glow' });
         if (state.floats) events.push({ type: 'float' });
         if (state.flares) events.push({ type: 'flare' });
+        if (state.moon) events.push({ type: 'moon' });
     }
     return {
         ...state, t: time, doneness: Math.min(1, time / state.p.tMax), zone: zoneAt(state, time),

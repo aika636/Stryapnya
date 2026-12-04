@@ -1,4 +1,4 @@
-import { DISH_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
+import { DISH_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
 
 const labels = { low: 'Мало', exact: 'Точно до метки', high: 'Многовато', overflow: 'Перелил' };
 const spills = { water: 'Водопад', syrup: 'Сиропный потоп', punch: 'Пунш ушёл через край', milk: 'Молочное озеро', semolina: 'Манный бархан', batter: 'Половник без дна', sugar: 'Сахарный сугроб' };
@@ -15,6 +15,7 @@ const overflowComments = {
 export function dosePresentation(step) {
     if (step?.verb !== 'dose') return;
     const source = step.params.source ?? 'milk';
+    if (source === 'chocolate') return { ...TRIFLE_OUTCOMES, labels: { ...labels, ...TRIFLE_OUTCOMES.labels } };
     const punch = source === 'punch' ? DISH_OUTCOMES.pot.dragon_punch : null;
     return {
         labels: { ...punch?.labels, ...labels },

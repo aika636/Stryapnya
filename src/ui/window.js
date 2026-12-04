@@ -15,7 +15,7 @@ import { createGesture, createGestureQueue, gripDown, gripMove, gripUp, gripCanc
 import { ovenCanRotate } from '../core/oven.js?v=0.10.0';
 import { COOKIE_FORMS, shape, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.10.0';
 import { hitsOvenTray, ovenHint, ovenIntent, shapeHint } from './dough-controls.js?v=0.10.0';
-import { canSkimPot, potHasFoam, potHasFoamCap } from '../core/pot.js?v=0.10.0';
+import { canSkimPot, potHasFoam, potHasFoamCap, moonPhase } from '../core/pot.js?v=0.10.0';
 import { cut } from '../core/verbs/cut.js?v=0.10.0';
 import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.10.0';
 import { knifeContact, knifeHandleOffset } from './cut-knife.js?v=0.10.0';
@@ -67,6 +67,12 @@ let current = null, defaultAtlas = null;
 
 function potHint(state, step) {
     if (state?.phase !== 'frying') return state?.flares ? 'Перетащи котелок на конфорку' : 'Перетащи кастрюлю на конфорку';
+    if (state.moon) {
+        const phase = moonPhase(state);
+        if (phase === 'golden') return 'Полнолуние · сними кастрюлю';
+        if (phase === 'overdone' || phase === 'burnt') return 'Лунный свет гаснет';
+        return phase === 'crescent' ? 'Серебряный серп · дождись полной луны' : 'Луна растёт · дождись полной';
+    }
     if (state.flares) {
         if (state.zone === 'golden') return 'Пунш вспыхнул · сними котелок';
         if (state.zone === 'overdone') return 'Пунш выкипает · пора снимать';
@@ -221,10 +227,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
-    viewport.append(canvas, hint, shakeBtn, skimBtn, rotateTray, panControls.status, bowlControls.status, doseControls.status);
+    viewport.append(canvas, hint, shakeBtn, rotateTray, panControls.status, bowlControls.status, doseControls.status);
     sceneArea.append(viewport);
     stage.append(sceneArea, sceneFrame, pauseBox);
     const act = button('str-act', '', () => doAct());
+    const stationActions = el('div', 'str-station-actions');
+    stationActions.append(act, skimBtn);
     const tray = el('div', 'str-tray'); tray.setAttribute('aria-label', 'Поднос');
     const tabs = el('nav', 'str-tabs'); tabs.setAttribute('aria-label', 'Станции кухни');
     const tabButtons = {};
@@ -239,7 +247,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             transition = null;
             setZone(nextHint(sess, recipe).zone);
         }));
-    kitchen.append(artStatus, nowRow, stage, cutResult, act, panControls.row, bowlControls.row, doseControls.row, plateControls.row, tray, tabs, orderNav);
+    kitchen.append(artStatus, nowRow, stage, cutResult, stationActions, panControls.row, bowlControls.row, doseControls.row, plateControls.row, tray, tabs, orderNav);
     const final = el('div', 'str-final');
     const sheet = el('div', 'str-sheet'); sheet.hidden = true;
     win.append(bar, orderRow, orderAlert, quickRow, choices, kitchen, final, sheet); root.append(win);
@@ -1036,12 +1044,15 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             const feedback = bowlFeedback(transition.state.result, transition.step, sess.seed);
             actionText = feedback.label;
             hintText = feedback.hint;
+        } else if (transition?.state.layout === 'trifle_layers') {
+            actionText = transition.state.result.outcome === 'scrambled' ? 'Слои перепутаны' : 'Слои собраны';
+            hintText = 'Дальше полей шоколадным сиропом';
         } else if (heatFeedback) {
             actionText = labelFor(transition.state.result.outcome, transition.step);
             hintText = `${portionName(transition.step.output)} на подносе`;
             if (shownStep.params.vessel === 'oven' || transition.state.skim) {
                 hintText = transition.state.result.labels.map(label => labelFor(label, shownStep)).join(' · ');
-            } else if (transition.state.glows || transition.state.flares) hintText = commentFor(transition.state.result, sess.seed, shownStep);
+            } else if (transition.state.glows || transition.state.flares || transition.state.moon) hintText = commentFor(transition.state.result, sess.seed, shownStep);
         } else if (step) {
             if (step.verb === 'heat') {
                 const frying = state?.phase === 'frying';
@@ -1083,6 +1094,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             actionText = zone === 'serve' ? 'Подать как есть' : `Перейти: ${ZONES[next.zone]}`;
             actionDisabled = (paused() && !canServePaused()) || Boolean(transition);
         }
+        updateElement(stationActions, { hidden: act.hidden && skimBtn.hidden });
         updateElement(act, { textContent: actionText, disabled: actionDisabled });
         updateElement(hint, { textContent: hintText, hidden: !hintText });
         if (!quickParty) refreshTray();
@@ -1169,7 +1181,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         plate.height = FINAL_PLATE.height;
         plate.setAttribute('aria-label', recipe.name);
         const pc = plate.getContext('2d');
-        const glow = !reduce && dish.recipeId === 'glowcap_soup' && SERVED_GLOW[dish.components[0]?.result?.outcome] > 0;
+        const outcome = dish.components[0]?.result?.outcome;
+        const glow = !reduce && (dish.recipeId === 'glowcap_soup' && SERVED_GLOW[outcome] > 0 ||
+            dish.recipeId === 'moon_porridge' && outcome === 'golden');
         finale = pc ? { ctx: pc, dish, glow } : null;
         if (pc) drawFinale(pc, atlas, recipe, dish);
         const card = el('div', 'str-card'), labels = el('div', 'str-labels');
@@ -1342,7 +1356,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             fryer.update(dt, state, fryerGrip);
         }
         if (before.phase === 'ready' && state.phase === 'frying' ||
-            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float', 'flare', 'skimmed', 'foam_cap'].includes(event.type))) vibrate();
+            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float', 'flare', 'moon', 'skimmed', 'foam_cap'].includes(event.type))) vibrate();
         if (sess.active) return inputs.length > 0 || stationChanged(step, before, state);
         if (isServingStep(step)) {
             finish();

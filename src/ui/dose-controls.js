@@ -6,6 +6,7 @@ const rules = BALANCE.dose;
 export const DOSE_GRIP = { x: 56, y: 117, width: 64, height: 48 };
 const SOURCE_HINT = {
     milk: 'Тяни кувшин вниз · лей до риски',
+    chocolate: 'Наклони кувшин · полей десерт до риски',
     semolina: 'Наклони пакет слегка · нужна тонкая струйка',
     batter: 'Тяни половник вниз · лей до риски',
     sugar: 'Потяни пакет вниз до метки',

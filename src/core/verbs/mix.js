@@ -33,6 +33,13 @@ function porridgeOutcome(state, smooth) {
 
 const aboveMark = (tags, source) => ['high', 'overflow'].some(result => tags.includes(doseTag(source, result)));
 
+function moonOutcome(tags, smooth) {
+    if (tags.includes('burnt') || tags.includes('overdone')) return 'burnt';
+    if (tags.includes('pale') || aboveMark(tags, 'milk')) return 'pale';
+    if (!smooth || tags.includes(doseTag('milk', 'low'))) return 'overdone';
+    return 'golden';
+}
+
 function lemonadeOutcome(tags, smooth) {
     if (aboveMark(tags, 'water')) return 'diluted';
     if (tags.includes(doseTag('syrup', 'low'))) return 'sour';
@@ -44,6 +51,7 @@ function finish(state) {
     const smooth = state.uniformity >= state.targetUniformity;
     let outcome = smooth ? 'smooth' : 'lumpy';
     if (state.porridgeTags) outcome = porridgeOutcome(state, smooth);
+    if (state.moonTags) outcome = moonOutcome(state.moonTags, smooth);
     if (state.lemonadeTags) outcome = lemonadeOutcome(state.lemonadeTags, smooth);
     const labels = state.splashes ? [outcome, 'splashed'] : [outcome];
     const penalty = Math.min(rules.maxSplashPenalty, state.splashes * rules.splashPenalty);
@@ -54,12 +62,16 @@ function finish(state) {
         tags.push(`porridge_${outcome}`);
         if (outcome === 'golden' || outcome === 'overdone') tags.push('cooked');
     }
+    if (state.moonTags) {
+        tags.push(`moon_porridge_${outcome}`);
+        if (outcome === 'golden' || outcome === 'overdone') tags.push('cooked');
+    }
     return { ...state, phase: 'done', result: { outcome, quality, labels, tags, critical: outcome === 'burnt' } };
 }
 
 export const mix = {
     params: ['product', 'passes', 'targetUniformity', 'clumps'],
-    zoneFor: params => params?.product === 'porridge' ? 'heat' : 'table',
+    zoneFor: params => ['porridge', 'moon_porridge'].includes(params?.product) ? 'heat' : 'table',
     estimateSec: state => {
         const extra = state.product === 'porridge' ? BALANCE.porridge.extraPasses : 0;
         return (state.passes + extra) * BALANCE.recipe.mixPassSec + BALANCE.recipe.actionSec;
@@ -67,7 +79,7 @@ export const mix = {
     framesFor: ({ product }) => {
         const tool = mixTool(product);
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
-        const pot = product === 'porridge';
+        const pot = ['porridge', 'moon_porridge'].includes(product);
         const textures = ['patches', 'ribbons', 'smooth'];
         if (pot) textures.push('pale', 'golden', 'overdone', 'burnt');
         if (product === 'lemonade') {
@@ -86,10 +98,11 @@ export const mix = {
             throw new Error('[mix] нужны целое число проходов и цель однородности в диапазоне (0, 1]');
         }
         const porridgeTags = product === 'porridge' ? inputs.flatMap(input => input.tags) : null;
+        const moonTags = product === 'moon_porridge' ? inputs.flatMap(input => input.tags) : null;
         const lemonadeTags = product === 'lemonade' ? inputs.flatMap(input => input.tags) : null;
         const extraPasses = porridgeTags?.includes(doseTag('semolina', 'fast')) ? BALANCE.porridge.extraPasses : 0;
         return {
-            phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, lemonadeTags, work: 0, uniformity: 0,
+            phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, moonTags, lemonadeTags, work: 0, uniformity: 0,
             clumpIndex: 0, splashes: 0, splash: null, events: [], result: null,
         };
     },

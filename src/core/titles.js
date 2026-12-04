@@ -9,10 +9,11 @@ import { RECIPES } from '../data/recipes.js?v=0.10.0';
 const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? dosePresentation(step) ?? heatPresentation(step);
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
+const ASSEMBLY_LABELS = { messy: 'Небрежно', scrambled: 'Слои перепутаны' };
 const SKIM_LABELS = { cloudy: 'Мутный', foam_cap: 'Пенная шапка' };
 export const LABELS_RU = { ...HEAT_OUTCOMES.fryer.potato.labels, ...SKIM_LABELS };
 export const labelFor = (label, step) => {
-    if (step?.verb === 'assemble' && label === 'messy') return 'Небрежно';
+    if (step?.verb === 'assemble' && ASSEMBLY_LABELS[label]) return ASSEMBLY_LABELS[label];
     return presentation(step)?.labels[label] ?? LABELS_RU[label] ?? label;
 };
 
@@ -64,8 +65,9 @@ export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId])
     const known = c => c.produced && presentation(stepFor(c))?.titles?.[c.result?.outcome];
     const failed = bases.find(c => c.critical && known(c));
     if (failed) return titleFor(failed.result, seed, stepFor(failed));
-    const breakfast = bases.find(c => known(c) && ['porridge', 'blini'].includes(stepFor(c)?.params.product));
-    if (breakfast) return titleFor(breakfast.result, seed, stepFor(breakfast));
+    const featured = bases.find(c => known(c) && (
+        ['porridge', 'moon_porridge', 'blini'].includes(stepFor(c)?.params.product) || stepFor(c)?.params.source === 'chocolate'));
+    if (featured) return titleFor(featured.result, seed, stepFor(featured));
     const lumpy = bases.flatMap(c => c.produced ? c.techniques ?? [] : [])
         .find(t => t.result.outcome === 'lumpy' && t.result.tags?.includes('mix'));
     const mixStep = lumpy && recipe?.steps.find(s => s.id === lumpy.stepId);

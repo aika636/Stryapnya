@@ -8,7 +8,7 @@ export const MIX_CLUMPS = [
     { x: MIX_BOWL.x - 12, y: MIX_BOWL.y + 7 },
     { x: MIX_BOWL.x + 13, y: MIX_BOWL.y - 7 },
 ];
-export const mixTool = product => ['egg', 'sponge_foam', 'blini_batter'].includes(product) ? 'whisk' : 'spoon';
+export const mixTool = product => ['egg', 'sponge_foam', 'blini_batter', 'cream'].includes(product) ? 'whisk' : 'spoon';
 
 const distance = (start, end) => Math.hypot(end.x - start.x, end.y - start.y);
 

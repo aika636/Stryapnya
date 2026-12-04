@@ -1,4 +1,5 @@
 import { isCooked } from '../heat-timing.js?v=0.10.0';
+import { TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.10.0';
 import { BALANCE } from '../balance.js?v=0.10.0';
 
 const rules = BALANCE.dose;
@@ -7,7 +8,7 @@ const outcomes = ['low', 'exact', 'high', 'overflow'];
 export const doseTag = (source, outcome) => `dose_${source}_${outcome}`;
 export const doseWarning = state => state.amount >= rules.slowAt;
 
-const VESSEL_FRAMES = { pan: 'turn.pan', pot: 'station.pot', glass: 'dose.glass', mug: 'dose.mug' };
+const VESSEL_FRAMES = { pan: 'turn.pan', pot: 'station.pot', glass: 'dose.glass', mug: 'dose.mug', trifle: 'serve.trifle_glass' };
 
 function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, seed, inputs = []) {
     if (!Object.hasOwn(rules.sources, source)) throw new Error('[dose] неизвестный продукт для дозирования');
@@ -17,8 +18,16 @@ function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, 
     const { vessel, perSec } = rules.sources[source];
     const heat = source === 'punch'
         ? ['burnt', 'overdone', 'golden', 'pale'].find(outcome => inputs[0]?.tags.includes(outcome)) : undefined;
-    return { source, vessel, perSec, doses, heat, used: 0, phase: 'dry', amount: 0, fastAmount: 0,
+    const rice = inputs.some(input => input.id === 'moon_rice');
+    const stack = source === 'chocolate' ? trifleStackOutcome(inputs[0]?.tags) : undefined;
+    return { source, vessel, perSec, doses, heat, rice, stack, used: 0, phase: 'dry', amount: 0, fastAmount: 0,
         fast: false, tilt: 0, flow: 0, drip: 0, events: [], result: null };
+}
+
+export function trifleStackOutcome(tags) {
+    if (tags?.includes('scrambled')) return 'scrambled';
+    if (tags?.includes('lumpy')) return 'runny';
+    return 'layered';
 }
 
 function addAmount(state, added, fast) {
@@ -53,9 +62,14 @@ function finish(state) {
     else if (amount > rules.exactThrough) outcome = 'high';
     const tags = ['dose', doseTag(source, outcome)];
     if (isCooked(state.heat)) tags.push('cooked');
+    let trifle = state.stack;
+    if (trifle && ['high', 'overflow'].includes(outcome)) trifle = 'drowned';
+    if (trifle) tags.push(`cookie_trifle_${trifle}`, trifle);
     if (state.fastAmount > amount * rules.fastShare) tags.push(doseTag(source, 'fast'));
+    const prepared = trifle ?? state.heat;
+    const labels = prepared ? [prepared, outcome] : [outcome];
     return { ...state, phase: 'done', tilt: 0, flow: 0, drip: 0,
-        result: { outcome: state.heat ?? outcome, amount, quality: rules.quality[outcome], labels: state.heat ? [state.heat, outcome] : [outcome], tags, critical: false } };
+        result: { outcome: prepared ?? outcome, amount, quality: rules.quality[outcome], labels, tags, critical: false } };
 }
 
 function step(state, dt, input = {}) {
@@ -84,7 +98,14 @@ export const dose = {
     zoneFor: params => params?.source === 'batter' || params?.source === 'semolina' ? 'heat' : 'table',
     estimateSec: state => rules.capacity / (state.perSec * rules.buttonTilt * rules.slowRate)
         + state.doses * (rules.dripSec + BALANCE.recipe.actionSec),
-    framesFor: state => [`dose.${state.source}`, VESSEL_FRAMES[state.vessel]],
+    framesFor(state, step) {
+        const frames = [`dose.${state.source}`, VESSEL_FRAMES[state.vessel]];
+        if (step?.inputs?.includes('moon_rice')) frames.push('dose.moon_rice');
+        if (state.vessel === 'trifle') {
+            for (const outcome of TRIFLE_OUTCOMES) frames.push(`trifle.stack.${outcome}`, `cookie_trifle.poured.${outcome}`);
+        }
+        return frames;
+    },
     outcomes, create, step,
     isDone: state => state.phase === 'done',
     result(state) {

@@ -145,7 +145,7 @@
     content: ''; position: absolute; width: 6px; height: 6px; top: 9px; right: 7px;
     background: var(--str-gold); box-shadow: 0 0 0 2px var(--str-ink);
 }
-.str-shake, .str-skim, .str-oven-rotate {
+.str-shake, .str-oven-rotate {
     --str-button-face: var(--str-wine);
     --str-button-light: var(--str-ember);
     --str-button-shadow: var(--str-bg);
@@ -221,7 +221,7 @@
 .str-quick-choice .str-icon { width: 64px; height: 48px; }
 
 .str-cut-result { flex: none; padding: 6px 12px; font-size: 13px; line-height: 18px; text-align: center; }
-.str-cut-result:not([hidden]) + .str-act { height: 48px; }
+.str-cut-result:not([hidden]) + .str-station-actions .str-act { height: 48px; }
 .str-pan-status { top: 12px; font-size: 13px; }
 .str-hint-turn { top: 44px; bottom: auto; padding: 4px 3px; font: 12px/16px Arial, sans-serif; letter-spacing: -.08px; }
 .str-hint-turn-result { top: 20px; min-height: 48px; padding: 6px 10px; font-size: 14px; line-height: 18px; letter-spacing: normal; }
@@ -343,4 +343,11 @@
     top: 24px; bottom: auto; padding: 6px 10px; white-space: pre-line;
 }
 .str-oven-rotate { bottom: 63px; }
-.str-skim { bottom: 54px; }
+.str-station-actions { display: flex; flex: none; gap: 2px; }
+.str-station-actions .str-act { flex: 1 1 0; min-width: 48px; }
+.str-skim {
+    flex: 1 1 0; min-width: 48px; min-height: 48px; padding: 4px;
+    --str-button-face: var(--str-ceramic);
+    --str-button-light: var(--str-text);
+    --str-button-shadow: var(--str-wood);
+}

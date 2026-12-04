@@ -7,7 +7,7 @@ import { COOKIE_FORMS } from './shape.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.10.0';
 
 const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven };
-const POT_EVENTS = ['glow', 'float', 'flare', 'skim'];
+const POT_EVENTS = ['glow', 'float', 'flare', 'skim', 'moon'];
 const SKIM_FRAMES = ['skim.island.0', 'skim.island.1', 'skim.island.2', 'skim.spoon',
     'skim.spill', 'skim.spill.fall', 'skim.spill.rise'];
 
@@ -68,6 +68,7 @@ export const heat = {
             const frames = [product === 'compote' ? 'station.compote' : 'station.pot'];
             if (state.flares) frames.push('station.cauldron', 'punch.flare');
             if (state.skim) frames.push(...SKIM_FRAMES);
+            if (state.moon) frames.push('pot.moon_rice.crescent', 'pot.moon_rice.waxing');
             if (state.cloudyAsOutcome) frames.push(`pot.${product}.cloudy`, `${step.output}.cloudy`);
             if (DISH_OUTCOMES.pot[product]) {
                 for (const zone of ['raw', 'pale', 'golden', 'overdone', 'burnt']) frames.push(`pot.${product}.${zone}`);
@@ -89,7 +90,7 @@ export const heat = {
         if (vessel === 'fryer') return createFryer(toFryerParams(params), seed);
         if (vessel === 'pot') {
             if (events.length > 1 || events.some(event => !POT_EVENTS.includes(event?.type) || event.atProgress !== undefined)) {
-                throw new Error('[heat] кастрюля принимает одно событие glow, float, flare или skim без atProgress');
+                throw new Error('[heat] кастрюля принимает одно событие glow, float, flare, moon или skim без atProgress');
             }
             validateTiming(params, BALANCE.heat);
             return createPot(params, seed);
