@@ -42,7 +42,11 @@ export function portionFrame(portion, recipe) {
     const heat = PUNCH_PORTIONS.includes(id) && portion.tags?.find(tag => ['pale', 'golden', 'overdone', 'burnt'].includes(tag));
     if (id === 'cookie_trifle.poured') return portionFrameFor(id, trifleOutcome(portion));
     if (id === 'cookie_trifle.stacked') return portionFrameFor(id, trifleStackOutcome(portion.tags));
-    return portionFrameFor(id, shapeOutcome || heat || outcomeOf(portion), portion.critical);
+    const outcome = shapeOutcome || heat || outcomeOf(portion);
+    if (id === 'potato.fried' && outcome !== 'monolith' && portion.tags?.includes('clumped')) {
+        return `fries.clump.${outcome ?? (portion.critical ? 'burnt' : 'golden')}`;
+    }
+    return portionFrameFor(id, outcome, portion.critical);
 }
 
 const GARNISH_SPOTS = [[-5, 0], [4, 0], [-2, -3], [6, -3]];
@@ -90,7 +94,8 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     x = Math.round(x); y = Math.round(y);
     const outcome = outcomeOf(portion);
     const id = portionId(portion, recipe);
-    if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, frame, x, y, time);
+    const availableFrame = frame.startsWith('fries.clump.') && !atlas.has?.(frame) ? 'fries.clump' : frame;
+    if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, availableFrame, x, y, time);
     const isBurnt = portion.critical || outcome === 'burnt' || outcome === 'monolith';
     if (!isBurnt && recipe?.showComposition) {
         const broth = id.endsWith('.boiled');

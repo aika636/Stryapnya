@@ -4,7 +4,7 @@ import { titlesForRecipe } from '../core/titles.js?v=0.10.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
 import { selectionFor } from '../data/catalog-selection.js?v=0.10.0';
 import { button, el } from './dom.js?v=0.10.0';
-import { ALBUM_THUMB_SOURCE, sourcesForRecipe } from './atlas.js?v=0.10.0';
+import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.10.0';
 import { drawFinale, finalePlate } from './finale.js?v=0.10.0';
 import { saveFinalePng } from './finale-export.js?v=0.10.0';
 
@@ -111,8 +111,8 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
     }
 
     async function drawGridIcons(grid, icons) {
-        const failed = await atlas.load([ALBUM_THUMB_SOURCE]);
-        if (failed.length || !grid.isConnected) return;
+        await atlas.load(ALBUM_THUMB_SOURCES);
+        if (!grid.isConnected) return;
         for (const { slot, id } of icons) drawThumbnail(atlas, slot, id);
     }
 

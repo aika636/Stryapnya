@@ -1419,13 +1419,15 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         }
         const step = currentStep();
         const active = sess.active && activeStep().zone === zone ? sess.active : null;
-        if (step?.params.vessel === 'fryer' && active) {
+        const shown = transition?.step.zone === zone ? transition : null;
+        const fryerState = shown?.step.params.vessel === 'fryer' ? shown.state
+            : step?.params.vessel === 'fryer' ? active?.state : null;
+        if (fryerState) {
             drawBackdrop('bg.kitchen');
-            fryer.draw(ctx, active.state, layout.viewTop, false);
+            fryer.draw(ctx, fryerState, layout.viewTop, false);
             return;
         }
         const inputs = active?.inputs ?? (step?.inputs ?? []).map(id => sess.tray.find(portion => portion.id === id)).filter(Boolean);
-        const shown = transition?.step.zone === zone ? transition : null;
         drawBackdrop(stationBackdrop(zone, shown?.step ?? step, shown?.state ?? active?.state));
         drawStation(ctx, atlas, { zone, step, inputs, state: active?.state, knife, panSlide: panOffset, panMotion,
             whisk: bowlControls.tip, bowlMotion: active || shown ? bowlControls.motion : undefined, plateControls,
@@ -1517,8 +1519,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             fryerGrip = settle(fryerGrip, dt);
             const lowered = before.phase === 'ready' && state.phase === 'frying';
             if (input.lower) fryerGrip = press(fryerGrip, 'lower');
-            if (input.lift) fryerGrip = press(fryerGrip, 'lift');
-            if (input.escaped) fryer.escape();
+            if (state.phase === 'done') fryerGrip = press(fryerGrip, 'lift');
+            if (input.escaped) fryer.escape(state.zone);
             if (input.shake) fryer.bump(state.zone);
             fryer.events(state.events, { lowered, zone: state.zone });
             fryer.update(dt, state, fryerGrip);
@@ -1545,6 +1547,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         let changed = sess.active && advanceStep(dt);
         if (transition) {
             transition.age += dt;
+            if (transition.step.params.vessel === 'fryer') {
+                fryerGrip = settle(fryerGrip, dt);
+                fryer.update(dt, transition.state, fryerGrip);
+            }
             if (transition.step.verb === 'mix') bowlControls.advance(transition.state, dt);
             if (!transition.toHeat && transition.age >= transition.duration) {
                 transition = null;

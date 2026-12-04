@@ -4,7 +4,8 @@ import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { isServingStep } from '../core/recipe.js?v=0.10.0';
 import { drawBreadFilling, drawDishLayers, hasBreadFilling, hasPlatedArt } from './dish-art.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
-import { drawPortion } from './portions.js?v=0.10.0';
+import { drawPortion, portionFrame } from './portions.js?v=0.10.0';
+import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.10.0';
 
 const TRIFLE_LAYER_BOTTOM = PLATE.y + 20;
 const TRIFLE_LAYER_PX = 10;
@@ -71,10 +72,14 @@ function drawLadle(ctx, atlas, portion, { x, y }) {
 function drawSource(ctx, atlas, portion, point, tool, recipe) {
     const { x, y } = point;
     switch (tool) {
-        case 'basket':
-            atlas.draw(ctx, 'basket.up', x, y + 19);
-            drawSourcePortion(ctx, atlas, portion, { x, y: y + 3 }, recipe, 1);
+        case 'basket': {
+            const basketY = y + 19;
+            const [, shape, heat] = portionFrame(portion, recipe).split('.');
+            drawBasketBack(ctx, atlas, x, basketY);
+            drawBasketFood(ctx, atlas, heat ?? shape, x, basketY, shape === 'clump');
+            drawBasketFront(ctx, atlas, x, basketY);
             return;
+        }
         case 'ladle':
             drawLadle(ctx, atlas, portion, point);
             return;

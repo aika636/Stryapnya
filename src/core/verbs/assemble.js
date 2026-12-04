@@ -108,7 +108,8 @@ export const assemble = {
                 if (soup === 'beet') plated.push(`plated.soup.cloudy.soup.${outcome}`);
             }
         }
-        return [frame, tools.includes('ladle') && 'serve.ladle', tools.includes('basket') && 'basket.up',
+        return [frame, tools.includes('ladle') && 'serve.ladle',
+            ...(tools.includes('basket') ? ['basket.back', 'basket.front'] : []),
             'serve.shadow', 'serve.spill', ...plated].filter(Boolean);
     },
     id: 'assemble', stub: false, events: [], outcomes: ['neat', 'messy', 'scrambled'],

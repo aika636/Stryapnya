@@ -35,11 +35,11 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-export const ALBUM_THUMB_SOURCE = 'album-thumbs';
+export const ALBUM_THUMB_SOURCES = ['fries-thumbs', 'album-thumbs'];
 const SOURCE_PRIORITY = [
-    'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
+    'fries', 'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
     'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking',
-    ALBUM_THUMB_SOURCE,
+    ...ALBUM_THUMB_SOURCES,
 ];
 const KITCHEN_SOURCES = ['stations', 'kitchen2', 'kitchen', 'atlas', 'food'];
 const DISH_SOURCES = {
@@ -58,6 +58,7 @@ const ART_REVISION = 2;
 
 export function sourcesForRecipe(recipe) {
     const sources = [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
+    if (recipe.steps.some(step => step.verb === 'heat' && (step.params.vessel ?? 'fryer') === 'fryer')) sources.push('fries');
     if (recipe.steps.some(step => step.verb === 'heat' && step.params.events?.some(event => event.type === 'skim'))) sources.push('skim');
     return sources;
 }
