@@ -12,6 +12,7 @@ const TRAY_SIZE = { w: 97, h: 31 };
 const DOOR = { x: 23, y: 98, w: 134, h: 75 };
 const OPEN_DOOR = { x: 20, y: 98, w: 140, h: 93 };
 const WINDOW = { x: 32, y: 116, w: 116, h: 49 };
+const INNER_DOOR = { x: WINDOW.x - 4, y: WINDOW.y - 7, w: WINDOW.w + 8, h: 84 };
 const BROWNING_START = 0.35;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -157,27 +158,27 @@ function drawTray(ctx, atlas, state, position, output, tilt) {
     ctx.translate(Math.round(position.x), Math.round(position.y));
     ctx.rotate(tilt);
     box(ctx, atlas, 'oven.tray', 0, 0, TRAY_SIZE.w, TRAY_SIZE.h);
-    const heat = state.sideHeat.map(time => time / state.center);
-    if (state.zone === 'burnt') heat.fill(2.4);
     const family = output.split('.')[0];
     if (COOKIE_FORMS.includes(family)) {
         drawOvenFood(ctx, atlas, state, family, { y: -2, width: 64, height: 29 });
     } else if (family === 'charlotte') {
         drawOvenFood(ctx, atlas, state, family, CAKE_IN_OVEN);
-    } else if (output === 'home_bread.baked') {
-        for (const [index, side] of heat.entries()) {
+    } else {
+        const loaf = output === 'home_bread.baked';
+        for (const [index, seconds] of state.sideHeat.entries()) {
+            const side = state.zone === 'burnt' ? 2.4 : seconds / state.center;
+            if (!loaf) {
+                const offset = index ? 1 : -1;
+                drawBakingPiece(ctx, atlas, 'pirozhok', offset * 19, -7, 27, 16, side);
+                drawBakingPiece(ctx, atlas, 'pirozhok', offset * 23, 3, 29, 18, side);
+                continue;
+            }
             ctx.save();
             ctx.beginPath();
             ctx.rect(index ? 0 : -40, -20, 40, 40);
             ctx.clip();
             drawBakingPiece(ctx, atlas, 'loaf', 0, -4, 66, 29, side);
             ctx.restore();
-        }
-    } else {
-        for (const [index, side] of heat.entries()) {
-            const offset = index ? 1 : -1;
-            drawBakingPiece(ctx, atlas, 'pirozhok', offset * 19, -7, 27, 16, side);
-            drawBakingPiece(ctx, atlas, 'pirozhok', offset * 23, 3, 29, 18, side);
         }
     }
     ctx.restore();
@@ -211,7 +212,7 @@ export function drawOven(ctx, atlas, step, state, grip, reduce) {
     ctx.fillStyle = '#533427';
     ctx.fillRect(WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h);
     if (atlas.has('oven.door.open')) {
-        atlas.drawFrameBox(ctx, 'oven.door.open', { x: WINDOW.x - 4, y: WINDOW.y - 7, w: WINDOW.w + 8, h: 84 });
+        atlas.drawFrameBox(ctx, 'oven.door.open', INNER_DOOR);
     }
     const turnTilt = reduce ? 0 : clamp(dx / 100, -0.27, 0.27);
     drawTray(ctx, atlas, state, inside, step.output, turnTilt);

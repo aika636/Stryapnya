@@ -38,7 +38,7 @@ function drawFallback(ctx, atlas, state, portions, recipe, target) {
     }
 }
 
-export function drawPlate(ctx, atlas, state, portions, recipe, { target, preparing = false, ingredients, uneven, glowTime } = {}) {
+export function drawPlate(ctx, atlas, state, portions, recipe, { target, preparing = false, ingredients, uneven, glowTime, animateSurface } = {}) {
     const { layout, placements } = state;
     const mainId = portions[0]?.id ?? recipe.steps.find(isServingStep).inputs[0];
     if (!hasPlatedArt(atlas, mainId)) {
@@ -52,7 +52,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, { target, prepari
     }
     const served = portions.filter((portion, index) => portion && placements[index]);
     drawDishLayers(ctx, atlas, {
-        layout, portions, placements, target, preparing, mainId, glowTime,
+        layout, portions, placements, target, preparing, mainId, glowTime, animateSurface,
         ingredients: ingredients ?? served.flatMap(portion => portion.ingredients ?? []),
         uneven: uneven ?? served.flatMap(portion => portion.uneven ?? []),
     });

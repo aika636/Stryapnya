@@ -118,18 +118,40 @@ export function createScene(atlas, { reduce = false } = {}) {
                 acc += (2 + 14 * near) * dt;
                 while (acc >= 1) { acc--; bubbles.push({ x: CX + rnd(-24, 24), y: OIL_Y - 2, age: 0, life: rnd(0.4, 0.8) }); }
             }
-            for (const b of bubbles) { b.age += dt; b.y -= 14 * dt; }
-            bubbles = bubbles.filter(b => b.age < b.life);
-            for (const f of fx) {
-                f.age += dt;
-                if (f.k === 'stick' && f.y < 190) { f.vy += 300 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y >= 190) { f.y = 190; f.vx = f.vy = 0; } }
+            let liveBubbles = 0;
+            for (const bubble of bubbles) {
+                bubble.age += dt;
+                bubble.y -= 14 * dt;
+                if (bubble.age >= bubble.life) continue;
+                bubbles[liveBubbles] = bubble;
+                liveBubbles++;
             }
-            fx = fx.filter(f => f.age < f.life);
+            bubbles.length = liveBubbles;
+            let liveEffects = 0;
+            for (const effect of fx) {
+                effect.age += dt;
+                if (effect.k === 'stick' && effect.y < 190) {
+                    effect.vy += 300 * dt;
+                    effect.x += effect.vx * dt;
+                    effect.y += effect.vy * dt;
+                    if (effect.y >= 190) {
+                        effect.y = 190;
+                        effect.vx = 0;
+                        effect.vy = 0;
+                    }
+                }
+                if (effect.age >= effect.life) continue;
+                fx[liveEffects] = effect;
+                liveEffects++;
+            }
+            fx.length = liveEffects;
         },
-        draw(ctx, st, viewTop = 0) {
-            resetScene(ctx);
-            ctx.clearRect(-4, -4, W + 8, H + 8);
-            atlas.draw(ctx, 'bg.kitchen', 0, 0, time);
+        draw(ctx, st, viewTop = 0, background = true) {
+            if (background) {
+                resetScene(ctx);
+                ctx.clearRect(0, 0, W, H);
+                atlas.draw(ctx, 'bg.kitchen', 0, 0, time);
+            }
             atlas.draw(ctx, 'oil', CX, OIL_Y, time);
             atlas.draw(ctx, 'fryer.body', CX, BODY_Y, time);
             // Задний борт остаётся позади корзины, погружённую часть закрывает масло.

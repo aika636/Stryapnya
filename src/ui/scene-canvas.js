@@ -1,5 +1,11 @@
 export const SCENE_SCALE = 2;
 
+// Один пиксель backing store на пиксель атласа ×2, независимо от DPR экрана.
+export function sizeSceneCanvas(canvas, width, height) {
+    canvas.width = width * SCENE_SCALE;
+    canvas.height = height * SCENE_SCALE;
+}
+
 export function resetScene(ctx, x = 0, y = 0) {
     ctx.setTransform(SCENE_SCALE, 0, 0, SCENE_SCALE, x * SCENE_SCALE, y * SCENE_SCALE);
     ctx.imageSmoothingEnabled = false;

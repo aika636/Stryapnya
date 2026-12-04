@@ -6,6 +6,7 @@ import { button, el, updateElement } from './dom.js?v=0.10.0';
 import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.10.0';
 
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
+const COAST_SEC = 3;
 
 export function bowlFeedback(result, step, seed) {
     const label = result.labels.map(code => labelFor(code, step)).join(' · ');
@@ -24,6 +25,7 @@ export function createBowlControls(action, reduce) {
     let stroke = null;
     let tip = null;
     let motion = reduce ? null : createBowlMotion();
+    let coast = 0;
 
     function release() {
         stroke = tip = null;
@@ -42,7 +44,10 @@ export function createBowlControls(action, reduce) {
         const tilt = Math.abs(dx) > Math.abs(dy) ? dx : dy;
         let pose = tip?.pose ?? 'level';
         if (tilt) pose = tilt < 0 ? 'up' : 'down';
-        if (motion && tip) stirBowl(motion, tip, point, time - tip.time);
+        if (motion && tip && (dx || dy)) {
+            stirBowl(motion, tip, point, time - tip.time);
+            coast = COAST_SEC;
+        }
         tip = { ...point, pose, time };
     }
 
@@ -64,16 +69,21 @@ export function createBowlControls(action, reduce) {
         },
         get tip() { return tip; },
         get motion() { return motion; },
+        get animating() { return coast > 0; },
         begin(state) {
+            coast = 0;
             if (!motion) return;
             motion = createBowlMotion(state?.product);
             if (state) motion.progress = Math.min(1, state.uniformity / state.targetUniformity);
         },
         sweep(state) {
-            if (motion) sweepBowl(motion, mixClump(state));
+            if (!motion) return;
+            sweepBowl(motion, mixClump(state));
+            coast = COAST_SEC;
         },
         advance(state, dt) {
             if (motion) advanceBowlMotion(motion, state, dt);
+            coast = Math.max(0, coast - dt);
         },
         down(point, time) {
             if (!hitsMixBowl(point)) return false;

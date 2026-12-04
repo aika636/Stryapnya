@@ -80,19 +80,13 @@ function loadImage(url, signal) {
         img.src = url.href;
     });
 }
-const rectOf = r => Array.isArray(r) ? r : [r.x, r.y, r.w, r.h];
-const pivotOf = (f, w, h) => {
-    const p = f.pivot;
-    if (!p) return [w >> 1, h];
-    return Array.isArray(p) ? p : [p.x, p.y];
-};
-
-function drawFrame(ctx, source, frame, x, y, scale = source.scale) {
-    const [rx, ry, width, height] = rectOf(frame.rect || frame);
-    const [px, py] = pivotOf(frame, width, height);
-    ctx.drawImage(source.img, rx, ry, width, height,
-        Math.round(x * scale - px) / scale, Math.round(y * scale - py) / scale,
-        width / scale, height / scale);
+function frameDrawing({ img, scale }, frame) {
+    const rect = frame.rect || frame;
+    const [left, top, width, height] = Array.isArray(rect) ? rect : [rect.x, rect.y, rect.w, rect.h];
+    const pivot = frame.pivot;
+    const pivotX = pivot ? pivot[0] ?? pivot.x : width >> 1;
+    const pivotY = pivot ? pivot[1] ?? pivot.y : height;
+    return { img, scale, left, top, width, height, pivotX, pivotY };
 }
 
 function fallback(ctx, key, x, y) {
@@ -174,19 +168,21 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
     const find = (field, key) => {
         const cache = field === 'frames' ? frames : animations;
         const cached = cache.get(key);
-        if (cached) return cached;
+        if (cached !== undefined) return cached;
         for (const name of SOURCE_PRIORITY) {
             const source = sources.get(name);
             const entry = source?.[field]?.[key];
             if (!entry) continue;
-            const found = [source, entry];
+            const found = field === 'frames' ? frameDrawing(source, entry) : entry;
             cache.set(key, found);
             return found;
         }
+        cache.set(key, null);
         return null;
     };
     const atlas = {
         get ready() { return sources.size > 0; },
+        get revision() { return sources.size; },
         hasSources: names => names.every(name => sources.has(name)),
         async load(names = SOURCE_PRIORITY) {
             const results = await Promise.all(names.map(loadOne));
@@ -197,14 +193,12 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
         drawFrameBox(ctx, name, { x, y, w, h }) {
             const found = find('frames', name);
             if (!found) return;
-            const [source, frame] = found;
-            const { scale } = source;
-            const left = Math.round(x * scale) / scale;
-            const top = Math.round(y * scale) / scale;
+            const { img, scale, left, top, width, height } = found;
+            const drawX = Math.round(x * scale) / scale;
+            const drawY = Math.round(y * scale) / scale;
             const right = Math.round((x + w) * scale) / scale;
             const bottom = Math.round((y + h) * scale) / scale;
-            ctx.drawImage(source.img, ...rectOf(frame.rect || frame),
-                left, top, right - left, bottom - top);
+            ctx.drawImage(img, left, top, width, height, drawX, drawY, right - drawX, bottom - drawY);
         },
         /** Регион кадра в логических координатах. */
         drawRegion(ctx, name, region, x, y) {
@@ -216,17 +210,18 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
                 fallback(ctx, name, x - sx + fw / 2, y - sy + fh);
                 ctx.restore(); return;
             }
-            const [source, frame] = found, [rx, ry] = rectOf(frame.rect || frame);
-            const { scale } = source;
-            ctx.drawImage(source.img, rx + sx * scale, ry + sy * scale, w * scale, h * scale,
+            const { img, scale, left, top } = found;
+            ctx.drawImage(img, left + sx * scale, top + sy * scale, w * scale, h * scale,
                 Math.round(x * scale) / scale, Math.round(y * scale) / scale, w, h);
         },
         draw(ctx, name, x, y, t = 0) {
-            const an = find('animations', name)?.[1] ?? FB_ANIMS[name];
+            const an = find('animations', name) ?? FB_ANIMS[name];
             const key = an?.frames?.length ? an.frames[Math.floor(Math.max(0, t) * (an.fps || 8)) % an.frames.length] : name;
             const found = find('frames', key);
             if (!found) return fallback(ctx, String(key), x, y);
-            drawFrame(ctx, found[0], found[1], x, y);
+            const { img, scale, left, top, width, height, pivotX, pivotY } = found;
+            ctx.drawImage(img, left, top, width, height, Math.round(x * scale - pivotX) / scale,
+                Math.round(y * scale - pivotY) / scale, width / scale, height / scale);
         },
     };
     return atlas;

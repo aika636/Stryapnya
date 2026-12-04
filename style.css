@@ -68,7 +68,9 @@
     image-rendering: pixelated;
 }
 .str-viewport { position: relative; overflow: hidden; flex: none; }
-.str-canvas { position: absolute; bottom: 0; left: 0; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
+.str-canvas, .str-scene-backdrop { position: absolute; bottom: 0; left: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
+.str-canvas { touch-action: none; }
+.str-scene-backdrop { pointer-events: none; }
 .str-hint, .str-pan-status, .str-mix-status {
     position: absolute; inset-inline: var(--str-frame-edge); pointer-events: none;
     padding: 4px 6px; text-align: center; color: var(--str-text);

@@ -23,6 +23,7 @@ const DEEP_PLATE = 'serve.bowl.plated';
 const GLOWCAP_SURFACE = { x: PLATE.x, y: PLATE.y - 7, radiusX: 34, radiusY: 14 };
 // Центры и полуоси видимой жидкости в логических координатах цельных кадров супа.
 const MOON_GLINTS = [[-18, -13], [14, -10], [-6, -7], [24, -4]];
+const MOON_GLINT_BOUNDS = { x: PLATE.x, y: PLATE.y, radiusX: 28, radiusY: 16 };
 const GLINT_SPEED = 1.8;
 const SOUP_SURFACE = {
     pale: { x: 0, y: -5, rx: 33, ry: 11 },
@@ -241,7 +242,8 @@ function drawMoonGlints(ctx, time) {
     ctx.restore();
 }
 
-export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingredients, uneven, target, preparing, mainId, glowTime }) {
+export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingredients, uneven, target, preparing, mainId,
+    glowTime, animateSurface }) {
     const draw = (name, alpha) => {
         if (alpha) {
             ctx.save();
@@ -278,7 +280,10 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
         if (placements[0] && main) {
             const garnish = placements[1] ? `.${placements[1].portion}` : '';
             draw(`${topped}.${outcome}${garnish}`);
-            if (moon && outcome === 'golden') drawMoonGlints(ctx, glowTime);
+            if (moon && outcome === 'golden') {
+                if (animateSurface) animateSurface(MOON_GLINT_BOUNDS, drawMoonGlints);
+                else drawMoonGlints(ctx, glowTime);
+            }
         } else atlas.draw(ctx, frame, PLATE.x, PLATE.y);
         if (target) outlineTarget(ctx, zones[placements.indexOf(null)]);
         return;
@@ -299,7 +304,10 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
         if (placements[0] && main) {
             const heat = heatOf(main);
             draw(`glowcap_soup.${heat}`);
-            drawSoupGlow(ctx, GLOWCAP_SURFACE, SERVED_GLOW[heat], glowTime);
+            const strength = SERVED_GLOW[heat];
+            if (animateSurface && strength) {
+                animateSurface(GLOWCAP_SURFACE, (surfaceContext, time) => drawSoupGlow(surfaceContext, GLOWCAP_SURFACE, strength, time));
+            } else drawSoupGlow(ctx, GLOWCAP_SURFACE, strength, glowTime);
         } else atlas.draw(ctx, 'serve.glowcap_bowl', PLATE.x, PLATE.y);
         if (target) outlineTarget(ctx, GLOWCAP_SURFACE);
         return;

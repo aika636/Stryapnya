@@ -52,8 +52,9 @@ function drawWake(ctx, motion) {
             const bend = index * index * (0.3 + progress * 0.35);
             const x = snapToScenePixel(sample.x + sample.dx * along - sample.dy * (drift + bend));
             const y = snapToScenePixel(sample.y + sample.dy * along + sample.dx * (drift + bend) * 0.65);
-            const radius = Math.hypot((x - MIX_BOWL.x) / 35, (y - MIX_BOWL.y) / 17);
-            if (radius >= 1) continue;
+            const scaledX = (x - MIX_BOWL.x) / 35;
+            const scaledY = (y - MIX_BOWL.y) / 17;
+            if (scaledX * scaledX + scaledY * scaledY >= 1) continue;
             ctx.fillStyle = PAL.orange;
             ctx.fillRect(x, y + 1, 2.5, 1.5);
             ctx.fillStyle = PAL.cream;

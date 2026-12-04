@@ -78,8 +78,8 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
             if (returning && (returning.age += dt) >= 0.25) returning = null;
             if (plop && (plop.age += dt) >= 0.35) plop = null;
         },
-        draw(ctx, session, time, viewTop = 0) {
-            atlas.draw(ctx, 'bg.fridge', 0, 0);
+        draw(ctx, session, time, viewTop = 0, background = true) {
+            if (background) atlas.draw(ctx, 'bg.fridge', 0, 0);
             if (selected) drawDropHighlight(ctx, drag && inDrop(drag));
             for (const { id, x, y } of fridgeSlots(session.recipe, session.used, viewTop)) {
                 if (drag?.id === id || returning?.id === id) continue;

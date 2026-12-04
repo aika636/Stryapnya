@@ -45,7 +45,7 @@ function centerPlate(ctx) {
     ctx.translate(-PLATE.x, -PLATE.y);
 }
 
-export function drawPlatedDish(ctx, atlas, recipe, dish, glowTime) {
+export function drawPlatedDish(ctx, atlas, recipe, dish, glowTime, animateSurface) {
     const step = recipe.steps.find(isServingStep);
     centerPlate(ctx);
     atlas.draw(ctx, 'bg.serve', 0, 0);
@@ -54,7 +54,7 @@ export function drawPlatedDish(ctx, atlas, recipe, dish, glowTime) {
         const plate = dish.assemblies?.findLast(assembly => assembly.stepId === step.id ||
             assembly.stepId === undefined && assembly.result.layout === step.params.layout)?.result ??
             previewPlate(step.params.layout, portions);
-        drawPlate(ctx, atlas, plate, portions, recipe, { ingredients: dish.ingredients, uneven: dish.uneven, glowTime });
+        drawPlate(ctx, atlas, plate, portions, recipe, { ingredients: dish.ingredients, uneven: dish.uneven, glowTime, animateSurface });
     }
     ctx.restore();
 }
@@ -64,4 +64,42 @@ export function drawFinale(ctx, atlas, recipe, dish, glowTime) {
     ctx.clearRect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
     ctx.imageSmoothingEnabled = false;
     drawPlatedDish(ctx, atlas, recipe, dish, glowTime);
+}
+
+export function drawAnimatedFinale(ctx, atlas, recipe, dish) {
+    let surface;
+    let drawEffect;
+    ctx.imageSmoothingEnabled = false;
+    drawPlatedDish(ctx, atlas, recipe, dish, undefined, (area, draw) => {
+        surface = area;
+        drawEffect = draw;
+    });
+    if (!surface) return null;
+
+    const centerX = FINAL_PLATE.width / 2 + (surface.x - PLATE.x) * PLATE_SCALE;
+    const centerY = FINAL_PLATE.height / 2 + (surface.y - PLATE.y) * PLATE_SCALE;
+    const halfWidth = surface.radiusX * PLATE_SCALE;
+    const halfHeight = surface.radiusY * PLATE_SCALE;
+    const x = Math.floor(centerX - halfWidth);
+    const y = Math.floor(centerY - halfHeight);
+    const width = Math.ceil(centerX + halfWidth) - x;
+    const height = Math.ceil(centerY + halfHeight) - y;
+    const base = el('canvas');
+    base.width = width;
+    base.height = height;
+    const baseContext = base.getContext('2d');
+    if (!baseContext) {
+        drawFinale(ctx, atlas, recipe, dish);
+        return null;
+    }
+    baseContext.drawImage(ctx.canvas, x, y, width, height, 0, 0, width, height);
+    function drawSurface(time) {
+        ctx.clearRect(x, y, width, height);
+        ctx.drawImage(base, x, y);
+        centerPlate(ctx);
+        drawEffect(ctx, time);
+        ctx.restore();
+    }
+    drawSurface();
+    return drawSurface;
 }

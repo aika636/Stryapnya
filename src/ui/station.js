@@ -203,19 +203,24 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     }
 }
 
+export function stationBackdrop(zone, step, state) {
+    if (step?.params.vessel === 'oven' && state) return 'bg.oven';
+    return zone === 'heat' ? 'bg.stove' : `bg.${zone}`;
+}
+
 export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, potGrip, ovenGrip, panSlide, panMotion,
-    whisk, bowlMotion, plateControls, recipe, time, viewTop, transition, reduce }) {
-    const ingredients = transition?.portion?.ingredients ?? inputs.flatMap(portion => portion.ingredients ?? []);
-    const composition = recipe?.showComposition ? ingredients : undefined;
+    whisk, bowlMotion, plateControls, recipe, time, viewTop, transition, reduce, background = true }) {
+    const composition = recipe?.showComposition
+        ? transition?.portion?.ingredients ?? inputs.flatMap(portion => portion.ingredients ?? [])
+        : undefined;
     const shown = transition?.step ?? step;
     const shownState = transition?.state ?? state;
+    if (background) atlas.draw(ctx, stationBackdrop(zone, shown, shownState), 0, 0);
     if (shown?.params.vessel === 'oven' && shownState) {
-        atlas.draw(ctx, 'bg.oven', 0, 0);
         drawOven(ctx, atlas, shown, shownState, ovenGrip, reduce);
         if (shownState.phase !== 'ready') drawMeter(ctx, shownState, viewTop);
         return;
     }
-    atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
     if (shown?.verb === 'dose' && shownState) {
         drawDose(ctx, atlas, shownState, time, reduce);
         return;

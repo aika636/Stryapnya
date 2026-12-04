@@ -30,11 +30,11 @@ import { titleForDish, labelsForDish, labelFor } from '../core/titles.js?v=0.10.
 import { commentFor, commentForDish, COMMENT_CAPTION } from '../core/comments.js?v=0.10.0';
 import { createAtlas, sourcesForRecipe } from './atlas.js?v=0.10.0';
 import { createScene, W, H } from './scene.js?v=0.10.0';
-import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
+import { resetScene, sizeSceneCanvas } from './scene-canvas.js?v=0.10.0';
 import { el, button, updateElement, vibrate } from './dom.js?v=0.10.0';
 import { icon, portionFrame, portionName } from './portions.js?v=0.10.0';
 import { createFridge } from './fridge.js?v=0.10.0';
-import { drawStation } from './station.js?v=0.10.0';
+import { drawStation, stationBackdrop } from './station.js?v=0.10.0';
 import { createPanMotion, hitsPan } from './pan-scene.js?v=0.10.0';
 import { createPanControls, panHint } from './pan-controls.js?v=0.10.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.10.0';
@@ -44,8 +44,7 @@ import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-c
 import { createPlateControls } from './plate-controls.js?v=0.10.0';
 import { hasBreadFilling } from './dish-art.js?v=0.10.0';
 import { sceneLayout } from './layout.js?v=0.10.0';
-import { drawFinale, finalePlate } from './finale.js?v=0.10.0';
-import { SERVED_GLOW } from './soup-glow.js?v=0.10.0';
+import { drawAnimatedFinale, drawFinale, finalePlate } from './finale.js?v=0.10.0';
 import { saveFinalePng } from './finale-export.js?v=0.10.0';
 import { createResultEditor, renderSceneConfirmation, renderUnavailable } from './roleplay.js?v=0.10.0';
 import { ORDER_MESSAGES, orderCheckLabel, portionCount, renderOrderDraft, renderOrderStrip, ticketDetails } from './restaurant.js?v=0.10.0';
@@ -54,6 +53,9 @@ import { albumFavoriteButton, createAlbumView } from './album.js?v=0.10.0';
 const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix, shape };
 const QUEUED_VERBS = new Set(['cut', 'mix', 'assemble']);
+const VIBRATION_EVENTS = new Set(['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated',
+    'glow', 'float', 'flare', 'moon', 'skimmed', 'foam_cap']);
+const CUT_MOTION_SEC = Math.max(CUT_ART_TIMING.settleSec, BALANCE.cut.splitSec, BALANCE.cut.impactSec);
 const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec, mix: BALANCE.mix.resultSec, shape: BALANCE.shape.resultSec, dose: BALANCE.dose.resultSec };
 const QUICK_NOTICES = { ready: 'Ответ готов', stopped: 'Ответ отменён', failed: 'Ответ не пришёл' };
 const EMPTY_TRAY = {
@@ -202,9 +204,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const stage = el('div', 'str-stage'), viewport = el('div', 'str-viewport');
     const sceneArea = el('div', 'str-scene-area');
     const sceneFrame = el('div', 'str-scene-frame');
+    const backdrop = el('canvas', 'str-scene-backdrop');
+    backdrop.setAttribute('aria-hidden', 'true');
     const canvas = el('canvas', 'str-canvas');
-    canvas.width = W * SCENE_SCALE;
-    canvas.height = H * SCENE_SCALE;
+    sizeSceneCanvas(backdrop, W, H);
+    sizeSceneCanvas(canvas, W, H);
     canvas.setAttribute('aria-label', 'Кухонная станция: перетаскивай продукты или пользуйся кнопками');
     const hint = el('div', 'str-hint'); hint.setAttribute('aria-live', 'polite');
     const cutResult = el('div', 'str-cut-result');
@@ -221,7 +225,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         syncFrame();
     });
     const panControls = createPanControls(input => {
-        if (!paused() && !pan && activeStep()?.verb === 'turn') commands.add(input);
+        if (paused() || pan || activeStep()?.verb !== 'turn') return;
+        commands.add(input);
+        syncFrame();
     });
     const bowlControls = createBowlControls(mixAction, reduce);
     const doseControls = createDoseControls(
@@ -242,7 +248,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
-    viewport.append(canvas, hint, shakeBtn, rotateTray, panControls.status, bowlControls.status, doseControls.status);
+    viewport.append(backdrop, canvas, hint, shakeBtn, rotateTray, panControls.status, bowlControls.status, doseControls.status);
     sceneArea.append(viewport);
     stage.append(sceneArea, sceneFrame, pauseBox);
     const act = button('str-act', '', () => doAct());
@@ -267,7 +273,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const sheet = el('div', 'str-sheet'); sheet.hidden = true;
     win.append(bar, orderRow, orderAlert, quickRow, choices, albumPanel, kitchen, final, sheet); root.append(win);
     const ctx = canvas.getContext('2d');
+    const backdropContext = backdrop.getContext('2d');
     if (!ctx) throw new Error('[Stryapnya] Canvas 2D недоступен');
+    let backdropFrame;
+    let backdropRevision;
     const fryer = createScene(atlas, { reduce });
     const fridge = createFridge(atlas, id => {
         sess = takeIngredient(sess, id); vibrate(); refresh();
@@ -301,6 +310,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     let orderDraft;
     let needsKitchenSync = true;
     const repeatAttempts = new Map();
+    const menuFrames = new WeakMap();
     const activeStep = () => recipe?.steps.find(s => s.id === sess?.active?.stepId);
     const currentStep = () => {
         if (transition && (quickParty || transition.step.verb === 'cut')) return null;
@@ -320,7 +330,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             height: `calc(${layout.height}px + 2 * var(--str-frame-edge))`,
         });
         updateElement(viewport.style, { width: `${layout.width}px`, height: `${layout.height}px` });
-        updateElement(canvas.style, { width: `${layout.width}px`, height: `${H * layout.scale}px` });
+        const sceneSize = { width: `${layout.width}px`, height: `${H * layout.scale}px` };
+        updateElement(canvas.style, sceneSize);
+        updateElement(backdrop.style, sceneSize);
         drawKitchen();
     }
 
@@ -452,6 +464,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         unavailableMatch = null;
         clearResultEditor();
         finale = null;
+        final.replaceChildren();
         stopSounds();
         releaseGrip(); sess = recipe = null; pauses.clear(); transition = null;
         hideSheet();
@@ -481,10 +494,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (atlas.hasSources(names)) return;
         const failed = await atlas.load(names);
         if (closed || screen !== 'choices' || failed.length) return;
-        const controls = [...choices.querySelectorAll('button, input')];
-        const focusIndex = controls.indexOf(document.activeElement);
-        renderChoices();
-        choices.querySelectorAll('button, input')[focusIndex]?.focus({ preventScroll: true });
+        for (const card of choices.querySelectorAll('.str-recipe')) {
+            const frame = menuFrames.get(card);
+            if (frame && atlas.has(frame) && !card.querySelector('.str-icon')) card.append(icon(atlas, frame));
+        }
     }
 
     function pickRecipe(selection) {
@@ -503,6 +516,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             el('span', 'str-cap', dishRecipe.ingredients.map(portionName).join(' · ')));
         card.append(details);
         const frame = portionFrame({ id: dishRecipe.components[0].result });
+        menuFrames.set(card, frame);
         if (atlas.has(frame)) card.append(icon(atlas, frame));
         return card;
     }
@@ -633,6 +647,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         orderDraft = null;
         clearResultEditor();
         finale = null;
+        final.replaceChildren();
         stopSounds();
         releaseGrip();
         recipe = dishRecipe;
@@ -1176,9 +1191,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (!sess.active) {
             sess = startStep(sess, step.id);
             bowlControls.begin(sess.active.state);
-            syncFrame();
         }
         commands.add(input, gestureToken);
+        syncFrame();
     }
 
     function shake() {
@@ -1231,11 +1246,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         final.replaceChildren();
         const plate = finalePlate(recipe.name);
         const pc = plate.getContext('2d');
-        const outcome = dish.components[0]?.result?.outcome;
-        const glow = !reduce && (dish.recipeId === 'glowcap_soup' && SERVED_GLOW[outcome] > 0 ||
-            dish.recipeId === 'moon_porridge' && outcome === 'golden');
-        finale = pc ? { ctx: pc, dish, glow } : null;
-        if (pc) drawFinale(pc, atlas, recipe, dish);
+        const animatePlate = !reduce && ['glowcap_soup', 'moon_porridge'].includes(dish.recipeId);
+        if (pc && animatePlate) finale = drawAnimatedFinale(pc, atlas, recipe, dish);
+        else if (pc) drawFinale(pc, atlas, recipe, dish);
         const card = el('div', 'str-card'), labels = el('div', 'str-labels');
         for (const l of allLabels) labels.append(el('span', 'str-chip', l));
         const starsEl = el('div', 'str-stars', starsText(stars)); starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
@@ -1333,35 +1346,60 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const b = button('str-btn', 'Продолжить', dismissSheet); sheet.append(list, b); b.focus();
     }
 
+    function drawBackdrop(frame) {
+        if (!backdropContext) {
+            atlas.draw(ctx, frame, 0, 0);
+            return;
+        }
+        const revision = atlas.revision;
+        if (frame === backdropFrame && revision === backdropRevision) return;
+        backdropFrame = frame;
+        backdropRevision = revision;
+        resetScene(backdropContext);
+        backdropContext.clearRect(0, 0, W, H);
+        atlas.draw(backdropContext, frame, 0, 0);
+    }
+
     function drawKitchen() {
-        const step = currentStep();
         resetScene(ctx);
         ctx.clearRect(0, 0, W, H);
         if (zone === 'stocks') {
-            fridge.draw(ctx, sess, time, layout.viewTop);
-        } else if (step?.params.vessel === 'fryer' && sess.active) {
-            fryer.draw(ctx, sess.active.state, layout.viewTop);
-        } else {
-            const active = sess.active && activeStep().zone === zone ? sess.active : null;
-            const inputs = active?.inputs ?? (step?.inputs ?? []).map(id => sess.tray.find(p => p.id === id)).filter(Boolean);
-            const shown = transition?.step.zone === zone ? transition : null;
-            drawStation(ctx, atlas, { zone, step, inputs, state: active?.state, knife, panSlide: panOffset, panMotion,
-                whisk: bowlControls.tip, bowlMotion: active || shown ? bowlControls.motion : undefined, plateControls,
-                recipe, time, viewTop: layout.viewTop, transition: shown, potGrip, ovenGrip: grip, reduce });
+            drawBackdrop('bg.fridge');
+            fridge.draw(ctx, sess, time, layout.viewTop, false);
+            return;
         }
+        const step = currentStep();
+        const active = sess.active && activeStep().zone === zone ? sess.active : null;
+        if (step?.params.vessel === 'fryer' && active) {
+            drawBackdrop('bg.kitchen');
+            fryer.draw(ctx, active.state, layout.viewTop, false);
+            return;
+        }
+        const inputs = active?.inputs ?? (step?.inputs ?? []).map(id => sess.tray.find(portion => portion.id === id)).filter(Boolean);
+        const shown = transition?.step.zone === zone ? transition : null;
+        drawBackdrop(stationBackdrop(zone, shown?.step ?? step, shown?.state ?? active?.state));
+        drawStation(ctx, atlas, { zone, step, inputs, state: active?.state, knife, panSlide: panOffset, panMotion,
+            whisk: bowlControls.tip, bowlMotion: active || shown ? bowlControls.motion : undefined, plateControls,
+            recipe, time, viewTop: layout.viewTop, transition: shown, potGrip, ovenGrip: grip, reduce, background: false });
     }
 
     function animate() {
         if (closed || root.hidden || document.hidden || paused()) return false;
-        if (screen === 'final') return finale?.glow;
+        if (screen === 'final') return Boolean(finale);
         if (screen !== 'kitchen') return false;
         if (commands.pending()) return true;
         const step = activeStep();
         const state = sess.active?.state;
         if (step?.verb === 'assemble') return false;
+        if (step?.verb === 'cut') return state.t - (state.lastImpact?.at ?? -Infinity) < CUT_MOTION_SEC;
+        if (step?.verb === 'mix') {
+            return bowlControls.animating || Boolean(state.splash) ||
+                !reduce && state.product === 'moon_porridge' && state.uniformity > 0;
+        }
         if (step?.verb === 'shape') return Boolean(grip) || shapeButton !== null;
         if (step?.verb === 'dose') return Boolean(grip) || doseControls.held || state.phase !== 'dry';
-        if (step?.params.vessel === 'oven') return state.phase === 'frying';
+        const vessel = step?.params.vessel;
+        if (step?.verb === 'turn' || vessel === 'oven' || vessel === 'pot') return state.phase === 'frying';
         const movingResult = transition && (!transition.toHeat || transition.age < CUT_ART_TIMING.partySec);
         return sess.active || movingResult || zone === 'stocks' && (fridge.animating || !reduce && sess.used.length < recipe.ingredients.length);
     }
@@ -1396,13 +1434,13 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function advanceStep(dt) {
         const step = activeStep();
         const { state: before, inputs: stepInputs } = sess.active;
-        const inputs = commands.drain();
-        if (!dt && !inputs.length) return false;
+        const inputs = commands.pending() ? commands.drain() : null;
+        if (!dt && !inputs) return false;
         // Команды применяются и на первом кадре, пока часы станции ещё стоят.
         const stepDt = dt || Number.EPSILON;
-        const input = Object.assign({}, ...inputs);
-        if (before.skim) input.skimStrokes = inputs.flatMap(command => command.skimStroke ? [command.skimStroke] : []);
-        if (QUEUED_VERBS.has(step.verb) && inputs.length) {
+        const input = inputs ? Object.assign({}, ...inputs) : {};
+        if (inputs && before.skim) input.skimStrokes = inputs.flatMap(command => command.skimStroke ? [command.skimStroke] : []);
+        if (inputs && QUEUED_VERBS.has(step.verb)) {
             for (const command of inputs) {
                 if (!sess.active) break;
                 const previous = sess.active.state;
@@ -1427,6 +1465,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const state = sess.active?.state ?? sess.last.state;
         updateStationSound(step, state);
         if (step.params.vessel === 'fryer') {
+            fryerGrip = settle(fryerGrip, dt);
             const lowered = before.phase === 'ready' && state.phase === 'frying';
             if (input.lower) fryerGrip = press(fryerGrip, 'lower');
             if (input.lift) fryerGrip = press(fryerGrip, 'lift');
@@ -1436,8 +1475,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             fryer.update(dt, state, fryerGrip);
         }
         if (before.phase === 'ready' && state.phase === 'frying' ||
-            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float', 'flare', 'moon', 'skimmed', 'foam_cap'].includes(event.type))) vibrate();
-        if (sess.active) return inputs.length > 0 || stationChanged(step, before, state);
+            state.events.some(event => VIBRATION_EVENTS.has(event.type))) vibrate();
+        if (sess.active) return Boolean(inputs) || stationChanged(step, before, state);
         if (isServingStep(step)) {
             finish();
             return false;
@@ -1454,7 +1493,6 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function advanceKitchen(dt) {
         time += dt;
         fridge.update(dt);
-        fryerGrip = settle(fryerGrip, dt);
         let changed = sess.active && advanceStep(dt);
         if (transition) {
             transition.age += dt;
@@ -1477,7 +1515,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 last = ts;
                 if (screen === 'final') {
                     time += dt;
-                    drawFinale(finale.ctx, atlas, recipe, finale.dish, time);
+                    finale(time);
                 } else advanceKitchen(dt);
             }
             syncFrame();
@@ -1582,7 +1620,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         else if (activeStep()?.verb === 'shape') shapeTravel += increasedTravel;
         else if (activeStep()?.params.vessel === 'oven') {
             grip.last = position;
-            drawKitchen();
+            if (!raf) drawKitchen();
             return;
         } else if (activeStep()?.verb === 'assemble') {
             const carrying = Boolean(plateControls.carry);
@@ -1602,7 +1640,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             queueFryerEvents(events, grip.token);
         }
         grip.last = position;
-        if (!raf) drawKitchen();
+        if (!raf) {
+            syncFrame();
+            if (!raf) drawKitchen();
+        }
     });
     function up(e) {
         if (!grip || grip.id !== e.pointerId) return;
