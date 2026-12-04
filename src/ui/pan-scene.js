@@ -4,6 +4,7 @@ import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
 import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
+import { drawLiquidStream, drawPourImpact } from './pour-effects.js?v=0.10.0';
 
 export const PAN = {
     x: 90, y: 168, hitWidth: 100, hitHeight: 48,
@@ -37,7 +38,8 @@ const LANDING_STEAM = [[-22, -14, -29], [24, -12, 24], [17, -19, 17]];
 const RESTING_SLIDE = { y: PAN.slideY };
 const EGG_POUR_SEC = 0.62;
 const EGG_POUR_STAGES = 4;
-const EGG_POUR = { bowlX: -22, bowlY: -41, nozzleX: -8, nozzleY: -35, surfaceY: -18, thinAt: 0.74 };
+const EGG_POUR = { bowlX: -22, bowlY: -41, nozzleX: -5, nozzleY: -33, surfaceY: -18, bend: 2 };
+const EGG_STREAM_COLORS = { edge: '#AE7334', body: '#E4AA4C', light: '#FFE5A1' };
 
 export function hitsPan(point) {
     return Math.abs(point.x - PAN.panX) <= PAN.hitWidth / 2 && Math.abs(point.y - PAN.y) <= PAN.hitHeight / 2;
@@ -172,14 +174,11 @@ function drawEggPour(ctx, atlas, state, x, y) {
     const stage = Math.min(EGG_POUR_STAGES - 1, Math.floor(progress * EGG_POUR_STAGES));
     atlas.draw(ctx, `depth.turn.egg.pour.${stage}`, x, y);
     atlas.draw(ctx, 'depth.turn.egg.jug', x + EGG_POUR.bowlX, y + EGG_POUR.bowlY);
-    const streamWidth = progress < EGG_POUR.thinAt ? 3 : 2;
-    const nozzleX = x + EGG_POUR.nozzleX;
-    const nozzleY = y + EGG_POUR.nozzleY;
-    const length = EGG_POUR.surfaceY - EGG_POUR.nozzleY;
-    ctx.fillStyle = '#DA9E40';
-    ctx.fillRect(nozzleX, nozzleY, streamWidth, length);
-    ctx.fillStyle = '#FFE5A1';
-    ctx.fillRect(nozzleX, nozzleY, 1, length - 2);
+    const from = { x: x + EGG_POUR.nozzleX, y: y + EGG_POUR.nozzleY };
+    const surfaceY = y + EGG_POUR.surfaceY;
+    const strength = 0.75 - 0.5 * progress;
+    drawPourImpact(ctx, from.x + EGG_POUR.bend, surfaceY, strength, state.elapsed, EGG_STREAM_COLORS, 5);
+    drawLiquidStream(ctx, from, surfaceY, EGG_POUR.bend, strength, state.elapsed, EGG_STREAM_COLORS);
 }
 
 export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingredients, motion) {

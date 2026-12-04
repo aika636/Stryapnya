@@ -37,7 +37,7 @@ const FB_ANIMS = {
 };
 export const ALBUM_THUMB_SOURCES = ['bowls-depth-thumbs', 'fries-thumbs', 'album-thumbs'];
 const SOURCE_PRIORITY = [
-    'bowls-depth', 'fries', 'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
+    'pour', 'bowls-depth', 'fries', 'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
     'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking',
     ...ALBUM_THUMB_SOURCES,
 ];
@@ -66,6 +66,9 @@ function needsBowlDepth(step) {
 
 export function sourcesForRecipe(recipe) {
     const sources = [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
+    if (recipe.steps.some(step => step.verb === 'dose' || step.verb === 'mix' && step.params.product === 'lemonade')) {
+        sources.push('pour');
+    }
     if (recipe.steps.some(needsBowlDepth)) sources.push('bowls-depth');
     if (recipe.steps.some(step => step.verb === 'heat' && (step.params.vessel ?? 'fryer') === 'fryer')) sources.push('fries');
     if (recipe.steps.some(step => step.verb === 'heat' && step.params.events?.some(event => event.type === 'skim'))) sources.push('skim');

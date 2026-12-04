@@ -1,101 +1,99 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { depthFrame, PAL } from './atlas.js?v=0.10.0';
-import { DOSE_GRIP } from './dose-controls.js?v=0.10.0';
+import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.10.0';
+import { drawDoseStream, drawPourImpact } from './pour-effects.js?v=0.10.0';
+import { drawGlassLayer, drawGlassLiquid } from './pour-glass.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
 const rules = BALANCE.dose;
-const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 6, radiusX: 16, radiusY: 8 };
-const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 181, rise: 5, radiusX: 24, radiusY: 12 };
-const DOSE_GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 182, rise: 24, radiusX: 13, radiusY: 4 };
+const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 6, radiusX: 18, radiusY: 7 };
+const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 175, rise: 3, radiusX: 25, radiusY: 7 };
+const GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 187, rise: 28, radiusX: 15, radiusY: 3, scale: 0.69 };
+const SYRUP_GLASS = { ...GLASS, emptyY: 159, rise: 6 };
 const TRIFLE = { x: 118, y: 170, rimY: 145, markX: 147 };
 const TRIFLE_MARK_PX = 12;
-const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 169, rise: 6, radiusX: 13, radiusY: 4 };
+const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 172, rise: 6, radiusX: 12, radiusY: 4 };
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
 const MAX_VISIBLE_LEVEL = 1.22;
-const RIM_INSET_PX = 1;
-const OPEN_SURFACE_RATIO = 0.51;
-const NOZZLES = {
-    milk: { x: 19, y: -13, color: '#FFF5DB' },
-    semolina: { x: 13, y: -17, color: '#F6D99A' },
-    batter: { x: 26, y: 5, color: '#F9DDA9' },
-    sugar: { x: 13, y: -17, color: '#FFF1D2' },
-    water: { x: 8, y: -20, color: '#ACDFEF' },
-    syrup: { x: 12, y: -16, color: '#E8B75A' },
-    chocolate: { x: 17, y: -14, color: '#79402D' },
-    punch: { x: 17, y: -13, color: '#E7783C' },
-};
-const MAX_ANGLE = 0.94;
-const LIFT_PX = 12;
-const DROP_SPACING_PX = 7;
-const DROP_SPEED_PX_SEC = 58;
-const STREAM_STEP_PX = 2;
+const WATER_COLORS = { surface: '#B3DDD5', light: '#E7F5E4', body: 'rgba(125,194,197,.64)', shade: '#8AC0C1' };
+const SYRUP_COLORS = { surface: '#F3DA8D', light: '#FFF5CB', body: 'rgba(213,175,84,.63)', shade: '#CAAA61' };
+const GRAIN_FLECKS = [[-4, 1], [-3, -1], [-1, 0], [1, -2], [3, 0], [5, 1], [1, 2]];
 
-function drawSource(ctx, atlas, state) {
-    const angle = state.tilt * MAX_ANGLE;
-    const x = DOSE_GRIP.x + state.tilt * LIFT_PX;
-    const { y } = DOSE_GRIP;
-    const nozzle = NOZZLES[state.source];
-    ctx.save();
-    ctx.translate(snapToScenePixel(x), y);
-    ctx.rotate(angle);
-    atlas.draw(ctx, `dose.${state.source}`, 0, 0);
-    ctx.restore();
-    return {
-        x: x + nozzle.x * Math.cos(angle) - nozzle.y * Math.sin(angle),
-        y: y + nozzle.x * Math.sin(angle) + nozzle.y * Math.cos(angle),
-    };
-}
-
-function drawSurface(ctx, centerX, levelY, radiusX, radiusY, color) {
+function drawSurface(ctx, centerX, levelY, radiusX, radiusY, body, light, edge) {
     for (let offset = -radiusY; offset <= radiusY; offset++) {
         const halfWidth = Math.round(radiusX * Math.sqrt(1 - (offset / (radiusY + 1)) ** 2));
-        ctx.fillStyle = offset > radiusY - 2 ? PAL.sand : color;
+        ctx.fillStyle = offset === radiusY ? edge : body;
         ctx.fillRect(centerX - halfWidth, levelY + offset, 2 * halfWidth, 1);
     }
-    ctx.fillStyle = PAL.cream;
-    ctx.fillRect(centerX - radiusX / 3, levelY - 2, radiusX / 2, 1);
+    ctx.fillStyle = light;
+    ctx.fillRect(snapToScenePixel(centerX - radiusX / 2), levelY - 2, Math.floor(radiusX / 2), 1);
 }
 
-function drawContents(ctx, atlas, state, vessel) {
+function drawGrainPile(ctx, x, y, amount, colors, active) {
+    const width = Math.min(7, Math.floor(2 + amount * 4));
+    const height = Math.min(4, Math.floor(1 + amount * 3));
+    drawSurface(ctx, x, y, width, 2, colors.body, colors.light, colors.edge);
+    for (let row = 1; row <= height; row++) {
+        const half = Math.max(1, width - row * 1.5);
+        ctx.fillStyle = row === height && active ? colors.edge : colors.body;
+        ctx.fillRect(x - half, y - row, half * 2, 1);
+    }
+    ctx.fillStyle = colors.light;
+    for (const [dx, dy] of GRAIN_FLECKS) {
+        if (Math.abs(dx) <= width && dy > -height) ctx.fillRect(x + dx, y + dy, 0.5, 0.5);
+    }
+    return y - height;
+}
+
+function drawContents(ctx, atlas, state, vessel, colors) {
     const { centerX, emptyY, rise, radiusX, radiusY } = vessel;
     const targetY = emptyY - rise;
     const levelY = Math.round(emptyY - rise * Math.min(state.amount, MAX_VISIBLE_LEVEL));
-    const spread = Math.min(1, 0.46 + state.amount / 1.6);
-    const color = NOZZLES[state.source].color;
+    const glass = state.vessel === 'glass';
+    const layeredGlass = glass && atlas.has('pour.glass.back');
+    const atRest = state.source === 'semolina' ? targetY + 1 : levelY;
+    const impactX = centerX - 2;
+    let impactY = atRest;
     if (state.amount >= rules.overFrom) {
-        ctx.fillStyle = color;
-        ctx.fillRect(centerX - 30, vessel.y - 3, 60, 6);
-        ctx.fillRect(centerX - 22, vessel.y + 3, 44, 4);
+        drawSurface(ctx, centerX, vessel.y - 1, 29, 4, colors.body, colors.light, colors.edge);
     }
-    const contained = vessel === POT || vessel === PAN;
-    atlas.draw(ctx, depthFrame(atlas, vessel.frame), vessel.x, vessel.y);
+    if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'back');
+    else atlas.draw(ctx, depthFrame(atlas, vessel.frame), vessel.x, vessel.y);
 
-    if (state.vessel === 'glass') {
-        const baseY = state.source === 'syrup' ? emptyY - 6 : emptyY;
-        ctx.fillStyle = state.source === 'syrup' ? '#D0DB97' : color;
-        ctx.globalAlpha *= 0.62;
-        const topY = Math.min(baseY, levelY);
-        ctx.fillRect(centerX - radiusX + 1, topY, radiusX * 2 - 2, emptyY - topY + 8);
-        ctx.globalAlpha /= 0.62;
-        atlas.draw(ctx, 'mix.lemonade.lemon', centerX, emptyY + 3);
-    }
-    if (state.rice && state.amount === 0) atlas.draw(ctx, 'dose.moon_rice', centerX, emptyY);
-    if (state.amount > 0 || state.source === 'semolina') {
+    if (glass) {
+        const syrup = state.source === 'syrup' && state.amount > 0;
+        if (state.amount > 0 || state.source === 'syrup') {
+            drawGlassLiquid(ctx, vessel, levelY, syrup ? SYRUP_COLORS : WATER_COLORS);
+        }
+        atlas.draw(ctx, 'mix.lemonade.lemon', centerX + 1, GLASS.emptyY + 2);
+    } else {
+        const spread = Math.min(1, 0.46 + state.amount / 1.6);
         const width = Math.round(radiusX * spread);
-        const shortRadius = Math.max(2, Math.floor(radiusY * spread));
-        const surfaceY = contained ? levelY : Math.min(levelY, emptyY - shortRadius + RIM_INSET_PX);
-        if (state.source === 'semolina') drawSurface(ctx, centerX, targetY, radiusX, radiusY, PAL.cream);
-        if (state.amount > 0) drawSurface(ctx, centerX, surfaceY, width,
-            contained ? Math.round(width * OPEN_SURFACE_RATIO) : shortRadius, color);
-        if (state.rice && depthFrame(atlas, 'dose.moon_rice') !== 'dose.moon_rice') {
-            atlas.draw(ctx, 'depth.dose.moon_rice', centerX, surfaceY);
+        const height = Math.max(2, Math.round(radiusY * spread));
+        if (state.source === 'semolina') {
+            drawSurface(ctx, centerX, atRest, radiusX, radiusY, '#F5E7CB', PAL.white, '#C7B79E');
+        }
+        if (state.amount > 0 && colors.grains) {
+            impactY = drawGrainPile(ctx, impactX, atRest, state.amount, colors, state.flow > 0);
+        } else if (state.amount > 0) {
+            drawSurface(ctx, centerX, levelY, width, height, colors.body, colors.light, colors.edge);
+        }
+        if (state.rice) {
+            atlas.draw(ctx, depthFrame(atlas, 'dose.moon_rice'), centerX, levelY);
         }
     }
+    return { x: impactX, y: impactY, vessel, targetY, levelY, layeredGlass,
+        rippleRadius: Math.max(3, Math.min(9, radiusX * (state.amount + 0.35))) };
+}
+
+function finishContents(ctx, atlas, state, target) {
+    const { vessel, targetY, levelY, layeredGlass } = target;
+    if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'front');
     if (vessel === POT && depthFrame(atlas, 'station.pot.front') !== 'station.pot.front') {
         atlas.draw(ctx, 'depth.station.pot.front', vessel.x, vessel.y);
     }
-    drawDoseMark(ctx, state, centerX + radiusX, targetY - radiusY, emptyY + radiusY, targetY, levelY);
-    return { x: centerX - 4, y: levelY - 1 };
+    drawDoseMark(ctx, state, vessel.centerX + vessel.radiusX, targetY - vessel.radiusY,
+        vessel.emptyY + vessel.radiusY, targetY, levelY);
 }
 
 function drawDoseMark(ctx, state, markX, top, bottom, targetY, levelY) {
@@ -122,45 +120,41 @@ function drawTrifleDose(ctx, atlas, state) {
         ctx.fillStyle = '#A66442';
         ctx.fillRect(x - length + 1, rimY, length, 1);
     }
-    return { x, y: rimY };
+    return { x, y: rimY, rippleRadius: 6 };
 }
 
-function drawStream(ctx, state, from, to, time, reduce) {
+function drawPour(ctx, atlas, state, landing, time, reduce, colors) {
+    const from = drawDoseSource(ctx, atlas, state, landing.x);
     const dripping = state.phase === 'dripping';
-    const fraction = dripping ? state.drip / rules.dripSec : 1;
-    if (!state.flow || !fraction || dripping && reduce) return;
-    const length = Math.max(1, to.y - from.y);
-    const grains = state.source === 'semolina' || state.source === 'sugar';
-    const thickness = Math.max(1, Math.round((state.flow / state.perSec) * (grains ? 5 : 6)));
-    const phase = Math.floor(time * DROP_SPEED_PX_SEC);
-    const height = dripping ? length * (1 - fraction) : 0;
-    ctx.fillStyle = NOZZLES[state.source].color;
-    for (let offset = 0; offset < length; offset += STREAM_STEP_PX) {
-        const unit = offset / length;
-        if (!reduce && (dripping || grains) && (offset < height || (offset + phase) % DROP_SPACING_PX > 2)) continue;
-        const x = Math.round(from.x + (to.x - from.x) * unit ** 2);
-        const y = Math.round(from.y + offset);
-        ctx.fillRect(x - thickness / 2, y, dripping ? 1.5 : thickness, STREAM_STEP_PX);
-        if (!reduce && !dripping && !grains && (offset + phase) % DROP_SPACING_PX <= 1) {
-            ctx.fillStyle = state.source === 'chocolate' ? '#BD856B' : PAL.white;
-            ctx.fillRect(x - thickness / 2, y, 1, STREAM_STEP_PX);
-            ctx.fillStyle = NOZZLES[state.source].color;
-        }
+    const remaining = dripping ? state.drip / rules.dripSec : 1;
+    const strength = state.flow / state.perSec * remaining;
+    if (!strength || dripping && reduce) return;
+    const frameTime = reduce ? 0 : time;
+    if (!colors.grains && (!dripping || remaining > 0.64)) {
+        drawPourImpact(ctx, snapToScenePixel(from.x + from.bend), landing.y, strength, frameTime, colors, landing.rippleRadius);
     }
+    drawDoseStream(ctx, from, landing.y, from.bend, strength, frameTime, colors, colors.grains, remaining);
 }
 
 export function drawDose(ctx, atlas, state, time, reduce) {
-    let target;
-    if (state.vessel === 'trifle') target = drawTrifleDose(ctx, atlas, state);
-    else if (state.vessel === 'mug') {
-        const half = state.amount * 2;
-        const first = drawContents(ctx, atlas, { ...state, amount: Math.min(1, half) }, FIRST_MUG);
-        const second = drawContents(ctx, atlas, { ...state, amount: Math.max(0, half - 1) }, SECOND_MUG);
-        target = half < 1 ? first : second;
-    } else {
-        const vessel = { pan: PAN, glass: DOSE_GLASS, pot: POT }[state.vessel];
-        target = drawContents(ctx, atlas, state, vessel);
+    const colors = doseMaterial(state.source);
+    if (state.vessel === 'trifle') {
+        drawPour(ctx, atlas, state, drawTrifleDose(ctx, atlas, state), time, reduce, colors);
+        return;
     }
-    const nozzle = drawSource(ctx, atlas, state);
-    drawStream(ctx, state, nozzle, target, time, reduce);
+    if (state.vessel === 'mug') {
+        const volume = state.amount * 2;
+        const first = { ...state, amount: Math.min(1, volume) };
+        const second = { ...state, amount: Math.max(0, volume - 1) };
+        const firstTarget = drawContents(ctx, atlas, first, FIRST_MUG, colors);
+        const secondTarget = drawContents(ctx, atlas, second, SECOND_MUG, colors);
+        drawPour(ctx, atlas, state, volume < 1 ? firstTarget : secondTarget, time, reduce, colors);
+        finishContents(ctx, atlas, first, firstTarget);
+        finishContents(ctx, atlas, second, secondTarget);
+        return;
+    }
+    const vessel = { pan: PAN, glass: state.source === 'syrup' ? SYRUP_GLASS : GLASS, pot: POT }[state.vessel];
+    const landing = drawContents(ctx, atlas, state, vessel, colors);
+    drawPour(ctx, atlas, state, landing, time, reduce, colors);
+    finishContents(ctx, atlas, state, landing);
 }

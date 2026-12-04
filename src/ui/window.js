@@ -319,6 +319,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (transition && (quickParty || transition.step.verb === 'cut')) return null;
         return activeStep()?.zone === zone ? activeStep() : stepsForZone(sess, recipe, zone)[0];
     };
+    const lemonadeStep = step => step?.verb === 'mix' && step.params.product === 'lemonade';
     const orderSaving = () => savingOrder || Boolean(restaurant?.saving());
     const paused = () => pauses.size > 0 || orderSaving();
     const canServePaused = () => !orderSaving() && zone === 'serve' && pauses.size === 1 && pauses.has('away');
@@ -667,6 +668,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         final.replaceChildren();
         stopSounds();
         releaseGrip();
+        bowlControls.begin();
         recipe = dishRecipe;
         activeAlbumVariant = album ? albumVariant(recipe.id, selection) : null;
         screen = 'kitchen';
@@ -1048,6 +1050,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         prepare();
         const next = nextHint(sess, recipe), step = artRequest ? null : currentStep();
         const state = sess.active?.state ?? TABLE_VERBS[step?.verb]?.create(step.params);
+        if (!transition && !sess.active && lemonadeStep(step)) bowlControls.begin(state);
         const shownStep = transition?.step.zone === zone ? transition.step : null;
         const cutFeedback = shownStep?.verb === 'cut';
         const isNextCut = !shownStep && step?.verb === 'cut' && step.id === next.stepId;
@@ -1102,6 +1105,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         hint.classList.toggle('str-hint-turn-result', !!panFeedback);
         hint.classList.toggle('str-hint-mix', !!(mixState || mixFeedback));
         hint.classList.toggle('str-hint-mix-result', !!mixFeedback);
+        hint.classList.toggle('str-hint-lemonade', mixState?.product === 'lemonade' || lemonadeStep(shownStep));
         hint.classList.toggle('str-hint-serve', !!plateState);
         const cutComment = cutFeedback ? commentFor(transition.state.result, sess.seed, shownStep) : '';
         updateElement(cutResult, { hidden: !cutFeedback, textContent: cutComment });
@@ -1430,7 +1434,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const inputs = active?.inputs ?? (step?.inputs ?? []).map(id => sess.tray.find(portion => portion.id === id)).filter(Boolean);
         drawBackdrop(stationBackdrop(zone, shown?.step ?? step, shown?.state ?? active?.state));
         drawStation(ctx, atlas, { zone, step, inputs, state: active?.state, knife, panSlide: panOffset, panMotion,
-            whisk: bowlControls.tip, bowlMotion: active || shown ? bowlControls.motion : undefined, plateControls,
+            whisk: bowlControls.tip, bowlMotion: active || shown || lemonadeStep(step) ? bowlControls.motion : undefined, plateControls,
             recipe, time, viewTop: layout.viewTop, transition: shown, potGrip, ovenGrip: grip, reduce, background: false });
     }
 
@@ -1441,6 +1445,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (commands.pending()) return true;
         const step = activeStep();
         const state = sess.active?.state;
+        if (!transition && !step && lemonadeStep(currentStep())) return bowlControls.animating;
         if (step?.verb === 'assemble') return false;
         if (step?.verb === 'cut') return state.t - (state.lastImpact?.at ?? -Infinity) < CUT_MOTION_SEC;
         if (step?.verb === 'mix') {
@@ -1557,6 +1562,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 changed = true;
             }
         } else if (activeStep()?.verb === 'mix') bowlControls.advance(sess.active.state, dt);
+        else if (!sess.active && lemonadeStep(currentStep())) bowlControls.advance(undefined, dt);
         if (screen !== 'kitchen') return;
         if (changed) refreshControls();
         drawKitchen();

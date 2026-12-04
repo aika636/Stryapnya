@@ -258,6 +258,7 @@
 }
 .str-hint-mix { bottom: 274px; }
 .str-hint-mix-result { bottom: 224px; padding: 6px 10px; white-space: pre-line; font-size: 14px; }
+.str-hint-lemonade { top: 0; bottom: auto; background: var(--str-bg); }
 .str-mix-status { bottom: 24px; font-size: 14px; }
 .str-mix-actions { display: flex; flex: none; height: 64px; }
 .str-mix-actions .str-btn { flex: 1; min-width: 48px; padding: 4px; }

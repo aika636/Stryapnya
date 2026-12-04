@@ -4,6 +4,7 @@ import { labelFor, titleFor } from '../core/titles.js?v=0.10.0';
 import { commentFor } from '../core/comments.js?v=0.10.0';
 import { button, el, updateElement } from './dom.js?v=0.10.0';
 import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.10.0';
+import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.10.0';
 
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
 const COAST_SEC = 3;
@@ -71,10 +72,15 @@ export function createBowlControls(action, reduce) {
         get motion() { return motion; },
         get animating() { return coast > 0; },
         begin(state) {
+            if (state?.product === 'lemonade' && motion?.ice) return;
             coast = 0;
             if (!motion) return;
             motion = createBowlMotion(state?.product);
             if (state) motion.progress = Math.min(1, state.uniformity / state.targetUniformity);
+            if (motion.ice) {
+                if (state.uniformity > 0 || state.phase === 'done') motion.ice.age = ICE_ENTRY_SEC;
+                else coast = ICE_ENTRY_SEC;
+            }
         },
         sweep(state) {
             if (!motion) return;

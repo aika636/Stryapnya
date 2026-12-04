@@ -5,6 +5,7 @@ import { drawGarnishes } from './portions.js?v=0.10.0';
 import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { BUTTON_STIR_SEC, WAKE_SEC, createBowlMotion } from './bowl-motion.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
+import { drawLemonadeIce } from './lemonade-ice.js?v=0.10.0';
 
 const TEXTURE_CHANGE = 0.45;
 const LIQUID_BOTTOM = MIX_BOWL.y + 21;
@@ -159,21 +160,6 @@ function drawSplash(ctx, atlas, product, splash, age, reduce) {
     ctx.globalAlpha = 1;
 }
 
-const LEMONADE_ORBIT = { radiusX: 23, radiusY: 9, angleStep: 2 * Math.PI / 4 };
-
-function drawLemonade(ctx, atlas, progress, angle) {
-    atlas.draw(ctx, 'mix.lemonade.pitcher', MIX_BOWL.x, MIX_BOWL.bottom);
-    drawMixture(ctx, atlas, 'lemonade', progress, false);
-    const pieces = Array.from({ length: 4 }, (_, index) => {
-        const phase = angle + index * LEMONADE_ORBIT.angleStep;
-        return { x: MIX_BOWL.x + LEMONADE_ORBIT.radiusX * Math.cos(phase),
-            y: MIX_BOWL.y + 3 + LEMONADE_ORBIT.radiusY * Math.sin(phase), lemon: index === 0 };
-    });
-    for (const piece of pieces.sort((first, second) => first.y - second.y)) {
-        atlas.draw(ctx, piece.lemon ? 'mix.lemonade.lemon' : 'mix.lemonade.ice', piece.x, piece.y);
-    }
-}
-
 function drawMoonPorridge(ctx, atlas, state, progress, reduce, time) {
     const heat = state.moonTags?.find(tag => ['burnt', 'overdone', 'pale'].includes(tag));
     let texture = state.result?.outcome ?? heat;
@@ -212,7 +198,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         ctx.translate(-MIX_BOWL.x, -MIX_BOWL.bottom);
     }
     if (lemonade) {
-        drawLemonade(ctx, atlas, progress, reduce ? 0 : motion?.ice?.angle ?? 0);
+        drawLemonadeIce(ctx, atlas, progress, motion?.ice, reduce);
     } else if (state.product === 'porridge' && depthFrame(atlas, 'mix.porridge.patches') === 'mix.porridge.patches') {
         ctx.save();
         ctx.translate(MIX_BOWL.x, PORRIDGE_POT_BOTTOM);
