@@ -1,5 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { MIX_BOWL } from '../core/mix.js?v=0.10.0';
+import { MIX_BOWL, mixTool } from '../core/mix.js?v=0.10.0';
 import { mixClump } from '../core/verbs/mix.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
@@ -178,7 +178,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     if (state.phase !== 'done') {
         const sweep = animated && motion.sweep.age < BUTTON_STIR_SEC ? motion.sweep : null;
         const tool = tip ?? sweep ?? RESTING_TOOL;
-        atlas.draw(ctx, state.product === 'egg' ? `mix.whisk.${tool.pose}` : `mix.spoon.${tool.pose}`, tool.x, tool.y);
+        atlas.draw(ctx, `mix.${mixTool(state.product)}.${tool.pose}`, tool.x, tool.y);
     }
     if (state.splash) drawSplash(ctx, atlas, state.product, state.splash, state.splash.age + (transition?.age ?? 0), reduce);
 }

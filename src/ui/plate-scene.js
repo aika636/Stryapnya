@@ -1,5 +1,6 @@
-import { hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
+import { isServingStep } from '../core/recipe.js?v=0.10.0';
 import { drawBreadFilling, drawDishLayers, hasBreadFilling, hasPlatedArt } from './dish-art.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 import { drawPortion } from './portions.js?v=0.10.0';
@@ -34,18 +35,21 @@ function drawFallback(ctx, atlas, state, portions, recipe, target) {
     }
 }
 
-export function drawPlate(ctx, atlas, state, portions, recipe, { target, preparing = false, ingredients, uneven } = {}) {
-    const step = recipe.steps.find(step => step.verb === 'assemble');
+export function drawPlate(ctx, atlas, state, portions, recipe, { target, preparing = false, ingredients, uneven, glowTime } = {}) {
     const { layout, placements } = state;
-    if (!hasPlatedArt(atlas, step.inputs[0])) {
+    const mainId = portions[0]?.id ?? recipe.steps.find(isServingStep).inputs[0];
+    if (!hasPlatedArt(atlas, mainId)) {
         drawFallback(ctx, atlas, state, portions, recipe, target);
         return;
     }
     const { frame } = PLATE_LAYOUTS[layout];
-    if (frame?.startsWith('serve.plate') || frame === 'serve.bread_board') atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
+    const wholePlate = mainId === 'charlotte.baked' && placements[0] && portions[0];
+    if (!wholePlate && (frame?.startsWith('serve.plate') || frame === 'serve.bread_board')) {
+        atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
+    }
     const served = portions.filter((portion, index) => portion && placements[index]);
     drawDishLayers(ctx, atlas, {
-        layout, portions, placements, target, preparing, mainId: step.inputs[0],
+        layout, portions, placements, target, preparing, mainId, glowTime,
         ingredients: ingredients ?? served.flatMap(portion => portion.ingredients ?? []),
         uneven: uneven ?? served.flatMap(portion => portion.uneven ?? []),
     });
@@ -53,8 +57,10 @@ export function drawPlate(ctx, atlas, state, portions, recipe, { target, prepari
 
 function drawLadle(ctx, atlas, portion, { x, y }) {
     const colors = { 'soup.boiled': PAL.gold, 'beet_soup.boiled': PAL.wine, 'compote.boiled': PAL.tan };
+    const glowcapColors = { pale: '#92BCC3', golden: '#79E2D9', overdone: '#649FA3', burnt: '#5D6976' };
     atlas.draw(ctx, 'serve.ladle', x, y + 11);
-    ctx.fillStyle = colors[portion.id];
+    const heat = Object.keys(glowcapColors).find(outcome => portion.tags?.includes(outcome)) ?? 'golden';
+    ctx.fillStyle = colors[portion.id] ?? glowcapColors[heat];
     ctx.fillRect(x - 18, y + 3, 15, 2);
     ctx.fillRect(x - 16, y + 5, 11, 2);
 }
@@ -93,12 +99,25 @@ export function drawAssembly(ctx, atlas, state, portions, recipe, controls) {
     const { carry, targetPortion } = controls;
     const { layout, placements } = state;
     const { homes, tools } = PLATE_LAYOUTS[layout];
-    drawPlate(ctx, atlas, state, portions, recipe, { target: targetPortion, preparing: true });
+    if (layout === 'cake_tin') {
+        const contents = placements[1] ? 'batter' : placements[0] ? 'apples' : 'empty';
+        atlas.draw(ctx, `cake_tin.${contents}`, PLATE.x, PLATE.y);
+        if (targetPortion) {
+            const { x, y, radiusX, radiusY } = PLATE_LAYOUTS[layout].zones[placements.indexOf(null)];
+            ctx.beginPath();
+            ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = PAL.cream;
+            ctx.stroke();
+        }
+    } else drawPlate(ctx, atlas, state, portions, recipe, { target: targetPortion, preparing: true });
     for (const [index, portion] of portions.entries()) {
         if (placements[index] || carry?.portion === portion.id) continue;
         const home = homes[index];
+        ctx.save();
+        if (!acceptsPortion(state, index)) ctx.globalAlpha *= 0.5;
         atlas.draw(ctx, 'serve.shadow', home.x, home.y + SHADOW_Y);
         drawSource(ctx, atlas, portion, home, tools[index], recipe);
+        ctx.restore();
     }
     if (!carry) return;
     const index = portions.findIndex(item => item.id === carry.portion);

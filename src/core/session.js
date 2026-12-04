@@ -1,5 +1,5 @@
 import { getVerb } from './verbs/index.js?v=0.10.0';
-import { stepParams } from './recipe.js?v=0.10.0';
+import { isServingStep, stepParams } from './recipe.js?v=0.10.0';
 import { deriveSeed } from './rng.js?v=0.10.0';
 
 const fail = m => { throw new Error(`[session] ${m}`); };
@@ -78,12 +78,12 @@ export function serve(s) {
     });
     const assemblies = Object.entries(s.done).filter(([, record]) => record.verb === 'assemble')
         .map(([stepId, record]) => ({ stepId, result: record.result }));
-    const P = assemblies.length ? assemblies.reduce((sum, { result }) => sum + result.quality, 0) / assemblies.length : 1;
     const extras = (r.scoring?.incompatibleExtras ?? []).filter(x => s.used.includes(x));
-    const plate = r.steps.find(step => step.verb === 'assemble');
-    const plated = assemblies.at(-1)?.result.placements.map(item => item.portion) ?? plate?.inputs;
-    const served = plated
-        ? plated.map(output => s.done[r.steps.find(step => step.output === output)?.id]).filter(Boolean)
+    const plate = r.steps.find(isServingStep);
+    const plated = s.done[plate?.id];
+    const P = plated?.quality ?? 1;
+    const served = plated ? [plated] : plate
+        ? plate.inputs.map(output => s.done[r.steps.find(step => step.output === output)?.id]).filter(Boolean)
         : components;
     return { recipeId: r.id, components, assemblies, P, extras,
         ingredients: union(served.map(item => item.ingredients ?? [])),

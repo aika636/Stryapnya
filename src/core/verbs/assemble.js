@@ -8,6 +8,11 @@ const inside = (point, { x, y, radiusX, radiusY }) =>
 export const hitsPlate = point => inside(point, PLATE);
 const ready = placements => placements.every(Boolean);
 
+export function acceptsPortion(state, index) {
+    return index >= 0 && !state.placements[index] &&
+        (!PLATE_LAYOUTS[state.layout].ordered || index === state.placements.indexOf(null));
+}
+
 function finish(state, placements) {
     const { preplaced = 0 } = PLATE_LAYOUTS[state.layout];
     const moved = placements.slice(preplaced);
@@ -28,7 +33,7 @@ function atTarget(portion, { x, y, id: zone }, quality) {
 function place(state, point) {
     const index = state.portions.indexOf(point.portion);
     const { zones, preplaced = 0 } = PLATE_LAYOUTS[state.layout];
-    if (index < preplaced || state.placements[index] || !hitsPlate(point)) return state;
+    if (!acceptsPortion(state, index) || !hitsPlate(point)) return state;
     const target = zones[index];
     const neat = inside(point, target);
     const other = zones.find((zone, zoneIndex) => zoneIndex >= preplaced && inside(point, zone));
@@ -46,14 +51,21 @@ function place(state, point) {
 export const assemble = {
     params: ['layout', 'snap'],
     zone: 'serve',
+    zoneFor: params => PLATE_LAYOUTS[params?.layout]?.zone,
     estimateSec(state) {
         const { preplaced = 0 } = PLATE_LAYOUTS[state.layout];
         return (state.portions.length - preplaced) * BALANCE.recipe.platePortionSec;
     },
     framesFor({ layout }) {
         const { frame, tools } = PLATE_LAYOUTS[layout];
+        if (layout === 'cake_tin') return [frame, 'cake_tin.apples', 'cake_tin.batter', 'sponge.pitcher', 'serve.shadow'];
+        const plated = layout === 'charlotte_dusted'
+            ? ['pale', 'golden', 'overdone', 'burnt'].map(outcome => `plated.charlotte.${outcome}.dusted`) : [];
+        if (layout === 'glowcap_soup') {
+            for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) plated.push(`plated.glowcap_soup.${outcome}`);
+        }
         return [frame, tools.includes('ladle') && 'serve.ladle', tools.includes('basket') && 'basket.up',
-            'serve.shadow', 'serve.spill'].filter(Boolean);
+            'serve.shadow', 'serve.spill', ...plated].filter(Boolean);
     },
     id: 'assemble', stub: false, events: [],
     create({ layout, snap = true, portions }) {
@@ -68,10 +80,10 @@ export const assemble = {
         if (!(dt > 0) || !Number.isFinite(dt) || state.phase === 'done') return state;
         if (input.place) return place(state, input.place);
         if (!input.auto) return state;
-        const { zones } = PLATE_LAYOUTS[state.layout];
+        const { zones, ordered } = PLATE_LAYOUTS[state.layout];
         const placements = state.portions.map((portion, index) =>
-            state.placements[index] ?? atTarget(portion, zones[index], rules.autoQuality));
-        return finish(state, placements);
+            acceptsPortion(state, index) ? atTarget(portion, zones[index], rules.autoQuality) : state.placements[index]);
+        return ordered && !ready(placements) ? { ...state, placements } : finish(state, placements);
     },
     isDone: state => state.phase === 'done',
     result(state) {

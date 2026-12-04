@@ -31,6 +31,7 @@ export const BALANCE = freeze({
         tMax: 20,
         stirCalmSec: 2,
         foamLeadSec: 0.65,
+        glowLeadSec: 2,
     },
     oven: {
         ...heatTiming,

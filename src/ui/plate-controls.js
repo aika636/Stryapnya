@@ -1,4 +1,4 @@
-import { hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
 import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { button, el, updateElement } from './dom.js?v=0.10.0';
 
@@ -10,7 +10,7 @@ function portionAt(point, state, scale) {
     const hit = TOUCH_RADIUS_CSS_PX / scale;
     const { homes } = PLATE_LAYOUTS[state.layout];
     return state.portions.find((portion, index) => {
-        if (state.placements[index]) return false;
+        if (!acceptsPortion(state, index)) return false;
         const { x, y } = homes[index];
         return Math.abs(point.x - x) <= Math.max(hit, SOURCE_HALF_WIDTH) &&
             Math.abs(point.y - y) <= Math.max(hit, SOURCE_HALF_HEIGHT);
@@ -57,7 +57,9 @@ export function createPlateControls(action) {
         refresh(state, paused) {
             updateElement(row, { hidden: !state });
             if (!state) return;
-            updateElement(autoButton, { textContent: PLATE_LAYOUTS[state.layout].label, disabled: paused || Boolean(carry) });
+            const { label, labels } = PLATE_LAYOUTS[state.layout];
+            updateElement(autoButton, { textContent: labels?.[state.placements.indexOf(null)] ?? label,
+                disabled: paused || Boolean(carry) });
         },
     };
 }

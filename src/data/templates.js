@@ -110,7 +110,38 @@ const cabbageFilling = addition(cutIngredient('cabbage', 'chop', 'капусту
 const appleFilling = addition(apple, shapePastry.id, 'яблоком', 'яблока',
     ['яблоко', 'яблоком', 'яблока', 'яблоки', 'яблок', 'яблоками']);
 
+const whiskSponge = { id: 'whisk_sponge', label: 'Взбить яйца с сахаром', verb: 'mix', zone: 'table',
+    inputs: ['egg', 'sugar'], output: 'sponge.foam', params: { product: 'sponge_foam', passes: 4, targetUniformity: 1, clumps: false } };
+const foldFlour = { id: 'fold_flour', label: 'Вмешать муку', verb: 'mix', zone: 'table',
+    inputs: [whiskSponge.output, 'flour'], output: 'sponge.batter', params: { product: 'sponge_batter', passes: 3, targetUniformity: 1 } };
+const fillCakeTin = { id: 'fill_tin', label: 'Собрать шарлотку в форме', verb: 'assemble', zone: 'table',
+    inputs: [apple.output, foldFlour.output], output: 'charlotte.prepared', params: { layout: 'cake_tin' } };
+const powderedSugar = {
+    product: 'powdered_sugar', steps: [], portion: 'powdered_sugar', attachTo: 'plate', layout: 'charlotte_dusted',
+    weight: 1, requirement: { ingredient: 'powdered_sugar', present: true },
+    withLabel: 'сахарной пудрой', withoutLabel: 'сахарной пудры',
+    forms: ['сахарная пудра', 'сахарной пудрой', 'сахарной пудрою', 'сахарной пудры', 'сахарную пудру', 'пудрой', 'пудры'],
+    frames: ['powdered_sugar.raw', 'big.powdered_sugar'],
+};
+const glowcap = cutIngredient('glowcap', 'slices', 'светогрибы');
+const boilGlowcap = { id: 'boil_glowcap', label: 'Сварить суп из светогрибов', verb: 'heat', zone: 'heat',
+    inputs: [glowcap.output], output: 'glowcap_soup.boiled',
+    params: { vessel: 'pot', targetSec: 11, windowSec: 3, events: [{ type: 'glow' }], autoOutcome: 'burnt' } };
+
 export const TEMPLATES = {
+    charlotte: {
+        base: base('charlotte', 'Яблочная шарлотка', [...whiskSponge.inputs, 'flour', 'apple'],
+            [apple, whiskSponge, foldFlour, fillCakeTin, bake('charlotte', 'Испечь шарлотку', fillCakeTin.output, 14)],
+            { cut_apple: 0.1, whisk_sponge: 0.15, fold_flour: 0.15, fill_tin: 0.15, bake: 0.45 }, 'cooked'),
+        additions: [powderedSugar],
+        exclusions: [],
+    },
+    glowcap_soup: {
+        base: base('glowcap_soup', 'Суп из светогрибов', ['glowcap'], [glowcap, boilGlowcap],
+            { cut_glowcap: 0.25, boil_glowcap: 0.75 }, 'cooked'),
+        additions: [],
+        exclusions: [],
+    },
     pirozhki: {
         base: cabbagePastry,
         choices: { cabbage: cabbagePastry, apple: pastryBase('apple') },
@@ -223,10 +254,12 @@ export function instantiate(template, { add = [], remove = [] } = {}) {
     const steps = recipe.steps.flatMap(step => {
         const attachments = selected.filter(item => item.attachTo === step.id);
         if (!attachments.length) return [step];
+        const layout = attachments.find(item => item.layout)?.layout;
+        const params = layout ? { ...step.params, layout } : step.params;
         return [...attachments.flatMap(item => item.steps),
-            { ...step, inputs: [...step.inputs, ...attachments.map(item => item.portion)] }];
+            { ...step, params, inputs: [...step.inputs, ...attachments.map(item => item.portion)] }];
     });
-    const components = [...recipe.components, ...selected.map(item => ({
+    const components = [...recipe.components, ...selected.filter(item => item.steps.length).map(item => ({
         id: item.product, role: 'addition', required: true, result: item.portion,
         qualityWeight: BALANCE.recipe.additionQualityWeight * item.weight, technique: { [item.steps.at(-1).id]: 1 },
     }))];

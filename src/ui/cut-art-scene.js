@@ -35,7 +35,7 @@ function drawStockSpan(ctx, atlas, frame, board, start, width, x, targetWidth) {
 
 function drawPreparedRest(ctx, atlas, art, board, rest) {
     const face = Math.min(art.faceWidth, rest.w);
-    drawStockSpan(ctx, atlas, art.stock, board, 0, art.faceWidth, rest.x, face);
+    drawStockSpan(ctx, atlas, art.face ?? art.stock, board, 0, art.faceWidth, rest.x, face);
     const body = rest.w - face;
     if (body <= 0) return;
     const tip = Math.min(STOCK_TIP_PX, body / 2);

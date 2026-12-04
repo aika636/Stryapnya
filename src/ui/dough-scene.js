@@ -67,14 +67,33 @@ function drawBakingPiece(ctx, atlas, family, x, y, w, h, heat) {
     ctx.restore();
 }
 
-function drawTray(ctx, atlas, state, position, bread, tilt) {
+const CAKE_IN_OVEN = { y: -7, width: 68, height: 38 };
+function drawCakeInOven(ctx, atlas, state) {
+    const { y, width, height } = CAKE_IN_OVEN;
+    const frame = `oven.charlotte.${state.zone}`;
+    const [left, right] = state.sideHeat;
+    const uneven = Math.min(0.25, Math.abs(left - right) / state.center);
+    box(ctx, atlas, frame, 0, y, width, height);
+    if (!uneven || state.zone === 'burnt') return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left >= right ? -width / 2 : 0, y - height / 2, width / 2, height);
+    ctx.clip();
+    ctx.filter = `brightness(${1 - uneven})`;
+    box(ctx, atlas, frame, 0, y, width, height);
+    ctx.restore();
+}
+
+function drawTray(ctx, atlas, state, position, output, tilt) {
     ctx.save();
     ctx.translate(Math.round(position.x), Math.round(position.y));
     ctx.rotate(tilt);
     box(ctx, atlas, 'oven.tray', 0, 0, TRAY_SIZE.w, TRAY_SIZE.h);
     const heat = state.sideHeat.map(time => time / state.center);
     if (state.zone === 'burnt') heat.fill(2.4);
-    if (bread) {
+    if (output === 'charlotte.baked') {
+        drawCakeInOven(ctx, atlas, state);
+    } else if (output === 'home_bread.baked') {
         for (const [index, side] of heat.entries()) {
             ctx.save();
             ctx.beginPath();
@@ -107,12 +126,11 @@ export function drawOven(ctx, atlas, step, state, grip, reduce) {
     const { rest, inside } = OVEN_TRAY;
     const dx = grip ? grip.last.x - grip.start.x : 0;
     const dy = grip ? grip.last.y - grip.start.y : 0;
-    const bread = step.output === 'home_bread.baked';
     const pullingOut = !doorOpen && dy > BALANCE.oven.trayTravelPx / 2 && dy > Math.abs(dx);
     if (doorOpen || pullingOut) {
         drawDoor(ctx, atlas, 'oven.door.open', OPEN_DOOR);
         const y = doorOpen ? clamp(rest.y + dy, inside.y, rest.y) : clamp(inside.y + dy, inside.y, rest.y);
-        drawTray(ctx, atlas, state, { x: rest.x + clamp(dx, -12, 12), y }, bread, 0);
+        drawTray(ctx, atlas, state, { x: rest.x + clamp(dx, -12, 12), y }, step.output, 0);
         return;
     }
     ctx.save();
@@ -125,7 +143,7 @@ export function drawOven(ctx, atlas, step, state, grip, reduce) {
         atlas.drawFrameBox(ctx, 'oven.door.open', { x: WINDOW.x - 4, y: WINDOW.y - 7, w: WINDOW.w + 8, h: 84 });
     }
     const turnTilt = reduce ? 0 : clamp(dx / 100, -0.27, 0.27);
-    drawTray(ctx, atlas, state, inside, bread, turnTilt);
+    drawTray(ctx, atlas, state, inside, step.output, turnTilt);
     ctx.restore();
     drawDoor(ctx, atlas, 'oven.door', DOOR);
     if (ovenCanRotate(state)) {

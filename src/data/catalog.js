@@ -23,6 +23,10 @@ const sunnySideUp = forms('глазунь', ['я', 'ю', 'и', 'ей', 'е']);
 const pasta = forms('макарон', ['ы', '', 'ам', 'ами', 'ах']);
 
 const pirozhki = ['пирожки', 'пирожков', 'пирожкам', 'пирожками', 'пирожках', 'пирожок', 'пирожка', 'пирожку', 'пирожком', 'пирожке'];
+const charlotte = [...forms('шарлотк', ['а', 'у', 'и', 'е', 'ой', 'ою']),
+    ...followedBy(forms('пирог', ['', 'а', 'у', 'ом', 'е']), ['с яблоками', 'с яблоком']),
+    'яблочный пирог', 'яблочного пирога', 'яблочному пирогу', 'яблочным пирогом', 'яблочном пироге',
+    'яблочная шарлотка', 'яблочную шарлотку', 'яблочной шарлотки', 'яблочной шарлоткой', 'яблочной шарлотке'];
 
 function entry(id, family, data) {
     const recipe = RECIPES[id];
@@ -31,6 +35,16 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('charlotte', 'charlotte', {
+        templateId: 'charlotte', accusative: 'яблочную шарлотку',
+        synonyms: charlotte,
+        presetAliases: [{ phrases: followedBy(charlotte, ['с сахарной пудрой', 'с сахарной пудрою']), add: ['powdered_sugar'] }],
+    }),
+    entry('glowcap_soup', 'glowcap_soup', {
+        synonyms: [...followedBy(soup, ['из светогрибов']),
+            'светящийся суп', 'светящегося супа', 'светящемуся супу', 'светящимся супом', 'светящемся супе',
+            'грибной светосуп', 'грибного светосупа', 'грибному светосупу', 'грибным светосупом', 'грибном светосупе'],
+    }),
     entry('pirozhki_cabbage', 'pirozhki', {
         templateId: 'pirozhki', add: ['cabbage'], needsClarify: pirozhki,
         synonyms: [...followedBy(pirozhki, ['с капустой', 'с капустою']), 'капустные пирожки', 'капустных пирожков'],
@@ -104,6 +118,7 @@ export const FAMILIES = [
     { id: 'pirozhki', name: 'Пирожки', variants: [{ recipeId: 'pirozhki_cabbage', label: 'С капустой' },
         { recipeId: 'pirozhki_apple', label: 'С яблоком' }] },
     { id: 'home_bread', name: 'Домашний хлеб', variants: [{ recipeId: 'home_bread', label: 'Батон с надрезами' }] },
+    { id: 'charlotte', name: 'Яблочная шарлотка', variants: [{ recipeId: 'charlotte', label: 'С пудрой по желанию' }] },
     { id: 'fryer', name: 'Картошка фри', variants: [{ recipeId: 'fries', label: 'Классическая' }] },
     { id: 'meat', name: 'Мясо кусочками', variants: [{ recipeId: 'meat_with_fries', label: 'С фри' }, { recipeId: 'meat_bites', label: 'Без гарнира' }] },
     { id: 'omelette', name: 'Омлет', variants: [{ recipeId: 'omelette_plain', label: 'Простой и с добавками' }, { recipeId: 'omelette', label: 'С помидором' }] },
@@ -117,6 +132,7 @@ export const FAMILIES = [
     { id: 'fried_egg', name: 'Яичница-глазунья', variants: [{ recipeId: 'fried_egg', label: 'Простая и с добавками' }] },
     { id: 'pasta', name: 'Макароны с сыром', variants: [{ recipeId: 'pasta_cheese', label: 'С сыром' }] },
     { id: 'dragon_egg', name: 'Драконья яичница', variants: [{ recipeId: 'dragon_egg', label: 'Из драконьего яйца' }] },
+    { id: 'glowcap_soup', name: 'Суп из светогрибов', variants: [{ recipeId: 'glowcap_soup', label: 'Из светогрибов' }] },
 ];
 
 export const UNAVAILABLE_DISHES = [

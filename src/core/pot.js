@@ -8,11 +8,19 @@ export function createPot(params, seed) {
     return {
         vessel: 'pot', phase: 'ready', t: 0, p, ...heatWindow(p, roll()),
         doneness: 0, zone: 'raw', calmUntil: 0, events: [], result: null, autoOutcome: params.autoOutcome ?? 'monolith',
+        glows: params.events?.some(event => event.type === 'glow') ?? false,
     };
 }
 
 export const potIsCalm = state => state.t < state.calmUntil;
-export const potHasFoam = state => state.phase === 'frying' && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
+export const potHasFoam = state => state.phase === 'frying' && !state.glows && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
+
+export function potGlow(state) {
+    if (!state.glows || state.zone === 'burnt') return 0;
+    const rise = (state.t - state.ws) / state.p.glowLeadSec + 1;
+    const fade = 1 - (state.t - state.we) / state.p.overdoneSpan;
+    return Math.max(0, Math.min(1, rise, fade));
+}
 
 function finishPot(state, time, auto) {
     const zone = auto ? state.autoOutcome : zoneAt(state, time);
@@ -34,9 +42,11 @@ export function stepPot(state, dt, input = {}) {
 
     const t = state.t + dt;
     if (t >= state.we + state.p.autoLiftAfter) return finishPot(state, t, true);
+    const events = input.stir ? [{ type: 'stirred' }] : [];
+    if (state.glows && state.t < state.ws && t >= state.ws) events.push({ type: 'glow' });
     return {
         ...state, t, doneness: Math.min(1, t / state.p.tMax), zone: zoneAt(state, t),
         calmUntil: input.stir ? t + state.p.stirCalmSec : state.calmUntil,
-        events: input.stir ? [{ type: 'stirred' }] : [],
+        events,
     };
 }

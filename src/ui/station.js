@@ -219,8 +219,8 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
         drawShape(ctx, atlas, shownState, transition?.inputs ?? inputs);
         return;
     }
-    if (step?.verb === 'assemble' && state) {
-        drawAssembly(ctx, atlas, state, inputs, recipe, plateControls);
+    if (shown?.verb === 'assemble' && shownState) {
+        drawAssembly(ctx, atlas, shownState, transition?.inputs ?? inputs, recipe, plateControls);
         return;
     }
     if (transition?.step.verb === 'turn' || step?.verb === 'turn' && state) {

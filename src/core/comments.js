@@ -23,7 +23,7 @@ export function commentFor(result, seed, step, { stars = 0, served = false } = {
     let pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
     if (step?.verb === 'cut') pool = COMMENTS.cut[product] ?? COMMENTS.cut.default;
     if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
-    if (step?.verb === 'mix' && step.params.product === 'dough') pool = mixPresentation(step).comments;
+    if (step?.verb === 'mix') pool = mixPresentation(step).comments ?? pool;
     if (step?.verb === 'shape') pool = shapePresentation(step).comments;
     const lines = pool?.[commentKey(result, step)];
     const available = served ? lines : lines?.filter(line => typeof line === 'string');

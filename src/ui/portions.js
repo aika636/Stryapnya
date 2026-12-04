@@ -14,6 +14,8 @@ const NAMES = { 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики 
     'dough.mixed': 'Тесто', 'pirozhok.shaped': 'Пирожок',
     'pirozhki_cabbage.baked': 'Пирожки с капустой', 'pirozhki_apple.baked': 'Пирожки с яблоком',
     'loaf.shaped': 'Батон', 'loaf.scored': 'Батон', 'home_bread.baked': 'Домашний хлеб',
+    'sponge.foam': 'Яичная пена', 'sponge.batter': 'Бисквитное тесто', 'charlotte.prepared': 'Шарлотка в форме',
+    'charlotte.baked': 'Клин шарлотки', 'glowcap.cut': 'Ломтики светогрибов', 'glowcap_soup.boiled': 'Светосуп',
     'mushroom_onion.fried': 'Грибы с луком', dish: 'Блюдо' };
 
 export const portionName = id => NAMES[id] ?? INGREDIENTS[id.split('.')[0]]?.name ?? id;

@@ -1,6 +1,7 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { BAKED_PORTIONS } from '../data/portion-frames.js?v=0.10.0';
 import { PLATE } from '../data/plate-layouts.js?v=0.10.0';
+import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.10.0';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const TOMATO = 'tomato';
@@ -15,6 +16,7 @@ const OMELETTE_TOPPINGS = {
 const HERB_EDGE_PX = 0.5;
 const TARGET_ALPHA = 0.58;
 const DEEP_PLATE = 'serve.bowl.plated';
+const GLOWCAP_SURFACE = { x: PLATE.x, y: PLATE.y - 7, radiusX: 34, radiusY: 14 };
 // Центры и полуоси видимой жидкости в логических координатах цельных кадров супа.
 const SOUP_SURFACE = {
     pale: { x: 0, y: -5, rx: 33, ry: 11 },
@@ -30,6 +32,7 @@ const DISH_FAMILY = {
     'sandwich.fried': 'sandwich', 'compote.boiled': 'compote',
     'buckwheat.boiled': 'buckwheat', 'pasta.boiled': 'pasta',
     'fried_egg.fried': 'fried_egg', 'dragon_egg.fried': 'dragon_egg',
+    'glowcap_soup.boiled': 'glowcap_soup',
 };
 const WHOLE_DISHES = ['buckwheat', 'pasta', 'fried_egg', 'dragon_egg'];
 const EGG_TOPPINGS = [TOMATO, 'cheese', 'herbs'];
@@ -198,11 +201,18 @@ function drawWholeDish(draw, family, [main, side], placements, ingredients) {
 export function hasPlatedArt(atlas, mainId) {
     if (BAKED_PORTIONS.includes(mainId)) return atlas.has?.(`plated.${mainId.split('.')[0]}.golden`);
     const family = DISH_FAMILY[mainId];
-    if (WHOLE_DISHES.includes(family)) return atlas.has?.(`plated.${family}.golden`);
+    if (WHOLE_DISHES.includes(family) || family === 'glowcap_soup') return atlas.has?.(`plated.${family}.golden`);
     return atlas.has?.('plated.fries.contact.golden');
 }
 
-export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingredients, uneven, target, preparing, mainId }) {
+function outlineTarget(ctx, zone = PLATE) {
+    ctx.beginPath();
+    ctx.ellipse(zone.x, zone.y, zone.radiusX, zone.radiusY, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#FFF1D2';
+    ctx.stroke();
+}
+
+export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingredients, uneven, target, preparing, mainId, glowTime }) {
     const draw = (name, alpha) => {
         if (alpha) {
             ctx.save();
@@ -214,16 +224,21 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
     };
     const [main, side] = portions;
     if (BAKED_PORTIONS.includes(mainId)) {
-        if (placements[0] && main) draw(`${mainId.split('.')[0]}.${heatOf(main)}`);
-        if (target) {
-            ctx.beginPath();
-            ctx.ellipse(PLATE.x, PLATE.y, PLATE.radiusX - 8, PLATE.radiusY - 5, 0, 0, Math.PI * 2);
-            ctx.strokeStyle = '#FFF1D2';
-            ctx.stroke();
-        }
+        const dusted = placements[1]?.portion === 'powdered_sugar' && side ? '.dusted' : '';
+        if (placements[0] && main) draw(`${mainId.split('.')[0]}.${heatOf(main)}${dusted}`);
+        if (target) outlineTarget(ctx, { ...PLATE, radiusX: PLATE.radiusX - 8, radiusY: PLATE.radiusY - 5 });
         return;
     }
     const mainFamily = DISH_FAMILY[mainId];
+    if (mainFamily === 'glowcap_soup') {
+        if (placements[0] && main) {
+            const heat = heatOf(main);
+            draw(`glowcap_soup.${heat}`);
+            drawSoupGlow(ctx, GLOWCAP_SURFACE, SERVED_GLOW[heat], glowTime);
+        } else atlas.draw(ctx, 'serve.glowcap_bowl', PLATE.x, PLATE.y);
+        if (target) outlineTarget(ctx, GLOWCAP_SURFACE);
+        return;
+    }
     const meatAndFries = layout === 'meat_with_fries';
     const mainPlaced = Boolean(placements[0] && main);
     const family = mainFamily === 'beet' && !ingredients.includes('beet') && mainPlaced ? 'soup' : mainFamily;

@@ -1,8 +1,9 @@
 import { POT } from '../core/gesture.js?v=0.10.0';
-import { potHasFoam, potIsCalm } from '../core/pot.js?v=0.10.0';
+import { potGlow, potHasFoam, potIsCalm } from '../core/pot.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
+import { drawSoupGlow } from './soup-glow.js?v=0.10.0';
 
 const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
 const BEET_BROTH_COLORS = { ...BROTH_COLORS, raw: PAL.pink, pale: PAL.pink, golden: PAL.red, overdone: PAL.wine };
@@ -11,6 +12,7 @@ const BUBBLES = [[83, 157], [98, 158], [90, 154], [76, 157], [104, 157]];
 const VAPOR = [[90, 149], [81, 145], [99, 143], [88, 139]];
 const CALM_BOIL_SCALE = 0.2;
 const GRATE_BOTTOM_Y = 193;
+const GLOW_SURFACE = { x: POT.burner.x, y: 155, radiusX: 22, radiusY: 7 };
 
 function drawFoam(ctx, time) {
     const drip = Math.floor(time * 6) % 4;
@@ -51,14 +53,18 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     if (compote) colors = COMPOTE_COLORS;
     else if (output === 'beet_soup.boiled') colors = BEET_BROTH_COLORS;
     atlas.draw(ctx, compote ? 'station.compote' : 'station.pot', x, y);
-    ctx.fillStyle = colors[state.zone];
-    ctx.fillRect(77, 151, 26, 10);
-    ctx.fillRect(73, 153, 34, 6);
-    const burnt = state.zone === 'burnt' || state.zone === 'monolith';
     const product = output?.split('.')[0];
     const frame = `pot.${product}.${state.zone}`;
+    const hasSoupArt = state.glows && atlas.has(frame);
+    if (!hasSoupArt) {
+        ctx.fillStyle = colors[state.zone];
+        ctx.fillRect(77, 151, 26, 10);
+        ctx.fillRect(73, 153, 34, 6);
+    }
+    const burnt = state.zone === 'burnt' || state.zone === 'monolith';
     if (DISH_OUTCOMES.pot[product] && atlas.has(frame)) atlas.draw(ctx, frame, x, 159);
     if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
-    if (state.phase === 'frying') drawBoil(ctx, atlas, state, time, burnt, reduce);
+    if (state.phase === 'frying') drawBoil(ctx, atlas, state, time, burnt && !state.glows, reduce);
+    drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);
     ctx.restore();
 }

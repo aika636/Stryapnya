@@ -50,6 +50,8 @@ export function createBowlControls(action, reduce) {
         row, status, move, release,
         hint(step) {
             if (step.params.product === 'dough') return 'Води по тесту туда-сюда · собери комочки';
+            if (step.params.product === 'sponge_foam') return 'Взбей яйца с сахаром до светлой пены';
+            if (step.params.product === 'sponge_batter') return 'Мягко вмешай муку в пену';
             return step.params.clumps === false ? 'Води ложкой туда-сюда' : MIX_HINT;
         },
         get tip() { return tip; },
@@ -84,7 +86,9 @@ export function createBowlControls(action, reduce) {
             updateElement(done, { disabled: paused || !state });
             if (!state) return;
             const ready = state.uniformity >= state.targetUniformity;
-            const caption = ready ? labelFor('smooth', step) : state.clumps ? 'Однородность' : 'Перемешано';
+            let caption = state.clumps ? 'Однородность' : 'Перемешано';
+            if (state.product === 'sponge_foam') caption = 'Взбито';
+            if (ready) caption = labelFor('smooth', step);
             const progress = `${caption} ${Math.floor(state.uniformity * 100)}%`;
             const text = state.splashes ? `${progress} · ${labelFor('splashed', step)}` : progress;
             if (status.textContent !== text) status.textContent = text;

@@ -34,7 +34,7 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-const SOURCE_PRIORITY = ['dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
+const SOURCE_PRIORITY = ['dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
 const rectOf = r => Array.isArray(r) ? r : [r.x, r.y, r.w, r.h];
 const pivotOf = (f, w, h) => {
     const p = f.pivot;

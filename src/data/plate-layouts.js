@@ -8,6 +8,9 @@ const plate = 'serve.plate';
 const bowl = 'serve.bowl';
 const meat = single(plate, 'meat', 'Выложить мясо', 'Перенеси мясо на тарелку');
 
+const LAYER_HOMES = [{ x: 52, y: HOME.y }, { x: 128, y: HOME.y }];
+const LAYER_ZONES = [MAIN, { ...MAIN, id: 'topping' }];
+
 function withTopping(label, hint) {
     return {
         frame: plate, label, hint, zones: [MAIN, { ...MAIN, id: 'topping', y: MAIN.y - 7 }],
@@ -17,6 +20,19 @@ function withTopping(label, hint) {
 }
 
 export const PLATE_LAYOUTS = {
+    cake_tin: {
+        zone: 'table', ordered: true, frame: 'cake_tin.empty',
+        labels: ['Выложить яблоки', 'Залить тестом'],
+        hints: ['Перенеси яблоки в круглую форму', 'Залей яблоки тестом'],
+        zones: LAYER_ZONES, homes: LAYER_HOMES, tools: [null, null],
+    },
+    charlotte: single(plate, null, 'Подать шарлотку', 'Перенеси клин шарлотки на тарелку'),
+    charlotte_dusted: {
+        ordered: true, frame: plate,
+        labels: ['Выложить шарлотку', 'Посыпать пудрой'],
+        hints: ['Перенеси клин шарлотки на тарелку', 'Посыпь шарлотку сахарной пудрой'],
+        zones: LAYER_ZONES, homes: LAYER_HOMES, tools: [null, null],
+    },
     pirozhki: single(plate, null, 'Подать пирожки', 'Перенеси пирожки на тарелку'),
     home_bread: single('serve.bread_board', null, 'Подать хлеб', 'Перенеси хлеб на доску'),
     fries: single(plate, 'basket', 'Высыпать фри', 'Перенеси корзину к тарелке'),
@@ -43,6 +59,7 @@ export const PLATE_LAYOUTS = {
     fried_egg: single(plate, null, 'Переложить глазунью', 'Перенеси глазунью на тарелку'),
     dragon_egg: single('serve.plate.dragon', null, 'Подать драконью яичницу', 'Перенеси драконью яичницу на большую тарелку'),
     soup: single(bowl, 'ladle', 'Налить суп', 'Перенеси половник к миске'),
+    glowcap_soup: single('serve.glowcap_bowl', 'ladle', 'Налить светосуп', 'Перенеси половник к миске'),
     salad: single(bowl, 'salad', 'Выложить салат', 'Перенеси салат в миску'),
     toast: single(plate, 'bread', 'Подать гренки', 'Перенеси гренки на тарелку'),
     sandwich: single(plate, 'bread', 'Положить начинку', 'Перенеси начинку на хлеб'),

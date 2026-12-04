@@ -1,11 +1,13 @@
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { drawPlate } from './plate-scene.js?v=0.10.0';
+import { isServingStep } from '../core/recipe.js?v=0.10.0';
 
 export const FINAL_PLATE = { width: 360, height: 200 };
 const PLATE_SCALE = 2.5;
 
 function servedPortions(step, recipe, dish) {
     return step.inputs.map(id => {
+        if (recipe.ingredients.includes(id)) return dish.ingredients.includes(id) ? { id, ingredients: [id] } : null;
         const key = recipe.components.find(component => component.result === id)?.id;
         const component = dish.components.find(item => item.id === key && item.produced);
         if (!component) return null;
@@ -23,8 +25,8 @@ function previewPlate(layout, portions) {
     return { layout, placements };
 }
 
-export function drawPlatedDish(ctx, atlas, recipe, dish) {
-    const step = recipe.steps.find(step => step.verb === 'assemble');
+export function drawPlatedDish(ctx, atlas, recipe, dish, glowTime) {
+    const step = recipe.steps.find(isServingStep);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
@@ -35,15 +37,17 @@ export function drawPlatedDish(ctx, atlas, recipe, dish) {
     atlas.draw(ctx, 'bg.serve', 0, 0);
     if (step) {
         const portions = servedPortions(step, recipe, dish);
-        const plate = dish.assemblies?.at(-1)?.result ?? previewPlate(step.params.layout, portions);
-        drawPlate(ctx, atlas, plate, portions, recipe, { ingredients: dish.ingredients, uneven: dish.uneven });
+        const plate = dish.assemblies?.findLast(assembly => assembly.stepId === step.id ||
+            assembly.stepId === undefined && assembly.result.layout === step.params.layout)?.result ??
+            previewPlate(step.params.layout, portions);
+        drawPlate(ctx, atlas, plate, portions, recipe, { ingredients: dish.ingredients, uneven: dish.uneven, glowTime });
     }
     ctx.restore();
 }
 
-export function drawFinale(ctx, atlas, recipe, dish) {
+export function drawFinale(ctx, atlas, recipe, dish, glowTime) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
     ctx.imageSmoothingEnabled = false;
-    drawPlatedDish(ctx, atlas, recipe, dish);
+    drawPlatedDish(ctx, atlas, recipe, dish, glowTime);
 }

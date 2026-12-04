@@ -7,6 +7,7 @@ const isWeight = number => Number.isFinite(number) && number > 0;
 const normalized = weights => weights.every(isWeight) && Math.abs(sum(weights) - 1) <= WEIGHT_TOLERANCE;
 
 export const stepParams = step => step.verb === 'assemble' ? { ...step.params, portions: step.inputs } : step.params;
+export const isServingStep = step => step.verb === 'assemble' && step.zone === 'serve';
 
 function checkUnique(list, label, error) {
     const seen = new Set();
@@ -48,7 +49,8 @@ function checkStep(step, verb, error) {
         error(`неизвестный или нереализованный глагол «${step.verb}»`);
         return null;
     }
-    if (verb.zone !== step.zone) error(`глагол «${step.verb}» недоступен на станции «${step.zone}»`);
+    const zone = verb.zoneFor?.(step.params) ?? verb.zone;
+    if (zone !== step.zone) error(`глагол «${step.verb}» недоступен на станции «${step.zone}»`);
     for (const parameter of Object.keys(step.params ?? {})) {
         if (!verb.params.includes(parameter)) error(`неизвестный параметр «${parameter}»`);
     }
@@ -90,7 +92,7 @@ function checkComponents(recipe, producers, error) {
 
 function checkFrames(step, verb, state, recipe, origins, frame) {
     for (const name of verb.framesFor?.(state, step) ?? []) frame(name);
-    if (step.verb === 'assemble') return;
+    if (isServingStep(step)) return;
     frame(portionFrameFor(step.output));
     for (const outcome of verb.outcomes ?? []) frame(portionFrameFor(step.output, outcome));
     if (recipe.showComposition) {
@@ -135,14 +137,14 @@ export function validateRecipe(recipe, { verbs, ingredients, frames }) {
     }
 
     if (pending.size) error('в графе есть цикл или недостижимые шаги');
-    const plates = steps.filter(step => step.verb === 'assemble');
+    const plates = steps.filter(isServingStep);
     const plate = plates[0];
     if (plates.length !== 1 || plate.output !== 'dish' || !origins.has(plate.output) || consumed.has(plate.output)) {
         error('подача недостижима: нужен один конечный шаг сборки');
     } else {
         const ancestors = plateAncestors(plate, producers);
         if ([...producers.keys(), ...raw].some(id => !ancestors.has(id))) error('есть порции, которые не доходят до подачи');
-        if (plate.inputs.some(id => !recipe.components?.some(component => component.result === id))) {
+        if (plate.inputs.some(id => !raw.includes(id) && !recipe.components?.some(component => component.result === id))) {
             error('в подаче есть порция без компонента для финала');
         }
         const dish = origins.get(plate.output);

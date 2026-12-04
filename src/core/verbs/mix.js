@@ -1,5 +1,5 @@
 import { BALANCE } from '../balance.js?v=0.10.0';
-import { measureMixPass, MIX_CLUMPS } from '../mix.js?v=0.10.0';
+import { measureMixPass, MIX_CLUMPS, mixTool } from '../mix.js?v=0.10.0';
 
 const rules = BALANCE.mix;
 
@@ -33,7 +33,7 @@ export const mix = {
     zone: 'table',
     estimateSec: state => state.passes * BALANCE.recipe.mixPassSec + BALANCE.recipe.actionSec,
     framesFor: ({ product }) => {
-        const tool = product === 'egg' ? 'whisk' : 'spoon';
+        const tool = mixTool(product);
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         return ['mix.bowl', ...['patches', 'ribbons', 'smooth'].map(texture => `mix.${product}.${texture}`),
             ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`), ...[0, 1, 2].map(index => `${splash}.${index}`)];

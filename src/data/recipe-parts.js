@@ -10,6 +10,7 @@ const SERVING = {
     'soup.boiled': 'soup', 'beet_soup.boiled': 'soup', 'compote.boiled': 'compote',
     'salad.mixed': 'salad', 'toast.fried': 'toast', 'plain_toast.fried': 'toast', 'sandwich.fried': 'sandwich',
     'pirozhki_cabbage.baked': 'pirozhki', 'pirozhki_apple.baked': 'pirozhki', 'home_bread.baked': 'home_bread',
+    'charlotte.baked': 'charlotte', 'glowcap_soup.boiled': 'glowcap_soup',
     'buckwheat.boiled': 'buckwheat', 'pasta.boiled': 'pasta', 'fried_egg.fried': 'fried_egg', 'dragon_egg.fried': 'dragon_egg',
 };
 

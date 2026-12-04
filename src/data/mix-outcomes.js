@@ -14,8 +14,24 @@ const DOUGH_OUTCOMES = {
     comments: { smooth: ['Мука собралась в мягкий ком.'], lumpy: ['Тесто цепляется за пальцы, будто просит ещё один круг.'] },
 };
 
+const SPONGE_FOAM = {
+    labels: { ...MIX_OUTCOMES.labels, smooth: 'Пышная пена', lumpy: 'Слабо взбито' },
+    titles: { lumpy: ['Пена на полпути'] },
+    comments: { smooth: ['Яйца с сахаром посветлели и поднялись.'], lumpy: ['Яйца ещё едва начали пениться.'],
+        splashed: ['Несколько капель добрались до края миски.'] },
+};
+
+const SPONGE_BATTER = {
+    labels: { ...MIX_OUTCOMES.labels, smooth: 'Тесто стекает лентой' },
+    titles: { lumpy: ['Мучные островки'] },
+    comments: { smooth: ['Тесто стекает со шпателя широкой лентой.'], lumpy: ['В тесте остались островки муки.'],
+        splashed: ['Тесто добралось до края миски.'] },
+};
+
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
     if (step.params?.product === 'dough') return DOUGH_OUTCOMES;
+    if (step.params?.product === 'sponge_foam') return SPONGE_FOAM;
+    if (step.params?.product === 'sponge_batter') return SPONGE_BATTER;
     return step.params?.product === 'salad' ? SALAD_OUTCOMES : MIX_OUTCOMES;
 }

@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    charlotte: 'готова', glowcap_soup: 'готов',
     pirozhki_cabbage: 'готовы', pirozhki_apple: 'готовы', home_bread: 'готов',
     fries: 'готова',
     meat_with_fries: 'готово',
@@ -32,6 +33,13 @@ const PASTRY = { pale: 'тесто бледное', golden: 'корочка зо
 const SHAPED = { crooked: 'форма неровная', underpressed: 'тесто осталось комком' };
 
 export const SUMMARY_OUTCOMES = {
+    'charlotte.baked': { pale: 'осела и осталась сырой внутри', golden: 'пышная и золотистая',
+        overdone: 'подгорела сверху', burnt: 'сгорела до угля', uneven_crust: 'корочка подрумянилась с одного бока' },
+    'glowcap_soup.boiled': { pale: 'светогрибы не проснулись', golden: 'мягко сияет',
+        overdone: 'помутнел и потускнел', burnt: 'погас, грибы ушли спать' },
+    'sponge.foam': { lumpy: 'яйца взбиты слабо' },
+    'glowcap.cut': { even: 'светогрибы нарезаны ровно', rustic: 'ломтики светогрибов разной толщины', chaos: 'светогрибы нарезаны неровно' },
+    'sponge.batter': { lumpy: 'в тесте остались комочки муки' },
     'pirozhki_cabbage.baked': PASTRY,
     'pirozhki_apple.baked': PASTRY,
     'home_bread.baked': { ...PASTRY, pale: 'корочка бледная', overdone: 'донышко подгорело', burnt: 'сгорел до угля' },
