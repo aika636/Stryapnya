@@ -1,11 +1,15 @@
 import { VERSION } from './version.js?v=0.10.0';
 import { createChatAdapter, getContext } from './st/chat.js?v=0.10.0';
+import { el } from './ui/dom.js?v=0.10.0';
+import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.10.0';
 
 const MODULE_NAME = 'Stryapnya';
-const DEFAULTS = Object.freeze({ reduceMotion: false, chatSuggestions: true });
+const DEFAULTS = Object.freeze({ reduceMotion: false, chatSuggestions: true, sound: false });
 let chatAdapter = null;
 let closeWindow = null;
-let menuTimer = null;
+let controlsTimer = null;
+let soundCheckbox = null;
+let unsubscribeSound = null;
 
 function addStylesheet() {
     if (document.querySelector('link[rel="stylesheet"][data-str-own]')) return;
@@ -34,6 +38,31 @@ function setChatSuggestions(enabled) {
     settings.chatSuggestions = enabled;
     chatAdapter?.refresh();
     context.saveSettingsDebounced?.();
+}
+
+function saveSoundSetting() {
+    const enabled = soundEnabled();
+    if (soundCheckbox) soundCheckbox.checked = enabled;
+    const context = getContext();
+    const settings = getSettings(context);
+    if (settings === DEFAULTS) return;
+    settings.sound = enabled;
+    context.saveSettingsDebounced?.();
+}
+
+function addSettingsPanel() {
+    if (soundCheckbox?.isConnected) return;
+    const container = document.getElementById('extensions_settings');
+    if (!container) return;
+    const panel = el('details', 'str-settings extension_container');
+    const label = el('label', 'str-sound-setting');
+    soundCheckbox = el('input');
+    soundCheckbox.type = 'checkbox';
+    soundCheckbox.checked = soundEnabled();
+    soundCheckbox.addEventListener('change', event => setSoundEnabled(event.currentTarget.checked));
+    label.append(soundCheckbox, el('span', null, 'Звуки'));
+    panel.append(el('summary', null, 'Стряпня'), label);
+    container.append(panel);
 }
 
 async function openGame({ scene, quickReply, restaurant, orderRequest } = {}) {
@@ -85,11 +114,17 @@ function onPageHide(event) {
     if (!event.persisted) disable();
 }
 
+function addControls() {
+    addSettingsPanel();
+    return addMenuItem();
+}
+
 export function enable() {
     if (chatAdapter) return;
     try {
         addStylesheet();
-        getSettings();
+        setSoundEnabled(getSettings().sound);
+        unsubscribeSound = onSoundChange(saveSoundSetting);
         chatAdapter = createChatAdapter({
             suggestionsEnabled: () => getSettings().chatSuggestions,
             openScene: scene => openGame({ scene }),
@@ -97,12 +132,12 @@ export function enable() {
             openRestaurant: (restaurant, orderRequest) => openGame({ restaurant, orderRequest }),
         });
         window.addEventListener('pagehide', onPageHide);
-        if (!addMenuItem()) {
+        if (!addControls()) {
             let tries = 0;
-            menuTimer = setInterval(() => {
-                if (addMenuItem() || ++tries > 120) {
-                    clearInterval(menuTimer);
-                    menuTimer = null;
+            controlsTimer = setInterval(() => {
+                if (addControls() || ++tries > 120) {
+                    clearInterval(controlsTimer);
+                    controlsTimer = null;
                 }
             }, 500);
         }
@@ -113,13 +148,17 @@ export function enable() {
 }
 
 export function disable() {
-    clearInterval(menuTimer);
-    menuTimer = null;
+    clearInterval(controlsTimer);
+    controlsTimer = null;
     window.removeEventListener('pagehide', onPageHide);
     closeWindow?.();
     closeWindow = null;
     chatAdapter?.dispose();
     chatAdapter = null;
+    unsubscribeSound?.();
+    unsubscribeSound = null;
+    document.querySelector('.str-settings[data-str-own]')?.remove();
+    soundCheckbox = null;
     document.querySelector('.str-menu-item[data-str-own]')?.remove();
     document.querySelector('link[rel="stylesheet"][data-str-own]')?.remove();
 }

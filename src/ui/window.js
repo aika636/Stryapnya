@@ -37,6 +37,7 @@ import { drawStation } from './station.js?v=0.10.0';
 import { createPanMotion, hitsPan } from './pan-scene.js?v=0.10.0';
 import { createPanControls, panHint } from './pan-controls.js?v=0.10.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.10.0';
+import { onSoundChange, setSoundEnabled, soundEnabled, stopSounds } from './sound.js?v=0.10.0';
 import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-controls.js?v=0.10.0';
 import { createPlateControls } from './plate-controls.js?v=0.10.0';
 import { hasBreadFilling } from './dish-art.js?v=0.10.0';
@@ -136,11 +137,13 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     title.id = previousGame ? 'str-window-title-foreground' : 'str-window-title';
     win.setAttribute('aria-labelledby', title.id);
     const pauseBtn = button('str-ibtn', '⏸', () => togglePause()); pauseBtn.setAttribute('aria-label', 'Пауза');
+    const soundBtn = button('str-ibtn str-sound-button', '', () => setSoundEnabled(!soundEnabled()));
+    soundBtn.setAttribute('aria-label', 'Звуки');
     const closeBtn = button('str-ibtn', '✕', close); closeBtn.setAttribute('aria-label', 'Закрыть');
     const minimizeBtn = button('str-back str-minimize', 'Свернуть', () => minimize('minimize'));
     const ticketBtn = button('str-back str-ticket-button', 'Заказ', () => showTicket(sessionOrder));
     ticketBtn.hidden = true;
-    bar.append(back, title, ticketBtn, pauseBtn, minimizeBtn, closeBtn);
+    bar.append(back, title, ticketBtn, pauseBtn, minimizeBtn, soundBtn, closeBtn);
     const orderRow = el('div', 'str-order-row');
     const orderStrip = el('div', 'str-order-strip');
     orderStrip.setAttribute('aria-label', 'Заказы');
@@ -1551,6 +1554,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     canvas.addEventListener('pointercancel', cancelGrip);
     canvas.addEventListener('lostpointercapture', cancelGrip);
     const onVis = () => {
+        if (document.hidden) stopSounds();
         if (restaurant && !document.hidden) {
             void restaurant.recover?.();
             syncRestaurant();
@@ -1579,8 +1583,17 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     };
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
     const unsubscribeRestaurant = restaurant?.draft.subscribe(syncRestaurant);
+    function refreshSoundButton() {
+        const enabled = soundEnabled();
+        soundBtn.textContent = enabled ? '🔊' : '🔇';
+        soundBtn.setAttribute('aria-pressed', String(enabled));
+    }
+    refreshSoundButton();
+    const unsubscribeSound = onSoundChange(refreshSoundButton);
     function close() {
         if (closed) return;
+        stopSounds();
+        unsubscribeSound();
         if (restaurant) saveBatch();
         unsubscribeRestaurant?.();
         clearResultEditor();

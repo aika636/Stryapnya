@@ -1,4 +1,6 @@
 #extensionsMenu > .str-menu-item[data-str-own] { box-sizing: border-box; min-height: 48px; align-items: center; }
+.str-settings > summary { min-height: 48px; line-height: 48px; cursor: pointer; }
+.str-sound-setting { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; }
 
 .str-root {
     --str-ink: #211c2b;
@@ -41,6 +43,10 @@
 .str-back, .str-ibtn { flex: none; height: 48px; border: 0; background: transparent; color: var(--str-text); }
 .str-back { min-width: 86px; padding: 0 8px; font-size: 14px; }
 .str-ibtn { width: 48px; font-size: 22px; }
+@media (max-width: 375px) {
+    .str-back { min-width: 76px; }
+    .str-title { padding-inline: 4px; font-size: 14px; }
+}
 .str-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .str-art-status { flex: none; padding: 6px 12px; color: var(--str-gold); font-size: 13px; }
 .str-now-row { flex: none; height: 32px; position: relative; z-index: 2; }
