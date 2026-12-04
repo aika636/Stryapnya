@@ -4,12 +4,13 @@ import { titlesForRecipe } from '../core/titles.js?v=0.10.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
 import { selectionFor } from '../data/catalog-selection.js?v=0.10.0';
 import { button, el } from './dom.js?v=0.10.0';
-import { sourcesForAlbumIcon, sourcesForRecipe } from './atlas.js?v=0.10.0';
-import { albumDishIcon, drawFinale, finalePlate } from './finale.js?v=0.10.0';
+import { ALBUM_THUMB_SOURCE, sourcesForRecipe } from './atlas.js?v=0.10.0';
+import { drawFinale, finalePlate } from './finale.js?v=0.10.0';
 import { saveFinalePng } from './finale-export.js?v=0.10.0';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
 const FORM_NAMES = { cookie_round: 'Круг', cookie_star: 'Звезда', cookie_heart: 'Сердце' };
+const THUMB_BOX = { x: 0, y: 0, w: 180, h: 100 };
 
 function variantNote(variant) {
     return variant.recipe.quick ? 'Быстрая партия' : FORM_NAMES[variant.form];
@@ -54,6 +55,19 @@ function showPicture(atlas, recipe, dish, canvas) {
     if (ctx) drawFinale(ctx, atlas, recipe, dish);
 }
 
+function drawThumbnail(atlas, slot, id) {
+    const frame = `album.${id}`;
+    if (!atlas.has(frame)) return;
+    const canvas = el('canvas', 'str-icon');
+    canvas.width = THUMB_BOX.w;
+    canvas.height = THUMB_BOX.h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    atlas.drawFrameBox(ctx, frame, THUMB_BOX);
+    slot.append(canvas);
+}
+
 function resultCard(card, titles) {
     const info = el('div', 'str-card str-album-result');
     info.append(el('div', 'str-ctitle', cardTitle(card, titles)), starsNode(card.stars));
@@ -84,13 +98,9 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
     let activeFavorite = null;
     let scroll = 0;
     let detailScroll = 0;
-    let observer;
-    const visibleRecipes = new WeakMap();
     let page;
 
     function reset(name) {
-        observer?.disconnect();
-        observer = null;
         page = el('section', 'str-album-page');
         const heading = el('h2', 'str-heading', name);
         heading.tabIndex = -1;
@@ -100,10 +110,10 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
         return heading;
     }
 
-    async function drawIcon(slot, recipe) {
-        const sources = sourcesForAlbumIcon(recipe);
-        if (!atlas.hasSources(sources)) await atlas.load(sources);
-        if (slot.isConnected) slot.replaceChildren(albumDishIcon(atlas, recipe));
+    async function drawGridIcons(grid, icons) {
+        const failed = await atlas.load([ALBUM_THUMB_SOURCE]);
+        if (failed.length || !grid.isConnected) return;
+        for (const { slot, id } of icons) drawThumbnail(atlas, slot, id);
     }
 
     function showGrid(returnVariant) {
@@ -111,16 +121,8 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
         const heading = reset('Альбом блюд');
         const grid = el('div', 'str-album-grid');
         const album = store.read();
+        const icons = [];
         let returnButton;
-        if (typeof IntersectionObserver === 'function') {
-            observer = new IntersectionObserver((items, currentObserver) => {
-                for (const item of items) {
-                    if (!item.isIntersecting) continue;
-                    currentObserver.unobserve(item.target);
-                    void drawIcon(item.target, visibleRecipes.get(item.target));
-                }
-            }, { root: panel });
-        }
         for (const family of FAMILIES) {
             for (const variant of albumVariants(album, family)) {
                 const { recipe } = variant;
@@ -140,14 +142,12 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
                 else tile.append(el('span', 'str-album-note', entry ? 'Нет результата' : 'Ещё не готовили'));
                 tile.append(el('span', 'str-album-count', `${entry?.titles.length ?? 0} из ${total} титулов`));
                 grid.append(tile);
-                if (observer) {
-                    visibleRecipes.set(art, recipe);
-                    observer.observe(art);
-                } else void drawIcon(art, recipe);
+                icons.push({ slot: art, id: variant.id });
                 if (variant.id === returnVariant?.id) returnButton = tile;
             }
         }
         page.append(grid);
+        void drawGridIcons(grid, icons);
         panel.scrollTop = scroll;
         (returnButton ?? heading).focus({ preventScroll: true });
     }
@@ -264,7 +264,6 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
             return true;
         },
         close() {
-            observer?.disconnect();
             panel.replaceChildren();
         },
     };

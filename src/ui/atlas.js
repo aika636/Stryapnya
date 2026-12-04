@@ -35,7 +35,12 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-const SOURCE_PRIORITY = ['moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks', 'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
+export const ALBUM_THUMB_SOURCE = 'album-thumbs';
+const SOURCE_PRIORITY = [
+    'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
+    'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking',
+    ALBUM_THUMB_SOURCE,
+];
 const KITCHEN_SOURCES = ['stations', 'kitchen2', 'kitchen', 'atlas', 'food'];
 const DISH_SOURCES = {
     buckwheat_mushrooms: ['dishes'], fried_egg: ['dishes'], pasta_cheese: ['dishes'], dragon_egg: ['dishes'],
@@ -55,10 +60,6 @@ export function sourcesForRecipe(recipe) {
     const sources = [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
     if (recipe.steps.some(step => step.verb === 'heat' && step.params.events?.some(event => event.type === 'skim'))) sources.push('skim');
     return sources;
-}
-
-export function sourcesForAlbumIcon(recipe) {
-    return ['kitchen2', 'food', ...(DISH_SOURCES[recipe.id] ?? [])];
 }
 
 function loadImage(url, signal) {
