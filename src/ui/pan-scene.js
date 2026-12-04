@@ -1,5 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.10.0';
+import { bliniThickness, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
@@ -197,7 +197,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     const lower = panSideResult(state).outcome;
     const upper = state.sides.at(-1)?.outcome ?? 'raw';
     let outcome = done ? state.result.outcome : state.held ? lower : upper;
-    const showTop = DISH_OUTCOMES.pan[state.product];
+    const showTop = DISH_OUTCOMES.pan[state.product] && state.product !== 'blini';
     if (showTop && !done) {
         const raw = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
         outcome = raw ? 'raw' : lower;
@@ -205,7 +205,12 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     if (!reduce && !done && state.product === 'dragon_egg' && state.elapsed < BALANCE.turn.shellFlashSec) outcome = 'crack';
     if (!done && lower === 'burnt') outcome = 'burnt';
     if (done && outcome === 'burnt' && state.product === 'meat') outcome = 'puck';
-    atlas.draw(ctx, `turn.${state.product}.${outcome}`, foodX, foodY);
+    let frame = `turn.${state.product}.${outcome}`;
+    const thickness = bliniThickness(state);
+    if (!done && thickness !== 'regular' && ['raw', 'golden'].includes(outcome)) {
+        frame = `turn.blini.${thickness}.${outcome}`;
+    }
+    atlas.draw(ctx, frame, foodX, foodY);
     if (outcome !== 'burnt') drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, foodX, foodY - 8, 2);
     if (!reduce && !done && !state.held) drawOil(ctx, state, foodX, foodY);
     if (panHasSparks(state) && !done) drawSparks(ctx, atlas, state, foodX, foodY - 9, reduce);

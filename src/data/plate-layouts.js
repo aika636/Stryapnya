@@ -19,7 +19,32 @@ function withTopping(label, hint) {
     };
 }
 
+function breakfastToppings(main, toppingHint, both = false) {
+    const zones = [MAIN, { ...MAIN, id: 'topping' }];
+    const homes = [...LAYER_HOMES];
+    const labels = [main.label, 'Положить добавку'];
+    const hints = [main.hint, toppingHint];
+    const tools = [main.tools[0], null];
+    if (both) {
+        zones.push({ ...MAIN, id: 'jam' });
+        homes.splice(0, homes.length, { x: 45, y: HOME.y }, HOME, { x: 135, y: HOME.y });
+        labels.push('Положить варенье');
+        hints.push('Положи варенье на тарелку');
+        tools.push(null);
+    }
+    return { ...main, ordered: true, zones, homes, tools, labels, hints };
+}
+
+const porridge = single('serve.bowl.plated', 'ladle', 'Налить кашу', 'Перенеси кашу в глубокую тарелку');
+const blini = single(plate, null, 'Выложить блины', 'Перенеси стопку на тарелку');
+
 export const PLATE_LAYOUTS = {
+    porridge,
+    blini,
+    porridge_topped: breakfastToppings(porridge, 'Перенеси добавку к каше'),
+    blini_topped: breakfastToppings(blini, 'Перенеси добавку к блинам'),
+    porridge_both: breakfastToppings(porridge, 'Положи масло на кашу', true),
+    blini_both: breakfastToppings(blini, 'Положи сметану на блины', true),
     cake_tin: {
         zone: 'table', ordered: true, frame: 'cake_tin.empty',
         labels: ['Выложить яблоки', 'Залить тестом'],

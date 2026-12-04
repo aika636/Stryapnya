@@ -128,7 +128,55 @@ const boilGlowcap = { id: 'boil_glowcap', label: 'Сварить суп из с�
     inputs: [glowcap.output], output: 'glowcap_soup.boiled',
     params: { vessel: 'pot', targetSec: 11, windowSec: 3, events: [{ type: 'glow' }], autoOutcome: 'burnt' } };
 
+const pourMilk = { id: 'pour_milk', label: 'Налить молоко', verb: 'dose', zone: 'table',
+    inputs: ['milk'], output: 'milk.poured', params: { source: 'milk' } };
+const heatMilk = { id: 'heat_milk', label: 'Нагреть молоко', verb: 'heat', zone: 'heat',
+    inputs: [pourMilk.output], output: 'milk.heated', params: { vessel: 'pot', targetSec: BALANCE.porridge.hotMilkSec,
+        windowSec: BALANCE.porridge.hotMilkWindowSec, autoOutcome: 'burnt' } };
+const pourSemolina = { id: 'pour_semolina', label: 'Всыпать манку', verb: 'dose', zone: 'heat',
+    inputs: [heatMilk.output, 'semolina'], output: 'semolina.poured', params: { source: 'semolina' } };
+const stirPorridge = { id: 'stir_porridge', label: 'Размешать кашу', verb: 'mix', zone: 'heat',
+    inputs: [pourSemolina.output], output: 'porridge.mixed', params: { product: 'porridge', passes: BALANCE.mix.defaultPasses } };
+const mixBlini = { id: 'mix_blini', label: 'Замесить жидкое тесто', verb: 'mix', zone: 'table',
+    inputs: ['milk', 'flour', 'egg'], output: 'blini.batter', params: { product: 'blini_batter', passes: BALANCE.mix.defaultPasses } };
+const pourBlini = { id: 'pour_blini', label: 'Налить тесто на сковороду', verb: 'dose', zone: 'heat',
+    inputs: [mixBlini.output], output: 'blini.poured', params: { source: 'batter' } };
+const fryBlini = { id: 'fry_blini', label: 'Пожарить блины', verb: 'turn', zone: 'heat',
+    inputs: [pourBlini.output], output: 'blini.fried', params: { vessel: 'pan', product: 'blini', turns: 1,
+        ...BALANCE.blini } };
+
+function topping(product, layout, withLabel, withoutLabel, forms) {
+    return { product, steps: [], portion: product, attachTo: 'plate', layout,
+        weight: 1, requirement: { ingredient: product, present: true },
+        withLabel, withoutLabel, forms, frames: [`${product}.raw`] };
+}
+
+const butter = topping('butter', 'porridge_topped', 'маслом', 'масла',
+    ['масло', 'масла', 'маслом', 'сливочное масло', 'сливочным маслом', 'сливочного масла']);
+const sourCream = {
+    ...topping('sour_cream', 'blini_topped', 'сметаной', 'сметаны',
+        ['сметана', 'сметану', 'сметаны', 'сметаной', 'сметаною']),
+    connector: ' со ',
+};
+const jam = layout => topping('jam', layout, 'вареньем', 'варенья',
+    ['варенье', 'вареньем', 'варенья', 'джем', 'джемом', 'джема']);
+
 export const TEMPLATES = {
+    semolina_porridge: {
+        base: base('semolina_porridge', 'Манная каша', ['milk', 'semolina'],
+            [pourMilk, heatMilk, pourSemolina, stirPorridge],
+            { pour_milk: 0.15, heat_milk: 0.25, pour_semolina: 0.25, stir_porridge: 0.35 }, 'cooked'),
+        additions: [butter, jam('porridge_topped')],
+        combinedPlateLayout: 'porridge_both',
+        exclusions: [],
+    },
+    blini: {
+        base: base('blini', 'Блины', mixBlini.inputs, [mixBlini, pourBlini, fryBlini],
+            { mix_blini: 0.25, pour_blini: 0.3, fry_blini: 0.45 }, 'cooked'),
+        additions: [sourCream, jam('blini_topped')],
+        combinedPlateLayout: 'blini_both',
+        exclusions: [],
+    },
     charlotte: {
         base: base('charlotte', 'Яблочная шарлотка', [...whiskSponge.inputs, 'flour', 'apple'],
             [apple, whiskSponge, foldFlour, fillCakeTin, bake('charlotte', 'Испечь шарлотку', fillCakeTin.output, 14)],
@@ -250,11 +298,13 @@ export function instantiate(template, { add = [], remove = [] } = {}) {
     const excluded = additions.filter(item => remove.includes(item.product));
     const withExtras = dishList.format(extras.map(item => item.withLabel));
     const without = dishList.format(excluded.map(item => item.withoutLabel));
-    const name = recipe.name + (withExtras ? additionConnector + withExtras : '') + (without ? ` без ${without}` : '');
+    const connector = extras[0]?.connector ?? additionConnector;
+    const name = recipe.name + (withExtras ? connector + withExtras : '') + (without ? ` без ${without}` : '');
     const steps = recipe.steps.flatMap(step => {
         const attachments = selected.filter(item => item.attachTo === step.id);
         if (!attachments.length) return [step];
-        const layout = attachments.find(item => item.layout)?.layout;
+        const combined = attachments.length > 1 && template.combinedPlateLayout;
+        const layout = combined || attachments.find(item => item.layout)?.layout;
         const params = layout ? { ...step.params, layout } : step.params;
         return [...attachments.flatMap(item => item.steps),
             { ...step, params, inputs: [...step.inputs, ...attachments.map(item => item.portion)] }];

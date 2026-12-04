@@ -1,3 +1,5 @@
+import { PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
+
 const MIX_OUTCOMES = {
     labels: { smooth: 'Однородно', lumpy: 'Комочки', splashed: 'Брызги' },
     titles: { lumpy: ['Архипелаг комочков'] },
@@ -28,8 +30,13 @@ const SPONGE_BATTER = {
         splashed: ['Тесто добралось до края миски.'] },
 };
 
+const PORRIDGE = {
+    ...PORRIDGE_OUTCOMES, labels: { ...MIX_OUTCOMES.labels, ...PORRIDGE_OUTCOMES.labels },
+};
+
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
+    if (step.params?.product === 'porridge') return PORRIDGE;
     if (step.params?.product === 'dough') return DOUGH_OUTCOMES;
     if (step.params?.product === 'sponge_foam') return SPONGE_FOAM;
     if (step.params?.product === 'sponge_batter') return SPONGE_BATTER;

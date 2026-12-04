@@ -43,7 +43,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, { target, prepari
         return;
     }
     const { frame } = PLATE_LAYOUTS[layout];
-    const wholePlate = mainId === 'charlotte.baked' && placements[0] && portions[0];
+    const wholePlate = ['charlotte.baked', 'blini.fried'].includes(mainId) && placements[0] && portions[0];
     if (!wholePlate && (frame?.startsWith('serve.plate') || frame === 'serve.bread_board')) {
         atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
     }
@@ -56,7 +56,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, { target, prepari
 }
 
 function drawLadle(ctx, atlas, portion, { x, y }) {
-    const colors = { 'soup.boiled': PAL.gold, 'beet_soup.boiled': PAL.wine, 'compote.boiled': PAL.tan };
+    const colors = { 'soup.boiled': PAL.gold, 'beet_soup.boiled': PAL.wine, 'compote.boiled': PAL.tan, 'porridge.mixed': PAL.cream };
     const glowcapColors = { pale: '#92BCC3', golden: '#79E2D9', overdone: '#649FA3', burnt: '#5D6976' };
     atlas.draw(ctx, 'serve.ladle', x, y + 11);
     const heat = Object.keys(glowcapColors).find(outcome => portion.tags?.includes(outcome)) ?? 'golden';

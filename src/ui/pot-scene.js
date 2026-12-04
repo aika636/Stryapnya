@@ -55,14 +55,14 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     atlas.draw(ctx, compote ? 'station.compote' : 'station.pot', x, y);
     const product = output?.split('.')[0];
     const frame = `pot.${product}.${state.zone}`;
-    const hasSoupArt = state.glows && atlas.has(frame);
-    if (!hasSoupArt) {
+    const hasSoupArt = Boolean(DISH_OUTCOMES.pot[product] && atlas.has(frame));
+    if (!hasSoupArt || !state.glows && product !== 'milk') {
         ctx.fillStyle = colors[state.zone];
         ctx.fillRect(77, 151, 26, 10);
         ctx.fillRect(73, 153, 34, 6);
     }
     const burnt = state.zone === 'burnt' || state.zone === 'monolith';
-    if (DISH_OUTCOMES.pot[product] && atlas.has(frame)) atlas.draw(ctx, frame, x, 159);
+    if (hasSoupArt) atlas.draw(ctx, frame, x, 159);
     if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
     if (state.phase === 'frying') drawBoil(ctx, atlas, state, time, burnt && !state.glows, reduce);
     drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);

@@ -19,6 +19,9 @@ const DROPS = [
     [33, -9, 107, 76, 1.5], [26, 5, 80, 75, 2], [29, 4, 96, 62, 1],
 ];
 const DROP_GRAVITY_PX_SEC2 = 510;
+const PORRIDGE_POT_SCALE = 1.78;
+const PORRIDGE_POT_BOTTOM = MIX_BOWL.y + 59;
+const PORRIDGE_LIQUID_BOTTOM = MIX_BOWL.y + 12;
 const ROCK_RADIANS_PER_PX = 0.017;
 
 function drawMixture(ctx, atlas, product, progress, animated) {
@@ -27,7 +30,7 @@ function drawMixture(ctx, atlas, product, progress, animated) {
     else if (progress >= TEXTURE_CHANGE) texture = 'ribbons';
     const frame = product === 'egg' ? EGG_TEXTURE[texture] : `mix.${product}.${texture}`;
     if (atlas.has(frame)) {
-        atlas.draw(ctx, frame, MIX_BOWL.x, LIQUID_BOTTOM);
+        atlas.draw(ctx, frame, MIX_BOWL.x, product === 'porridge' ? PORRIDGE_LIQUID_BOTTOM : LIQUID_BOTTOM);
         return;
     }
     ctx.fillStyle = PAL.sand;
@@ -151,11 +154,19 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         ctx.rotate(rock * ROCK_RADIANS_PER_PX);
         ctx.translate(-MIX_BOWL.x, -MIX_BOWL.bottom);
     }
-    atlas.draw(ctx, 'mix.bowl', MIX_BOWL.x, MIX_BOWL.bottom);
+    if (state.product === 'porridge') {
+        ctx.save();
+        ctx.translate(MIX_BOWL.x, PORRIDGE_POT_BOTTOM);
+        ctx.scale(PORRIDGE_POT_SCALE, PORRIDGE_POT_SCALE);
+        atlas.draw(ctx, 'station.pot', 0, 0);
+        ctx.restore();
+    } else atlas.draw(ctx, 'mix.bowl', MIX_BOWL.x, MIX_BOWL.bottom);
     if (salad && animated) {
         drawSalad(ctx, motion);
     } else {
-        drawMixture(ctx, atlas, state.product, progress, animated);
+        if (state.product === 'porridge' && state.result) {
+            atlas.draw(ctx, `mix.porridge.${state.result.outcome}`, MIX_BOWL.x, PORRIDGE_LIQUID_BOTTOM);
+        } else drawMixture(ctx, atlas, state.product, progress, animated);
         if (animated) {
             const blend = motion === RESTING_MIXTURE ? Math.min(progress, 1) : motion.progress;
             ctx.globalAlpha = Math.sin(blend * Math.PI) * 0.38;

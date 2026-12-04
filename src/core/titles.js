@@ -1,3 +1,4 @@
+import { dosePresentation } from '../data/dose-outcomes.js?v=0.10.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.10.0';
 import { pickIdx } from './rng.js?v=0.10.0';
 import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.10.0';
@@ -5,7 +6,7 @@ import { cutPresentation } from '../data/cut-outcomes.js?v=0.10.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.10.0';
 import { RECIPES } from '../data/recipes.js?v=0.10.0';
 
-const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? heatPresentation(step);
+const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? dosePresentation(step) ?? heatPresentation(step);
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 export const LABELS_RU = HEAT_OUTCOMES.fryer.potato.labels;
@@ -27,7 +28,7 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
             .map(t => ({ step: recipe?.steps.find(s => s.id === t.stepId), result: t.result }))];
         return entries.flatMap(({ step, result }) => {
             if (result.labels?.includes('заглушка')) return [];
-            const dough = ['dough', 'sponge_foam', 'sponge_batter'].includes(step?.params.product);
+            const dough = ['dough', 'sponge_foam', 'sponge_batter', 'blini_batter'].includes(step?.params.product);
             if (dough && result.tags?.includes('mix') && result.outcome === 'smooth') return [];
             const own = result.labels?.length ? result.labels : presentation(step)?.labels[result.outcome] ? [result.outcome] : [];
             return own.map(label => labelFor(label, step));
@@ -61,6 +62,8 @@ export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId])
     const known = c => c.produced && presentation(stepFor(c))?.titles?.[c.result?.outcome];
     const failed = bases.find(c => c.critical && known(c));
     if (failed) return titleFor(failed.result, seed, stepFor(failed));
+    const breakfast = bases.find(c => known(c) && ['porridge', 'blini'].includes(stepFor(c)?.params.product));
+    if (breakfast) return titleFor(breakfast.result, seed, stepFor(breakfast));
     const lumpy = bases.flatMap(c => c.produced ? c.techniques ?? [] : [])
         .find(t => t.result.outcome === 'lumpy' && t.result.tags?.includes('mix'));
     const mixStep = lumpy && recipe?.steps.find(s => s.id === lumpy.stepId);

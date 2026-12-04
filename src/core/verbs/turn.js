@@ -1,6 +1,7 @@
 import { BALANCE } from '../balance.js?v=0.10.0';
 import { lerpRange, mulberry32 } from '../rng.js?v=0.10.0';
 import { isCooked } from '../heat-timing.js?v=0.10.0';
+import { doseTag } from './dose.js?v=0.10.0';
 
 const rules = BALANCE.turn;
 const severity = ['golden', 'overdone', 'pale', 'burnt'];
@@ -9,7 +10,7 @@ const lerp = (from, to, fraction) => from + (to - from) * fraction;
 export const lastPanSide = state => state.side === state.windows.length - 1;
 export const panHasSparks = state => Number.isFinite(state.sparkAge) && state.sparkAge < rules.sparkSec;
 
-function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec, crack = false, events = [] }, seed = 1) {
+function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec, crack = false, events = [] }, seed = 1, inputs = []) {
     if (vessel !== 'pan') throw new Error('[turn] для переворота нужна сковорода');
     if (!Number.isInteger(turns) || turns < 0 || turns > BALANCE.recipe.maxPanTurns || !Array.isArray(sideTargetSec) || sideTargetSec.length !== turns + 1 ||
         !Number.isFinite(windowSec) || windowSec <= 0 || windowSec > BALANCE.recipe.maxHeatWindowSec ||
@@ -28,7 +29,8 @@ function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec, crac
     });
     const sparkAt = events.length ? events[0].atProgress * windows[0].center : null;
     return { product, windows, side: 0, elapsed: 0, held: false, sides: [], flight: null, tossed: false,
-        phase: crack ? 'ready' : 'frying', events: [], result: null, sparkAt, sparkAge: null };
+        phase: crack ? 'ready' : 'frying', events: [], result: null, sparkAt, sparkAge: null,
+        batterTags: product === 'blini' ? inputs.flatMap(input => input.tags) : null };
 }
 
 export function panSideResult(state) {
@@ -51,10 +53,24 @@ export function panWarning(state) {
     return state.elapsed >= state.windows[state.side].end - rules.warningSec;
 }
 
+export function bliniThickness(state) {
+    const tags = state.batterTags;
+    if (tags?.includes(doseTag('batter', 'low'))) return 'thin';
+    if (tags?.includes(doseTag('batter', 'high')) || tags?.includes(doseTag('batter', 'overflow'))) return 'thick';
+    return 'regular';
+}
+
+function bliniOutcome(state, sides) {
+    if (sides.some(side => side.outcome === 'overdone' || side.outcome === 'burnt')) return 'burnt';
+    const thickness = bliniThickness(state);
+    if (thickness === 'thin' || state.batterTags.includes('lumpy') || sides.some(side => side.outcome === 'pale')) return 'pale';
+    return thickness === 'thick' ? 'overdone' : 'golden';
+}
+
 function remove(state, sideResult, auto) {
     const sides = [...state.sides, sideResult];
     const worst = sides.reduce((worst, side) => severity.indexOf(side.outcome) > severity.indexOf(worst.outcome) ? side : worst);
-    const { outcome } = worst;
+    const outcome = state.batterTags ? bliniOutcome(state, sides) : worst.outcome;
     const quality = Math.min(...sides.map(side => side.quality));
     const rawCenter = state.product === 'meat' && sides.some(side => side.outcome === 'pale');
     const labels = [outcome];
@@ -63,7 +79,8 @@ function remove(state, sideResult, auto) {
     if (Number.isFinite(state.sparkAge)) labels.push('sparks');
     const tags = [...labels];
     if (rawCenter) tags.push('raw_center');
-    if (isCooked(outcome)) tags.push('cooked');
+    if (state.batterTags) tags.push(`blini_${outcome}`);
+    if (outcome !== 'burnt' && isCooked(state.batterTags ? worst.outcome : outcome)) tags.push('cooked');
     return { ...state, phase: 'done', held: false, sides, events: [{ type: 'remove' }],
         result: { outcome, quality, labels, tags, critical: rawCenter || outcome === 'burnt', auto, tossed: state.tossed } };
 }
@@ -106,6 +123,7 @@ export const turn = {
     framesFor: ({ product, windows, phase }) => {
         const poses = windows.length > 1 ? ['edge.0', 'edge.1', 'bite'] : [];
         if (product === 'meat') poses.push('puck');
+        if (product === 'blini') poses.push('thin.raw', 'thin.golden', 'thick.raw', 'thick.golden');
         const frames = ['turn.pan', 'turn.pan.tilt', ...['raw', ...severity, ...poses].map(pose => `turn.${product}.${pose}`)];
         if (phase === 'ready' && product === 'dragon_egg') frames.push('big.dragon_egg', 'turn.dragon_egg.crack');
         else if (phase === 'ready') frames.push('big.egg');

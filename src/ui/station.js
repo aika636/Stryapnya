@@ -5,6 +5,7 @@ import { cut, cutPieces, cutGuides, cutLines } from '../core/verbs/cut.js?v=0.10
 import { CUT_BOARD } from '../data/cut-plans.js?v=0.10.0';
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { drawOven, drawShape } from './dough-scene.js?v=0.10.0';
+import { drawDose } from './dose-scene.js?v=0.10.0';
 import { drawPan } from './pan-scene.js?v=0.10.0';
 import { drawBowl } from './bowl-scene.js?v=0.10.0';
 import { mix } from '../core/verbs/mix.js?v=0.10.0';
@@ -215,6 +216,10 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
         return;
     }
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
+    if (shown?.verb === 'dose' && shownState) {
+        drawDose(ctx, atlas, shownState, time, reduce);
+        return;
+    }
     if (shown?.verb === 'shape' && shownState) {
         drawShape(ctx, atlas, shownState, transition?.inputs ?? inputs);
         return;

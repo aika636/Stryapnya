@@ -29,7 +29,7 @@ export function startStep(s, stepId) {
     if (!isReady(s, st)) fail(`шаг «${stepId}» недоступен: нет входов на подносе`);
     const inputs = st.inputs.map(i => s.tray.find(t => t.id === i));
     const tray = s.tray.filter(t => !inputs.includes(t));
-    const state = getVerb(st.verb).create(stepParams(st), deriveSeed(s.seed, st.id));
+    const state = getVerb(st.verb).create(stepParams(st), deriveSeed(s.seed, st.id), inputs);
     return { ...s, tray, active: { stepId, state, inputs } };
 }
 

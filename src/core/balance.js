@@ -46,6 +46,32 @@ export const BALANCE = freeze({
         rotateTravelPx: 24,
         resultSec: 2.2,
     },
+    dose: {
+        minDoses: 1,
+        maxDoses: 3,
+        slowAt: 0.78,              // доля целевого объёма, когда струя слабеет
+        slowRate: 0.55,
+        dripSec: 0.32,
+        lowBelow: 0.88,
+        exactThrough: 1.12,
+        overFrom: 1.35,
+        capacity: 1.65,
+        buttonTilt: 0.65,
+        fastTilt: 0.78,
+        fastShare: 0.25,
+        quality: { low: 0.5, exact: 1, high: 0.72, overflow: 0.32 },
+        sources: {
+            milk: { vessel: 'pot', doses: 2, perSec: 0.78 },
+            semolina: { vessel: 'pot', doses: 3, perSec: 0.84 },
+            batter: { vessel: 'pan', doses: 2, perSec: 0.87 },
+            sugar: { vessel: 'pot', doses: 1, perSec: 0.84 },
+        },
+        tiltTravelPx: 42,          // ход пальца для полного наклона
+        tiltDeadZonePx: 4,
+        resultSec: 2.2,
+    },
+    porridge: { extraPasses: 2, hotMilkSec: 7, hotMilkWindowSec: 3 },
+    blini: { sideTargetSec: [6, 4.5], windowSec: 2.5 },
     shape: {
         defaultPresses: 3,
         minPresses: 2,

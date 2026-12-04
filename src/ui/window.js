@@ -37,6 +37,7 @@ import { drawStation } from './station.js?v=0.10.0';
 import { createPanMotion, hitsPan } from './pan-scene.js?v=0.10.0';
 import { createPanControls, panHint } from './pan-controls.js?v=0.10.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.10.0';
+import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-controls.js?v=0.10.0';
 import { createPlateControls } from './plate-controls.js?v=0.10.0';
 import { hasBreadFilling } from './dish-art.js?v=0.10.0';
 import { sceneLayout } from './layout.js?v=0.10.0';
@@ -49,13 +50,14 @@ import { ORDER_MESSAGES, orderCheckLabel, portionCount, renderOrderDraft, render
 const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix, shape };
 const QUEUED_VERBS = new Set(['cut', 'mix', 'assemble']);
-const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec, mix: BALANCE.mix.resultSec, shape: BALANCE.shape.resultSec };
+const RESULT_SEC = { cut: U.cutResultSec, turn: BALANCE.turn.resultSec, mix: BALANCE.mix.resultSec, shape: BALANCE.shape.resultSec, dose: BALANCE.dose.resultSec };
 const QUICK_NOTICES = { ready: 'Ответ готов', stopped: 'Ответ отменён', failed: 'Ответ не пришёл' };
 const EMPTY_TRAY = {
     cut: 'Продукты на доске',
     mix: 'Продукты в миске',
     heat: 'Продукты на плите',
     shape: 'Тесто на доске',
+    dose: 'Ёмкость у посуды',
     turn: 'Продукты на сковороде',
     assemble: 'Всё на столе подачи',
 };
@@ -169,6 +171,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (!paused() && !pan && activeStep()?.verb === 'turn') commands.add(input);
     });
     const bowlControls = createBowlControls(mixAction, reduce);
+    const doseControls = createDoseControls(
+        () => !grip && !paused() && activeStep()?.verb === 'dose' && sess.active.state.phase === 'dry',
+        () => {
+            if (grip || paused() || activeStep()?.verb !== 'dose') return;
+            commands.add({ done: true });
+        });
     const panMotion = reduce ? null : createPanMotion();
     const plateControls = createPlateControls((input, gestureToken) => {
         if (paused() || transition || activeStep()?.verb !== 'assemble') return;
@@ -177,7 +185,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
-    viewport.append(canvas, hint, shakeBtn, rotateTray, panControls.status, bowlControls.status);
+    viewport.append(canvas, hint, shakeBtn, rotateTray, panControls.status, bowlControls.status, doseControls.status);
     sceneArea.append(viewport);
     stage.append(sceneArea, sceneFrame, pauseBox);
     const act = button('str-act', '', () => doAct());
@@ -195,7 +203,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             transition = null;
             setZone(nextHint(sess, recipe).zone);
         }));
-    kitchen.append(nowRow, stage, cutResult, act, panControls.row, bowlControls.row, plateControls.row, tray, tabs, orderNav);
+    kitchen.append(nowRow, stage, cutResult, act, panControls.row, bowlControls.row, doseControls.row, plateControls.row, tray, tabs, orderNav);
     const final = el('div', 'str-final');
     const sheet = el('div', 'str-sheet'); sheet.hidden = true;
     win.append(bar, orderRow, orderAlert, quickRow, choices, kitchen, final, sheet); root.append(win);
@@ -212,6 +220,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     let grip = null, last = null, time = 0, raf = 0, closed = false;
     let shapeButton = null;
     let shapeTravel = 0;
+    let pouringTilt = 0;
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
     let finale = null;
     let unavailableMatch = null, showCandidates = true, source = null, resultEditor = null;
@@ -259,6 +268,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (captured) { try { canvas.releasePointerCapture(captured.id); } catch { /* Захват мог быть отменён браузером. */ } }
         pan = panOffset = potGrip = null;
         shapeTravel = 0;
+        pouringTilt = 0;
         if (activeStep()?.verb === 'shape') sess = stepActive(sess, Number.EPSILON, { cancel: true });
         bowlControls.release();
         plateControls.release();
@@ -274,6 +284,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         shapeButton = null;
         if (typeof captured === 'number' && act.hasPointerCapture?.(captured)) act.releasePointerCapture(captured);
         panControls.release();
+        doseControls.release();
         commands.clear();
     }
 
@@ -337,7 +348,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function prepare() {
         if (screen !== 'kitchen' || sess.active || paused() || transition) return;
         const step = stepsForZone(sess, recipe, zone)[0];
-        if (step?.verb === 'assemble' || step?.verb === 'shape') {
+        if (step?.verb === 'assemble' || step?.verb === 'shape' || step?.verb === 'dose') {
             sess = startStep(sess, step.id);
             return;
         }
@@ -890,6 +901,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const mixFeedback = transition?.step.zone === zone && transition.step.verb === 'mix';
         const heatFeedback = shownStep?.verb === 'heat';
         const shapeFeedback = shownStep?.verb === 'shape';
+        const doseFeedback = shownStep?.verb === 'dose';
+        const doseState = step?.verb === 'dose' && !transition ? state : null;
+        doseControls.refresh(doseState, paused());
+        hint.classList.toggle('str-hint-dose', Boolean(doseState || doseFeedback));
+        hint.classList.toggle('str-hint-dose-result', Boolean(doseFeedback));
         const shapeState = step?.verb === 'shape' && !transition ? state : null;
         const ovenState = step?.params.vessel === 'oven' && !transition ? state : null;
         act.classList.toggle('str-shape-press', Boolean(shapeState));
@@ -903,7 +919,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         panControls.refresh(panState, paused(), !!quickParty);
         bowlControls.refresh(mixState, step, paused());
         plateControls.refresh(plateState, paused());
-        updateElement(act, { hidden: Boolean(panState || mixState || plateState || cutFeedback && !transition.toHeat) });
+        updateElement(act, { hidden: Boolean(panState || mixState || doseState || plateState || cutFeedback && !transition.toHeat) });
         hint.classList.toggle('str-hint-turn', !!panState || !!panFeedback);
         hint.classList.toggle('str-hint-turn-result', !!panFeedback);
         hint.classList.toggle('str-hint-mix', !!(mixState || mixFeedback));
@@ -928,7 +944,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             const { result } = transition.state;
             actionText = labelFor(result.outcome, transition.step);
             hintText = commentFor(result, sess.seed, transition.step);
-        } else if (mixFeedback || shapeFeedback) {
+        } else if (mixFeedback || shapeFeedback || doseFeedback) {
             const feedback = bowlFeedback(transition.state.result, transition.step, sess.seed);
             actionText = feedback.label;
             hintText = feedback.hint;
@@ -955,6 +971,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 hintText = panHint(state, !!quickParty);
             } else if (step.verb === 'mix') {
                 hintText = bowlControls.hint(step);
+            } else if (doseState) {
+                hintText = doseHint(doseState);
             } else if (shapeState) {
                 actionText = 'Давить';
                 hintText = `Нажми до контура и отпусти · ${shapeState.pressure.length + 1}/${shapeState.presses}`;
@@ -992,7 +1010,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (zone === 'serve') requestServe(); else setZone(nextHint(sess, recipe).zone);
             return;
         }
-        if (['turn', 'mix', 'shape'].includes(step.verb)) return;
+        if (['turn', 'mix', 'shape', 'dose'].includes(step.verb)) return;
         if (step.verb === 'heat') {
             const kind = sess.active.state.phase === 'ready' ? 'lower' : 'lift';
             if (potGrip || step.params.vessel === 'oven' && grip) return;
@@ -1174,6 +1192,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
 
     function stationChanged(step, before, after) {
         if (before.phase !== after.phase) return true;
+        if (step.verb === 'dose') return before.used !== after.used || doseHint(before) !== doseHint(after);
         if (step.verb === 'heat') {
             if (step.params.vessel === 'fryer') return Boolean(before.clump) !== Boolean(after.clump);
             if (step.params.vessel === 'oven') return ovenHint(before) !== ovenHint(after);
@@ -1203,6 +1222,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             }
         } else {
             if (step.verb === 'turn') input.hold = Boolean(pan) || panControls.held;
+            if (step.verb === 'dose') {
+                input.tilt = doseControls.held ? BALANCE.dose.buttonTilt : pouringTilt;
+                input.release = !grip && !doseControls.held;
+            }
             if (step.verb === 'shape') {
                 input.hold = Boolean(grip) || shapeButton !== null;
                 input.travel ??= shapeTravel;
@@ -1332,6 +1355,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 bowlControls.begin();
                 sess = startStep(sess, step.id);
             }
+        } else if (step?.verb === 'dose') {
+            if (doseControls.held || sess.active.state.phase !== 'dry' || !hitsDoseSource(p)) return;
         } else if (step?.verb === 'shape') {
             const dx = (p.x - SHAPE_BOARD.x) / SHAPE_BOARD.radiusX;
             const dy = (p.y - SHAPE_BOARD.y) / SHAPE_BOARD.radiusY;
@@ -1358,6 +1383,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (zone === 'stocks') fridge.move(position);
         else if (activeStep()?.verb === 'cut') knife = knifeMove(knife, knifeContact(position, knife.offset));
         else if (activeStep()?.verb === 'mix') bowlControls.move(position, eventTime(e), grip.token);
+        else if (activeStep()?.verb === 'dose') pouringTilt = doseTilt(grip.start, position);
         else if (activeStep()?.verb === 'shape') shapeTravel += increasedTravel;
         else if (activeStep()?.params.vessel === 'oven') {
             grip.last = position;
@@ -1397,6 +1423,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             commands.add(input, gestureToken);
         } else if (activeStep()?.verb === 'mix') {
             bowlControls.up(end, eventTime(e), gestureToken);
+        } else if (activeStep()?.verb === 'dose') {
+            pouringTilt = 0;
         } else if (activeStep()?.verb === 'shape') {
             shapeTravel += Math.max(0, travel - moved) / layout.scale;
             commands.add({ release: true }, gestureToken);

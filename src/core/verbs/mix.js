@@ -1,5 +1,6 @@
 import { BALANCE } from '../balance.js?v=0.10.0';
 import { measureMixPass, MIX_CLUMPS, mixTool } from '../mix.js?v=0.10.0';
+import { doseTag } from './dose.js?v=0.10.0';
 
 const rules = BALANCE.mix;
 
@@ -20,34 +21,58 @@ function applyPass(state, pass) {
     };
 }
 
+function porridgeOutcome(state, smooth) {
+    const tags = state.porridgeTags;
+    if (tags.includes('burnt') || tags.includes('overdone')) return 'burnt';
+    if (tags.includes('pale') || tags.includes(doseTag('semolina', 'low')) ||
+        tags.includes(doseTag('milk', 'high')) || tags.includes(doseTag('milk', 'overflow'))) return 'pale';
+    if (!smooth || tags.includes(doseTag('milk', 'low')) || tags.includes(doseTag('semolina', 'high')) ||
+        tags.includes(doseTag('semolina', 'overflow'))) return 'overdone';
+    return 'golden';
+}
+
 function finish(state) {
-    const outcome = state.uniformity >= state.targetUniformity ? 'smooth' : 'lumpy';
+    const smooth = state.uniformity >= state.targetUniformity;
+    const outcome = state.porridgeTags ? porridgeOutcome(state, smooth) : smooth ? 'smooth' : 'lumpy';
     const labels = state.splashes ? [outcome, 'splashed'] : [outcome];
     const penalty = Math.min(rules.maxSplashPenalty, state.splashes * rules.splashPenalty);
     const quality = Math.max(0, Math.min(1, state.uniformity / state.targetUniformity) - penalty);
-    return { ...state, phase: 'done', result: { outcome, quality, labels, tags: ['mix', ...labels], critical: false } };
+    const tags = ['mix', ...labels];
+    if (state.porridgeTags) {
+        tags.push(`porridge_${outcome}`);
+        if (outcome === 'golden' || outcome === 'overdone') tags.push('cooked');
+    }
+    return { ...state, phase: 'done', result: { outcome, quality, labels, tags, critical: outcome === 'burnt' } };
 }
 
 export const mix = {
     params: ['product', 'passes', 'targetUniformity', 'clumps'],
-    zone: 'table',
-    estimateSec: state => state.passes * BALANCE.recipe.mixPassSec + BALANCE.recipe.actionSec,
+    zoneFor: params => params?.product === 'porridge' ? 'heat' : 'table',
+    estimateSec: state => {
+        const extra = state.product === 'porridge' ? BALANCE.porridge.extraPasses : 0;
+        return (state.passes + extra) * BALANCE.recipe.mixPassSec + BALANCE.recipe.actionSec;
+    },
     framesFor: ({ product }) => {
         const tool = mixTool(product);
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
-        return ['mix.bowl', ...['patches', 'ribbons', 'smooth'].map(texture => `mix.${product}.${texture}`),
+        const pot = product === 'porridge';
+        const textures = ['patches', 'ribbons', 'smooth'];
+        if (pot) textures.push('pale', 'golden', 'overdone', 'burnt');
+        return [pot ? 'station.pot' : 'mix.bowl', ...textures.map(texture => `mix.${product}.${texture}`),
             ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`), ...[0, 1, 2].map(index => `${splash}.${index}`)];
     },
     outcomes: ['smooth', 'lumpy'],
     id: 'mix', stub: false, events: [],
-    create(params = {}) {
+    create(params = {}, seed, inputs = []) {
         const { product, passes = rules.defaultPasses, targetUniformity = rules.targetUniformity, clumps = true } = params;
         if (!Number.isSafeInteger(passes) || passes < 1 || passes > BALANCE.recipe.maxMixPasses || typeof clumps !== 'boolean' ||
             !Number.isFinite(targetUniformity) || !(targetUniformity > 0 && targetUniformity <= 1)) {
             throw new Error('[mix] нужны целое число проходов и цель однородности в диапазоне (0, 1]');
         }
+        const porridgeTags = product === 'porridge' ? inputs.flatMap(input => input.tags) : null;
+        const extraPasses = porridgeTags?.includes(doseTag('semolina', 'fast')) ? BALANCE.porridge.extraPasses : 0;
         return {
-            phase: 'mixing', product, passes, targetUniformity, clumps, work: 0, uniformity: 0,
+            phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, work: 0, uniformity: 0,
             clumpIndex: 0, splashes: 0, splash: null, events: [], result: null,
         };
     },

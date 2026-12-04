@@ -7,7 +7,7 @@ const UNDERSIDE = { pale: 'бледный', golden: 'румяный', overdone: 
 
 export function panHint(state, compact) {
     if (state.phase === 'ready') return 'Коснись сковороды, чтобы разбить яйцо';
-    if (DISH_OUTCOMES.pan[state.product]) return 'Сдвинь сковороду с огня, когда будет готово';
+    if (state.windows.length === 1 && DISH_OUTCOMES.pan[state.product]) return 'Сдвинь сковороду с огня, когда будет готово';
     if (!compact) return PAN_HINT;
     return lastPanSide(state) ? 'Держи — подсмотри низ · сдвинь, чтобы снять'
         : 'Держи — подсмотри низ · флик вверх — переворот';
@@ -17,7 +17,7 @@ function statusText(state) {
     if (state.phase === 'ready') return 'Яйцо в скорлупе';
     if (panHasSparks(state)) return 'Со сковороды вылетели искры!';
     const labels = DISH_OUTCOMES.pan[state.product]?.labels;
-    if (labels) return labels[panSideResult(state).outcome];
+    if (state.windows.length === 1 && labels) return labels[panSideResult(state).outcome];
     if (state.flight) return state.flight.tossed ? 'Кусочек выпрыгнул!' : 'Переворот!';
     const side = `Сторона ${state.side + 1} из ${state.windows.length}`;
     if (state.held) return `${side} · низ ${UNDERSIDE[panSideResult(state).outcome]}`;

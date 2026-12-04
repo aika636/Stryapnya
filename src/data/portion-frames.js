@@ -10,11 +10,26 @@ const ALIASES = {
 const BROTH_OUTCOMES = ['compote.boiled', 'beet_soup.boiled'];
 const BREAD = { 'toast.fried': 'toast', 'plain_toast.fried': 'plain_toast', 'sandwich.fried': 'sandwich' };
 export const BAKED_PORTIONS = ['pirozhki_cabbage.baked', 'pirozhki_apple.baked', 'home_bread.baked', 'charlotte.baked'];
+export const BREAKFAST_PORTIONS = { 'porridge.mixed': 'porridge', 'blini.fried': 'blini' };
+
+export function breakfastOutcome(portion) {
+    const family = BREAKFAST_PORTIONS[portion.id];
+    const tag = family && portion.tags?.find(tag => tag.startsWith(family + '_'));
+    return tag ? tag.slice(family.length + 1) : undefined;
+}
+
 const DISH_PORTIONS = [
     ...BAKED_PORTIONS, 'glowcap_soup.boiled', 'buckwheat.boiled', 'mushroom_onion.fried', 'pasta.boiled', 'fried_egg.fried', 'dragon_egg.fried',
 ];
 
 export function portionFrameFor(id, outcome, critical = false) {
+    if (Object.hasOwn(BREAKFAST_PORTIONS, id)) {
+        const heat = ['pale', 'golden', 'overdone', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
+        return `${id}.${heat}`;
+    }
+    if (['milk.poured', 'milk.heated', 'semolina.poured', 'blini.poured', 'blini.batter'].includes(id)) {
+        return id;
+    }
     if (DISH_PORTIONS.includes(id)) {
         const heat = critical || outcome === 'monolith' ? 'burnt' : outcome ?? 'golden';
         return `${id}.${heat}`;

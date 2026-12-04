@@ -1,0 +1,982 @@
+{
+  "size": [
+    640,
+    1602
+  ],
+  "scale": 2,
+  "frames": {
+    "plated.blini.burnt": {
+      "rect": [
+        2,
+        2,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.burnt.jam": {
+      "rect": [
+        204,
+        2,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.burnt.sour_cream": {
+      "rect": [
+        406,
+        2,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.burnt.sour_cream-jam": {
+      "rect": [
+        2,
+        128,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.golden": {
+      "rect": [
+        204,
+        128,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.golden.jam": {
+      "rect": [
+        406,
+        128,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.golden.sour_cream": {
+      "rect": [
+        2,
+        254,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.golden.sour_cream-jam": {
+      "rect": [
+        204,
+        254,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.overdone": {
+      "rect": [
+        406,
+        254,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.overdone.jam": {
+      "rect": [
+        2,
+        380,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.overdone.sour_cream": {
+      "rect": [
+        204,
+        380,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.overdone.sour_cream-jam": {
+      "rect": [
+        406,
+        380,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.pale": {
+      "rect": [
+        2,
+        506,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.pale.jam": {
+      "rect": [
+        204,
+        506,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.pale.sour_cream": {
+      "rect": [
+        406,
+        506,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.blini.pale.sour_cream-jam": {
+      "rect": [
+        2,
+        632,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.porridge.burnt": {
+      "rect": [
+        204,
+        632,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.burnt.butter": {
+      "rect": [
+        366,
+        632,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.burnt.butter-jam": {
+      "rect": [
+        2,
+        758,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.burnt.jam": {
+      "rect": [
+        164,
+        758,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.golden": {
+      "rect": [
+        326,
+        758,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.golden.butter": {
+      "rect": [
+        2,
+        858,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.golden.butter-jam": {
+      "rect": [
+        164,
+        858,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.golden.jam": {
+      "rect": [
+        326,
+        858,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.overdone": {
+      "rect": [
+        2,
+        958,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.overdone.butter": {
+      "rect": [
+        164,
+        958,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.overdone.butter-jam": {
+      "rect": [
+        326,
+        958,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.overdone.jam": {
+      "rect": [
+        2,
+        1058,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.pale": {
+      "rect": [
+        164,
+        1058,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.pale.butter": {
+      "rect": [
+        326,
+        1058,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.pale.butter-jam": {
+      "rect": [
+        2,
+        1158,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "plated.porridge.pale.jam": {
+      "rect": [
+        164,
+        1158,
+        160,
+        98
+      ],
+      "pivot": [
+        80,
+        49
+      ]
+    },
+    "dose.semolina": {
+      "rect": [
+        326,
+        1158,
+        77,
+        89
+      ],
+      "pivot": [
+        38,
+        44
+      ]
+    },
+    "dose.sugar": {
+      "rect": [
+        405,
+        1158,
+        77,
+        89
+      ],
+      "pivot": [
+        38,
+        44
+      ]
+    },
+    "dose.milk": {
+      "rect": [
+        484,
+        1158,
+        83,
+        80
+      ],
+      "pivot": [
+        41,
+        40
+      ]
+    },
+    "dose.batter": {
+      "rect": [
+        2,
+        1258,
+        120,
+        74
+      ],
+      "pivot": [
+        60,
+        37
+      ]
+    },
+    "turn.blini.pale": {
+      "rect": [
+        124,
+        1258,
+        112,
+        59
+      ],
+      "pivot": [
+        56,
+        59
+      ]
+    },
+    "mix.blini_batter.patches": {
+      "rect": [
+        238,
+        1258,
+        144,
+        58
+      ],
+      "pivot": [
+        72,
+        65
+      ]
+    },
+    "mix.blini_batter.ribbons": {
+      "rect": [
+        384,
+        1258,
+        144,
+        58
+      ],
+      "pivot": [
+        72,
+        65
+      ]
+    },
+    "mix.blini_batter.smooth": {
+      "rect": [
+        2,
+        1334,
+        144,
+        58
+      ],
+      "pivot": [
+        72,
+        65
+      ]
+    },
+    "turn.blini.overdone": {
+      "rect": [
+        148,
+        1334,
+        112,
+        51
+      ],
+      "pivot": [
+        56,
+        51
+      ]
+    },
+    "turn.blini.thick.golden": {
+      "rect": [
+        262,
+        1334,
+        119,
+        49
+      ],
+      "pivot": [
+        59,
+        49
+      ]
+    },
+    "turn.blini.thick.raw": {
+      "rect": [
+        383,
+        1334,
+        119,
+        49
+      ],
+      "pivot": [
+        59,
+        49
+      ]
+    },
+    "mix.porridge.burnt": {
+      "rect": [
+        2,
+        1394,
+        138,
+        47
+      ],
+      "pivot": [
+        69,
+        47
+      ]
+    },
+    "mix.porridge.golden": {
+      "rect": [
+        142,
+        1394,
+        138,
+        47
+      ],
+      "pivot": [
+        69,
+        47
+      ]
+    },
+    "mix.porridge.overdone": {
+      "rect": [
+        282,
+        1394,
+        138,
+        47
+      ],
+      "pivot": [
+        69,
+        47
+      ]
+    },
+    "mix.porridge.pale": {
+      "rect": [
+        422,
+        1394,
+        138,
+        47
+      ],
+      "pivot": [
+        69,
+        47
+      ]
+    },
+    "mix.porridge.patches": {
+      "rect": [
+        2,
+        1443,
+        138,
+        47
+      ],
+      "pivot": [
+        69,
+        47
+      ]
+    },
+    "mix.porridge.ribbons": {
+      "rect": [
+        142,
+        1443,
+        138,
+        47
+      ],
+      "pivot": [
+        69,
+        47
+      ]
+    },
+    "mix.porridge.smooth": {
+      "rect": [
+        282,
+        1443,
+        138,
+        47
+      ],
+      "pivot": [
+        69,
+        47
+      ]
+    },
+    "turn.blini.burnt": {
+      "rect": [
+        422,
+        1443,
+        112,
+        44
+      ],
+      "pivot": [
+        56,
+        44
+      ]
+    },
+    "turn.blini.golden": {
+      "rect": [
+        2,
+        1492,
+        112,
+        44
+      ],
+      "pivot": [
+        56,
+        44
+      ]
+    },
+    "turn.blini.raw": {
+      "rect": [
+        116,
+        1492,
+        112,
+        44
+      ],
+      "pivot": [
+        56,
+        44
+      ]
+    },
+    "turn.blini.thin.golden": {
+      "rect": [
+        230,
+        1492,
+        112,
+        44
+      ],
+      "pivot": [
+        56,
+        44
+      ]
+    },
+    "turn.blini.thin.raw": {
+      "rect": [
+        344,
+        1492,
+        112,
+        44
+      ],
+      "pivot": [
+        56,
+        44
+      ]
+    },
+    "semolina.raw": {
+      "rect": [
+        458,
+        1492,
+        38,
+        42
+      ],
+      "pivot": [
+        19,
+        42
+      ]
+    },
+    "milk.raw": {
+      "rect": [
+        498,
+        1492,
+        42,
+        37
+      ],
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "blini.fried.overdone": {
+      "rect": [
+        542,
+        1492,
+        42,
+        29
+      ],
+      "pivot": [
+        21,
+        29
+      ]
+    },
+    "blini.fried.pale": {
+      "rect": [
+        586,
+        1492,
+        34,
+        29
+      ],
+      "pivot": [
+        17,
+        29
+      ]
+    },
+    "blini.fried.burnt": {
+      "rect": [
+        2,
+        1538,
+        44,
+        25
+      ],
+      "pivot": [
+        22,
+        25
+      ]
+    },
+    "pot.milk.burnt": {
+      "rect": [
+        48,
+        1538,
+        79,
+        24
+      ],
+      "pivot": [
+        39,
+        22
+      ]
+    },
+    "pot.milk.golden": {
+      "rect": [
+        129,
+        1538,
+        79,
+        24
+      ],
+      "pivot": [
+        39,
+        22
+      ]
+    },
+    "pot.milk.overdone": {
+      "rect": [
+        210,
+        1538,
+        79,
+        24
+      ],
+      "pivot": [
+        39,
+        22
+      ]
+    },
+    "pot.milk.pale": {
+      "rect": [
+        291,
+        1538,
+        79,
+        24
+      ],
+      "pivot": [
+        39,
+        22
+      ]
+    },
+    "pot.milk.raw": {
+      "rect": [
+        372,
+        1538,
+        79,
+        24
+      ],
+      "pivot": [
+        39,
+        22
+      ]
+    },
+    "blini.fried.golden": {
+      "rect": [
+        453,
+        1538,
+        44,
+        24
+      ],
+      "pivot": [
+        22,
+        24
+      ]
+    },
+    "turn.blini.edge.0": {
+      "rect": [
+        499,
+        1538,
+        110,
+        22
+      ],
+      "pivot": [
+        55,
+        22
+      ]
+    },
+    "sour_cream.raw": {
+      "rect": [
+        2,
+        1565,
+        39,
+        21
+      ],
+      "pivot": [
+        19,
+        21
+      ]
+    },
+    "blini.batter": {
+      "rect": [
+        43,
+        1565,
+        44,
+        19
+      ],
+      "pivot": [
+        22,
+        19
+      ]
+    },
+    "blini.poured": {
+      "rect": [
+        89,
+        1565,
+        44,
+        19
+      ],
+      "pivot": [
+        22,
+        19
+      ]
+    },
+    "milk.heated": {
+      "rect": [
+        135,
+        1565,
+        44,
+        19
+      ],
+      "pivot": [
+        22,
+        19
+      ]
+    },
+    "milk.poured": {
+      "rect": [
+        181,
+        1565,
+        44,
+        19
+      ],
+      "pivot": [
+        22,
+        19
+      ]
+    },
+    "semolina.poured": {
+      "rect": [
+        227,
+        1565,
+        44,
+        19
+      ],
+      "pivot": [
+        22,
+        19
+      ]
+    },
+    "butter.raw": {
+      "rect": [
+        273,
+        1565,
+        26,
+        19
+      ],
+      "pivot": [
+        13,
+        19
+      ]
+    },
+    "turn.blini.edge.1": {
+      "rect": [
+        301,
+        1565,
+        110,
+        18
+      ],
+      "pivot": [
+        55,
+        18
+      ]
+    },
+    "jam.raw": {
+      "rect": [
+        413,
+        1565,
+        35,
+        18
+      ],
+      "pivot": [
+        17,
+        18
+      ]
+    },
+    "porridge.mixed.burnt": {
+      "rect": [
+        450,
+        1565,
+        44,
+        15
+      ],
+      "pivot": [
+        22,
+        15
+      ]
+    },
+    "porridge.mixed.golden": {
+      "rect": [
+        496,
+        1565,
+        44,
+        15
+      ],
+      "pivot": [
+        22,
+        15
+      ]
+    },
+    "porridge.mixed.overdone": {
+      "rect": [
+        542,
+        1565,
+        44,
+        15
+      ],
+      "pivot": [
+        22,
+        15
+      ]
+    },
+    "porridge.mixed.pale": {
+      "rect": [
+        588,
+        1565,
+        44,
+        14
+      ],
+      "pivot": [
+        22,
+        14
+      ]
+    },
+    "turn.blini.bite": {
+      "rect": [
+        2,
+        1588,
+        22,
+        12
+      ],
+      "pivot": [
+        11,
+        12
+      ]
+    }
+  },
+  "animations": {}
+}

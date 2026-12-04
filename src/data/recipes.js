@@ -72,6 +72,8 @@ export const RECIPES = {
     pirozhki_cabbage: instantiate(TEMPLATES.pirozhki, { add: ['cabbage'] }),
     pirozhki_apple: instantiate(TEMPLATES.pirozhki, { add: ['apple'] }),
     home_bread: instantiate(TEMPLATES.home_bread),
+    semolina_porridge: instantiate(TEMPLATES.semolina_porridge),
+    blini: instantiate(TEMPLATES.blini),
     charlotte: instantiate(TEMPLATES.charlotte),
     glowcap_soup: instantiate(TEMPLATES.glowcap_soup),
     mushroom_toast: {

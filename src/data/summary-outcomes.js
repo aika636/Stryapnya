@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    semolina_porridge: 'готова', blini: 'готовы',
     charlotte: 'готова', glowcap_soup: 'готов',
     pirozhki_cabbage: 'готовы', pirozhki_apple: 'готовы', home_bread: 'готов',
     fries: 'готова',
@@ -33,6 +34,11 @@ const PASTRY = { pale: 'тесто бледное', golden: 'корочка зо
 const SHAPED = { crooked: 'форма неровная', underpressed: 'тесто осталось комком' };
 
 export const SUMMARY_OUTCOMES = {
+    'porridge.mixed': { pale: 'получилась жидкой', golden: 'нежная и однородная',
+        overdone: 'с комками', burnt: 'пригорела ко дну' },
+    'blini.batter': { smooth: 'тесто однородное', lumpy: 'в тесте остались комочки' },
+    'blini.fried': { pale: 'первый блин вышел комом', golden: 'тонкие, с кружевными краями',
+        overdone: 'толстые как оладьи', burnt: 'подгорели' },
     'charlotte.baked': { pale: 'осела и осталась сырой внутри', golden: 'пышная и золотистая',
         overdone: 'подгорела сверху', burnt: 'сгорела до угля', uneven_crust: 'корочка подрумянилась с одного бока' },
     'glowcap_soup.boiled': { pale: 'светогрибы не проснулись', golden: 'мягко сияет',

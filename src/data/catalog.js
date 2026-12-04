@@ -28,6 +28,14 @@ const charlotte = [...forms('шарлотк', ['а', 'у', 'и', 'е', 'ой', '
     'яблочный пирог', 'яблочного пирога', 'яблочному пирогу', 'яблочным пирогом', 'яблочном пироге',
     'яблочная шарлотка', 'яблочную шарлотку', 'яблочной шарлотки', 'яблочной шарлоткой', 'яблочной шарлотке'];
 
+const semolinaPorridge = [...forms('манк', ['а', 'у', 'и', 'е', 'ой', 'ою']),
+    ...followedBy(forms('каш', ['а', 'у', 'и', 'е', 'ей', 'ею']), ['из манки', 'из манной крупы']),
+    'манная каша', 'манную кашу', 'манной каши', 'манной каше', 'манной кашей', 'манной кашею'];
+const blini = [...forms('блин', ['а', 'у', 'ом', 'е', 'ы', 'ов', 'ам', 'ами', 'ах']),
+    ...forms('блинчик', ['', 'а', 'у', 'ом', 'е', 'и', 'ов', 'ам', 'ами', 'ах']),
+    'тонкие блины', 'тонких блинов', 'тонкими блинами', 'кружевные блины', 'блины на молоке',
+    'тонкий блин', 'кружевной блин', 'блин на молоке'];
+
 function entry(id, family, data) {
     const recipe = RECIPES[id];
     return { id, recipeId: id, name: recipe.name, family, ingredients: recipe.ingredients,
@@ -35,6 +43,22 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('semolina_porridge', 'semolina_porridge', {
+        templateId: 'semolina_porridge', accusative: 'манную кашу', synonyms: semolinaPorridge,
+        presetAliases: [
+            { phrases: followedBy(semolinaPorridge, ['с маслом', 'со сливочным маслом']), add: ['butter'] },
+            { phrases: followedBy(semolinaPorridge, ['с вареньем', 'с джемом']), add: ['jam'] },
+            { phrases: followedBy(semolinaPorridge, ['с маслом и вареньем']), add: ['butter', 'jam'] },
+        ],
+    }),
+    entry('blini', 'blini', {
+        templateId: 'blini', synonyms: blini,
+        presetAliases: [
+            { phrases: followedBy(blini, ['со сметаной', 'со сметаною']), add: ['sour_cream'] },
+            { phrases: followedBy(blini, ['с вареньем', 'с джемом']), add: ['jam'] },
+            { phrases: followedBy(blini, ['со сметаной и вареньем']), add: ['sour_cream', 'jam'] },
+        ],
+    }),
     entry('charlotte', 'charlotte', {
         templateId: 'charlotte', accusative: 'яблочную шарлотку',
         synonyms: charlotte,
@@ -115,6 +139,8 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'semolina_porridge', name: 'Манная каша', variants: [{ recipeId: 'semolina_porridge', label: 'Масло и варенье по желанию' }] },
+    { id: 'blini', name: 'Блины', variants: [{ recipeId: 'blini', label: 'Сметана и варенье по желанию' }] },
     { id: 'pirozhki', name: 'Пирожки', variants: [{ recipeId: 'pirozhki_cabbage', label: 'С капустой' },
         { recipeId: 'pirozhki_apple', label: 'С яблоком' }] },
     { id: 'home_bread', name: 'Домашний хлеб', variants: [{ recipeId: 'home_bread', label: 'Батон с надрезами' }] },
@@ -138,9 +164,7 @@ export const FAMILIES = [
 export const UNAVAILABLE_DISHES = [
     { id: 'borsch', name: 'Борщ', synonyms: forms('борщ', ['', 'а', 'у', 'ом', 'е']),
         similar: ['veg_soup'], versions: [{ recipeId: 'beet_soup', templateId: 'beet_soup', description: 'Овощной суп со свёклой' }] },
-    { id: 'pancakes', name: 'Блины', synonyms: forms('блин', ['ы', 'ов', 'ами', 'чики', 'чиков']), similar: ['toast_plain'],
-        notice: 'Пока не умеем печь блины. Можно выбрать:' },
-    { id: 'porridge', name: 'Каша', synonyms: forms('каш', ['а', 'у', 'и', 'ей', 'е']), similar: ['buckwheat_mushrooms'],
+    { id: 'porridge', name: 'Каша', synonyms: forms('каш', ['а', 'у', 'и', 'ей', 'е']), similar: ['semolina_porridge', 'buckwheat_mushrooms'],
         notice: 'Из круп можно приготовить:' },
 ];
 

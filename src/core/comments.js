@@ -1,3 +1,4 @@
+import { dosePresentation } from '../data/dose-outcomes.js?v=0.10.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.10.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.10.0';
 import { pickIdx } from './rng.js?v=0.10.0';
@@ -25,6 +26,7 @@ export function commentFor(result, seed, step, { stars = 0, served = false } = {
     if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
     if (step?.verb === 'mix') pool = mixPresentation(step).comments ?? pool;
     if (step?.verb === 'shape') pool = shapePresentation(step).comments;
+    if (step?.verb === 'dose') pool = dosePresentation(step).comments;
     const lines = pool?.[commentKey(result, step)];
     const available = served ? lines : lines?.filter(line => typeof line === 'string');
     const list = available?.length ? available : GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];

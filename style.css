@@ -231,6 +231,14 @@
 .str-mix-status { bottom: 24px; font-size: 14px; }
 .str-mix-actions { display: flex; flex: none; height: 64px; }
 .str-mix-actions .str-btn { flex: 1; min-width: 48px; padding: 4px; }
+.str-hint.str-hint-dose { top: 10px; bottom: auto; font-size: 13px; }
+.str-hint.str-hint-dose-result { white-space: pre-line; font-size: 14px; }
+.str-dose-status { position: absolute; bottom: 12px; left: 12px; padding: 3px 8px; color: var(--str-text);
+    background: var(--str-bg); font-size: 13px; pointer-events: none; }
+.str-dose-actions { display: flex; flex: none; height: 64px; }
+.str-dose-actions .str-btn { flex: 1; min-width: 48px; padding: 4px; }
+.str-dose-hold { touch-action: none; user-select: none; }
+.str-dose-hold[aria-pressed="true"] { filter: brightness(.9); }
 .str-plate-actions { display: flex; flex: none; height: 64px; }
 .str-plate-actions .str-btn { flex: 1; min-width: 48px; padding: 4px; touch-action: manipulation; }
 
@@ -316,7 +324,7 @@
 .str-order-heading { color: var(--str-gold); }
 .str-final-recipient { color: var(--str-gold); overflow-wrap: anywhere; }
 @media (max-height: 700px) {
-    .str-restaurant :is(.str-act, .str-pan-actions, .str-mix-actions, .str-plate-actions) { height: 48px; }
+    .str-restaurant :is(.str-act, .str-pan-actions, .str-mix-actions, .str-dose-actions, .str-plate-actions) { height: 48px; }
     .str-restaurant .str-tray { height: 56px; }
     .str-restaurant .str-portion { height: 48px; }
     .str-restaurant .str-portion .str-icon { height: 28px; }

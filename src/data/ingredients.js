@@ -1,4 +1,9 @@
 export const INGREDIENTS = {
+    milk: { id: 'milk', name: 'Молоко', asset: 'milk.raw', states: ['raw', 'poured', 'heated'] },
+    semolina: { id: 'semolina', name: 'Манка', asset: 'semolina.raw', states: ['raw', 'poured'] },
+    butter: { id: 'butter', name: 'Сливочное масло', asset: 'butter.raw', states: ['raw'] },
+    jam: { id: 'jam', name: 'Варенье', asset: 'jam.raw', states: ['raw'] },
+    sour_cream: { id: 'sour_cream', name: 'Сметана', asset: 'sour_cream.raw', states: ['raw'] },
     potato: { id: 'potato', name: 'Картофель', asset: 'potato.raw', states: ['raw', 'cut', 'fried'] },
     meat: { id: 'meat', name: 'Мясо', asset: 'meat.raw', states: ['raw', 'cut', 'fried'] },
     flour: { id: 'flour', name: 'Мука', asset: 'flour.raw', states: ['raw'] },

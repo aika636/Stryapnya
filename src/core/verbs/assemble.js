@@ -56,11 +56,20 @@ export const assemble = {
         const { preplaced = 0 } = PLATE_LAYOUTS[state.layout];
         return (state.portions.length - preplaced) * BALANCE.recipe.platePortionSec;
     },
-    framesFor({ layout }) {
+    framesFor({ layout, portions }) {
         const { frame, tools } = PLATE_LAYOUTS[layout];
         if (layout === 'cake_tin') return [frame, 'cake_tin.apples', 'cake_tin.batter', 'sponge.pitcher', 'serve.shadow'];
         const plated = layout === 'charlotte_dusted'
             ? ['pale', 'golden', 'overdone', 'burnt'].map(outcome => `plated.charlotte.${outcome}.dusted`) : [];
+        if (layout.startsWith('porridge') || layout.startsWith('blini')) {
+            const family = layout.split('_')[0];
+            const toppings = portions.slice(1);
+            const suffixes = ['', ...toppings.map(topping => '.' + topping)];
+            if (toppings.length > 1) suffixes.push('.' + toppings.join('-'));
+            for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) {
+                for (const suffix of suffixes) plated.push(`plated.${family}.${outcome}${suffix}`);
+            }
+        }
         if (layout === 'glowcap_soup') {
             for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) plated.push(`plated.glowcap_soup.${outcome}`);
         }

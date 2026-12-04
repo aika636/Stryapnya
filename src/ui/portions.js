@@ -3,9 +3,11 @@ import { el } from './dom.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
 
-import { GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
+import { breakfastOutcome, GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
 
-const NAMES = { 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики картофеля', 'potato.fried': 'Фри',
+const NAMES = { 'milk.poured': 'Молоко в кастрюле', 'milk.heated': 'Нагретое молоко',
+    'semolina.poured': 'Манка в молоке', 'porridge.mixed': 'Манная каша',
+    'blini.batter': 'Жидкое тесто', 'blini.poured': 'Тесто на сковороде', 'blini.fried': 'Блины', 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики картофеля', 'potato.fried': 'Фри',
     'meat.cut': 'Кусочки', 'meat.fried': 'Мясо', 'egg.mixed': 'Смесь', 'egg.fried': 'Омлет',
     'tomato.cut': 'Кружки помидора', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп', 'beet_soup.boiled': 'Суп со свёклой',
     'compote.boiled': 'Компот', 'toast.cut': 'Хлеб и грибы', 'toast.fried': 'Гренка', 'plain_toast.fried': 'Гренки',
@@ -19,7 +21,7 @@ const NAMES = { 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики 
     'mushroom_onion.fried': 'Грибы с луком', dish: 'Блюдо' };
 
 export const portionName = id => NAMES[id] ?? INGREDIENTS[id.split('.')[0]]?.name ?? id;
-const outcomeOf = portion => portion.outcome ?? ['monolith', 'burnt', 'overdone', 'golden', 'pale', 'lumpy'].find(tag => portion.tags?.includes(tag));
+const outcomeOf = portion => portion.outcome ?? breakfastOutcome(portion) ?? ['monolith', 'burnt', 'overdone', 'golden', 'pale', 'lumpy'].find(tag => portion.tags?.includes(tag));
 const portionId = (portion, recipe) => portion.id === 'dish'
     ? recipe?.components.find(component => component.role === 'base')?.result ?? portion.id : portion.id;
 
