@@ -6,6 +6,14 @@ const omelette = forms('омлет', ['', 'а', 'у', 'ом', 'е']);
 const potato = [...forms('картошк', ['а', 'у', 'и', 'е', 'ой', 'ою']), ...forms('картофел', ['ь', 'я', 'ю', 'ем', 'е'])];
 const meat = forms('мяс', ['о', 'а', 'у', 'ом', 'е']);
 const soup = forms('суп', ['', 'а', 'у', 'ом', 'е']);
+const broth = forms('бульон', ['', 'а', 'у', 'ом', 'е']);
+const chickenSoup = ['куриный суп', 'куриного супа', 'куриному супу', 'куриным супом', 'курином супе'];
+const chickenBroth = [
+    ...followedBy(broth, ['с лапшой', 'с лапшою']),
+    ...followedBy(['куриный бульон', 'куриного бульона', 'куриному бульону', 'куриным бульоном', 'курином бульоне'], ['с лапшой', 'с лапшою']),
+    ...chickenSoup, ...followedBy(chickenSoup, ['с лапшой', 'с лапшою']),
+    'куриная лапша', 'куриную лапшу', 'куриной лапши', 'куриной лапше', 'куриной лапшой', 'куриной лапшою',
+];
 
 const meatBites = [
     ...followedBy(forms('кусочк', ['и', 'ов', 'ам', 'ами', 'ах']), ['мяса']),
@@ -61,6 +69,10 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('chicken_broth', 'chicken_broth', {
+        templateId: 'chicken_broth', synonyms: chickenBroth,
+        presetAliases: [{ phrases: followedBy(chickenBroth, ['и зеленью', 'с зеленью', 'с укропом', 'с петрушкой']), add: ['herbs'] }],
+    }),
     entry('cookies', 'cookies', {
         templateId: 'cookies', accusative: 'печенье', synonyms: cookies,
         presetAliases: [
@@ -195,6 +207,7 @@ export const FAMILIES = [
     { id: 'cookies', name: 'Песочное печенье', variants: [{ recipeId: 'cookies', label: 'Круг, звезда или сердце · глазурь по желанию' }] },
     { id: 'lemonade', name: 'Лимонад', variants: [{ recipeId: 'lemonade', label: 'Со льдом · мята по желанию' }] },
     { id: 'dragon_punch', name: 'Драконий пунш', variants: [{ recipeId: 'dragon_punch', label: 'Из огненных ягод' }] },
+    { id: 'chicken_broth', name: 'Куриный бульон с лапшой', variants: [{ recipeId: 'chicken_broth', label: 'Обычный' }] },
     { id: 'pelmeni', name: 'Пельмени', variants: [{ recipeId: 'pelmeni', label: 'Из готового теста, со сметаной и укропом по желанию' }] },
     { id: 'syrniki', name: 'Сырники', variants: [{ recipeId: 'syrniki', label: 'Сметана и варенье по желанию' }] },
     { id: 'semolina_porridge', name: 'Манная каша', variants: [{ recipeId: 'semolina_porridge', label: 'Масло и варенье по желанию' }] },

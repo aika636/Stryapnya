@@ -1,0 +1,99 @@
+{
+  "scale": 2,
+  "frames": {
+    "skim.island.0": {
+      "rect": [
+        3,
+        3,
+        29,
+        12
+      ],
+      "pivot": [
+        14,
+        6
+      ]
+    },
+    "skim.island.1": {
+      "rect": [
+        35,
+        3,
+        29,
+        12
+      ],
+      "pivot": [
+        14,
+        6
+      ]
+    },
+    "skim.island.2": {
+      "rect": [
+        67,
+        3,
+        29,
+        12
+      ],
+      "pivot": [
+        14,
+        6
+      ]
+    },
+    "skim.spill": {
+      "rect": [
+        3,
+        18,
+        94,
+        47
+      ],
+      "pivot": [
+        47,
+        21
+      ]
+    },
+    "skim.spill.fall": {
+      "rect": [
+        3,
+        68,
+        95,
+        50
+      ],
+      "pivot": [
+        47,
+        21
+      ]
+    },
+    "skim.spill.rise": {
+      "rect": [
+        3,
+        121,
+        92,
+        45
+      ],
+      "pivot": [
+        46,
+        22
+      ]
+    },
+    "skim.spoon": {
+      "rect": [
+        98,
+        121,
+        67,
+        55
+      ],
+      "pivot": [
+        15,
+        40
+      ]
+    }
+  },
+  "animations": {
+    "skim.spill": {
+      "frames": [
+        "skim.spill",
+        "skim.spill.fall",
+        "skim.spill.rise"
+      ],
+      "fps": 4
+    }
+  }
+}

@@ -23,6 +23,7 @@ const FB = {
     'serve.plate': [100, 62, PAL.cream], 'serve.bowl': [100, 62, PAL.sky], 'serve.ladle': [46, 30, PAL.slate],
     'serve.shadow': [42, 10, PAL.mid], 'serve.spill': [16, 9, PAL.gold],
     'soup.cooked': [24, 16, PAL.gold], 'soup.burnt': [24, 16, PAL.dark],
+    'skim.island': [13, 5, PAL.light], 'skim.spill': [42, 17, PAL.light], 'skim.spoon': [27, 16, PAL.slate],
     spark: [8, 8, PAL.yellow], smoke: [16, 16, PAL.dark], steam: [16, 16, PAL.sand], splash: [12, 8, PAL.sky],
 };
 const PAN_FOOD_COLORS = { pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, puck: PAL.ink };
@@ -34,7 +35,7 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-const SOURCE_PRIORITY = ['garnishes', 'cookies', 'drinks', 'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
+const SOURCE_PRIORITY = ['skim', 'broth', 'garnishes', 'cookies', 'drinks', 'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
 const KITCHEN_SOURCES = ['stations', 'kitchen2', 'kitchen', 'atlas', 'food'];
 const DISH_SOURCES = {
     buckwheat_mushrooms: ['dishes'], fried_egg: ['dishes'], pasta_cheese: ['dishes'], dragon_egg: ['dishes'],
@@ -43,12 +44,15 @@ const DISH_SOURCES = {
     semolina_porridge: ['breakfast', 'garnishes'], blini: ['breakfast', 'garnishes'],
     pelmeni: ['dumplings', 'garnishes'], syrniki: ['dumplings', 'garnishes'],
     cookies: ['baking', 'cookies', 'garnishes'], lemonade: ['drinks'], dragon_punch: ['drinks'],
+    chicken_broth: ['broth'],
 };
 const SOURCE_TIMEOUT_MS = 10000;
 const ART_REVISION = 2;
 
 export function sourcesForRecipe(recipe) {
-    return [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
+    const sources = [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
+    if (recipe.steps.some(step => step.verb === 'heat' && step.params.events?.some(event => event.type === 'skim'))) sources.push('skim');
+    return sources;
 }
 
 function loadImage(url, signal) {

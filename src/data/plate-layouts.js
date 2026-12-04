@@ -52,8 +52,20 @@ const dragonPunch = {
     ...single('serve.punch_mug', 'ladle', 'Подать пунш', 'Перенеси пунш в кружку'),
     zones: [{ ...MAIN, y: 149, radiusX: 29, radiusY: 23 }],
 };
+const chickenBroth = {
+    frame: bowl, label: 'Добавить лапшу', hint: 'Перенеси лапшу в миску',
+    zones: LAYER_ZONES, homes: [null, HOME], tools: [null, null], preplaced: 1,
+};
 
 export const PLATE_LAYOUTS = {
+    chicken_broth: chickenBroth,
+    chicken_broth_herbs: {
+        ...chickenBroth, ordered: true,
+        labels: ['', 'Добавить лапшу', 'Посыпать зеленью'],
+        hints: ['', chickenBroth.hint, 'Посыпь бульон зеленью'],
+        zones: [...LAYER_ZONES, { ...MAIN, id: 'herbs' }],
+        homes: [null, ...LAYER_HOMES], tools: [null, null, null],
+    },
     cookies,
     cookies_iced: plateToppings(cookies, 'Полей печенье глазурью'),
     lemonade,

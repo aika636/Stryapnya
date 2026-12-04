@@ -11,10 +11,10 @@ const cheese = cutIngredient('cheese', 'slices', 'сыр');
 const apple = cutIngredient('apple', 'slices', 'яблоки');
 const mushroom = cutIngredient('mushroom', 'slices', 'грибы');
 
-function base(id, name, ingredients, steps, technique, state) {
+function base(id, name, ingredients, steps, technique, state, serving = plate(steps.at(-1).output)) {
     const result = steps.at(-1).output;
     return {
-        id, name, ingredients, steps: [...steps, plate(result)],
+        id, name, ingredients, steps: [...steps, serving],
         components: [baseComponent(result, technique)],
         requirements: [{ component: 'main', state, weight: 1 }],
         scoring: scoring(),
@@ -78,7 +78,14 @@ function withSide(recipe, side, qualityWeight, technique, state) {
 
 const boilSoup = { id: 'boil_soup', label: 'Сварить суп', verb: 'heat', zone: 'heat',
     inputs: [carrot.output, potato.output], output: 'soup.boiled',
-    params: { vessel: 'pot', targetSec: 12, windowSec: 3, events: [] } };
+    params: { vessel: 'pot', targetSec: 12, windowSec: 3, events: [{ type: 'skim' }] } };
+const boilChicken = { id: 'boil_chicken', label: 'Сварить куриный бульон', verb: 'heat', zone: 'heat',
+    inputs: ['chicken', carrot.output, onion.output], output: 'chicken_broth.boiled',
+    params: { vessel: 'pot', targetSec: BALANCE.pot.chickenBrothSec, windowSec: 3, events: [{ type: 'skim' }],
+        autoOutcome: 'burnt', cloudyAsOutcome: true } };
+const serveChickenBroth = {
+    ...plate(boilChicken.output, 'noodles'), label: 'Добавить лапшу и подать',
+};
 const mixSalad = { id: 'mix_salad', label: 'Перемешать овощи', verb: 'mix', zone: 'table',
     inputs: [cucumber.output, tomato.output], output: 'salad.mixed',
     params: { product: 'salad', passes: 4, targetUniformity: 1, clumps: false } };
@@ -213,6 +220,16 @@ const pourPunch = { id: 'pour_punch', label: 'Разлить пунш по кр�
     inputs: [heatPunch.output], output: 'dragon_punch.poured', params: { source: 'punch' } };
 
 export const TEMPLATES = {
+    chicken_broth: {
+        base: {
+            ...base('chicken_broth', 'Куриный бульон с лапшой', ['chicken', 'carrot', 'onion', 'noodles'],
+                [carrot, onion, boilChicken], { cut_carrot: 0.15, cut_onion: 0.15, boil_chicken: 0.7 }, 'cooked', serveChickenBroth),
+            order: [{ ingredient: 'noodles', present: true, weight: 1 }],
+        },
+        additions: [topping('herbs', 'chicken_broth_herbs', 'зеленью', 'зелени', ['зелень', 'зеленью', 'зелени', 'укропом', 'петрушкой'])],
+        additionConnector: ' и ',
+        exclusions: [],
+    },
     cookies: {
         base: cookieForms.cookie_round,
         forms: cookieForms,
@@ -411,6 +428,7 @@ export function instantiate(template, { add = [], remove = [] } = {}) {
         qualityWeight: BALANCE.recipe.additionQualityWeight * item.weight, technique: { [item.steps.at(-1).id]: 1 },
     }))];
     const order = [
+        ...(recipe.order ?? []),
         ...selected.map(item => ({ ...item.requirement, weight: item.weight })),
         ...excluded.map(item => ({ ingredient: item.product, present: false, weight: item.weight })),
     ];

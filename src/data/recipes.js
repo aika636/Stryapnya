@@ -77,6 +77,7 @@ export const RECIPES = {
     cookies: instantiate(TEMPLATES.cookies),
     lemonade: instantiate(TEMPLATES.lemonade),
     dragon_punch: instantiate(TEMPLATES.dragon_punch),
+    chicken_broth: instantiate(TEMPLATES.chicken_broth),
     pelmeni: instantiate(TEMPLATES.pelmeni),
     syrniki: instantiate(TEMPLATES.syrniki),
     charlotte: instantiate(TEMPLATES.charlotte),

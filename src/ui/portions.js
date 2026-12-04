@@ -6,6 +6,7 @@ import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
 import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
 
 const NAMES = {
+    'chicken_broth.boiled': 'Куриный бульон',
     'shortcrust.mixed': 'Песочное тесто', 'cookie_round.shaped': 'Кружочки из теста', 'cookie_star.shaped': 'Звёздочки из теста',
     'cookie_heart.shaped': 'Сердечки из теста', 'cookie_round.baked': 'Печенье', 'cookie_star.baked': 'Печенье', 'cookie_heart.baked': 'Печенье',
     'lemon.cut': 'Кружки лимона', 'lemonade.water': 'Лимон с водой', 'lemonade.syrup': 'Лимон с сиропом',
@@ -27,7 +28,7 @@ const NAMES = {
     'mushroom_onion.fried': 'Грибы с луком', dish: 'Блюдо' };
 
 export const portionName = id => NAMES[id] ?? INGREDIENTS[id.split('.')[0]]?.name ?? id;
-const PORTION_OUTCOMES = ['monolith', 'burnt', 'overdone', 'golden', 'pale', 'lumpy', ...LEMONADE_OUTCOMES];
+const PORTION_OUTCOMES = ['monolith', 'burnt', 'overdone', 'golden', 'cloudy', 'pale', 'lumpy', ...LEMONADE_OUTCOMES];
 const outcomeOf = portion => portion.outcome ?? breakfastOutcome(portion) ?? PORTION_OUTCOMES.find(tag => portion.tags?.includes(tag));
 const portionId = (portion, recipe) => portion.id === 'dish'
     ? recipe?.components.find(component => component.role === 'base')?.result ?? portion.id : portion.id;

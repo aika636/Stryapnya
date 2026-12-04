@@ -246,7 +246,7 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
     if ((transition?.step ?? step).params?.vessel === 'pot' && (transition || state)) {
         const soup = transition?.state ?? state;
         const position = transition ? transition.potPosition ?? POT.rest : potPosition(potGrip, soup.phase);
-        drawPot(ctx, atlas, soup, position, time, reduce, (transition?.step ?? step).output, composition);
+        drawPot(ctx, atlas, soup, position, time, reduce, (transition?.step ?? step).output, composition, potGrip);
         drawMeter(ctx, soup, viewTop);
         return;
     }

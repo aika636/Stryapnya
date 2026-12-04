@@ -78,7 +78,7 @@
     font-size: 13px; line-height: 18px; overflow-wrap: anywhere; text-wrap: balance;
 }
 .str-hint-serve { top: var(--str-frame-edge); bottom: auto; }
-.str-act, .str-btn, .str-shake, .str-oven-rotate {
+.str-act, .str-btn, .str-shake, .str-skim, .str-oven-rotate {
     --str-button-face: var(--str-olive);
     --str-button-light: var(--str-leaf);
     --str-button-shadow: var(--str-green);
@@ -94,14 +94,14 @@
     --str-button-light: var(--str-text);
     --str-button-shadow: var(--str-wood);
 }
-.str-root :is(.str-act, .str-btn, .str-shake, .str-oven-rotate):disabled {
+.str-root :is(.str-act, .str-btn, .str-shake, .str-skim, .str-oven-rotate):disabled {
     --str-button-face: var(--str-bg);
     --str-button-light: var(--str-panel);
     --str-button-shadow: var(--str-ink);
     --str-button-text: var(--str-ceramic);
     opacity: .8;
 }
-.str-root :is(.str-act, .str-btn, .str-shake, .str-oven-rotate):active:enabled {
+.str-root :is(.str-act, .str-btn, .str-shake, .str-skim, .str-oven-rotate):active:enabled {
     translate: 0 2px;
     box-shadow: inset 2px 2px var(--str-button-shadow), inset -2px -2px var(--str-button-light);
 }
@@ -145,7 +145,7 @@
     content: ''; position: absolute; width: 6px; height: 6px; top: 9px; right: 7px;
     background: var(--str-gold); box-shadow: 0 0 0 2px var(--str-ink);
 }
-.str-shake, .str-oven-rotate {
+.str-shake, .str-skim, .str-oven-rotate {
     --str-button-face: var(--str-wine);
     --str-button-light: var(--str-ember);
     --str-button-shadow: var(--str-bg);
@@ -343,3 +343,4 @@
     top: 24px; bottom: auto; padding: 6px 10px; white-space: pre-line;
 }
 .str-oven-rotate { bottom: 63px; }
+.str-skim { bottom: 54px; }

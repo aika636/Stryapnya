@@ -7,6 +7,9 @@ import { COOKIE_FORMS } from './shape.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.10.0';
 
 const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven };
+const POT_EVENTS = ['glow', 'float', 'flare', 'skim'];
+const SKIM_FRAMES = ['skim.island.0', 'skim.island.1', 'skim.island.2', 'skim.spoon',
+    'skim.spill', 'skim.spill.fall', 'skim.spill.rise'];
 
 function validateTiming(params, rules) {
     const target = params.targetSec ?? rules.center;
@@ -43,10 +46,10 @@ function toFryerParams(params = {}) {
 }
 
 export const heat = {
-    params: ['vessel', 'targetSec', 'windowSec', 'events', 'autoOutcome'],
+    params: ['vessel', 'targetSec', 'windowSec', 'events', 'autoOutcome', 'cloudyAsOutcome'],
     id: 'heat',
     zone: 'heat',
-    events: ['separate', 'rotate', 'glow', 'float', 'flare'],
+    events: ['separate', 'rotate', ...POT_EVENTS],
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
     estimateSec,
     framesFor: (state, step) => {
@@ -64,6 +67,8 @@ export const heat = {
             const product = step.output.split('.')[0];
             const frames = [product === 'compote' ? 'station.compote' : 'station.pot'];
             if (state.flares) frames.push('station.cauldron', 'punch.flare');
+            if (state.skim) frames.push(...SKIM_FRAMES);
+            if (state.cloudyAsOutcome) frames.push(`pot.${product}.cloudy`, `${step.output}.cloudy`);
             if (DISH_OUTCOMES.pot[product]) {
                 for (const zone of ['raw', 'pale', 'golden', 'overdone', 'burnt']) frames.push(`pot.${product}.${zone}`);
             }
@@ -73,21 +78,24 @@ export const heat = {
     },
     create(params = {}, seed = 1) {
         const vessel = params.vessel ?? 'fryer';
+        const events = params.events ?? [];
         if (params.autoOutcome !== undefined && (vessel !== 'pot' || params.autoOutcome !== 'burnt')) {
             throw new Error('[heat] неверный исход автоснятия');
         }
+        if (params.cloudyAsOutcome !== undefined && (typeof params.cloudyAsOutcome !== 'boolean' ||
+            vessel !== 'pot' || !events.some(event => event?.type === 'skim'))) {
+            throw new Error('[heat] исход мутности требует события skim у кастрюли');
+        }
         if (vessel === 'fryer') return createFryer(toFryerParams(params), seed);
         if (vessel === 'pot') {
-            const events = params.events ?? [];
-            if (events.length > 1 || events.some(event => !['glow', 'float', 'flare'].includes(event?.type) || event.atProgress !== undefined)) {
-                throw new Error('[heat] кастрюля принимает одно событие glow, float или flare');
+            if (events.length > 1 || events.some(event => !POT_EVENTS.includes(event?.type) || event.atProgress !== undefined)) {
+                throw new Error('[heat] кастрюля принимает одно событие glow, float, flare или skim без atProgress');
             }
             validateTiming(params, BALANCE.heat);
             return createPot(params, seed);
         }
         if (vessel === 'oven') {
             validateTiming(params, BALANCE.oven);
-            const events = params.events ?? [];
             if (events.length > 1 || events.some(event => event?.type !== 'rotate' ||
                 !Number.isFinite(event.atProgress) || event.atProgress <= 0 || event.atProgress >= 1)) {
                 throw new Error('[heat] духовка принимает одно событие rotate в диапазоне (0, 1)');
@@ -105,6 +113,9 @@ export const heat = {
         if (isCooked(r.outcome)) tags.push('cooked');
         if (r.critical) tags.push(state.floats && r.outcome === 'pale' ? 'raw_center' : 'burnt');
         if (r.missed) tags.push(state.vessel === 'oven' ? 'uneven_crust' : 'clumped');
+        for (const label of ['cloudy', 'foam_cap']) {
+            if (label !== r.outcome && r.labels.includes(label)) tags.push(label);
+        }
         return { ...r, tags };
     },
 };

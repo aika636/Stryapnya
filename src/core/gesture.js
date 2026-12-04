@@ -166,6 +166,16 @@ export const POT = {
     surface: { rise: 34, radiusX: 22, radiusY: 12 },
 };
 
+export const SKIM = {
+    rest: { x: 121, y: 151 },
+    islands: [{ x: 76, y: 156 }, { x: 102, y: 157 }, { x: 88, y: 153 }],
+    gripWidth: 62,
+    gripTop: 140,
+    gripBottom: 168,
+    handleReachX: 32,
+    handleReachY: 27,
+};
+
 const potRules = BALANCE.gesture.pot;
 const potBase = phase => phase === 'ready' ? POT.rest : POT.burner;
 const distance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
@@ -175,8 +185,18 @@ function stirPoint(point) {
     return { x: (point.x - POT.burner.x) / radiusX, y: (point.y - POT.burner.y + rise) / radiusY };
 }
 
-export function potDown(point, phase) {
+function hitsSkimmer(point) {
+    const overSurface = Math.abs(point.x - POT.burner.x) <= SKIM.gripWidth / 2 &&
+        point.y >= SKIM.gripTop && point.y <= SKIM.gripBottom;
+    const overHandle = point.x >= SKIM.rest.x - BALANCE.pot.skim.catchRadiusPx &&
+        point.x <= SKIM.rest.x + SKIM.handleReachX && point.y >= SKIM.rest.y - SKIM.handleReachY &&
+        point.y <= SKIM.rest.y + BALANCE.pot.skim.catchRadiusPx;
+    return overSurface || overHandle;
+}
+
+export function potDown(point, phase, skim = false) {
     const base = potBase(phase);
+    if (phase === 'frying' && skim && hitsSkimmer(point)) return { mode: 'skim', point };
     if (Math.abs(point.x - base.x) > POT.width / 2 || point.y < base.y - POT.height || point.y > base.y) return null;
     const relative = stirPoint(point);
     if (phase === 'frying' && Math.hypot(relative.x, relative.y) <= 1) {
@@ -208,6 +228,10 @@ function dragPot(grip, point) {
 
 export function potMove(grip, point) {
     if (grip.mode === 'drag') return [dragPot(grip, point), {}];
+    if (grip.mode === 'skim') {
+        if (point.x === grip.point.x && point.y === grip.point.y) return [grip, {}];
+        return [{ ...grip, point }, { skimStroke: [grip.point, point] }];
+    }
     const last = stirPoint(point);
     if (Math.hypot(last.x, last.y) > potRules.stirExitRadius && distance(grip.start, point) >= potRules.stirExitTravelPx) {
         return [dragPot({ mode: 'drag', phase: 'frying', start: grip.start }, point), {}];
@@ -220,7 +244,7 @@ export function potMove(grip, point) {
 
 export function potUp(grip, point) {
     const [moved, input] = potMove(grip, point);
-    if (moved.mode === 'stir') return input;
+    if (moved.mode !== 'drag') return input;
     if (moved.phase === 'ready') return potPosition(moved, moved.phase) === POT.burner ? { lower: true } : {};
     return distance(moved.position, POT.burner) >= potRules.removePx ? { lift: true } : {};
 }

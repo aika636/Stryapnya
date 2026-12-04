@@ -1,5 +1,6 @@
 import { BALANCE } from '../balance.js?v=0.10.0';
 import { PLATE, PLATE_LAYOUTS } from '../../data/plate-layouts.js?v=0.10.0';
+import { CHICKEN_BROTH_OUTCOMES } from '../../data/portion-frames.js?v=0.10.0';
 
 const rules = BALANCE.assemble;
 const inside = (point, { x, y, radiusX, radiusY }) =>
@@ -72,6 +73,12 @@ export const assemble = {
         }
         if (layout === 'glowcap_soup') {
             for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) plated.push(`plated.glowcap_soup.${outcome}`);
+        }
+        if (layout === 'chicken_broth' || layout === 'chicken_broth_herbs') {
+            for (const outcome of CHICKEN_BROTH_OUTCOMES) {
+                plated.push(`plated.chicken_broth.${outcome}`, `plated.chicken_broth.base.${outcome}`);
+                if (layout === 'chicken_broth_herbs') plated.push(`plated.chicken_broth.${outcome}.herbs`);
+            }
         }
         return [frame, tools.includes('ladle') && 'serve.ladle', tools.includes('basket') && 'basket.up',
             'serve.shadow', 'serve.spill', ...plated].filter(Boolean);

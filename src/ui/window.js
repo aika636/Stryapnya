@@ -11,11 +11,11 @@ import { isServingStep } from '../core/recipe.js?v=0.10.0';
 import { nextHint, prepareIngredients, stepsForZone, ZONES } from '../core/flow.js?v=0.10.0';
 import { createGesture, createGestureQueue, gripDown, gripMove, gripUp, gripCancel, press, settle,
     createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel, panDown, panMove, panSlide, panUp,
-    potDown, potMove, potUp } from '../core/gesture.js?v=0.10.0';
+    potDown, potMove, potUp, SKIM } from '../core/gesture.js?v=0.10.0';
 import { ovenCanRotate } from '../core/oven.js?v=0.10.0';
 import { COOKIE_FORMS, shape, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.10.0';
 import { hitsOvenTray, ovenHint, ovenIntent, shapeHint } from './dough-controls.js?v=0.10.0';
-import { potHasFoam } from '../core/pot.js?v=0.10.0';
+import { canSkimPot, potHasFoam, potHasFoamCap } from '../core/pot.js?v=0.10.0';
 import { cut } from '../core/verbs/cut.js?v=0.10.0';
 import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.10.0';
 import { knifeContact, knifeHandleOffset } from './cut-knife.js?v=0.10.0';
@@ -65,7 +65,7 @@ const EMPTY_TRAY = {
 const newSeed = () => (Math.random() * 4294967296) >>> 0;
 let current = null, defaultAtlas = null;
 
-function potHint(state) {
+function potHint(state, step) {
     if (state?.phase !== 'frying') return state?.flares ? 'Перетащи котелок на конфорку' : 'Перетащи кастрюлю на конфорку';
     if (state.flares) {
         if (state.zone === 'golden') return 'Пунш вспыхнул · сними котелок';
@@ -85,7 +85,14 @@ function potHint(state) {
         if (state.zone === 'burnt') return 'Пельмени слиплись';
         return 'Дождись, пока пельмени всплывут';
     }
-    if (potHasFoam(state)) return 'Пена через край · пора снимать';
+    if (state.skim) {
+        if (potHasFoamCap(state)) return 'Пенная шапка! Пена лезет через край';
+        if (canSkimPot(state) && state.skim.islands.length) return 'Проведи шумовкой по пене';
+        if (state.zone === 'golden') return 'Готово · сдвинь кастрюлю с огня';
+        if (state.t > state.we) return 'Пора снимать · держи за ручку';
+        return 'Дождись пены на поверхности';
+    }
+    if (step.output !== 'compote.boiled' && potHasFoam(state)) return 'Пена через край · пора снимать';
     if (state.zone === 'golden') return 'Готово · сдвинь кастрюлю с огня';
     return 'Помешай кругом · снимай за ручку';
 }
@@ -182,6 +189,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const cutResult = el('div', 'str-cut-result');
     cutResult.setAttribute('role', 'status');
     const shakeBtn = button('str-shake', 'Встряхнуть', shake);
+    const skimBtn = button('str-skim', 'Снять пену', () => {
+        if (paused() || grip || !canSkimPot(sess.active?.state)) return;
+        commands.add({ skimNearest: SKIM.rest });
+        syncFrame();
+    });
     const rotateTray = button('str-oven-rotate', 'Повернуть', () => {
         if (activeStep()?.params.vessel !== 'oven' || paused() || grip) return;
         commands.add({ rotate: true });
@@ -209,7 +221,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
     pauseBox.append(el('div', 'str-pause-t', 'Пауза'), contBtn);
-    viewport.append(canvas, hint, shakeBtn, rotateTray, panControls.status, bowlControls.status, doseControls.status);
+    viewport.append(canvas, hint, shakeBtn, skimBtn, rotateTray, panControls.status, bowlControls.status, doseControls.status);
     sceneArea.append(viewport);
     stage.append(sceneArea, sceneFrame, pauseBox);
     const act = button('str-act', '', () => doAct());
@@ -988,6 +1000,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (shapeState) act.setAttribute('aria-pressed', String(shapeButton !== null));
         else if (act.getAttribute('aria-pressed') != null) act.removeAttribute('aria-pressed');
         updateElement(rotateTray, { hidden: paused() || !ovenCanRotate(ovenState) });
+        updateElement(skimBtn, { hidden: paused() || Boolean(transition) || !canSkimPot(state) || !state.skim.islands.length });
         const panState = step?.verb === 'turn' && !transition ? state : null;
         const mixState = step?.verb === 'mix' && !transition ? state : null;
         const plateState = step?.verb === 'assemble' && !transition ? state : null;
@@ -1026,7 +1039,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else if (heatFeedback) {
             actionText = labelFor(transition.state.result.outcome, transition.step);
             hintText = `${portionName(transition.step.output)} на подносе`;
-            if (shownStep.params.vessel === 'oven') {
+            if (shownStep.params.vessel === 'oven' || transition.state.skim) {
                 hintText = transition.state.result.labels.map(label => labelFor(label, shownStep)).join(' · ');
             } else if (transition.state.glows || transition.state.flares) hintText = commentFor(transition.state.result, sess.seed, shownStep);
         } else if (step) {
@@ -1040,7 +1053,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                     hintText = fryerHint(state);
                 } else {
                     actionText = frying ? 'Снять' : 'Поставить на огонь';
-                    hintText = potHint(state);
+                    hintText = potHint(state, step);
                 }
             } else if (step.verb === 'turn') {
                 hintText = panHint(state, !!quickParty);
@@ -1280,7 +1293,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (step.verb === 'heat') {
             if (step.params.vessel === 'fryer') return Boolean(before.clump) !== Boolean(after.clump);
             if (step.params.vessel === 'oven') return ovenHint(before) !== ovenHint(after);
-            return potHint(before) !== potHint(after);
+            return canSkimPot(before) !== canSkimPot(after) || potHint(before, step) !== potHint(after, step);
         }
         if (step.verb === 'turn') {
             return before.held !== after.held || Boolean(before.flight) !== Boolean(after.flight) ||
@@ -1298,6 +1311,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         // Команды применяются и на первом кадре, пока часы станции ещё стоят.
         const stepDt = dt || Number.EPSILON;
         const input = Object.assign({}, ...inputs);
+        if (before.skim) input.skimStrokes = inputs.flatMap(command => command.skimStroke ? [command.skimStroke] : []);
         if (QUEUED_VERBS.has(step.verb) && inputs.length) {
             for (const command of inputs) {
                 if (!sess.active) break;
@@ -1328,7 +1342,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             fryer.update(dt, state, fryerGrip);
         }
         if (before.phase === 'ready' && state.phase === 'frying' ||
-            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float', 'flare'].includes(event.type))) vibrate();
+            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float', 'flare', 'skimmed', 'foam_cap'].includes(event.type))) vibrate();
         if (sess.active) return inputs.length > 0 || stationChanged(step, before, state);
         if (isServingStep(step)) {
             finish();
@@ -1452,7 +1466,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else if (step?.verb === 'assemble') {
             if (!plateControls.down(p, sess.active.state, layout.scale)) return;
         } else if (step?.params.vessel === 'pot' && sess.active) {
-            potGrip = potDown(p, sess.active.state.phase);
+            const state = sess.active.state;
+            potGrip = potDown(p, state.phase, canSkimPot(state));
             if (!potGrip) return;
         } else if (step?.params.vessel !== 'fryer' || !sess.active) return;
         else fryerGrip = gripDown(fryerGrip);
@@ -1485,7 +1500,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else if (potGrip) {
             const [moved, input] = potMove(potGrip, position);
             potGrip = moved;
-            if (input.stir) commands.add(input, grip.token);
+            if (input.stir || input.skimStroke) commands.add(input, grip.token);
         } else {
             const [next, events] = gripMove(fryerGrip, position.x - grip.last.x, position.y - grip.last.y,
                 eventTime(e), sess.active.state.phase);
@@ -1534,7 +1549,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else if (potGrip) {
             const input = potUp(potGrip, end);
             if (input.lift) input.potPosition = potMove(potGrip, end)[0].position;
-            if (input.lift || input.lower || input.stir) commands.add(input, gestureToken);
+            if (input.lift || input.lower || input.stir || input.skimStroke) commands.add(input, gestureToken);
             potGrip = null;
         } else if (sess.active) {
             const [next, events] = gripUp(fryerGrip, sess.active.state.phase);

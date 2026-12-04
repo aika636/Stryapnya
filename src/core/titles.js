@@ -9,7 +9,8 @@ import { RECIPES } from '../data/recipes.js?v=0.10.0';
 const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? dosePresentation(step) ?? heatPresentation(step);
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
-export const LABELS_RU = HEAT_OUTCOMES.fryer.potato.labels;
+const SKIM_LABELS = { cloudy: 'Мутный', foam_cap: 'Пенная шапка' };
+export const LABELS_RU = { ...HEAT_OUTCOMES.fryer.potato.labels, ...SKIM_LABELS };
 export const labelFor = (label, step) => {
     if (step?.verb === 'assemble' && label === 'messy') return 'Небрежно';
     return presentation(step)?.labels[label] ?? LABELS_RU[label] ?? label;
@@ -38,7 +39,8 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
         const step = recipe?.steps.find(s => s.id === stepId);
         return result.labels.map(label => labelFor(label, step));
     });
-    labels.splice(1, 0, ...assemblyLabels);
+    const lastSkimLabel = labels.findLastIndex(label => Object.values(SKIM_LABELS).includes(label));
+    labels.splice(Math.max(1, lastSkimLabel + 1), 0, ...assemblyLabels);
     return [...new Set(labels)].slice(0, 3);
 }
 

@@ -1,11 +1,11 @@
-import { POT } from '../core/gesture.js?v=0.10.0';
-import { potFlame, potGlow, potHasFoam, potIsCalm, potRise } from '../core/pot.js?v=0.10.0';
+import { POT, SKIM } from '../core/gesture.js?v=0.10.0';
+import { canSkimPot, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 import { drawSoupGlow } from './soup-glow.js?v=0.10.0';
 
-const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
+const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
 const BEET_BROTH_COLORS = { ...BROTH_COLORS, raw: PAL.pink, pale: PAL.pink, golden: PAL.red, overdone: PAL.wine };
 const COMPOTE_COLORS = { ...BROTH_COLORS, raw: PAL.gold, pale: PAL.tan, golden: PAL.orange };
 const BUBBLES = [[83, 157], [98, 158], [90, 154], [76, 157], [104, 157]];
@@ -40,7 +40,17 @@ function drawBoil(ctx, atlas, state, time, burnt, reduce) {
         if (index >= VAPOR.length * strength) break;
         atlas.draw(ctx, burnt ? 'smoke' : 'steam', x, y, animation + index * 0.19);
     }
-    if (potHasFoam(state)) drawFoam(ctx, animation);
+}
+
+function drawSkimFoam(ctx, atlas, state, time) {
+    if (potHasFoamCap(state)) {
+        atlas.draw(ctx, 'skim.spill', POT.burner.x, POT.burner.y - POT.surface.rise, time);
+        return;
+    }
+    for (const slot of state.skim.islands) {
+        const { x, y } = SKIM.islands[slot];
+        atlas.draw(ctx, `skim.island.${slot}`, x, y);
+    }
 }
 
 const PELMENI_WATER = '#7DAEBB';
@@ -56,7 +66,7 @@ function drawPelmeni(ctx, atlas, state, frame, x) {
     ctx.restore();
 }
 
-export function drawPot(ctx, atlas, state, position, time, reduce, output, ingredients) {
+export function drawPot(ctx, atlas, state, position, time, reduce, output, ingredients, grip) {
     const { x, y } = POT.burner;
     if (state.phase === 'frying') atlas.draw(ctx, 'flame', x, GRATE_BOTTOM_Y, reduce ? 0 : time);
     ctx.save();
@@ -82,6 +92,8 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     else if (hasSoupArt) atlas.draw(ctx, frame, x, 159);
     if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
     if (state.phase === 'frying' && !state.flares) drawBoil(ctx, atlas, state, time, burnt && !state.glows && !state.floats, reduce);
+    if (!compote && potHasFoam(state)) drawFoam(ctx, reduce ? 0 : time);
+    if (state.skim) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
     drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);
     // В уменьшенном движении отметка остаётся видимой в течение всего окна готовности.
     const flame = reduce && state.flares && state.zone === 'golden' ? 1 : potFlame(state);
@@ -90,4 +102,8 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         atlas.draw(ctx, 'punch.flare', x, 156);
     }
     ctx.restore();
+    if (canSkimPot(state) && grip?.mode !== 'drag') {
+        const point = grip?.mode === 'skim' ? grip.point : SKIM.rest;
+        atlas.draw(ctx, 'skim.spoon', point.x, point.y);
+    }
 }

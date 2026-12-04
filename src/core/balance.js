@@ -33,6 +33,19 @@ export const BALANCE = freeze({
         foamLeadSec: 0.65,
         glowLeadSec: 2,
     },
+    pot: {
+        skim: {
+            startProgress: 0.3,    // доля времени до начала золотого окна
+            stopProgress: 0.8,
+            intervalSec: 1.65,
+            limit: 3,
+            overflowSec: 3,       // столько пена держится у предела перед переливом
+            penalty: 0.12,        // за каждый оставленный островок
+            overflowPenalty: 0.2,
+            catchRadiusPx: 11,
+        },
+        chickenBrothSec: 12,
+    },
     oven: {
         ...heatTiming,
         center: 12,

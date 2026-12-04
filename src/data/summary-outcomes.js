@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    chicken_broth: 'готов',
     cookies: 'готово', lemonade: 'готов', dragon_punch: 'готов',
     pelmeni: 'готовы', syrniki: 'готовы',
     semolina_porridge: 'готова', blini: 'готовы',
@@ -37,8 +38,12 @@ const SHAPED = { crooked: 'форма неровная', underpressed: 'тест
 
 const COOKIES = { pale: 'бледное и ещё сырое', golden: 'золотистое и рассыпчатое',
     overdone: 'края подгорели', burnt: 'превратилось в уголь', uneven_crust: 'один край темнее другого' };
+const SOUP_FOAM = { cloudy: 'бульон мутный', foam_cap: 'пена полезла через край' };
 
 export const SUMMARY_OUTCOMES = {
+    'chicken_broth.boiled': {
+        ...SOUP_FOAM, pale: 'пустоватый', golden: 'золотистый и прозрачный', burnt: 'выкипел',
+    },
     'cookie_round.baked': COOKIES, 'cookie_star.baked': COOKIES, 'cookie_heart.baked': COOKIES,
     'shortcrust.mixed': { lumpy: 'песочное тесто осталось комками' },
     'lemon.cut': { even: 'лимон нарезан ровными кружками', rustic: 'кружки лимона разной толщины', chaos: 'лимон нарезан неровно' },
@@ -99,9 +104,11 @@ export const SUMMARY_OUTCOMES = {
         golden: 'пышный', pale: 'жидковат', overdone: 'подгорел', burnt: 'сгорел',
     },
     'soup.boiled': {
+        ...SOUP_FOAM,
         golden: 'наваристый', pale: 'недоварен', overdone: 'переварен', burnt: 'выкипел', monolith: 'выкипел',
     },
     'beet_soup.boiled': {
+        ...SOUP_FOAM,
         golden: 'наваристый со свёклой', pale: 'недоварен', overdone: 'переварен', burnt: 'выкипел', monolith: 'выкипел',
     },
     'compote.boiled': {

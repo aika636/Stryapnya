@@ -1,4 +1,6 @@
 export const INGREDIENTS = {
+    chicken: { id: 'chicken', name: 'Курица', asset: 'chicken.raw', states: ['raw'] },
+    noodles: { id: 'noodles', name: 'Лапша', asset: 'noodles.raw', states: ['raw'] },
     icing: { id: 'icing', name: 'Глазурь', asset: 'icing.raw', states: ['raw'] },
     lemon: { id: 'lemon', name: 'Лимон', asset: 'lemon.raw', states: ['raw', 'cut'] },
     water: { id: 'water', name: 'Вода', asset: 'water.raw', states: ['raw', 'poured'] },

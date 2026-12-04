@@ -1,6 +1,6 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome } from '../data/portion-frames.js?v=0.10.0';
-import { PLATE } from '../data/plate-layouts.js?v=0.10.0';
+import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.10.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.10.0';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
@@ -42,7 +42,7 @@ const WHOLE_DISHES = ['buckwheat', 'pasta', 'fried_egg', 'dragon_egg'];
 const EGG_TOPPINGS = [TOMATO, 'cheese', 'herbs'];
 
 function heatOutcome(portion) {
-    return portion.outcome ?? breakfastOutcome(portion) ?? ['monolith', ...HEATS].find(heat => portion.tags?.includes(heat));
+    return portion.outcome ?? breakfastOutcome(portion) ?? ['monolith', ...HEATS, 'cloudy'].find(heat => portion.tags?.includes(heat));
 }
 
 function heatOf(portion) {
@@ -203,6 +203,7 @@ function drawWholeDish(draw, family, [main, side], placements, ingredients) {
 }
 
 export function hasPlatedArt(atlas, mainId) {
+    if (mainId === 'chicken_broth.boiled') return atlas.has?.('plated.chicken_broth.golden');
     const topped = TOPPED_PORTIONS[mainId];
     if (topped) return atlas.has?.(`plated.${topped}.${DRINKS[topped]?.ideal ?? 'golden'}`);
     if (BAKED_PORTIONS.includes(mainId)) return atlas.has?.(`plated.${mainId.split('.')[0]}.golden`);
@@ -229,6 +230,18 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
         if (alpha) ctx.restore();
     };
     const [main, side] = portions;
+    if (mainId === 'chicken_broth.boiled') {
+        if (main && placements[0]) {
+            const outcome = chickenBrothOutcome(heatOutcome(main));
+            const frame = placements[1] ? outcome : `base.${outcome}`;
+            draw(`chicken_broth.${frame}${placements[2] ? '.herbs' : ''}`);
+        } else atlas.draw(ctx, DEEP_PLATE, PLATE.x, PLATE.y);
+        if (target) outlineTarget(ctx, PLATE_LAYOUTS[layout].zones[placements.indexOf(null)]);
+        for (const placement of placements) {
+            if (placement?.quality === BALANCE.assemble.messyQuality) atlas.draw(ctx, 'serve.spill', placement.x, placement.y);
+        }
+        return;
+    }
     if (BAKED_PORTIONS.includes(mainId)) {
         const dusted = placements[1]?.portion === 'powdered_sugar' && side ? '.dusted' : '';
         if (placements[0] && main) draw(`${mainId.split('.')[0]}.${heatOf(main)}${dusted}`);

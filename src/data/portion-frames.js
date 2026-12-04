@@ -15,6 +15,13 @@ const BREAKFAST_PORTIONS = { 'porridge.mixed': 'porridge', 'blini.fried': 'blini
 const COOKIE_PORTIONS = { 'cookie_round.baked': 'cookie_round', 'cookie_star.baked': 'cookie_star', 'cookie_heart.baked': 'cookie_heart' };
 export const LEMONADE_OUTCOMES = ['sour', 'balanced', 'sweet', 'diluted'];
 export const PUNCH_PORTIONS = ['dragon_punch.heated', 'dragon_punch.poured'];
+export const CHICKEN_BROTH_OUTCOMES = ['pale', 'golden', 'cloudy', 'burnt'];
+
+export function chickenBrothOutcome(outcome) {
+    if (outcome === 'monolith') return 'burnt';
+    if (outcome === 'overdone') return 'cloudy';
+    return outcome ?? 'golden';
+}
 
 export const TOPPED_PORTIONS = {
     ...BREAKFAST_PORTIONS, ...COOKIE_PORTIONS, 'lemonade.mixed': 'lemonade', 'dragon_punch.poured': 'dragon_punch',
@@ -32,6 +39,7 @@ const DISH_PORTIONS = [
 ];
 
 export function portionFrameFor(id, outcome, critical = false) {
+    if (id === 'chicken_broth.boiled') return `${id}.${chickenBrothOutcome(outcome ?? (critical ? 'burnt' : undefined))}`;
     if (id === 'lemonade.mixed') {
         return `lemonade.mixed.${LEMONADE_OUTCOMES.includes(outcome) ? outcome : 'balanced'}`;
     }
