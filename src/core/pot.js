@@ -42,12 +42,13 @@ function finishPot(state, time, auto) {
 }
 
 export function stepPot(state, dt, input = {}) {
-    if (!(dt > 0) || state.phase === 'done') return state;
+    if (!(dt > 0) || !Number.isFinite(dt) || state.phase === 'done') return state;
     if (state.phase === 'ready') return input.lower ? { ...state, phase: 'frying' } : state;
     if (input.lift) return finishPot(state, state.t, false);
 
     const t = state.t + dt;
-    if (t >= state.we + state.p.autoLiftAfter) return finishPot(state, t, true);
+    const autoLiftAt = state.we + state.p.autoLiftAfter;
+    if (t >= autoLiftAt) return finishPot(state, autoLiftAt, true);
     const events = input.stir ? [{ type: 'stirred' }] : [];
     if (state.t < state.ws && t >= state.ws) {
         if (state.glows) events.push({ type: 'glow' });

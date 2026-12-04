@@ -78,6 +78,10 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
         refresh();
     }
 
+    function canReadReply(replyTicket) {
+        return replyTicket?.reply === 'ready' && replyTicket.sourceKey === chatKey(getContext());
+    }
+
     function createControls() {
         const row = el('div', 'str-quick-order');
         const order = button('str-quick-order-button', '', openOffer);
@@ -233,6 +237,7 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
             offer = null;
             toolMessage = null;
             if (ticket?.reply === 'waiting') finish('failed');
+            else ticket?.listener?.('chat-changed');
             refresh();
         },
         release(closedTicket) {
@@ -246,7 +251,9 @@ export function createQuickOrder(openQuick, getContext, chatKey) {
             refresh();
             if (resume) controls?.order.focus({ preventScroll: true });
         },
-        scrollToReply() {
+        canReadReply,
+        scrollToReply(closedTicket) {
+            if (!canReadReply(closedTicket)) return;
             const chat = document.getElementById('chat');
             if (chat) chat.scrollTop = chat.scrollHeight;
         },

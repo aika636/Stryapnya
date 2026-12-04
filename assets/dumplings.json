@@ -425,18 +425,6 @@
         80
       ]
     },
-    "cut.glowcap.sliced.face": {
-      "rect": [
-        101,
-        1388,
-        36,
-        80
-      ],
-      "pivot": [
-        18,
-        80
-      ]
-    },
     "shape.pelmeni.open": {
       "rect": [
         139,
@@ -507,18 +495,6 @@
       "pivot": [
         52,
         71
-      ]
-    },
-    "cut.glowcap.sliced.party": {
-      "rect": [
-        108,
-        1470,
-        153,
-        66
-      ],
-      "pivot": [
-        76,
-        36
       ]
     },
     "mix.curd.patches": {
@@ -651,54 +627,6 @@
       "pivot": [
         54,
         55
-      ]
-    },
-    "cut.glowcap.sliced.piece.thick": {
-      "rect": [
-        557,
-        1603,
-        66,
-        52
-      ],
-      "pivot": [
-        33,
-        52
-      ]
-    },
-    "cut.glowcap.sliced.piece.plain.1": {
-      "rect": [
-        2,
-        1660,
-        64,
-        48
-      ],
-      "pivot": [
-        32,
-        48
-      ]
-    },
-    "cut.glowcap.sliced.piece.plain.0": {
-      "rect": [
-        68,
-        1660,
-        63,
-        48
-      ],
-      "pivot": [
-        31,
-        48
-      ]
-    },
-    "glowcap.sliced": {
-      "rect": [
-        133,
-        1660,
-        48,
-        32
-      ],
-      "pivot": [
-        24,
-        32
       ]
     },
     "pelmeni.shaped": {

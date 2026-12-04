@@ -1,6 +1,6 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.10.0';
-import { pelmeniSeal, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
+import { pelmeniSeal, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 
 const PRESS_ANGLES = [-0.29, 0.24, -0.13, 0.19];
@@ -20,12 +20,12 @@ function box(ctx, atlas, frame, x, y, w, h) {
     else atlas.draw(ctx, frame, x, y + h / 2);
 }
 
-function pressureColor(depth, maxDepth) {
-    if (depth > maxDepth) return PAL.orange;
-    return depth >= BALANCE.shape.evenMin ? '#C9E495' : PAL.cream;
+function pressureColor(depth) {
+    if (shapeInTarget(depth)) return '#C9E495';
+    return depth > BALANCE.shape.evenMax ? PAL.orange : PAL.cream;
 }
 
-function drawContour(ctx, rx, ry, depth, maxDepth = BALANCE.shape.overMin) {
+function drawContour(ctx, rx, ry, depth) {
     ctx.beginPath();
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     ctx.setLineDash([3, 2]);
@@ -33,7 +33,7 @@ function drawContour(ctx, rx, ry, depth, maxDepth = BALANCE.shape.overMin) {
     ctx.strokeStyle = PAL.choc;
     ctx.stroke();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = pressureColor(depth, maxDepth);
+    ctx.strokeStyle = pressureColor(depth);
     ctx.stroke();
     ctx.setLineDash([]);
 }
@@ -55,7 +55,7 @@ function drawShapeSamples(ctx, atlas, state) {
         let frame = sampleFrame(depth);
         if (depth < BALANCE.shape.underMax) frame = pelmeni ? 'shape.pelmeni.filled' : 'big.curd';
         box(ctx, atlas, frame, 0, 0, width, height);
-        drawContour(ctx, radiusX, radiusY, depth, BALANCE.shape.evenMax);
+        drawContour(ctx, radiusX, radiusY, depth);
         ctx.restore();
     }
     const rowY = finished ? y : SAMPLE_ROW.y;

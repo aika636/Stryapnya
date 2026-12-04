@@ -17,6 +17,11 @@ function validateTiming(params, rules) {
     }
 }
 
+function estimateSec(state) {
+    const actions = state.vessel === 'oven' && Number.isFinite(state.rotateAt) ? 3 : 2;
+    return state.p.center + state.p.centerJitter + actions * BALANCE.recipe.actionSec;
+}
+
 /** params шага → числа фритюра; моменты событий separate — от atProgress·targetSec. */
 function toFryerParams(params = {}) {
     const B = BALANCE.fryer;
@@ -42,7 +47,7 @@ export const heat = {
     zone: 'heat',
     events: ['separate', 'rotate', 'glow', 'float'],
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
-    estimateSec: state => state.p.center + state.p.centerJitter + 2 * BALANCE.recipe.actionSec,
+    estimateSec,
     framesFor: (state, step) => {
         if (state.vessel === 'oven') {
             const dish = step.output.split('.')[0];

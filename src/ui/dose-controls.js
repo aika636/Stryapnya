@@ -31,7 +31,7 @@ export function doseHint(state) {
     return SOURCE_HINT[state.source];
 }
 
-export function createDoseControls(canHold, finish) {
+export function createDoseControls(canHold, finish, cancel, onHold) {
     const row = el('div', 'str-dose-actions');
     const status = el('div', 'str-dose-status');
     const hold = button('str-btn str-btn-alt str-dose-hold', 'Лить');
@@ -53,9 +53,15 @@ export function createDoseControls(canHold, finish) {
         pointer = event.pointerId;
         hold.setPointerCapture(pointer);
         hold.setAttribute('aria-pressed', 'true');
+        onHold();
     });
-    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-        hold.addEventListener(name, event => { if (pointer === event.pointerId) release(); });
+    hold.addEventListener('pointerup', event => { if (pointer === event.pointerId) release(); });
+    for (const name of ['pointercancel', 'lostpointercapture']) {
+        hold.addEventListener(name, event => {
+            if (pointer !== event.pointerId) return;
+            release();
+            cancel();
+        });
     }
     hold.addEventListener('keydown', event => {
         if (![' ', 'Enter'].includes(event.key)) return;
@@ -63,9 +69,14 @@ export function createDoseControls(canHold, finish) {
         if (hold.disabled || !canHold() || pointer !== null || key !== null) return;
         key = event.key;
         hold.setAttribute('aria-pressed', 'true');
+        onHold();
     });
     hold.addEventListener('keyup', event => { if (key === event.key) release(); });
-    hold.addEventListener('blur', () => { if (key !== null) release(); });
+    hold.addEventListener('blur', () => {
+        if (key === null) return;
+        release();
+        cancel();
+    });
     release();
 
     return {

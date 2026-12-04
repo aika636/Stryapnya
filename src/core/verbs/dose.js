@@ -54,6 +54,9 @@ function finish(state) {
 
 function step(state, dt, input = {}) {
     if (!(dt > 0) || !Number.isFinite(dt) || state.phase === 'done') return state;
+    if (input.cancel) {
+        return state.phase === 'pouring' ? { ...state, phase: 'dry', tilt: 0, flow: 0, fast: false } : state;
+    }
     if (state.phase === 'pouring' && (input.release || input.done)) {
         const released = { ...state, phase: 'dripping', used: state.used + 1, drip: rules.dripSec };
         return step(released, dt, input);

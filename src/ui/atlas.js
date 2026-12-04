@@ -35,6 +35,39 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 const SOURCE_PRIORITY = ['dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
+const KITCHEN_SOURCES = ['stations', 'kitchen2', 'kitchen', 'atlas', 'food'];
+const DISH_SOURCES = {
+    buckwheat_mushrooms: ['dishes'], fried_egg: ['dishes'], pasta_cheese: ['dishes'], dragon_egg: ['dishes'],
+    pirozhki_cabbage: ['baking'], pirozhki_apple: ['baking'], home_bread: ['baking'],
+    charlotte: ['baking', 'dessert'], glowcap_soup: ['dessert'],
+    semolina_porridge: ['breakfast'], blini: ['breakfast'],
+    pelmeni: ['dumplings'], syrniki: ['dumplings'],
+};
+const SOURCE_TIMEOUT_MS = 10000;
+const ART_REVISION = 2;
+
+export function sourcesForRecipe(recipe) {
+    return [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
+}
+
+function loadImage(url, signal) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        function settle(callback, value) {
+            signal.removeEventListener('abort', abort);
+            img.onload = img.onerror = null;
+            callback(value);
+        }
+        function abort() {
+            settle(reject, signal.reason);
+            img.removeAttribute('src');
+        }
+        img.onload = () => settle(resolve, img);
+        img.onerror = () => settle(reject, new Error('PNG атласа недоступен'));
+        signal.addEventListener('abort', abort, { once: true });
+        img.src = url.href;
+    });
+}
 const rectOf = r => Array.isArray(r) ? r : [r.x, r.y, r.w, r.h];
 const pivotOf = (f, w, h) => {
     const p = f.pivot;
@@ -85,30 +118,46 @@ function fallback(ctx, key, x, y) {
     ctx.restore();
 }
 
-/** Каждый источник загружается независимо. Повторный load перечитывает отсутствующие атласы. */
+/** Успешные загрузки общие для всех окон, а недоступные источники можно запросить повторно. */
 export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl) {
     const sources = new Map(), loading = new Map();
     const frames = new Map(), animations = new Map();
     async function loadOne(name) {
-        if (sources.has(name)) return;
+        if (sources.has(name)) return true;
         if (loading.has(name)) return loading.get(name);
         const sourceUrl = name === 'food' ? foodUrl : baseUrl;
         const task = (async () => {
             try {
-                const res = await fetch(new URL(`${name}.json?v=${VERSION}`, sourceUrl));
-                if (!res.ok) return;
-                const data = await res.json(), img = new Image();
-                await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = new URL(`${name}.png?v=${VERSION}`, sourceUrl).href; });
+                const metadataUrl = new URL(`${name}.json?v=${VERSION}`, sourceUrl);
+                const imageUrl = new URL(`${name}.png?v=${VERSION}`, sourceUrl);
+                metadataUrl.searchParams.set('art', ART_REVISION);
+                imageUrl.searchParams.set('art', ART_REVISION);
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), SOURCE_TIMEOUT_MS);
+                const { signal } = controller;
+                let data, img;
+                try {
+                    [data, img] = await Promise.all([
+                        fetch(metadataUrl, { signal }).then(response => {
+                            if (!response.ok) throw new Error('Описание атласа недоступно');
+                            return response.json();
+                        }),
+                        loadImage(imageUrl, signal),
+                    ]);
+                } finally {
+                    controller.abort();
+                    clearTimeout(timeout);
+                }
+                if (!data?.frames || typeof data.frames !== 'object') return false;
                 const scale = Number.isInteger(data.scale) && data.scale > 0 ? data.scale : 1;
                 sources.set(name, { ...data, img, scale });
                 frames.clear();
                 animations.clear();
-            } catch (e) {
-                if (name === 'kitchen' || name === 'atlas') console.debug('[Stryapnya] atlas unavailable, fallback', e);
-            }
+                return true;
+            } catch { return false; }
         })();
         loading.set(name, task);
-        try { await task; } finally { loading.delete(name); }
+        try { return await task; } finally { loading.delete(name); }
     }
     const find = (field, key) => {
         const cache = field === 'frames' ? frames : animations;
@@ -126,7 +175,11 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
     };
     const atlas = {
         get ready() { return sources.size > 0; },
-        load: () => Promise.all(SOURCE_PRIORITY.map(loadOne)),
+        hasSources: names => names.every(name => sources.has(name)),
+        async load(names = SOURCE_PRIORITY) {
+            const results = await Promise.all(names.map(loadOne));
+            return names.filter((_, index) => !results[index]);
+        },
         has: name => !!find('frames', name),
         /** Целый кадр в заданных границах сцены, без вырезки из исходника. */
         drawFrameBox(ctx, name, { x, y, w, h }) {

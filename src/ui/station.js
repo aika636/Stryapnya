@@ -255,7 +255,8 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
     if (transition) portions = [transition.portion ?? { id: transition.step.output }];
     portions.forEach((portion, i) => {
         const shown = state && state.zone !== 'raw' ? { id: step.output, outcome: state.zone } : portion;
-        const bounce = transition && !reduce ? Math.sin(transition.age / 0.4 * Math.PI) * 10 : 0;
+        const duration = transition?.duration ?? BALANCE.ui.portionResultSec;
+        const bounce = transition && !reduce ? Math.sin(transition.age / duration * Math.PI) * 10 : 0;
         drawPortion(ctx, atlas, shown, 90 + (i - (portions.length - 1) / 2) * 28, 176 - bounce, recipe, time);
     });
     if (state) drawMeter(ctx, state, viewTop);

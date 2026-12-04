@@ -1,7 +1,7 @@
 {
   "size": [
     1280,
-    1782
+    1832
   ],
   "scale": 2,
   "frames": {
@@ -1783,7 +1783,7 @@
     },
     "plated.toast.mushroom.thick.golden": {
       "rect": [
-        246,
+        2,
         1237,
         120,
         44
@@ -1807,7 +1807,7 @@
     },
     "plated.toast.mushroom.thick.pale": {
       "rect": [
-        490,
+        2,
         1237,
         120,
         44
@@ -1843,7 +1843,7 @@
     },
     "plated.toast.mushroom.golden": {
       "rect": [
-        850,
+        612,
         1237,
         117,
         44
@@ -1867,7 +1867,7 @@
     },
     "plated.toast.mushroom.pale": {
       "rect": [
-        1088,
+        612,
         1237,
         117,
         44
@@ -1999,7 +1999,7 @@
     },
     "plated.sandwich.mushroom.thick.golden": {
       "rect": [
-        790,
+        544,
         1283,
         121,
         43
@@ -2023,7 +2023,7 @@
     },
     "plated.sandwich.mushroom.thick.pale": {
       "rect": [
-        1036,
+        544,
         1283,
         121,
         43
@@ -2059,8 +2059,8 @@
     },
     "plated.sandwich.mushroom.golden": {
       "rect": [
-        122,
-        1329,
+        1159,
+        1283,
         118,
         43
       ],
@@ -2083,8 +2083,8 @@
     },
     "plated.sandwich.mushroom.pale": {
       "rect": [
-        362,
-        1329,
+        1159,
+        1283,
         118,
         43
       ],
@@ -2119,7 +2119,7 @@
     },
     "plated.sandwich.tomato.thick.golden": {
       "rect": [
-        676,
+        482,
         1329,
         95,
         41
@@ -2143,7 +2143,7 @@
     },
     "plated.sandwich.tomato.thick.pale": {
       "rect": [
-        870,
+        482,
         1329,
         95,
         41
@@ -2275,7 +2275,7 @@
     },
     "plated.sandwich.tomato.golden": {
       "rect": [
-        790,
+        596,
         1374,
         95,
         38
@@ -2299,7 +2299,7 @@
     },
     "plated.sandwich.tomato.pale": {
       "rect": [
-        984,
+        596,
         1374,
         95,
         38
@@ -2395,7 +2395,7 @@
     },
     "plated.omelette.mushroom.top.thick.pale": {
       "rect": [
-        443,
+        183,
         1415,
         128,
         36
@@ -2467,7 +2467,7 @@
     },
     "plated.toast.contact.thick.golden": {
       "rect": [
-        951,
+        817,
         1415,
         132,
         35
@@ -2479,7 +2479,7 @@
     },
     "plated.toast.contact.thick.overdone": {
       "rect": [
-        1085,
+        817,
         1415,
         132,
         35
@@ -2491,8 +2491,8 @@
     },
     "plated.toast.contact.thick.pale": {
       "rect": [
-        2,
-        1454,
+        817,
+        1415,
         132,
         35
       ],
@@ -2539,7 +2539,7 @@
     },
     "plated.omelette.mushroom.top.pale": {
       "rect": [
-        520,
+        264,
         1454,
         126,
         35
@@ -2587,7 +2587,7 @@
     },
     "plated.sandwich.contact.thick.golden": {
       "rect": [
-        1005,
+        882,
         1454,
         121,
         34
@@ -2599,7 +2599,7 @@
     },
     "plated.sandwich.contact.thick.overdone": {
       "rect": [
-        1128,
+        882,
         1454,
         121,
         34
@@ -2611,8 +2611,8 @@
     },
     "plated.sandwich.contact.thick.pale": {
       "rect": [
-        2,
-        1491,
+        882,
+        1454,
         121,
         34
       ],
@@ -2791,8 +2791,8 @@
     },
     "plated.toast.shadow": {
       "rect": [
-        2,
-        1527,
+        1115,
+        1491,
         136,
         33
       ],
@@ -3331,8 +3331,8 @@
     },
     "plated.sandwich.contact.golden": {
       "rect": [
-        2,
-        1596,
+        1110,
+        1562,
         124,
         31
       ],
@@ -3343,8 +3343,8 @@
     },
     "plated.sandwich.contact.overdone": {
       "rect": [
-        128,
-        1596,
+        1110,
+        1562,
         124,
         31
       ],
@@ -3355,8 +3355,8 @@
     },
     "plated.sandwich.contact.pale": {
       "rect": [
-        254,
-        1596,
+        1110,
+        1562,
         124,
         31
       ],
@@ -3595,7 +3595,7 @@
     },
     "plated.toast.contact.golden": {
       "rect": [
-        708,
+        574,
         1629,
         132,
         29
@@ -3607,7 +3607,7 @@
     },
     "plated.toast.contact.overdone": {
       "rect": [
-        842,
+        574,
         1629,
         132,
         29
@@ -3619,7 +3619,7 @@
     },
     "plated.toast.contact.pale": {
       "rect": [
-        976,
+        574,
         1629,
         132,
         29
@@ -4099,7 +4099,7 @@
     },
     "plated.toast.thick.burnt": {
       "rect": [
-        324,
+        64,
         1692,
         63,
         24
@@ -4111,7 +4111,7 @@
     },
     "plated.toast.thick.golden": {
       "rect": [
-        389,
+        129,
         1692,
         63,
         24
@@ -4123,7 +4123,7 @@
     },
     "plated.toast.thick.overdone": {
       "rect": [
-        454,
+        194,
         1692,
         63,
         24
@@ -4135,7 +4135,7 @@
     },
     "plated.toast.thick.pale": {
       "rect": [
-        519,
+        259,
         1692,
         63,
         24
@@ -5499,6 +5499,18 @@
       "pivot": [
         -8,
         -6
+      ]
+    },
+    "flour.raw": {
+      "rect": [
+        2,
+        1784,
+        48,
+        46
+      ],
+      "pivot": [
+        24,
+        46
       ]
     }
   },

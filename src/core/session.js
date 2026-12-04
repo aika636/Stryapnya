@@ -55,13 +55,6 @@ export function stepActive(s, dt, input = {}) {
     return verb.isDone(state) ? finishStep(s, state) : { ...s, active: { ...s.active, state } };
 }
 
-/** Пройти шаг-заглушку целиком (старт и завершение). */
-export function runStub(s, stepId, quality = 1) {
-    const verb = getVerb(stepOf(s, stepId).verb);
-    if (!verb.stub) fail(`шаг «${stepId}» — не заглушка`);
-    return stepActive(startStep(s, stepId), 0.1, { done: true, quality });
-}
-
 /** Итог для оценки; недоделанное подавать можно. */
 export function serve(s) {
     const r = s.recipe;

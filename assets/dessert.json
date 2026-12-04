@@ -1,7 +1,7 @@
 {
   "size": [
     640,
-    966
+    1050
   ],
   "scale": 2,
   "frames": {
@@ -655,7 +655,7 @@
     },
     "pot.glowcap_soup.raw": {
       "rect": [
-        412,
+        333,
         938,
         77,
         25
@@ -687,6 +687,78 @@
       "pivot": [
         21,
         23
+      ]
+    },
+    "cut.glowcap.sliced.face": {
+      "rect": [
+        2,
+        968,
+        36,
+        80
+      ],
+      "pivot": [
+        18,
+        80
+      ]
+    },
+    "cut.glowcap.sliced.party": {
+      "rect": [
+        40,
+        968,
+        153,
+        66
+      ],
+      "pivot": [
+        76,
+        36
+      ]
+    },
+    "cut.glowcap.sliced.piece.thick": {
+      "rect": [
+        195,
+        968,
+        66,
+        52
+      ],
+      "pivot": [
+        33,
+        52
+      ]
+    },
+    "cut.glowcap.sliced.piece.plain.1": {
+      "rect": [
+        263,
+        968,
+        64,
+        48
+      ],
+      "pivot": [
+        32,
+        48
+      ]
+    },
+    "cut.glowcap.sliced.piece.plain.0": {
+      "rect": [
+        329,
+        968,
+        63,
+        48
+      ],
+      "pivot": [
+        31,
+        48
+      ]
+    },
+    "glowcap.sliced": {
+      "rect": [
+        394,
+        968,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        32
       ]
     }
   },

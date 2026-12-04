@@ -4,6 +4,7 @@ const rules = BALANCE.shape;
 
 export const SHAPE_BOARD = { x: 90, y: 163, radiusX: 48, radiusY: 28 };
 export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16], pelmeni: [31, 19], syrniki: [26, 19] };
+export const shapeInTarget = depth => depth >= rules.evenMin && depth <= rules.evenMax;
 
 export function pelmeniSeal(depth) {
     if (depth < rules.evenMin) return 'open';
@@ -17,7 +18,7 @@ function finishPress(state) {
     const pelmeni = state.form === 'pelmeni';
     const over = pressure.some(depth => pelmeni ? pelmeniSeal(depth) === 'ear' : depth >= rules.overMin);
     const under = pressure.every(depth => pelmeni ? pelmeniSeal(depth) === 'open' : depth < rules.underMax);
-    const even = pressure.every(depth => depth >= rules.evenMin && depth <= rules.evenMax);
+    const even = pressure.every(shapeInTarget);
     let outcome = 'crooked';
     if (over) outcome = 'overpressed';
     else if (under) outcome = 'underpressed';
@@ -50,6 +51,7 @@ export const shape = {
             throw new Error('[shape] нужны известная форма, 2–4 нажатия, толщина и упругость в диапазоне (0, 1]');
         }
         const rate = rules.pressPerSec * (1 + rules.thickness - thickness) / elasticity;
+        if (!Number.isFinite(rate)) throw new Error('[shape] слишком малая упругость');
         return { phase: 'shaping', form, presses, rate, depth: 0, pressure: [], events: [], result: null };
     },
     step(state, dt, input = {}) {
