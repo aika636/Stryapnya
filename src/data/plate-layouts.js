@@ -43,8 +43,8 @@ const TRIFLE_CREAM = { x: 126, y: HOME.y };
 const TRIFLE_RIM = { ...MAIN, y: 139, radiusX: 24, radiusY: 15 };
 const blini = single(plate, null, 'Выложить блины', 'Перенеси стопку на тарелку');
 
-const pelmeni = single(plate, null, 'Выложить пельмени', 'Перенеси пельмени на тарелку');
-const syrniki = single(plate, null, 'Выложить сырники', 'Перенеси стопку на тарелку');
+const pelmeni = single('serve.plate.dumplings', null, 'Выложить пельмени', 'Перенеси пельмени на тарелку');
+const syrniki = single('serve.plate.dumplings', null, 'Выложить сырники', 'Перенеси стопку на тарелку');
 const jam = { id: 'jam', label: 'Положить варенье', hint: 'Положи варенье на тарелку' };
 const dill = { id: 'dill', label: 'Посыпать укропом', hint: 'Посыпь пельмени укропом' };
 

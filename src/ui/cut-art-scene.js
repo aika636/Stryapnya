@@ -22,6 +22,7 @@ const FAN_STEP_PX = 23;
 const FAN_STAGGER_PX = [0, -5, 2, -3];
 const FAN_TILT_RAD = -0.17;
 const FAN_TURN_RAD = 0.11;
+const FLAT_FAN = { x: 69, y: 185, stepX: 14, stepY: 3, angle: -0.40, turn: 0.23 };
 const ROW_TILT_RAD = 1.24;
 const SLICE_THICKNESS_SCALE = 0.58;
 
@@ -139,10 +140,19 @@ export function drawCutArt(ctx, atlas, art, state, age, reduce) {
         return;
     }
     drawStock(ctx, atlas, art, product, board, rest);
+    const settled = !rest && (reduce || age >= CUT_ART_TIMING.settleSec);
+    const settledSlice = settled && art.settledSlice && atlas.has(art.settledSlice.frame)
+        ? art.settledSlice : null;
     for (const [index, piece] of pieces.entries()) {
         const progress = pieceProgress(state, piece, age, reduce);
-        const { x, y, angle } = cutPiecePose(art, product, board, piece, index, progress);
-        const { frame, w, h, mirror } = pieceFrame(art, product, board, piece, index, progress, equalWidth);
+        const { x, y, angle } = settledSlice ? {
+            x: FLAT_FAN.x + index * FLAT_FAN.stepX, y: FLAT_FAN.y + index * FLAT_FAN.stepY,
+            angle: FLAT_FAN.angle + index * FLAT_FAN.turn,
+        } : cutPiecePose(art, product, board, piece, index, progress);
+        const sprite = settledSlice
+            ? { ...settledSlice, h: settledSlice.h + (piece.w - equalWidth) * SLICE_THICKNESS_SCALE }
+            : pieceFrame(art, product, board, piece, index, progress, equalWidth);
+        const { frame, w, h, mirror } = sprite;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);

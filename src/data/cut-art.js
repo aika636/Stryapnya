@@ -42,8 +42,9 @@ export const CUT_ART = {
     cucumber: preparedArt('cucumber', 'slice', 33, 22, 18),
     mushroom: preparedArt('mushroom', 'slice', 32, 24, 20),
     glowcap: {
-        ...preparedArt('glowcap.sliced', 'slice', 32, 24, 18),
+        ...preparedArt('glowcap.sliced', 'slice', 19, 24, 18),
         stock: 'cut.glowcap.stock', face: 'cut.glowcap.sliced.face',
+        settledSlice: { frame: 'cut.glowcap.sliced.flat', w: 33, h: 19 },
     },
     bread: preparedArt('bread', 'slice', 35, 25, 20),
     lemon: { ...preparedArt('lemon', 'slice', 34, 24, 19), face: 'cut.lemon.face' },

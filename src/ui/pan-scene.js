@@ -27,6 +27,7 @@ const EDGE_SCALE = 0.23;
 const BITE_HEIGHT_PX = 61;
 const BITE_TRAVEL_PX = 32;
 const TOP_RAW_FRACTION = 0.2;
+const SYRNIKI_FLIP_CENTER = { start: 0.3, end: 0.7 };
 const EMBERS = [[-21, 20], [7, 28], [23, 18], [-5, 35]];
 const STILL_SPARK_PROGRESS = 0.45;
 const OIL_SPOTS = [
@@ -148,13 +149,17 @@ function drawFlight(ctx, atlas, state, reduce, ingredients, x, y, floorY) {
     const centerY = snapToScenePixel(y - arc * FLIGHT_HEIGHT_PX - bounce * BOUNCE_HEIGHT_PX);
     // В воздухе поворот идёт вокруг середины продукта, при ударе сжимается верх.
     const pivot = landing > 0 ? 0 : -FLIGHT_PIVOT_PX;
+    const syrnikiFlip = state.product === 'syrniki' && flipped === 'golden'
+        && flight >= SYRNIKI_FLIP_CENTER.start && flight <= SYRNIKI_FLIP_CENTER.end
+        && atlas.has(`${root}.flip`);
     if (state.flight.tossed && landing === 0 && atlas.has(`${root}.bite`)) {
         atlas.draw(ctx, `${root}.bite`, x + arc * BITE_TRAVEL_PX, floorY - arc * BITE_HEIGHT_PX - FLIGHT_PIVOT_PX);
     }
     ctx.save();
     ctx.translate(centerX, centerY + pivot);
-    ctx.scale(1 + squash * SQUASH_WIDTH, scaleY);
-    atlas.draw(ctx, depthFrame(atlas, `${root}.${face}`), 0, -pivot);
+    ctx.scale(1 + squash * SQUASH_WIDTH, syrnikiFlip ? 1 : scaleY);
+    const frame = syrnikiFlip ? `${root}.flip` : depthFrame(atlas, `${root}.${face}`);
+    atlas.draw(ctx, frame, 0, -pivot);
     if (face !== 'burnt') drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, 0, -pivot - 8, 2);
     ctx.restore();
     if (landing > 0) drawLanding(ctx, x, y, landing);

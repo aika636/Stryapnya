@@ -134,8 +134,8 @@ export const cut = {
         .reduce((seconds, stage) => seconds + stage.positions.length * BALANCE.recipe.cutStrokeSec, 0),
     framesFor: state => state.p.products.flatMap(({ product }) => {
         if (product !== 'cabbage' && product !== 'glowcap') return [`big.${product}`];
-        const { stock, face, pieces, party } = CUT_ART[product];
-        return [`big.${product}`, stock, face, ...pieces, party].filter(Boolean);
+        const { stock, face, pieces, party, settledSlice } = CUT_ART[product];
+        return [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame].filter(Boolean);
     }),
     id: 'cut', stub: false, events: [],
     create(params, seed = 1) {

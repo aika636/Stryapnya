@@ -1,0 +1,838 @@
+{
+  "size": [
+    640,
+    1715
+  ],
+  "scale": 2,
+  "frames": {
+    "plated.pelmeni.burnt": {
+      "rect": [
+        2,
+        2,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.burnt.dill": {
+      "rect": [
+        204,
+        2,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.burnt.sour_cream": {
+      "rect": [
+        406,
+        2,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.burnt.sour_cream-dill": {
+      "rect": [
+        2,
+        128,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.golden": {
+      "rect": [
+        204,
+        128,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.golden.dill": {
+      "rect": [
+        406,
+        128,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.golden.sour_cream": {
+      "rect": [
+        2,
+        254,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.golden.sour_cream-dill": {
+      "rect": [
+        204,
+        254,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.overdone": {
+      "rect": [
+        406,
+        254,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.overdone.dill": {
+      "rect": [
+        2,
+        380,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.overdone.sour_cream": {
+      "rect": [
+        204,
+        380,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.overdone.sour_cream-dill": {
+      "rect": [
+        406,
+        380,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.pale": {
+      "rect": [
+        2,
+        506,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.pale.dill": {
+      "rect": [
+        204,
+        506,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.pale.sour_cream": {
+      "rect": [
+        406,
+        506,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.pelmeni.pale.sour_cream-dill": {
+      "rect": [
+        2,
+        632,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.burnt": {
+      "rect": [
+        204,
+        632,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.burnt.jam": {
+      "rect": [
+        406,
+        632,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.burnt.sour_cream": {
+      "rect": [
+        2,
+        758,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.burnt.sour_cream-jam": {
+      "rect": [
+        204,
+        758,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.golden": {
+      "rect": [
+        406,
+        758,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.golden.jam": {
+      "rect": [
+        2,
+        884,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.golden.sour_cream": {
+      "rect": [
+        204,
+        884,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.golden.sour_cream-jam": {
+      "rect": [
+        406,
+        884,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.overdone": {
+      "rect": [
+        2,
+        1010,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.overdone.jam": {
+      "rect": [
+        204,
+        1010,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.overdone.sour_cream": {
+      "rect": [
+        406,
+        1010,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.overdone.sour_cream-jam": {
+      "rect": [
+        2,
+        1136,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.pale": {
+      "rect": [
+        204,
+        1136,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.pale.jam": {
+      "rect": [
+        406,
+        1136,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.pale.sour_cream": {
+      "rect": [
+        2,
+        1262,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "plated.syrniki.pale.sour_cream-jam": {
+      "rect": [
+        204,
+        1262,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        52
+      ]
+    },
+    "serve.plate.dumplings": {
+      "rect": [
+        406,
+        1262,
+        200,
+        124
+      ],
+      "pivot": [
+        100,
+        122
+      ]
+    },
+    "depth.pot.pelmeni.burnt": {
+      "rect": [
+        2,
+        1388,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "depth.pot.pelmeni.golden": {
+      "rect": [
+        116,
+        1388,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "depth.pot.pelmeni.overdone": {
+      "rect": [
+        230,
+        1388,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "depth.pot.pelmeni.pale": {
+      "rect": [
+        344,
+        1388,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "depth.pot.pelmeni.pale.rising": {
+      "rect": [
+        458,
+        1388,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "depth.pot.pelmeni.raw": {
+      "rect": [
+        2,
+        1478,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "shape.pelmeni.open": {
+      "rect": [
+        116,
+        1478,
+        81,
+        75
+      ],
+      "pivot": [
+        40,
+        75
+      ]
+    },
+    "shape.pelmeni.sealed": {
+      "rect": [
+        199,
+        1478,
+        81,
+        75
+      ],
+      "pivot": [
+        40,
+        75
+      ]
+    },
+    "shape.pelmeni.filled": {
+      "rect": [
+        282,
+        1478,
+        96,
+        74
+      ],
+      "pivot": [
+        48,
+        74
+      ]
+    },
+    "shape.syrniki": {
+      "rect": [
+        380,
+        1478,
+        100,
+        72
+      ],
+      "pivot": [
+        50,
+        72
+      ]
+    },
+    "shape.pelmeni.ear": {
+      "rect": [
+        482,
+        1478,
+        104,
+        71
+      ],
+      "pivot": [
+        52,
+        71
+      ]
+    },
+    "turn.syrniki.burnt": {
+      "rect": [
+        2,
+        1568,
+        109,
+        55
+      ],
+      "pivot": [
+        54,
+        49
+      ]
+    },
+    "turn.syrniki.flip": {
+      "rect": [
+        113,
+        1568,
+        109,
+        55
+      ],
+      "pivot": [
+        54,
+        55
+      ]
+    },
+    "turn.syrniki.golden": {
+      "rect": [
+        224,
+        1568,
+        109,
+        55
+      ],
+      "pivot": [
+        54,
+        49
+      ]
+    },
+    "turn.syrniki.overdone": {
+      "rect": [
+        335,
+        1568,
+        109,
+        55
+      ],
+      "pivot": [
+        54,
+        49
+      ]
+    },
+    "turn.syrniki.pale": {
+      "rect": [
+        446,
+        1568,
+        109,
+        55
+      ],
+      "pivot": [
+        54,
+        49
+      ]
+    },
+    "turn.syrniki.raw": {
+      "rect": [
+        2,
+        1625,
+        109,
+        55
+      ],
+      "pivot": [
+        54,
+        49
+      ]
+    },
+    "pelmeni.shaped": {
+      "rect": [
+        113,
+        1625,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "pelmeni.shaped.ear": {
+      "rect": [
+        163,
+        1625,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "pelmeni.shaped.open": {
+      "rect": [
+        213,
+        1625,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "syrniki.shaped": {
+      "rect": [
+        263,
+        1625,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "pelmeni.boiled.burnt": {
+      "rect": [
+        313,
+        1625,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "pelmeni.boiled.golden": {
+      "rect": [
+        364,
+        1625,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "pelmeni.boiled.overdone": {
+      "rect": [
+        415,
+        1625,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "pelmeni.boiled.pale": {
+      "rect": [
+        466,
+        1625,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "syrniki.fried.burnt": {
+      "rect": [
+        517,
+        1625,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "syrniki.fried.golden": {
+      "rect": [
+        568,
+        1625,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "syrniki.fried.overdone": {
+      "rect": [
+        2,
+        1682,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "syrniki.fried.pale": {
+      "rect": [
+        53,
+        1682,
+        49,
+        31
+      ],
+      "pivot": [
+        24,
+        31
+      ]
+    },
+    "pot.pelmeni.golden": {
+      "rect": [
+        104,
+        1682,
+        63,
+        23
+      ],
+      "pivot": [
+        31,
+        23
+      ]
+    },
+    "pot.pelmeni.pale": {
+      "rect": [
+        169,
+        1682,
+        63,
+        23
+      ],
+      "pivot": [
+        31,
+        23
+      ]
+    },
+    "pot.pelmeni.pale.rising": {
+      "rect": [
+        234,
+        1682,
+        63,
+        23
+      ],
+      "pivot": [
+        31,
+        23
+      ]
+    },
+    "pot.pelmeni.raw": {
+      "rect": [
+        299,
+        1682,
+        63,
+        23
+      ],
+      "pivot": [
+        31,
+        23
+      ]
+    },
+    "pot.pelmeni.burnt": {
+      "rect": [
+        364,
+        1682,
+        62,
+        22
+      ],
+      "pivot": [
+        31,
+        22
+      ]
+    },
+    "pot.pelmeni.overdone": {
+      "rect": [
+        428,
+        1682,
+        62,
+        22
+      ],
+      "pivot": [
+        31,
+        22
+      ]
+    },
+    "turn.syrniki.bite": {
+      "rect": [
+        492,
+        1682,
+        22,
+        15
+      ],
+      "pivot": [
+        11,
+        15
+      ]
+    }
+  },
+  "animations": {}
+}

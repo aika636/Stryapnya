@@ -13,6 +13,11 @@ const PLATE_BOTTOM = PLATE.y + 35;
 const CARRY_LIFT_PX = 12;
 const SOURCE_SCALE = 1.5;
 const SHADOW_Y = 11;
+const TABLE_GARNISH = {
+    sour_cream: { w: 36, h: 30 },
+    jam: { w: 31, h: 36 },
+    dill: { w: 47, h: 34 },
+};
 
 function drawSourcePortion(ctx, atlas, portion, point, recipe, scale = SOURCE_SCALE) {
     ctx.save();
@@ -74,6 +79,13 @@ function drawLadle(ctx, atlas, portion, { x, y }) {
 
 function drawSource(ctx, atlas, portion, point, tool, recipe) {
     const { x, y } = point;
+    const garnish = TABLE_GARNISH[portion.id];
+    const frame = `big.${portion.id}`;
+    if (garnish && atlas.has(frame)) {
+        const { w, h } = garnish;
+        atlas.drawFrameBox(ctx, frame, { x: x - w / 2, y: y + 7 - h, w, h });
+        return;
+    }
     switch (tool) {
         case 'basket': {
             const basketY = y + 19;
