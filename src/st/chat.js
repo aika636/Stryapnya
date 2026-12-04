@@ -1,5 +1,5 @@
 import { recognize, recognizeOrders } from '../core/recognize.js?v=0.10.0';
-import { appendToDraft, escapeSummary, isSafeSummary } from '../core/proposal.js?v=0.10.0';
+import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.10.0';
 import { deriveSeed } from '../core/rng.js?v=0.10.0';
 import { matchLabel } from '../data/catalog-selection.js?v=0.10.0';
 import { button } from '../ui/dom.js?v=0.10.0';
@@ -116,7 +116,8 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
             if (version !== source.messageKey && version !== confirmedVersion) return { status: 'scene-changed', version };
         }
         const textarea = document.querySelector('textarea#send_textarea');
-        const next = appendToDraft(textarea.value, escapeSummary(text));
+        if (textarea.value.trimStart().startsWith('/')) return { status: 'command' };
+        const next = appendToDraft(textarea.value, text.replace(/\s+/gu, ' '));
         if (next !== textarea.value) {
             textarea.value = next;
             textarea.dispatchEvent(new Event('input', { bubbles: true }));

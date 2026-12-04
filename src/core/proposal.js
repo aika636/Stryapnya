@@ -4,7 +4,6 @@ import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summar
 const MAX_SUMMARY_CHARS = 160;
 const MAX_SUMMARY_FACTS = 3;
 const DRAFT_SEPARATOR = '\n\n';
-const SUMMARY_MARKUP = /[&<>"'`\\*_~[\]()!#|+=$]|(?<![\p{L}\p{N}])-|-(?![\p{L}\p{N}])|:(?=\/\/|[\w+-]+:)/gu;
 
 export function createProposal({ chatKey, messageKey, match, selection }) {
     const proposal = { chatKey, messageKey, match: match ? structuredClone(match) : null };
@@ -90,15 +89,9 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
 }
 
 export function isSafeSummary(text) {
-    // Макросы ST раскрываются при отправке сообщения.
-    return Boolean(text.trim()) && !/\{\{|\}\}/u.test(text);
-}
-
-export function escapeSummary(text) {
-    // Сущности раскрываются браузером после разбора Markdown и HTML в ST.
-    return text.replace(/\s+/gu, ' ').trim()
-        .replace(SUMMARY_MARKUP, char => `&#${char.codePointAt(0)};`)
-        .replace(/^(\d+)\./u, '$1&#46;');
+    const line = text.trim();
+    // ST раскрывает макросы и исполняет команды с / в начале сообщения.
+    return Boolean(line) && !line.startsWith('/') && !/\{\{|\}\}/u.test(line);
 }
 
 export function appendToDraft(draft, line, lastInserted) {

@@ -16,13 +16,16 @@ function commentKey(result, step) {
 }
 
 /** Реплика по посуде, продукту и исходу; звёзды нужны только для запасной реплики. */
-export function commentFor(result, seed, step, stars = 0) {
+export function commentFor(result, seed, step, { stars = 0, served = false } = {}) {
     const product = step?.output?.split('.')[0];
     let pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
     if (step?.verb === 'cut') pool = COMMENTS.cut[product] ?? COMMENTS.cut.default;
     if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
-    const list = pool?.[commentKey(result, step)] ?? GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
-    return list[pickIdx(seed, list.length, 7)];
+    const lines = pool?.[commentKey(result, step)];
+    const available = served ? lines : lines?.filter(line => typeof line === 'string');
+    const list = available?.length ? available : GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
+    const line = list[pickIdx(seed, list.length, 7)];
+    return line.served ?? line;
 }
 
 export function commentForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId]) {
@@ -34,5 +37,5 @@ export function commentForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId
     const base = bases.find(c => c.produced && c.critical) ?? bases.find(c => c.produced);
     const component = recipe?.components.find(c => c.id === base?.id);
     const step = recipe?.steps.find(s => s.output === component?.result);
-    return commentFor(base?.result, seed, step ?? {}, stars);
+    return commentFor(base?.result, seed, step ?? {}, { stars, served: true });
 }

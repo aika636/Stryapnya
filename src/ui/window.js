@@ -155,9 +155,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     });
     const bowlControls = createBowlControls(mixAction, reduce);
     const panMotion = reduce ? null : createPanMotion();
-    const plateControls = createPlateControls((input, pointerId) => {
+    const plateControls = createPlateControls((input, gestureToken) => {
         if (paused() || transition || activeStep()?.verb !== 'assemble') return;
-        commands.add(input, pointerId);
+        commands.add(input, gestureToken);
         syncFrame();
     });
     const pauseBox = el('div', 'str-pause'), contBtn = button('str-btn', 'Продолжить', resume);
@@ -931,7 +931,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (!quickParty) refreshTray();
     }
 
-    function doAct(pointerId) {
+    function doAct(gestureToken) {
         if (screen !== 'kitchen' || (paused() && !canServePaused())) return;
         if (transition) {
             if (transition.toHeat) setZone('heat');
@@ -947,15 +947,15 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (step.verb === 'heat') {
             const kind = sess.active.state.phase === 'ready' ? 'lower' : 'lift';
             if (potGrip) return;
-            commands.add({ [kind]: true }, pointerId);
+            commands.add({ [kind]: true }, gestureToken);
         } else if (step.verb === 'cut') {
             if (!sess.active) { sess = startStep(sess, step.id); knife = createKnifeGesture(); }
-            commands.add({ auto: true }, pointerId);
+            commands.add({ auto: true }, gestureToken);
             refresh();
         }
     }
 
-    function mixAction(input, pointerId) {
+    function mixAction(input, gestureToken) {
         if (screen !== 'kitchen' || paused() || transition) return;
         const step = currentStep();
         if (step?.verb !== 'mix') return;
@@ -964,7 +964,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             sess = startStep(sess, step.id);
             syncFrame();
         }
-        commands.add(input, pointerId);
+        commands.add(input, gestureToken);
     }
 
     function shake() {
@@ -1219,10 +1219,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
     };
     const eventTime = event => event.timeStamp / 1000;
-    const queueFryerEvents = (events, pointerId) => {
+    const queueFryerEvents = (events, gestureToken) => {
         for (const { type } of events) {
             const command = type === 'overshake' ? 'escaped' : type;
-            commands.add({ [command]: true }, pointerId);
+            commands.add({ [command]: true }, gestureToken);
         }
     };
     canvas.addEventListener('pointerdown', e => {
@@ -1249,7 +1249,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (!potGrip) return;
         } else if (step?.params.vessel !== 'fryer' || !sess.active) return;
         else fryerGrip = gripDown(fryerGrip);
-        grip = { id: e.pointerId, start: p, last: p, moved: 0 };
+        grip = { id: e.pointerId, token: Symbol(), start: p, last: p, moved: 0 };
         try { canvas.setPointerCapture(e.pointerId); } catch { /* Pointer capture необязателен при тапе. */ }
         refresh();
     });
@@ -1260,7 +1260,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         grip.moved = Math.max(grip.moved, distance);
         if (zone === 'stocks') fridge.move(position);
         else if (activeStep()?.verb === 'cut') knife = knifeMove(knife, knifeContact(position, knife.offset));
-        else if (activeStep()?.verb === 'mix') bowlControls.move(position, eventTime(e), e.pointerId);
+        else if (activeStep()?.verb === 'mix') bowlControls.move(position, eventTime(e), grip.token);
         else if (activeStep()?.verb === 'assemble') {
             const carrying = Boolean(plateControls.carry);
             plateControls.move(position, grip.moved < U.tapPx);
@@ -1271,12 +1271,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else if (potGrip) {
             const [moved, input] = potMove(potGrip, position);
             potGrip = moved;
-            if (input.stir) commands.add(input, e.pointerId);
+            if (input.stir) commands.add(input, grip.token);
         } else {
             const [next, events] = gripMove(fryerGrip, position.x - grip.last.x, position.y - grip.last.y,
                 eventTime(e), sess.active.state.phase);
             fryerGrip = next;
-            queueFryerEvents(events, e.pointerId);
+            queueFryerEvents(events, grip.token);
         }
         grip.last = position;
         if (!raf) drawKitchen();
@@ -1286,44 +1286,45 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const end = point(e);
         const travel = Math.hypot(end.x - grip.start.x, end.y - grip.start.y) * layout.scale;
         const tap = Math.max(grip.moved, travel) < U.tapPx;
+        const gestureToken = grip.token;
         grip = null;
         if (zone === 'stocks') fridge.up(end);
         else if (sess.active && activeStep().verb === 'cut') {
             const [next, input] = knifeUp(knife, knifeContact(end, knife.offset), U.tapPx / layout.scale);
             knife = next;
-            commands.add(input, e.pointerId);
+            commands.add(input, gestureToken);
         } else if (activeStep()?.verb === 'mix') {
-            bowlControls.up(end, eventTime(e), e.pointerId);
+            bowlControls.up(end, eventTime(e), gestureToken);
         } else if (activeStep()?.verb === 'assemble') {
-            plateControls.up(end, tap, e.pointerId);
+            plateControls.up(end, tap, gestureToken);
         } else if (pan) {
             if (sess.active.state.phase === 'ready') {
-                if (tap && hitsPan(end)) commands.add({ crack: true }, e.pointerId);
+                if (tap && hitsPan(end)) commands.add({ crack: true }, gestureToken);
             } else {
                 const intent = panUp(pan, end, eventTime(e), lastPanSide(sess.active.state));
-                if (intent.flick) commands.add({ flick: intent.flick }, e.pointerId);
+                if (intent.flick) commands.add({ flick: intent.flick }, gestureToken);
                 if (intent.remove) {
                     const panPosition = panSlide(panMove(pan, end, eventTime(e)));
-                    commands.add({ remove: true, panPosition }, e.pointerId);
+                    commands.add({ remove: true, panPosition }, gestureToken);
                 }
             }
             pan = panOffset = null;
         } else if (potGrip) {
             const input = potUp(potGrip, end);
             if (input.lift) input.potPosition = potMove(potGrip, end)[0].position;
-            if (input.lift || input.lower || input.stir) commands.add(input, e.pointerId);
+            if (input.lift || input.lower || input.stir) commands.add(input, gestureToken);
             potGrip = null;
         } else if (sess.active) {
             const [next, events] = gripUp(fryerGrip, sess.active.state.phase);
             fryerGrip = next;
-            queueFryerEvents(events, e.pointerId);
-            if (tap && sess.active.state.phase === 'ready') doAct(e.pointerId);
+            queueFryerEvents(events, gestureToken);
+            if (tap && sess.active.state.phase === 'ready') doAct(gestureToken);
         }
         refresh();
     }
     function cancelGrip(event) {
         if (grip?.id !== event.pointerId) return;
-        commands.cancel(event.pointerId);
+        commands.cancel(grip.token);
         releaseCanvas();
         refresh();
     }

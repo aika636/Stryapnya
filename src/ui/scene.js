@@ -14,7 +14,7 @@ const FRY_FLIGHTS = [
     { x: 8, drift: 10, height: 16, angle: 0.9 },
 ];
 export const FRYER_GRIP = { x: CX, y: UP_Y - IN };
-const M = { x: 24, y: 5, w: 132, h: 10 };
+const METER = { x: 24, top: 10, width: 132, height: 10 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -35,19 +35,34 @@ function drawFryToss(ctx, atlas, toss, x, y) {
 }
 
 export function drawMeter(ctx, st, viewTop = 0) {
-    const y = viewTop + M.y;
-    const p = st.p, fr = v => Math.round(M.w * clamp(v / p.tMax, 0, 1));
-    const zs = fr(st.ws), ze = fr(st.we), oe = fr(st.we + p.overdoneSpan);
-    ctx.fillStyle = PAL.ink; ctx.fillRect(M.x - 2, y - 2, M.w + 4, M.h + 4);
-    const seg = (a, b, c) => { ctx.fillStyle = c; ctx.fillRect(M.x + a, y, b - a, M.h); };
-    seg(0, zs, PAL.sand); seg(zs, ze, PAL.gold); seg(ze, oe, PAL.brown); seg(oe, M.w, PAL.wine);
-    const rx = M.x + Math.round(M.w * st.doneness);
-    ctx.fillStyle = PAL.ink; ctx.fillRect(rx - 2, y - 4, 5, M.h + 8);
-    ctx.fillStyle = PAL.white; ctx.fillRect(rx - 1, y - 3, 3, M.h + 6);
+    const { x, top, width, height } = METER;
+    const y = viewTop + top;
+    const { tMax, overdoneSpan, clump } = st.p;
+    const position = seconds => Math.round(width * clamp(seconds / tMax, 0, 1));
+    const goldenStart = position(st.ws);
+    const goldenEnd = position(st.we);
+    const overdoneEnd = position(st.we + overdoneSpan);
+    ctx.fillStyle = PAL.ink;
+    ctx.fillRect(x - 2, y - 2, width + 4, height + 4);
+    function segment(start, end, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x + start, y, end - start, height);
+    }
+    segment(0, goldenStart, PAL.sand);
+    segment(goldenStart, goldenEnd, PAL.gold);
+    segment(goldenEnd, overdoneEnd, PAL.brown);
+    segment(overdoneEnd, width, PAL.wine);
+    const cursorX = x + Math.round(width * st.doneness);
+    ctx.fillStyle = PAL.ink;
+    ctx.fillRect(cursorX - 2, y - 4, 5, height + 8);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(cursorX - 1, y - 3, 3, height + 6);
     if (st.clump) {
-        const k = 1 - (st.t - st.clump.at) / p.clump.ttl;
-        ctx.fillStyle = PAL.ink; ctx.fillRect(M.x - 2, y + M.h + 2, M.w + 4, 5);
-        ctx.fillStyle = PAL.orange; ctx.fillRect(M.x, y + M.h + 4, Math.round(M.w * clamp(k, 0, 1)), 2);
+        const remaining = 1 - (st.t - st.clump.at) / clump.ttl;
+        ctx.fillStyle = PAL.ink;
+        ctx.fillRect(x - 2, y + height + 2, width + 4, 5);
+        ctx.fillStyle = PAL.orange;
+        ctx.fillRect(x, y + height + 4, Math.round(width * clamp(remaining, 0, 1)), 2);
     }
 }
 

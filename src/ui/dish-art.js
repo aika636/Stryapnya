@@ -5,6 +5,13 @@ const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const TOMATO = 'tomato';
 const OMELETTE = 'plated.omelette';
 const OMELETTE_TARGET_ALPHA = 0.48;
+// Центры слоёв относительно тарелки. Тени помидора и сыра двигаются вместе с начинкой.
+const OMELETTE_TOPPINGS = {
+    tomato: { x: 0, y: 5, dx: 4, dy: 2, scale: 1.16 },
+    cheese: { x: -26, y: 2, dx: -1, dy: 1, scale: 1.35 },
+    mushroom: { x: 0, y: -11, dx: 0, dy: 1, scale: 1.08 },
+};
+const HERB_EDGE_PX = 0.5;
 const TARGET_ALPHA = 0.58;
 const DEEP_PLATE = 'serve.bowl.plated';
 // Центры и полуоси видимой жидкости в логических координатах цельных кадров супа.
@@ -59,26 +66,46 @@ function thickness(uneven, product) {
     return uneven.includes(product) ? '.thick' : '';
 }
 
-function drawOmelette(draw, portion, ingredients, uneven, tomatoTarget) {
+function drawOmeletteTopping(ctx, draw, name, { x, y, dx, dy, scale }, alpha) {
+    ctx.save();
+    ctx.translate(PLATE.x + x + dx, PLATE.y + y + dy);
+    ctx.scale(scale, scale);
+    ctx.translate(-PLATE.x - x, -PLATE.y - y);
+    draw(`omelette.${name}`, alpha);
+    ctx.restore();
+}
+
+function drawOmeletteHerbs(ctx, draw, frame) {
+    ctx.save();
+    ctx.translate(-HERB_EDGE_PX, HERB_EDGE_PX);
+    draw(frame);
+    ctx.translate(2 * HERB_EDGE_PX, 0);
+    draw(frame);
+    ctx.restore();
+    draw(frame);
+}
+
+function drawOmelette(ctx, draw, portion, ingredients, uneven, tomatoTarget) {
     const heat = heatOf(portion);
+    const topping = (name, product, alpha) => drawOmeletteTopping(ctx, draw, name, OMELETTE_TOPPINGS[product], alpha);
     const tomato = ingredients.includes(TOMATO);
     const tomatoThickness = thickness(uneven, TOMATO);
-    if (tomato) draw(`omelette.contact.tomato${tomatoThickness}`);
+    if (tomato) topping(`contact.tomato${tomatoThickness}`, TOMATO);
     else draw('omelette.shadow');
     const cheese = ingredients.includes('cheese');
     const cheeseThickness = thickness(uneven, 'cheese');
-    if (cheese) draw(`omelette.contact.cheese${cheeseThickness}`);
+    if (cheese) topping(`contact.cheese${cheeseThickness}`, 'cheese');
     draw(`omelette.${heat}.body`);
     const cheeseCrust = heat === 'burnt' ? '.burnt' : '';
-    if (cheese) draw(`omelette.cheese${cheeseThickness}${cheeseCrust}`);
+    if (cheese) topping(`cheese${cheeseThickness}${cheeseCrust}`, 'cheese');
     const mushroom = ingredients.includes('mushroom');
     const mushroomThickness = thickness(uneven, 'mushroom');
     if (mushroom) draw(`omelette.mushroom${mushroomThickness}`);
-    if (tomato) draw(`omelette.tomato${tomatoThickness}`);
-    else if (tomatoTarget) draw('omelette.tomato', OMELETTE_TARGET_ALPHA);
+    if (tomato) topping(`tomato${tomatoThickness}`, TOMATO);
+    else if (tomatoTarget) topping('tomato', TOMATO, OMELETTE_TARGET_ALPHA);
     draw(`omelette.${heat}.front`);
-    if (mushroom) draw(`omelette.mushroom.top${mushroomThickness}.${heat}`);
-    if (ingredients.includes('herbs')) draw(`omelette.herbs${thickness(uneven, 'herbs')}`);
+    if (mushroom) topping(`mushroom.top${mushroomThickness}.${heat}`, 'mushroom');
+    if (ingredients.includes('herbs')) drawOmeletteHerbs(ctx, draw, `omelette.herbs${thickness(uneven, 'herbs')}`);
 }
 
 function drawSoup(ctx, draw, family, portion, ingredients, uneven, deepPlate) {
@@ -214,7 +241,7 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
                 if (uneven.includes('meat')) draw(`${prefix}.thick.${heatOf(main)}`);
                 break;
             }
-            case 'omelette': drawOmelette(draw, main, ingredients, uneven, tomatoTarget); break;
+            case 'omelette': drawOmelette(ctx, draw, main, ingredients, uneven, tomatoTarget); break;
             case 'soup':
             case 'beet': drawSoup(ctx, draw, family, main, ingredients, uneven, deepPlate); break;
             case 'salad': drawSalad(draw, ingredients, uneven); break;

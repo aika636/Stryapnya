@@ -7,8 +7,8 @@ const ev = type => ({ type });
 export function createGestureQueue() {
     let commands = [];
     return {
-        add(input, pointerId) { commands.push({ input, pointerId }); },
-        cancel(pointerId) { commands = commands.filter(command => command.pointerId !== pointerId); },
+        add(input, gestureToken) { commands.push({ input, gestureToken }); },
+        cancel(gestureToken) { commands = commands.filter(command => command.gestureToken !== gestureToken); },
         clear() { commands = []; },
         pending() { return commands.length > 0; },
         drain() {

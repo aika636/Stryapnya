@@ -44,11 +44,11 @@ export function createPlateControls(action) {
         move(point, tap) {
             if (grabbed && !tap) carry = { ...point, portion: grabbed };
         },
-        up(point, tap, pointerId) {
+        up(point, tap, gestureToken) {
             const portion = tap ? selected : grabbed;
             if (portion && hitsPlate(point) && (!tap || !grabbed)) {
                 release();
-                action({ place: { ...point, portion } }, pointerId);
+                action({ place: { ...point, portion } }, gestureToken);
                 return;
             }
             if (tap && grabbed) selected = grabbed;

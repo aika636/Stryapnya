@@ -29,10 +29,10 @@ export function createBowlControls(action, reduce) {
         stroke = tip = null;
     }
 
-    function move(point, time, pointerId) {
+    function move(point, time, gestureToken) {
         const [next, pass] = moveMixStroke(stroke, point, time);
         stroke = next;
-        if (pass) action({ stroke: pass }, pointerId);
+        if (pass) action({ stroke: pass }, gestureToken);
         if (!stroke) {
             tip = null;
             return;
@@ -68,10 +68,10 @@ export function createBowlControls(action, reduce) {
             tip = { ...point, pose: 'level', time };
             return true;
         },
-        up(point, time, pointerId) {
-            move(point, time, pointerId);
+        up(point, time, gestureToken) {
+            move(point, time, gestureToken);
             const pass = endMixStroke(stroke);
-            if (pass) action({ stroke: pass }, pointerId);
+            if (pass) action({ stroke: pass }, gestureToken);
             release();
         },
         refresh(state, step, paused) {

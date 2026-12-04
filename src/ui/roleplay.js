@@ -5,7 +5,8 @@ import { portionName } from './portions.js?v=0.10.0';
 const DRAFT_MESSAGES = {
     changed: 'Чат сменился — итог не вставлен',
     missing: 'Поле сообщения недоступно',
-    invalid: 'Введите непустой итог без макросов.',
+    invalid: 'Введите непустой итог без макросов и команды в начале строки.',
+    command: 'Убери команду из начала черновика, чтобы вставить итог.',
     inserted: 'Итог в черновике',
 };
 
@@ -71,10 +72,12 @@ export function createResultEditor(draft, source, line) {
     const feedback = el('div', 'str-result-feedback');
     feedback.setAttribute('role', 'status');
     let inserted = false;
+    let blockedByCommand = false;
     let confirmedVersion;
     const insert = button('str-btn', 'Вставить итог в сообщение', () => {
         if (inserted) return;
         const { status, version } = draft.insert(source, textarea.value, confirmedVersion);
+        blockedByCommand = status === 'command';
         confirmedVersion = version;
         inserted = status === 'inserted';
         textarea.readOnly = inserted;
@@ -91,7 +94,8 @@ export function createResultEditor(draft, source, line) {
         insert.disabled = status !== 'ready';
         const label = confirmedVersion === undefined ? 'Вставить итог в сообщение' : 'Сцена изменилась — всё равно вставить?';
         if (insert.textContent !== label) insert.textContent = label;
-        const message = DRAFT_MESSAGES[status] ?? '';
+        const feedbackStatus = status === 'ready' && blockedByCommand ? 'command' : status;
+        const message = DRAFT_MESSAGES[feedbackStatus] ?? '';
         if (feedback.textContent !== message) feedback.textContent = message;
         feedback.hidden = !message;
     }
