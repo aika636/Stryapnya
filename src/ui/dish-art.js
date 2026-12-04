@@ -1,4 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { BAKED_PORTIONS } from '../data/portion-frames.js?v=0.10.0';
 import { PLATE } from '../data/plate-layouts.js?v=0.10.0';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
@@ -195,6 +196,7 @@ function drawWholeDish(draw, family, [main, side], placements, ingredients) {
 }
 
 export function hasPlatedArt(atlas, mainId) {
+    if (BAKED_PORTIONS.includes(mainId)) return atlas.has?.(`plated.${mainId.split('.')[0]}.golden`);
     const family = DISH_FAMILY[mainId];
     if (WHOLE_DISHES.includes(family)) return atlas.has?.(`plated.${family}.golden`);
     return atlas.has?.('plated.fries.contact.golden');
@@ -211,6 +213,16 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
         if (alpha) ctx.restore();
     };
     const [main, side] = portions;
+    if (BAKED_PORTIONS.includes(mainId)) {
+        if (placements[0] && main) draw(`${mainId.split('.')[0]}.${heatOf(main)}`);
+        if (target) {
+            ctx.beginPath();
+            ctx.ellipse(PLATE.x, PLATE.y, PLATE.radiusX - 8, PLATE.radiusY - 5, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = '#FFF1D2';
+            ctx.stroke();
+        }
+        return;
+    }
     const mainFamily = DISH_FAMILY[mainId];
     const meatAndFries = layout === 'meat_with_fries';
     const mainPlaced = Boolean(placements[0] && main);

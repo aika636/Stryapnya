@@ -83,7 +83,47 @@ const mixSalad = { id: 'mix_salad', label: 'Перемешать овощи', ve
     inputs: [cucumber.output, tomato.output], output: 'salad.mixed',
     params: { product: 'salad', passes: 4, targetUniformity: 1, clumps: false } };
 
+const knead = { id: 'knead_dough', label: 'Замесить тесто', verb: 'mix', zone: 'table',
+    inputs: ['flour', 'egg'], output: 'dough.mixed', params: { product: 'dough', passes: 4 } };
+const shapePastry = { id: 'shape_pirozhok', label: 'Сформовать пирожок', verb: 'shape', zone: 'table',
+    inputs: [knead.output], output: 'pirozhok.shaped', params: { form: 'pirozhok', presses: 3 } };
+const shapeLoaf = { id: 'shape_loaf', label: 'Сформовать батон', verb: 'shape', zone: 'table',
+    inputs: [knead.output], output: 'loaf.shaped', params: { form: 'loaf', presses: 3, thickness: 0.6 } };
+const scoreLoaf = { id: 'score_loaf', label: 'Надрезать батон', verb: 'cut', zone: 'table',
+    inputs: [shapeLoaf.output], output: 'loaf.scored', params: { product: 'loaf', mode: 'score' } };
+
+function bake(product, label, input, targetSec) {
+    return { id: 'bake', label, verb: 'heat', zone: 'heat', inputs: [input], output: `${product}.baked`,
+        params: { vessel: 'oven', targetSec, events: [{ type: 'rotate', atProgress: 0.52 }] } };
+}
+
+function pastryBase(filling) {
+    const id = `pirozhki_${filling}`;
+    return base(id, 'Пирожки', knead.inputs,
+        [knead, shapePastry, bake(id, 'Испечь пирожки', shapePastry.output, 12)],
+        { knead_dough: 0.25, shape_pirozhok: 0.3, bake: 0.45 }, 'cooked');
+}
+
+const cabbagePastry = pastryBase('cabbage');
+const cabbageFilling = addition(cutIngredient('cabbage', 'chop', 'капусту'), shapePastry.id, 'капустой', 'капусты',
+    ['капуста', 'капусту', 'капусты', 'капустой', 'капустою']);
+const appleFilling = addition(apple, shapePastry.id, 'яблоком', 'яблока',
+    ['яблоко', 'яблоком', 'яблока', 'яблоки', 'яблок', 'яблоками']);
+
 export const TEMPLATES = {
+    pirozhki: {
+        base: cabbagePastry,
+        choices: { cabbage: cabbagePastry, apple: pastryBase('apple') },
+        additions: [cabbageFilling, appleFilling],
+        exclusions: [],
+    },
+    home_bread: {
+        base: base('home_bread', 'Домашний хлеб', knead.inputs,
+            [knead, shapeLoaf, scoreLoaf, bake('home_bread', 'Испечь хлеб', scoreLoaf.output, 14)],
+            { knead_dough: 0.2, shape_loaf: 0.25, score_loaf: 0.1, bake: 0.45 }, 'cooked'),
+        additions: [],
+        exclusions: [],
+    },
     buckwheat_mushrooms: {
         base: withSide(base('buckwheat_mushrooms', 'Гречка с грибами', ['buckwheat', 'mushroom', 'onion'],
             [mushroom, onion, fryMushrooms, boilBuckwheat], { boil_buckwheat: 1 }, 'cooked'),
@@ -167,10 +207,12 @@ const normalizeWeights = components => {
 };
 
 export function instantiate(template, { add = [], remove = [] } = {}) {
-    const { base: recipe, additions, exclusions, gameVersion, additionConnector = ' с ' } = template;
+    const { base: fallback, choices, additions, exclusions, gameVersion, additionConnector = ' с ' } = template;
+    const recipe = choices ? choices[add[0]] : fallback;
     const allowed = additions.filter(item => !item.included).map(item => item.product);
-    if (add.some(product => !allowed.includes(product)) || remove.some(product => !exclusions.includes(product))) {
-        throw new Error(`[template] недоступный состав для «${recipe.id}»`);
+    if (choices && add.length !== 1 || add.some(product => !allowed.includes(product)) ||
+        remove.some(product => !exclusions.includes(product))) {
+        throw new Error(`[template] недоступный состав для «${fallback.id}»`);
     }
     const selected = additions.filter(item => (item.included || add.includes(item.product)) && !remove.includes(item.product));
     const extras = selected.filter(item => !item.included);

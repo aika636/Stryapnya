@@ -3,11 +3,15 @@ import { INGREDIENTS } from './ingredients.js?v=0.10.0';
 const ALIASES = {
     'vegetables.raw': 'veg.raw', 'vegetables.cut': 'veg.cut', 'egg.fried': 'omelette.cooked',
     'soup.boiled': 'soup.plain', 'beet_soup.boiled': 'beet_soup.cooked',
+    'loaf.shaped': 'shape.loaf', 'loaf.scored': 'shape.loaf.scored', 'pirozhok.shaped': 'shape.pirozhok',
     'compote.boiled': 'compote.cooked', 'potato.fried': 'fries.golden',
 };
 const BROTH_OUTCOMES = ['compote.boiled', 'beet_soup.boiled'];
 const BREAD = { 'toast.fried': 'toast', 'plain_toast.fried': 'plain_toast', 'sandwich.fried': 'sandwich' };
-const DISH_PORTIONS = ['buckwheat.boiled', 'mushroom_onion.fried', 'pasta.boiled', 'fried_egg.fried', 'dragon_egg.fried'];
+export const BAKED_PORTIONS = ['pirozhki_cabbage.baked', 'pirozhki_apple.baked', 'home_bread.baked'];
+const DISH_PORTIONS = [
+    ...BAKED_PORTIONS, 'buckwheat.boiled', 'mushroom_onion.fried', 'pasta.boiled', 'fried_egg.fried', 'dragon_egg.fried',
+];
 
 export function portionFrameFor(id, outcome, critical = false) {
     if (DISH_PORTIONS.includes(id)) {
@@ -15,6 +19,7 @@ export function portionFrameFor(id, outcome, critical = false) {
         return `${id}.${heat}`;
     }
     if (BREAD[id]) return `${BREAD[id]}.${outcome ?? 'golden'}`;
+    if (id === 'dough.mixed') return outcome === 'lumpy' ? 'dough.lumpy' : 'dough.raw';
     if (id === 'salad.mixed' && outcome === 'lumpy') return 'salad.cut';
     if (id === 'potato.fried') {
         const state = outcome ?? (critical ? 'burnt' : 'golden');

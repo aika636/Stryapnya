@@ -178,7 +178,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     if (state.phase !== 'done') {
         const sweep = animated && motion.sweep.age < BUTTON_STIR_SEC ? motion.sweep : null;
         const tool = tip ?? sweep ?? RESTING_TOOL;
-        atlas.draw(ctx, salad ? `mix.spoon.${tool.pose}` : `mix.whisk.${tool.pose}`, tool.x, tool.y);
+        atlas.draw(ctx, state.product === 'egg' ? `mix.whisk.${tool.pose}` : `mix.spoon.${tool.pose}`, tool.x, tool.y);
     }
     if (state.splash) drawSplash(ctx, atlas, state.product, state.splash, state.splash.age + (transition?.age ?? 0), reduce);
 }

@@ -33,6 +33,7 @@ export const CUT_ART = {
         slice: 'cut.cheese.slice',
     },
     'potato.dice': preparedArt('potato.dice', 'row', 34, 17, 15),
+    cabbage: preparedArt('cabbage', 'row', 34, 16, 15),
     carrot: preparedArt('carrot', 'row', 36, 16, 15),
     onion: preparedArt('onion', 'row', 38, 17, 18),
     beet: preparedArt('beet', 'row', 35, 17, 15),

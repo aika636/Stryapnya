@@ -1,6 +1,9 @@
 export const INGREDIENTS = {
     potato: { id: 'potato', name: 'Картофель', asset: 'potato.raw', states: ['raw', 'cut', 'fried'] },
     meat: { id: 'meat', name: 'Мясо', asset: 'meat.raw', states: ['raw', 'cut', 'fried'] },
+    flour: { id: 'flour', name: 'Мука', asset: 'flour.raw', states: ['raw'] },
+    dough: { id: 'dough', name: 'Тесто', asset: 'dough.raw', states: ['mixed', 'shaped'] },
+    cabbage: { id: 'cabbage', name: 'Капуста', asset: 'cabbage.raw', states: ['raw', 'cut'] },
     egg: { id: 'egg', name: 'Яйцо', asset: 'egg.raw', states: ['raw', 'mixed', 'fried'] },
     tomato: { id: 'tomato', name: 'Помидор', asset: 'tomato.raw', states: ['raw', 'cut'] },
     vegetables: { id: 'vegetables', name: 'Овощи для супа', asset: 'vegetables.raw', states: ['raw', 'cut', 'boiled'] },

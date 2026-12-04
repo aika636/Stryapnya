@@ -12,6 +12,7 @@ const STOCK_BOARDS = {
     'mushroom': { x: 84, y: 137, w: 60, h: 43 },
     'bread': { x: 82, y: 138, w: 66, h: 43 },
     'apple': { x: 83, y: 136, w: 64, h: 47 },
+    'cabbage': { x: 58, y: 143, w: 66, h: 42 },
     'beet': { x: 75, y: 139, w: 74, h: 40 },
     'herbs': { x: 77, y: 138, w: 75, h: 40 },
 };
@@ -37,6 +38,8 @@ export const CUT_PLANS = {
     cheese: { slices: fromEdge('cheese', 2), quick: fromEdge('cheese', 1) },
     herbs: { chop: fromEdge('herbs', 3) },
     apple: { slices: fromEdge('apple', 3) },
+    cabbage: { chop: fromEdge('cabbage', 3) },
+    loaf: { score: [{ axis: 'x', positions: [0.25, 0.5, 0.75], board: { x: 54, y: 151, w: 72, h: 20 }, sequential: true }] },
     beet: { dice: fromEdge('beet', 3) },
 };
 

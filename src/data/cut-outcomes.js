@@ -2,6 +2,7 @@
 export const CUT_LABELS = { even: 'Ровно', rustic: 'По настроению', chaos: 'Строительный набор' };
 
 export const CUT_OUTCOMES = {
+    loaf: { labels: CUT_LABELS, titles: { even: ['Три ровных надреза'], rustic: ['Батон с почерком'], chaos: ['Роспись на батоне'] } },
     toast: { labels: CUT_LABELS, titles: { even: ['Ломтик к ломтику'], rustic: ['Грибы разного калибра'], chaos: ['Грибная мозаика'] } },
     salad: { labels: CUT_LABELS, titles: { even: ['Ровный хруст'], rustic: ['Овощи вразнобой'], chaos: ['Салатный конструктор'] } },
     sandwich: { labels: CUT_LABELS, titles: { even: ['Сыр по размеру'], rustic: ['Щедрый край'], chaos: ['Бутерброд с перекосом'] } },

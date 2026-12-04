@@ -42,7 +42,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, { target, prepari
         return;
     }
     const { frame } = PLATE_LAYOUTS[layout];
-    if (frame?.startsWith('serve.plate')) atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
+    if (frame?.startsWith('serve.plate') || frame === 'serve.bread_board') atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
     const served = portions.filter((portion, index) => portion && placements[index]);
     drawDishLayers(ctx, atlas, {
         layout, portions, placements, target, preparing, mainId: step.inputs[0],

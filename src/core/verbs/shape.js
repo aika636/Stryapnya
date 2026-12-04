@@ -1,0 +1,58 @@
+import { BALANCE } from '../balance.js?v=0.10.0';
+
+const rules = BALANCE.shape;
+
+export const SHAPE_BOARD = { x: 90, y: 163, radiusX: 48, radiusY: 28 };
+export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16] };
+
+function finishPress(state) {
+    const pressure = [...state.pressure, state.depth];
+    const next = { ...state, pressure, depth: 0, events: [{ type: 'pressed' }] };
+    if (pressure.length < state.presses) return next;
+    const over = pressure.some(depth => depth >= rules.overMin);
+    const under = pressure.every(depth => depth < rules.underMax);
+    const even = pressure.every(depth => depth >= rules.evenMin && depth <= rules.evenMax);
+    let outcome = 'crooked';
+    if (over) outcome = 'overpressed';
+    else if (under) outcome = 'underpressed';
+    else if (even) outcome = 'even';
+    const error = pressure.reduce((total, depth) => total + Math.abs(1 - depth), 0) / pressure.length;
+    const quality = Math.max(0, Math.min(rules.qualityCap[outcome], 1 - error));
+    return { ...next, phase: 'done', result: {
+        outcome, labels: [outcome], tags: ['shape', outcome], quality, critical: false,
+    } };
+}
+
+export const shape = {
+    id: 'shape',
+    zone: 'table',
+    params: ['form', 'presses', 'thickness', 'elasticity'],
+    events: [],
+    outcomes: ['even', 'crooked', 'overpressed', 'underpressed'],
+    framesFor: ({ form }) => ['dough.raw', 'dough.round', `shape.${form}`],
+    estimateSec: state => state.presses * (1 / state.rate + BALANCE.recipe.actionSec),
+    create(params = {}) {
+        const { form = 'pirozhok', presses = rules.defaultPresses, thickness = rules.thickness,
+            elasticity = rules.elasticity } = params;
+        if (!Object.hasOwn(SHAPE_SIZES, form) || !Number.isInteger(presses) || presses < rules.minPresses || presses > rules.maxPresses ||
+            !Number.isFinite(thickness) || thickness <= 0 || thickness > 1 ||
+            !Number.isFinite(elasticity) || elasticity <= 0 || elasticity > 1) {
+            throw new Error('[shape] нужны известная форма, 2–4 нажатия, толщина и упругость в диапазоне (0, 1]');
+        }
+        const rate = rules.pressPerSec * (1 + rules.thickness - thickness) / elasticity;
+        return { phase: 'shaping', form, presses, rate, depth: 0, pressure: [], events: [], result: null };
+    },
+    step(state, dt, input = {}) {
+        if (!(dt > 0) || !Number.isFinite(dt) || state.phase === 'done') return state;
+        if (input.cancel) return { ...state, depth: 0, events: [] };
+        const travel = Number.isFinite(input.travel) ? Math.max(0, input.travel) : 0;
+        const depth = state.depth + (input.hold ? dt * state.rate : 0) + travel * rules.dragPerPx;
+        const next = { ...state, depth: Math.min(rules.pressLimit, depth), events: [] };
+        return input.release ? finishPress(next) : next;
+    },
+    isDone: state => state.phase === 'done',
+    result(state) {
+        if (!state.result) throw new Error('[shape] результат недоступен до конца шага');
+        return state.result;
+    },
+};

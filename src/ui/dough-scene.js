@@ -1,0 +1,135 @@
+import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.10.0';
+import { SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
+import { PAL } from './atlas.js?v=0.10.0';
+
+const PRESS_ANGLES = [-0.29, 0.24, -0.13, 0.19];
+const TRAY_SIZE = { w: 97, h: 31 };
+const DOOR = { x: 23, y: 98, w: 134, h: 75 };
+const OPEN_DOOR = { x: 20, y: 98, w: 140, h: 93 };
+const WINDOW = { x: 32, y: 116, w: 116, h: 49 };
+const BROWNING_START = 0.35;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+function box(ctx, atlas, frame, x, y, w, h) {
+    if (atlas.has(frame)) atlas.drawFrameBox(ctx, frame, { x: x - w / 2, y: y - h / 2, w, h });
+    else atlas.draw(ctx, frame, x, y + h / 2);
+}
+
+function drawContour(ctx, rx, ry, depth) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.setLineDash([3, 2]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = PAL.choc;
+    ctx.stroke();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = depth >= BALANCE.shape.overMin ? PAL.orange : depth >= BALANCE.shape.evenMin ? '#C9E495' : PAL.cream;
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+export function drawShape(ctx, atlas, state, inputs) {
+    const finished = state.phase === 'done';
+    const depth = finished ? Math.max(...state.pressure) : state.depth;
+    const [rx, ry] = SHAPE_SIZES[state.form];
+    const spread = depth || state.pressure.at(-1) || 0;
+    const filling = inputs.flatMap(input => input.ingredients ?? []).find(id => id === 'apple' || id === 'cabbage');
+    const { x, y } = SHAPE_BOARD;
+    atlas.draw(ctx, 'cut.board.wide', 24, 121);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(PRESS_ANGLES[Math.min(state.pressure.length, PRESS_ANGLES.length - 1)]);
+    if (!finished) drawContour(ctx, rx, ry, depth);
+    const flat = spread >= BALANCE.shape.underMax;
+    const frame = finished && flat ? `shape.${state.form}` : flat ? 'dough.round' : 'dough.raw';
+    const width = 32 + (rx * 2 - 32) * spread;
+    const height = 26 + (ry * 2 - 26) * spread;
+    box(ctx, atlas, frame, 0, 0, width, height);
+    if (filling && (!finished || state.result.outcome === 'overpressed')) {
+        const { evenMax, overMin } = BALANCE.shape;
+        const spill = clamp((spread - evenMax) / (overMin - evenMax), 0, 1);
+        box(ctx, atlas, `garnish.${filling}`, spill * width / 2, 0, 15, 11);
+    }
+    ctx.restore();
+}
+
+function drawBakingPiece(ctx, atlas, family, x, y, w, h, heat) {
+    const brown = clamp((heat - BROWNING_START) / (1 - BROWNING_START), 0, 1);
+    ctx.save();
+    if (brown < 1) box(ctx, atlas, `oven.${family}.raw`, x, y, w, h);
+    if (brown > 0) {
+        ctx.globalAlpha *= brown;
+        const darkness = clamp(1 - (heat - 1) * 0.62, 0.25, 1);
+        ctx.filter = `brightness(${darkness}) saturate(${darkness + 0.12})`;
+        box(ctx, atlas, `oven.${family}.golden`, x, y, w, h);
+    }
+    ctx.restore();
+}
+
+function drawTray(ctx, atlas, state, position, bread, tilt) {
+    ctx.save();
+    ctx.translate(Math.round(position.x), Math.round(position.y));
+    ctx.rotate(tilt);
+    box(ctx, atlas, 'oven.tray', 0, 0, TRAY_SIZE.w, TRAY_SIZE.h);
+    const heat = state.sideHeat.map(time => time / state.center);
+    if (state.zone === 'burnt') heat.fill(2.4);
+    if (bread) {
+        for (const [index, side] of heat.entries()) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(index ? 0 : -40, -20, 40, 40);
+            ctx.clip();
+            drawBakingPiece(ctx, atlas, 'loaf', 0, -4, 66, 29, side);
+            ctx.restore();
+        }
+    } else {
+        for (const [index, side] of heat.entries()) {
+            const offset = index ? 1 : -1;
+            drawBakingPiece(ctx, atlas, 'pirozhok', offset * 19, -7, 27, 16, side);
+            drawBakingPiece(ctx, atlas, 'pirozhok', offset * 23, 3, 29, 18, side);
+        }
+    }
+    ctx.restore();
+}
+
+function drawDoor(ctx, atlas, frame, bounds) {
+    if (atlas.has(frame)) atlas.drawFrameBox(ctx, frame, bounds);
+    else {
+        ctx.strokeStyle = PAL.sand;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bounds.x, bounds.y, bounds.w, bounds.h);
+    }
+}
+
+export function drawOven(ctx, atlas, step, state, grip, reduce) {
+    const doorOpen = state.phase !== 'frying';
+    const { rest, inside } = OVEN_TRAY;
+    const dx = grip ? grip.last.x - grip.start.x : 0;
+    const dy = grip ? grip.last.y - grip.start.y : 0;
+    const bread = step.output === 'home_bread.baked';
+    const pullingOut = !doorOpen && dy > BALANCE.oven.trayTravelPx / 2 && dy > Math.abs(dx);
+    if (doorOpen || pullingOut) {
+        drawDoor(ctx, atlas, 'oven.door.open', OPEN_DOOR);
+        const y = doorOpen ? clamp(rest.y + dy, inside.y, rest.y) : clamp(inside.y + dy, inside.y, rest.y);
+        drawTray(ctx, atlas, state, { x: rest.x + clamp(dx, -12, 12), y }, bread, 0);
+        return;
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h);
+    ctx.clip();
+    ctx.fillStyle = '#533427';
+    ctx.fillRect(WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h);
+    if (atlas.has('oven.door.open')) {
+        atlas.drawFrameBox(ctx, 'oven.door.open', { x: WINDOW.x - 4, y: WINDOW.y - 7, w: WINDOW.w + 8, h: 84 });
+    }
+    const turnTilt = reduce ? 0 : clamp(dx / 100, -0.27, 0.27);
+    drawTray(ctx, atlas, state, inside, bread, turnTilt);
+    ctx.restore();
+    drawDoor(ctx, atlas, 'oven.door', DOOR);
+    if (ovenCanRotate(state)) {
+        ctx.strokeStyle = PAL.gold;
+        ctx.strokeRect(WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h);
+    }
+}

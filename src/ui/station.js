@@ -1,9 +1,10 @@
 import { PAL } from './atlas.js?v=0.10.0';
 import { drawPortion } from './portions.js?v=0.10.0';
 import { drawMeter } from './scene.js?v=0.10.0';
-import { cut, cutPieces, cutGuides } from '../core/verbs/cut.js?v=0.10.0';
+import { cut, cutPieces, cutGuides, cutLines } from '../core/verbs/cut.js?v=0.10.0';
 import { CUT_BOARD } from '../data/cut-plans.js?v=0.10.0';
 import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { drawOven, drawShape } from './dough-scene.js?v=0.10.0';
 import { drawPan } from './pan-scene.js?v=0.10.0';
 import { drawBowl } from './bowl-scene.js?v=0.10.0';
 import { mix } from '../core/verbs/mix.js?v=0.10.0';
@@ -30,6 +31,7 @@ const GUIDE_DASH_PX = 3;
 const GUIDE_PERIOD_PX = 6;
 const GUIDE_OUTLINE_PX = 3;
 const GUIDE_STRIPE_PX = 1;
+const LOAF_SCORE_SLANT_PX = 3;
 
 function drawBoard(ctx, atlas, roomy) {
     const frame = roomy ? 'cut.board.wide' : 'cut.board';
@@ -158,6 +160,21 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     const { product } = plan;
     const art = resolveCutArt(plan, atlas.has);
     drawBoard(ctx, atlas, Boolean(art));
+    if (plan.mode === 'score') {
+        atlas.draw(ctx, 'big.loaf', CUT_BOARD.x, CUT_BOARD.y);
+        ctx.strokeStyle = PAL.tan;
+        ctx.lineWidth = 2;
+        for (const { id, start, end } of cutLines(state).filter(line => line.cut)) {
+            const { at } = state.cuts.find(cut => cut.id === id);
+            ctx.beginPath();
+            ctx.moveTo(at + LOAF_SCORE_SLANT_PX, start);
+            ctx.lineTo(at - LOAF_SCORE_SLANT_PX, end);
+            ctx.stroke();
+        }
+        drawCutGuides(ctx, state);
+        drawCutKnife(ctx, atlas, state, knife, transition?.age ?? 0);
+        return;
+    }
     if (art) {
         drawEdgeCut(ctx, atlas, art, state, knife, transition, reduce);
         return;
@@ -185,11 +202,23 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     }
 }
 
-export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, potGrip, panSlide, panMotion,
+export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife, potGrip, ovenGrip, panSlide, panMotion,
     whisk, bowlMotion, plateControls, recipe, time, viewTop, transition, reduce }) {
     const ingredients = transition?.portion?.ingredients ?? inputs.flatMap(portion => portion.ingredients ?? []);
     const composition = recipe?.showComposition ? ingredients : undefined;
+    const shown = transition?.step ?? step;
+    const shownState = transition?.state ?? state;
+    if (shown?.params.vessel === 'oven' && shownState) {
+        atlas.draw(ctx, 'bg.oven', 0, 0);
+        drawOven(ctx, atlas, shown, shownState, ovenGrip, reduce);
+        if (shownState.phase !== 'ready') drawMeter(ctx, shownState, viewTop);
+        return;
+    }
     atlas.draw(ctx, zone === 'heat' ? 'bg.stove' : `bg.${zone}`, 0, 0);
+    if (shown?.verb === 'shape' && shownState) {
+        drawShape(ctx, atlas, shownState, transition?.inputs ?? inputs);
+        return;
+    }
     if (step?.verb === 'assemble' && state) {
         drawAssembly(ctx, atlas, state, inputs, recipe, plateControls);
         return;

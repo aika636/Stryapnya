@@ -22,6 +22,8 @@ const friedEgg = forms('яичниц', ['а', 'у', 'ы', 'ей', 'е']);
 const sunnySideUp = forms('глазунь', ['я', 'ю', 'и', 'ей', 'е']);
 const pasta = forms('макарон', ['ы', '', 'ам', 'ами', 'ах']);
 
+const pirozhki = ['пирожки', 'пирожков', 'пирожкам', 'пирожками', 'пирожках', 'пирожок', 'пирожка', 'пирожку', 'пирожком', 'пирожке'];
+
 function entry(id, family, data) {
     const recipe = RECIPES[id];
     return { id, recipeId: id, name: recipe.name, family, ingredients: recipe.ingredients,
@@ -29,6 +31,18 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('pirozhki_cabbage', 'pirozhki', {
+        templateId: 'pirozhki', add: ['cabbage'], needsClarify: pirozhki,
+        synonyms: [...followedBy(pirozhki, ['с капустой', 'с капустою']), 'капустные пирожки', 'капустных пирожков'],
+    }),
+    entry('pirozhki_apple', 'pirozhki', {
+        templateId: 'pirozhki', add: ['apple'],
+        synonyms: [...followedBy(pirozhki, ['с яблоком', 'с яблоками']), 'яблочные пирожки', 'яблочных пирожков'],
+    }),
+    entry('home_bread', 'home_bread', {
+        synonyms: ['домашний хлеб', 'домашнего хлеба', 'домашнему хлебу', 'домашним хлебом', 'домашнем хлебе',
+            'домашний батон', 'домашнего батона', 'батон домашнего хлеба', ...forms('хлеб', ['', 'а', 'у', 'ом', 'е'])],
+    }),
     entry('fries', 'fryer', { accusative: 'картошку фри', synonyms: followedBy(potato, ['фри']), withCooking: ['фри'] }),
     entry('meat_with_fries', 'meat', {
         synonyms: followedBy([...meat, ...meatBites], ['с фри', 'с картошкой фри', 'с картофелем фри']),
@@ -87,6 +101,9 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'pirozhki', name: 'Пирожки', variants: [{ recipeId: 'pirozhki_cabbage', label: 'С капустой' },
+        { recipeId: 'pirozhki_apple', label: 'С яблоком' }] },
+    { id: 'home_bread', name: 'Домашний хлеб', variants: [{ recipeId: 'home_bread', label: 'Батон с надрезами' }] },
     { id: 'fryer', name: 'Картошка фри', variants: [{ recipeId: 'fries', label: 'Классическая' }] },
     { id: 'meat', name: 'Мясо кусочками', variants: [{ recipeId: 'meat_with_fries', label: 'С фри' }, { recipeId: 'meat_bites', label: 'Без гарнира' }] },
     { id: 'omelette', name: 'Омлет', variants: [{ recipeId: 'omelette_plain', label: 'Простой и с добавками' }, { recipeId: 'omelette', label: 'С помидором' }] },

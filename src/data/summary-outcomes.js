@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    pirozhki_cabbage: 'готовы', pirozhki_apple: 'готовы', home_bread: 'готов',
     fries: 'готова',
     meat_with_fries: 'готово',
     omelette: 'готов',
@@ -26,7 +27,17 @@ export const MISSING_ADDITIONS = {
 };
 
 // Фразы для черновика привязаны к продукту и согласованы с названием блюда.
+const PASTRY = { pale: 'тесто бледное', golden: 'корочка золотистая', overdone: 'донышки подгорели',
+    burnt: 'сгорели до углей', uneven_crust: 'корочка подрумянилась с одного бока' };
+const SHAPED = { crooked: 'форма неровная', underpressed: 'тесто осталось комком' };
+
 export const SUMMARY_OUTCOMES = {
+    'pirozhki_cabbage.baked': PASTRY,
+    'pirozhki_apple.baked': PASTRY,
+    'home_bread.baked': { ...PASTRY, pale: 'корочка бледная', overdone: 'донышко подгорело', burnt: 'сгорел до угля' },
+    'dough.mixed': { lumpy: 'в тесте остались комочки' },
+    'pirozhok.shaped': { ...SHAPED, overpressed: 'начинка вылезла' },
+    'loaf.shaped': { ...SHAPED, overpressed: 'батон расплющился' },
     'buckwheat.boiled': {
         pale: 'хрустит', golden: 'рассыпчатая', overdone: 'разварилась в кашу', burnt: 'пригорела ко дну',
     },

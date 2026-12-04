@@ -1,7 +1,9 @@
+import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.10.0';
 import { DISH_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
 
 /** Подписи и титулы нагрева: сначала посуда, затем продукт на выходе шага. */
 export const HEAT_OUTCOMES = {
+    oven: OVEN_OUTCOMES,
     fryer: { potato: {
         labels: { golden: 'Золотистая', pale: 'Бледновата', overdone: 'Пережарена', burnt: 'Уголь', monolith: 'Монолит', clumped: 'Слиплась', escaped: 'Одна сбежала' },
         titles: {

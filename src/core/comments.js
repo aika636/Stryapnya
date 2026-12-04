@@ -1,3 +1,5 @@
+import { shapePresentation } from '../data/baking-outcomes.js?v=0.10.0';
+import { mixPresentation } from '../data/mix-outcomes.js?v=0.10.0';
 import { pickIdx } from './rng.js?v=0.10.0';
 import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.10.0';
 import { RECIPES } from '../data/recipes.js?v=0.10.0';
@@ -9,7 +11,7 @@ function commentKey(result, step) {
     if (step?.verb === 'turn' && result?.auto) return 'auto_remove';
     if (outcome === 'done') return 'golden';
     if (outcome !== 'golden') return outcome;
-    if (result.missed) return 'clumped';
+    if (result.missed) return step?.params?.vessel === 'oven' ? 'uneven_crust' : 'clumped';
     if (result.escaped) return 'escaped';
     if (result.tossed) return 'tossed';
     return outcome;
@@ -21,6 +23,8 @@ export function commentFor(result, seed, step, { stars = 0, served = false } = {
     let pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
     if (step?.verb === 'cut') pool = COMMENTS.cut[product] ?? COMMENTS.cut.default;
     if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
+    if (step?.verb === 'mix' && step.params.product === 'dough') pool = mixPresentation(step).comments;
+    if (step?.verb === 'shape') pool = shapePresentation(step).comments;
     const lines = pool?.[commentKey(result, step)];
     const available = served ? lines : lines?.filter(line => typeof line === 'string');
     const list = available?.length ? available : GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];

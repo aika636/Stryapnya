@@ -1,4 +1,5 @@
 import { BALANCE } from '../balance.js?v=0.10.0';
+import { CUT_ART } from '../../data/cut-art.js?v=0.10.0';
 import { CUT_BOARD, cutPlan, cutSourcePosition } from '../../data/cut-plans.js?v=0.10.0';
 
 const B = BALANCE.cut;
@@ -131,7 +132,11 @@ export const cut = {
     zone: 'table',
     estimateSec: state => state.p.products.flatMap(product => product.stages)
         .reduce((seconds, stage) => seconds + stage.positions.length * BALANCE.recipe.cutStrokeSec, 0),
-    framesFor: state => state.p.products.map(({ product }) => `big.${product}`),
+    framesFor: state => state.p.products.flatMap(({ product }) => {
+        if (product !== 'cabbage') return [`big.${product}`];
+        const { stock, pieces, party } = CUT_ART.cabbage;
+        return ['big.cabbage', stock, ...pieces, party];
+    }),
     id: 'cut', stub: false, events: [],
     create(params, seed = 1) {
         return { p: parameters(params), seed, phase: 'cutting', t: 0, productIndex: 0, stage: 0,

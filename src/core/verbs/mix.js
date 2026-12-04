@@ -33,7 +33,7 @@ export const mix = {
     zone: 'table',
     estimateSec: state => state.passes * BALANCE.recipe.mixPassSec + BALANCE.recipe.actionSec,
     framesFor: ({ product }) => {
-        const tool = product === 'salad' ? 'spoon' : 'whisk';
+        const tool = product === 'egg' ? 'whisk' : 'spoon';
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         return ['mix.bowl', ...['patches', 'ribbons', 'smooth'].map(texture => `mix.${product}.${texture}`),
             ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`), ...[0, 1, 2].map(index => `${splash}.${index}`)];

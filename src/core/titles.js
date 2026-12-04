@@ -1,10 +1,11 @@
+import { shapePresentation } from '../data/baking-outcomes.js?v=0.10.0';
 import { pickIdx } from './rng.js?v=0.10.0';
 import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.10.0';
 import { cutPresentation } from '../data/cut-outcomes.js?v=0.10.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.10.0';
 import { RECIPES } from '../data/recipes.js?v=0.10.0';
 
-const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? heatPresentation(step);
+const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? heatPresentation(step);
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 export const LABELS_RU = HEAT_OUTCOMES.fryer.potato.labels;
@@ -21,10 +22,12 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
         const component = recipe?.components.find(x => x.id === c.id);
         const step = recipe?.steps.find(s => s.output === component?.result);
         const entries = [{ step, result: c.result }, ...(c.techniques ?? [])
-            .filter(t => t.stepId !== step?.id && t.result.tags?.some(tag => tag === 'cut' || tag === 'mix'))
+            .filter(t => t.stepId !== step?.id && t.result.tags?.some(tag => tag === 'cut' || tag === 'mix' ||
+                tag === 'shape' && t.result.outcome !== 'even'))
             .map(t => ({ step: recipe?.steps.find(s => s.id === t.stepId), result: t.result }))];
         return entries.flatMap(({ step, result }) => {
             if (result.labels?.includes('заглушка')) return [];
+            if (result.tags?.includes('mix') && step?.params.product === 'dough' && result.outcome === 'smooth') return [];
             const own = result.labels?.length ? result.labels : presentation(step)?.labels[result.outcome] ? [result.outcome] : [];
             return own.map(label => labelFor(label, step));
         });

@@ -17,6 +17,8 @@ function withTopping(label, hint) {
 }
 
 export const PLATE_LAYOUTS = {
+    pirozhki: single(plate, null, 'Подать пирожки', 'Перенеси пирожки на тарелку'),
+    home_bread: single('serve.bread_board', null, 'Подать хлеб', 'Перенеси хлеб на доску'),
     fries: single(plate, 'basket', 'Высыпать фри', 'Перенеси корзину к тарелке'),
     meat,
     meat_with_fries: {

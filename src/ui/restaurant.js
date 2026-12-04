@@ -167,6 +167,11 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
                 const field = exclusion ? 'remove' : 'add';
                 const label = exclusion ? `Без ${item.withoutLabel}` : `С ${item.withLabel}`;
                 controls.append(toggleButton(label, selection[field].includes(item.product), enabled => {
+                    if (template.choices) {
+                        selection = { ...selection, add: [item.product] };
+                        renderDish();
+                        return;
+                    }
                     const values = selection[field].filter(product => product !== item.product);
                     if (enabled) values.push(item.product);
                     selection = { ...selection, [field]: values };

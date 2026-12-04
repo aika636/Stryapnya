@@ -276,7 +276,9 @@ function resolveModifiers(wishes, recipe, template, initialAdd) {
         if (mode !== 'remove' && base.some(product => BASE_PRODUCT_FORMS[product]?.includes(word))) continue;
         const item = template?.additions.find(item => item.forms.includes(word));
         if (mode === 'add' && item && !remove.has(item.product)) {
-            if (!item.included) add.add(item.product);
+            if (template.choices && add.size && !add.has(item.product)) {
+                adjustments.push('для пирожков можно выбрать одну начинку');
+            } else if (!item.included) add.add(item.product);
         } else if (mode === 'remove' && item && template.exclusions.includes(item.product)) {
             remove.add(item.product);
         } else {

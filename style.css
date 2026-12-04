@@ -71,7 +71,7 @@
     font-size: 13px; line-height: 18px; overflow-wrap: anywhere; text-wrap: balance;
 }
 .str-hint-serve { top: var(--str-frame-edge); bottom: auto; }
-.str-act, .str-btn, .str-shake {
+.str-act, .str-btn, .str-shake, .str-oven-rotate {
     --str-button-face: var(--str-olive);
     --str-button-light: var(--str-leaf);
     --str-button-shadow: var(--str-green);
@@ -87,14 +87,14 @@
     --str-button-light: var(--str-text);
     --str-button-shadow: var(--str-wood);
 }
-.str-root :is(.str-act, .str-btn, .str-shake):disabled {
+.str-root :is(.str-act, .str-btn, .str-shake, .str-oven-rotate):disabled {
     --str-button-face: var(--str-bg);
     --str-button-light: var(--str-panel);
     --str-button-shadow: var(--str-ink);
     --str-button-text: var(--str-ceramic);
     opacity: .8;
 }
-.str-root :is(.str-act, .str-btn, .str-shake):active:enabled {
+.str-root :is(.str-act, .str-btn, .str-shake, .str-oven-rotate):active:enabled {
     translate: 0 2px;
     box-shadow: inset 2px 2px var(--str-button-shadow), inset -2px -2px var(--str-button-light);
 }
@@ -138,7 +138,7 @@
     content: ''; position: absolute; width: 6px; height: 6px; top: 9px; right: 7px;
     background: var(--str-gold); box-shadow: 0 0 0 2px var(--str-ink);
 }
-.str-shake {
+.str-shake, .str-oven-rotate {
     --str-button-face: var(--str-wine);
     --str-button-light: var(--str-ember);
     --str-button-shadow: var(--str-bg);
@@ -321,3 +321,10 @@
     .str-restaurant .str-portion { height: 48px; }
     .str-restaurant .str-portion .str-icon { height: 28px; }
 }
+
+.str-act.str-shape-press { touch-action: none; user-select: none; }
+.str-act.str-shape-press[aria-pressed="true"] { filter: brightness(.9); }
+.str-hint-shape {
+    top: 24px; bottom: auto; padding: 6px 10px; white-space: pre-line;
+}
+.str-oven-rotate { bottom: 63px; }

@@ -48,7 +48,10 @@ export function createBowlControls(action, reduce) {
 
     return {
         row, status, move, release,
-        hint: step => step.params.clumps === false ? 'Води ложкой туда-сюда' : MIX_HINT,
+        hint(step) {
+            if (step.params.product === 'dough') return 'Води по тесту туда-сюда · собери комочки';
+            return step.params.clumps === false ? 'Води ложкой туда-сюда' : MIX_HINT;
+        },
         get tip() { return tip; },
         get motion() { return motion; },
         begin(state) {
