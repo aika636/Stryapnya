@@ -1,9 +1,13 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { nextBubbleTime, planVoice } from '../core/sound-plan.js?v=0.10.0';
 
-const MASTER_GAIN = 0.4;
-const MIN_GAIN = 0.0001;
+const MASTER_GAIN = 0.95;
+const COMPRESSOR = { threshold: -6, knee: 1, ratio: 16, attack: 0, release: 0.075 };
+const LIMITER_KNEE = 0.8;
+const LIMITER_POINTS = 1025;
 const ATTACK_SEC = 0.008;
+const DECAY_FRACTION = 0.7;
+const DECAY_GAIN = 0.04;
 const LOOP_RAMP_SEC = 0.045;
 const NOISE_BUFFER_SEC = 1;
 const FILTER_Q = 0.85;
@@ -14,40 +18,47 @@ const HAPPY_STARS = 4;
 const FAILURE_STARS = 2;
 const PRIORITY = { bubble: 0, effect: 1, loop: 2 };
 const EFFECTS = {
-    cut: [{ filter: 'bandpass', q: 2.8, hz: 670, endHz: 390, gain: 0.23, seconds: 0.065 }],
-    flip: [{ filter: 'bandpass', hz: 2300, endHz: 920, gain: 0.18, seconds: 0.19 }],
-    basket: [{ filter: 'highpass', hz: 2550, endHz: 3600, gain: 0.11, seconds: 0.21 }],
-    bubble: [{ hz: 270, endHz: 455, gain: 0.029, seconds: 0.075 }],
-    whisk: [{ filter: 'bandpass', q: 1.8, hz: 1120, endHz: 520, gain: 0.15, seconds: 0.082 }],
-    ice: [
-        { hz: 1350, gain: 0.045, seconds: 0.13 },
-        { hz: 2110, gain: 0.045, seconds: 0.13, delay: 0.026 },
+    cut: [
+        { filter: 'bandpass', q: 2.8, hz: 670, endHz: 390, gain: 0.54, seconds: 0.105 },
+        { hz: 245, endHz: 155, gain: 0.26, seconds: 0.095 },
     ],
-    door: [{ filter: 'bandpass', q: 2.1, hz: 940, endHz: 570, gain: 0.28, seconds: 0.075 }],
+    flip: [{ filter: 'bandpass', hz: 2300, endHz: 920, gain: 0.57, seconds: 0.19 }],
+    basket: [{ filter: 'highpass', hz: 2550, endHz: 3600, gain: 0.105, seconds: 0.21 }],
+    bubble: [{ hz: 270, endHz: 455, gain: 0.105, seconds: 0.12, decayGain: 0.008 }],
+    whisk: [
+        { filter: 'bandpass', q: 1.8, hz: 1120, endHz: 520, gain: 0.41, seconds: 0.15, decayGain: 0.09 },
+        { filter: 'lowpass', hz: 470, endHz: 300, gain: 0.26, seconds: 0.135, decayGain: 0.09 },
+    ],
+    ice: [
+        { hz: 1350, gain: 0.26, seconds: 0.13 },
+        { hz: 2110, gain: 0.23, seconds: 0.13, delay: 0.026 },
+    ],
+    door: [{ filter: 'bandpass', q: 2.1, hz: 940, endHz: 570, gain: 1.5, seconds: 0.075 }],
     timer: [
-        { hz: 988, gain: 0.065, seconds: 0.31 },
-        { hz: 1976, gain: 0.018, seconds: 0.16 },
+        { hz: 988, gain: 0.285, seconds: 0.31 },
+        { hz: 1976, gain: 0.079, seconds: 0.16 },
     ],
     plate: [
-        { hz: 740, gain: 0.045, seconds: 0.16 },
-        { hz: 1660, gain: 0.02, seconds: 0.10 },
+        { hz: 740, gain: 0.23, seconds: 0.16 },
+        { hz: 1660, gain: 0.11, seconds: 0.10 },
     ],
     happy: [
-        { hz: 523.25, gain: 0.055, seconds: 0.28 },
-        { hz: 659.25, gain: 0.048, seconds: 0.27, delay: 0.035 },
-        { hz: 783.99, gain: 0.054, seconds: 0.3, delay: 0.07 },
+        { hz: 523.25, gain: 0.21, seconds: 0.28 },
+        { hz: 659.25, gain: 0.19, seconds: 0.27, delay: 0.035 },
+        { hz: 783.99, gain: 0.19, seconds: 0.3, delay: 0.07 },
     ],
-    failure: [{ hz: 235, endHz: 124, gain: 0.09, seconds: 0.23 }],
+    failure: [{ hz: 235, endHz: 124, gain: 0.315, seconds: 0.23 }],
 };
 const LOOPS = {
-    sizzle: { filter: 'bandpass', quietHz: 1350, loudHz: 1950, quietGain: 0.027, loudGain: 0.091 },
-    pour: { filter: 'bandpass', quietHz: 610, loudHz: 1220, quietGain: 0, loudGain: 0.16 },
+    sizzle: { filter: 'bandpass', quietHz: 1350, loudHz: 1950, quietGain: 0.073, loudGain: 0.152 },
+    pour: { filter: 'bandpass', quietHz: 610, loudHz: 1220, quietGain: 0, loudGain: 0.198 },
 };
 
 const changes = new EventTarget();
 const activeVoices = new Set();
 let enabled = false;
 let audioContext;
+let masterBus;
 let noiseBuffer;
 let loopVoice;
 let nextBubbleAt = 0;
@@ -68,10 +79,30 @@ export function onSoundChange(listener) {
     return () => changes.removeEventListener('change', listener);
 }
 
+function createMasterBus(context) {
+    const compressor = context.createDynamicsCompressor();
+    for (const [parameter, value] of Object.entries(COMPRESSOR)) compressor[parameter].value = value;
+
+    // Мягкий потолок ловит пики, которые успели пройти через компрессор.
+    const limiter = context.createWaveShaper();
+    const kneeWidth = 1 - LIMITER_KNEE;
+    limiter.curve = Float32Array.from({ length: LIMITER_POINTS }, (_, index) => {
+        const sample = 2 * index / (LIMITER_POINTS - 1) - 1;
+        const amplitude = Math.abs(sample);
+        const excess = Math.max(0, amplitude - LIMITER_KNEE);
+        const limited = amplitude - excess ** 2 / (2 * kneeWidth);
+        return Math.sign(sample) * limited * MASTER_GAIN;
+    });
+    compressor.connect(limiter);
+    limiter.connect(context.destination);
+    return compressor;
+}
+
 export function wakeSound() {
     if (!enabled || !globalThis.AudioContext) return;
     try {
         audioContext ??= new globalThis.AudioContext();
+        masterBus ??= createMasterBus(audioContext);
         if (audioContext.state === 'suspended' || audioContext.state === 'interrupted') {
             audioContext.resume().catch(() => {});
         }
@@ -79,7 +110,7 @@ export function wakeSound() {
 }
 
 function canPlay() {
-    return enabled && audioContext && audioContext.state !== 'closed';
+    return enabled && masterBus && audioContext.state !== 'closed';
 }
 
 function variedPitch(variation) {
@@ -103,7 +134,14 @@ function removeVoice(voice, stop = false) {
         try { voice.source.stop(); } catch { /* Источник уже мог завершиться. */ }
     }
     for (const node of voice.nodes) node.disconnect();
-    if (voice === loopVoice) loopVoice = undefined;
+}
+
+function setEnvelope(gain, tone, start, end) {
+    gain.setValueAtTime(0, start);
+    gain.linearRampToValueAtTime(tone.gain, start + ATTACK_SEC);
+    gain.exponentialRampToValueAtTime(tone.gain * (tone.decayGain ?? DECAY_GAIN),
+        start + tone.seconds * DECAY_FRACTION);
+    gain.linearRampToValueAtTime(0, end);
 }
 
 function startVoice(tone, start, priority) {
@@ -135,12 +173,9 @@ function startVoice(tone, start, priority) {
         const volume = audioContext.createGain();
         nodes.at(-1).connect(volume);
         nodes.push(volume);
-        volume.connect(audioContext.destination);
-        volume.gain.setValueAtTime(looping ? 0 : MIN_GAIN, start);
-        if (!looping) {
-            volume.gain.exponentialRampToValueAtTime(tone.gain * MASTER_GAIN, start + ATTACK_SEC);
-            volume.gain.exponentialRampToValueAtTime(MIN_GAIN, end);
-        }
+        volume.connect(masterBus);
+        if (looping) volume.gain.setValueAtTime(0, start);
+        else setEnvelope(volume.gain, tone, start, end);
         const voice = { source, nodes, frequency, volume, priority, end };
         source.addEventListener('ended', () => removeVoice(voice), { once: true });
         source.start(start);
@@ -189,7 +224,7 @@ function updateLoop(name, level) {
     const { filter, quietHz, loudHz, quietGain, loudGain } = LOOPS[name];
     const now = audioContext.currentTime;
     const hz = quietHz + (loudHz - quietHz) * level;
-    const gain = (quietGain + (loudGain - quietGain) * level) * MASTER_GAIN;
+    const gain = quietGain + (loudGain - quietGain) * level;
     loopVoice ??= startVoice({ filter, hz }, now, PRIORITY.loop);
     if (!loopVoice) return;
     loopVoice.name = name;
