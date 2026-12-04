@@ -46,5 +46,6 @@ export const CUT_ART = {
         stock: 'cut.glowcap.stock', face: 'cut.glowcap.sliced.face',
     },
     bread: preparedArt('bread', 'slice', 35, 25, 20),
+    lemon: { ...preparedArt('lemon', 'slice', 34, 24, 19), face: 'cut.lemon.face' },
     apple: preparedArt('apple', 'slice', 34, 25, 20),
 };

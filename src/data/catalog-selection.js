@@ -8,6 +8,14 @@ export function selectionFor(recipeId, options = {}) {
     return { recipeId, templateId: entry?.templateId ?? version?.templateId, add: entry?.add ?? [], remove: [], ...options };
 }
 
+export function selectedForm(template, add) {
+    return add.find(product => Object.hasOwn(template.forms, product)) ?? template.defaultForm;
+}
+
+export function selectForm(template, add, product) {
+    return [...add.filter(value => !Object.hasOwn(template.forms, value)), product];
+}
+
 export function recipeForSelection(selection) {
     const { recipeId, templateId, add, remove } = selection;
     if (recipeId === 'omelette' && add.length === 1 && add[0] === 'tomato' && !remove.length) return RECIPES.omelette;

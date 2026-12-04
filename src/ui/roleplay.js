@@ -1,3 +1,4 @@
+import { selectedForm } from '../data/catalog-selection.js?v=0.10.0';
 import { isSafeSummary } from '../core/proposal.js?v=0.10.0';
 import { button, el } from './dom.js?v=0.10.0';
 import { portionName } from './portions.js?v=0.10.0';
@@ -34,9 +35,11 @@ export function renderSceneConfirmation(container, { recipe, fromScene, template
         for (const item of template.additions) {
             const { product } = item;
             if (item.included && !template.exclusions.includes(product)) continue;
-            const chip = button('str-btn str-btn-alt str-composition-chip', portionName(product), () => toggle(product));
+            const chip = button('str-btn str-btn-alt str-composition-chip', item.label ?? portionName(product), () => toggle(product));
             chip.dataset.strAddition = product;
-            const selected = item.included ? !selection.remove.includes(product) : selection.add.includes(product);
+            let selected = selection.add.includes(product);
+            if (item.included) selected = !selection.remove.includes(product);
+            if (item.form) selected = selectedForm(template, selection.add) === product;
             chip.setAttribute('aria-pressed', String(selected));
             chips.append(chip);
         }

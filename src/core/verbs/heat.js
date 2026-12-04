@@ -3,6 +3,7 @@ import { BALANCE } from '../balance.js?v=0.10.0';
 import { createPot, stepPot } from '../pot.js?v=0.10.0';
 import { createOven, stepOven } from '../oven.js?v=0.10.0';
 import { isCooked } from '../heat-timing.js?v=0.10.0';
+import { COOKIE_FORMS } from './shape.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.10.0';
 
 const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven };
@@ -45,15 +46,15 @@ export const heat = {
     params: ['vessel', 'targetSec', 'windowSec', 'events', 'autoOutcome'],
     id: 'heat',
     zone: 'heat',
-    events: ['separate', 'rotate', 'glow', 'float'],
+    events: ['separate', 'rotate', 'glow', 'float', 'flare'],
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
     estimateSec,
     framesFor: (state, step) => {
         if (state.vessel === 'oven') {
             const dish = step.output.split('.')[0];
             const family = dish === 'home_bread' ? 'loaf' : 'pirozhok';
-            const stages = dish === 'charlotte'
-                ? ['raw', 'pale', 'golden', 'overdone', 'burnt'].map(outcome => `oven.charlotte.${outcome}`)
+            const stages = dish === 'charlotte' || COOKIE_FORMS.includes(dish)
+                ? ['raw', 'pale', 'golden', 'overdone', 'burnt'].map(outcome => `oven.${dish}.${outcome}`)
                 : [`oven.${family}.raw`, `oven.${family}.golden`];
             return ['bg.oven', 'oven.tray', 'oven.door', 'oven.door.open',
                 ...stages,
@@ -62,6 +63,7 @@ export const heat = {
         if (state.vessel === 'pot') {
             const product = step.output.split('.')[0];
             const frames = [product === 'compote' ? 'station.compote' : 'station.pot'];
+            if (state.flares) frames.push('station.cauldron', 'punch.flare');
             if (DISH_OUTCOMES.pot[product]) {
                 for (const zone of ['raw', 'pale', 'golden', 'overdone', 'burnt']) frames.push(`pot.${product}.${zone}`);
             }
@@ -77,8 +79,8 @@ export const heat = {
         if (vessel === 'fryer') return createFryer(toFryerParams(params), seed);
         if (vessel === 'pot') {
             const events = params.events ?? [];
-            if (events.length > 1 || events.some(event => !['glow', 'float'].includes(event?.type) || event.atProgress !== undefined)) {
-                throw new Error('[heat] кастрюля принимает одно событие glow или float');
+            if (events.length > 1 || events.some(event => !['glow', 'float', 'flare'].includes(event?.type) || event.atProgress !== undefined)) {
+                throw new Error('[heat] кастрюля принимает одно событие glow, float или flare');
             }
             validateTiming(params, BALANCE.heat);
             return createPot(params, seed);

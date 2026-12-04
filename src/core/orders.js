@@ -1,7 +1,7 @@
 import { BALANCE } from './balance.js?v=0.10.0';
 import { summaryLine } from './proposal.js?v=0.10.0';
 import { scoreDish } from './score.js?v=0.10.0';
-import { TEMPLATES } from '../data/templates.js?v=0.10.0';
+import { templateBase, TEMPLATES } from '../data/templates.js?v=0.10.0';
 
 export const { waitingLimit: WAITING_ORDER_LIMIT, maxPortions: MAX_ORDER_PORTIONS,
     recipientChars: MAX_RECIPIENT_CHARS } = BALANCE.restaurant;
@@ -104,7 +104,7 @@ export function scoreOrder(order, recipe, dish) {
 
 export function orderSummary(order, recipe, dish, checks, { early = false } = {}) {
     const template = TEMPLATES[order.variant.templateId];
-    const baseName = template?.base.name ?? recipe.name;
+    const baseName = template ? templateBase(template, order.variant.add).name : recipe.name;
     const facts = [];
     for (const check of checks) {
         const item = template?.additions.find(addition => addition.product === check.ingredient);

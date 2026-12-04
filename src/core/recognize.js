@@ -278,6 +278,8 @@ function resolveModifiers(wishes, recipe, template, initialAdd) {
         if (mode === 'add' && item && !remove.has(item.product)) {
             if (template.choices && add.size && !add.has(item.product)) {
                 adjustments.push('для пирожков можно выбрать одну начинку');
+            } else if (item.form && [...add].some(product => product !== item.product && Object.hasOwn(template.forms, product))) {
+                adjustments.push('для печенья можно выбрать одну формочку');
             } else if (!item.included) add.add(item.product);
         } else if (mode === 'remove' && item && template.exclusions.includes(item.product)) {
             remove.add(item.product);

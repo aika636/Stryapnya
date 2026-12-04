@@ -65,6 +65,9 @@ export const BALANCE = freeze({
             semolina: { vessel: 'pot', doses: 3, perSec: 0.84 },
             batter: { vessel: 'pan', doses: 2, perSec: 0.87 },
             sugar: { vessel: 'pot', doses: 1, perSec: 0.84 },
+            water: { vessel: 'glass', doses: 2, perSec: 0.95 },
+            syrup: { vessel: 'glass', doses: 2, perSec: 0.72 },
+            punch: { vessel: 'mug', doses: 2, perSec: 0.86 },
         },
         tiltTravelPx: 42,          // ход пальца для полного наклона
         tiltDeadZonePx: 4,
@@ -72,6 +75,9 @@ export const BALANCE = freeze({
     },
     porridge: { extraPasses: 2, hotMilkSec: 7, hotMilkWindowSec: 3 },
     blini: { sideTargetSec: [6, 4.5], windowSec: 2.5 },
+    cookies: { targetSec: 10 },
+    lemonade: { passes: 4, qualityCap: { sour: 0.65, balanced: 1, sweet: 0.65, diluted: 0.55 } },
+    dragonPunch: { targetSec: 9, windowSec: 2.8, flareSec: 0.8 },
     pelmeni: { targetSec: 10, windowSec: 3, riseSec: 1.2 },
     syrniki: { sideTargetSec: [7, 6], windowSec: 2.5 },
     shape: {

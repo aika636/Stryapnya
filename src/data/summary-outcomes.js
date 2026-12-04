@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    cookies: 'готово', lemonade: 'готов', dragon_punch: 'готов',
     pelmeni: 'готовы', syrniki: 'готовы',
     semolina_porridge: 'готова', blini: 'готовы',
     charlotte: 'готова', glowcap_soup: 'готов',
@@ -34,7 +35,16 @@ const PASTRY = { pale: 'тесто бледное', golden: 'корочка зо
     burnt: 'сгорели до углей', uneven_crust: 'корочка подрумянилась с одного бока' };
 const SHAPED = { crooked: 'форма неровная', underpressed: 'тесто осталось комком' };
 
+const COOKIES = { pale: 'бледное и ещё сырое', golden: 'золотистое и рассыпчатое',
+    overdone: 'края подгорели', burnt: 'превратилось в уголь', uneven_crust: 'один край темнее другого' };
+
 export const SUMMARY_OUTCOMES = {
+    'cookie_round.baked': COOKIES, 'cookie_star.baked': COOKIES, 'cookie_heart.baked': COOKIES,
+    'shortcrust.mixed': { lumpy: 'песочное тесто осталось комками' },
+    'lemon.cut': { even: 'лимон нарезан ровными кружками', rustic: 'кружки лимона разной толщины', chaos: 'лимон нарезан неровно' },
+    'lemonade.mixed': { sour: 'кислый', balanced: 'в самый раз, со льдом', sweet: 'приторный', diluted: 'разбавленный' },
+    'dragon_punch.poured': { pale: 'как тёплый компот', golden: 'огненный, с дымными колечками',
+        overdone: 'почти весь выкипел', burnt: 'в кружке маленький костёр' },
     'mince.mixed': { lumpy: 'фарш остался комками' },
     'curd.mixed': { lumpy: 'в творожной массе остались мучные комочки' },
     'pelmeni.shaped': { crooked: 'швы неровные', overpressed: 'у одного выросло огромное ухо', underpressed: 'швы раскрылись' },

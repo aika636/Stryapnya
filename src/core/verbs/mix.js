@@ -31,12 +31,24 @@ function porridgeOutcome(state, smooth) {
     return 'golden';
 }
 
+const aboveMark = (tags, source) => ['high', 'overflow'].some(result => tags.includes(doseTag(source, result)));
+
+function lemonadeOutcome(tags, smooth) {
+    if (aboveMark(tags, 'water')) return 'diluted';
+    if (tags.includes(doseTag('syrup', 'low'))) return 'sour';
+    if (aboveMark(tags, 'syrup') || tags.includes(doseTag('water', 'low'))) return 'sweet';
+    return smooth ? 'balanced' : 'diluted';
+}
+
 function finish(state) {
     const smooth = state.uniformity >= state.targetUniformity;
-    const outcome = state.porridgeTags ? porridgeOutcome(state, smooth) : smooth ? 'smooth' : 'lumpy';
+    let outcome = smooth ? 'smooth' : 'lumpy';
+    if (state.porridgeTags) outcome = porridgeOutcome(state, smooth);
+    if (state.lemonadeTags) outcome = lemonadeOutcome(state.lemonadeTags, smooth);
     const labels = state.splashes ? [outcome, 'splashed'] : [outcome];
     const penalty = Math.min(rules.maxSplashPenalty, state.splashes * rules.splashPenalty);
-    const quality = Math.max(0, Math.min(1, state.uniformity / state.targetUniformity) - penalty);
+    const qualityCap = BALANCE.lemonade.qualityCap[outcome] ?? 1;
+    const quality = Math.max(0, Math.min(qualityCap, Math.min(1, state.uniformity / state.targetUniformity) - penalty));
     const tags = ['mix', ...labels];
     if (state.porridgeTags) {
         tags.push(`porridge_${outcome}`);
@@ -58,10 +70,14 @@ export const mix = {
         const pot = product === 'porridge';
         const textures = ['patches', 'ribbons', 'smooth'];
         if (pot) textures.push('pale', 'golden', 'overdone', 'burnt');
+        if (product === 'lemonade') {
+            return ['mix.lemonade.pitcher', 'mix.lemonade.ice', 'mix.lemonade.lemon', ...textures.map(texture => `mix.lemonade.${texture}`),
+                ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`)];
+        }
         return [pot ? 'station.pot' : 'mix.bowl', ...textures.map(texture => `mix.${product}.${texture}`),
             ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`), ...[0, 1, 2].map(index => `${splash}.${index}`)];
     },
-    outcomes: ['smooth', 'lumpy'],
+    outcomes: ['smooth', 'lumpy', 'sour', 'balanced', 'sweet', 'diluted'],
     id: 'mix', stub: false, events: [],
     create(params = {}, seed, inputs = []) {
         const { product, passes = rules.defaultPasses, targetUniformity = rules.targetUniformity, clumps = true } = params;
@@ -70,9 +86,10 @@ export const mix = {
             throw new Error('[mix] нужны целое число проходов и цель однородности в диапазоне (0, 1]');
         }
         const porridgeTags = product === 'porridge' ? inputs.flatMap(input => input.tags) : null;
+        const lemonadeTags = product === 'lemonade' ? inputs.flatMap(input => input.tags) : null;
         const extraPasses = porridgeTags?.includes(doseTag('semolina', 'fast')) ? BALANCE.porridge.extraPasses : 0;
         return {
-            phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, work: 0, uniformity: 0,
+            phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, lemonadeTags, work: 0, uniformity: 0,
             clumpIndex: 0, splashes: 0, splash: null, events: [], result: null,
         };
     },

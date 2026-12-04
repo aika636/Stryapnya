@@ -3,7 +3,9 @@ import { BALANCE } from '../balance.js?v=0.10.0';
 const rules = BALANCE.shape;
 
 export const SHAPE_BOARD = { x: 90, y: 163, radiusX: 48, radiusY: 28 };
-export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16], pelmeni: [31, 19], syrniki: [26, 19] };
+export const COOKIE_FORMS = ['cookie_round', 'cookie_star', 'cookie_heart'];
+export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16], pelmeni: [31, 19], syrniki: [26, 19],
+    cookie_round: [22, 16], cookie_star: [23, 18], cookie_heart: [23, 17] };
 export const shapeInTarget = depth => depth >= rules.evenMin && depth <= rules.evenMax;
 
 export function pelmeniSeal(depth) {
@@ -38,6 +40,7 @@ export const shape = {
     outcomes: ['even', 'crooked', 'overpressed', 'underpressed'],
     framesFor: ({ form }) => {
         if (form === 'pelmeni') return ['shape.pelmeni.filled', 'shape.pelmeni.sealed', 'shape.pelmeni.open', 'shape.pelmeni.ear'];
+        if (COOKIE_FORMS.includes(form)) return ['shortcrust.sheet', `shape.${form}`, `cutter.${form}`];
         if (form === 'syrniki') return ['big.curd', 'shape.syrniki'];
         return ['dough.raw', 'dough.round', `shape.${form}`];
     },

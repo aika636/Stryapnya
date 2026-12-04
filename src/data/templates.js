@@ -177,7 +177,66 @@ const dill = topping('dill', 'pelmeni_topped', 'укропом', 'укропа',
 const jam = layout => topping('jam', layout, 'вареньем', 'варенья',
     ['варенье', 'вареньем', 'варенья', 'джем', 'джемом', 'джема']);
 
+const mixShortcrust = { id: 'mix_shortcrust', label: 'Замесить песочное тесто', verb: 'mix', zone: 'table',
+    inputs: ['flour', 'butter', 'sugar'], output: 'shortcrust.mixed', params: { product: 'shortcrust', passes: 4 } };
+
+function cookiesBase(form, name) {
+    const shape = { id: 'shape_cookies', label: 'Вырезать формочкой', verb: 'shape', zone: 'table',
+        inputs: [mixShortcrust.output], output: `${form}.shaped`, params: { form, presses: 3 } };
+    return base('cookies', name, mixShortcrust.inputs,
+        [mixShortcrust, shape, bake(form, 'Испечь печенье', shape.output, BALANCE.cookies.targetSec)],
+        { mix_shortcrust: 0.25, shape_cookies: 0.25, bake: 0.5 }, 'cooked');
+}
+
+const cookieForms = {
+    cookie_round: cookiesBase('cookie_round', 'Песочное печенье'),
+    cookie_star: cookiesBase('cookie_star', 'Печенье звёздочками'),
+    cookie_heart: cookiesBase('cookie_heart', 'Печенье сердечками'),
+};
+function cutter(product, label, forms) {
+    return { product, label, forms, form: true, frames: [`shape.${product}`] };
+}
+
+const lemon = cutIngredient('lemon', 'slices', 'лимон');
+const pourWater = { id: 'pour_water', label: 'Налить воду', verb: 'dose', zone: 'table',
+    inputs: [lemon.output, 'water'], output: 'lemonade.water', params: { source: 'water' } };
+const pourSyrup = { id: 'pour_syrup', label: 'Налить сироп', verb: 'dose', zone: 'table',
+    inputs: [pourWater.output, 'syrup'], output: 'lemonade.syrup', params: { source: 'syrup' } };
+const mixLemonade = { id: 'mix_lemonade', label: 'Размешать со льдом', verb: 'mix', zone: 'table',
+    inputs: [pourSyrup.output, 'ice'], output: 'lemonade.mixed',
+    params: { product: 'lemonade', passes: BALANCE.lemonade.passes, targetUniformity: 1, clumps: false } };
+const heatPunch = { id: 'heat_punch', label: 'Нагреть ягоды в котелке', verb: 'heat', zone: 'heat',
+    inputs: ['fireberries'], output: 'dragon_punch.heated',
+    params: { vessel: 'pot', targetSec: BALANCE.dragonPunch.targetSec, windowSec: BALANCE.dragonPunch.windowSec,
+        events: [{ type: 'flare' }], autoOutcome: 'burnt' } };
+const pourPunch = { id: 'pour_punch', label: 'Разлить пунш по кружкам', verb: 'dose', zone: 'table',
+    inputs: [heatPunch.output], output: 'dragon_punch.poured', params: { source: 'punch' } };
+
 export const TEMPLATES = {
+    cookies: {
+        base: cookieForms.cookie_round,
+        forms: cookieForms,
+        defaultForm: 'cookie_round',
+        additions: [
+            cutter('cookie_round', 'Круг', ['кругом', 'кружочками', 'кругами']),
+            cutter('cookie_star', 'Звезда', ['звездой', 'звездами', 'звездочками']),
+            cutter('cookie_heart', 'Сердце', ['сердцем', 'сердцами', 'сердечками']),
+            topping('icing', 'cookies_iced', 'глазурью', 'глазури', ['глазурь', 'глазурью', 'глазури']),
+        ],
+        exclusions: [],
+    },
+    lemonade: {
+        base: base('lemonade', 'Лимонад', ['lemon', 'water', 'syrup', 'ice'], [lemon, pourWater, pourSyrup, mixLemonade],
+            { cut_lemon: 0.15, pour_water: 0.2, pour_syrup: 0.25, mix_lemonade: 0.4 }, 'balanced'),
+        additions: [topping('mint', 'lemonade_mint', 'мятой', 'мяты', ['мята', 'мятой', 'мяту', 'мяты'])],
+        exclusions: [],
+    },
+    dragon_punch: {
+        base: base('dragon_punch', 'Драконий пунш', heatPunch.inputs, [heatPunch, pourPunch],
+            { heat_punch: 0.7, pour_punch: 0.3 }, 'cooked'),
+        additions: [],
+        exclusions: [],
+    },
     pelmeni: {
         base: base('pelmeni', 'Пельмени', ['mince', 'ready_dough'], [mixMince, shapePelmeni, boilPelmeni],
             { mix_mince: 0.2, shape_pelmeni: 0.35, boil_pelmeni: 0.45 }, 'cooked'),
@@ -315,15 +374,23 @@ const normalizeWeights = components => {
     return components.map(component => ({ ...component, qualityWeight: component.qualityWeight / total }));
 };
 
+export function templateBase(template, add = []) {
+    if (!template.forms) return template.base;
+    const form = add.find(product => Object.hasOwn(template.forms, product));
+    return template.forms[form] ?? template.base;
+}
+
 export function instantiate(template, { add = [], remove = [] } = {}) {
     const { base: fallback, choices, additions, exclusions, gameVersion, additionConnector = ' с ' } = template;
-    const recipe = choices ? choices[add[0]] : fallback;
+    const recipe = choices ? choices[add[0]] : templateBase(template, add);
+    const forms = additions.filter(item => item.form && add.includes(item.product));
     const allowed = additions.filter(item => !item.included).map(item => item.product);
-    if (choices && add.length !== 1 || add.some(product => !allowed.includes(product)) ||
+    if (forms.length > 1 || choices && add.length !== 1 || add.some(product => !allowed.includes(product)) ||
         remove.some(product => !exclusions.includes(product))) {
         throw new Error(`[template] недоступный состав для «${fallback.id}»`);
     }
-    const selected = additions.filter(item => (item.included || add.includes(item.product)) && !remove.includes(item.product));
+    const selected = additions.filter(item => !item.form &&
+        (item.included || add.includes(item.product)) && !remove.includes(item.product));
     const extras = selected.filter(item => !item.included);
     const excluded = additions.filter(item => remove.includes(item.product));
     const withExtras = dishList.format(extras.map(item => item.withLabel));

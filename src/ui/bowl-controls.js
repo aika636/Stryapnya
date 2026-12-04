@@ -5,6 +5,33 @@ import { commentFor } from '../core/comments.js?v=0.10.0';
 import { button, el, updateElement } from './dom.js?v=0.10.0';
 import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.10.0';
 
+const ICE_NOTES_HZ = [1350, 2110];
+const ICE_NOTE_SEC = 0.13;
+const ICE_NOTE_GAP_SEC = 0.026;
+const ICE_NOTE_GAIN = 0.018;
+let audioContext;
+
+function wakeAudio() {
+    if (!window.AudioContext) return;
+    audioContext ??= new window.AudioContext();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+}
+
+function clinkIce() {
+    if (audioContext?.state !== 'running') return;
+    for (const [index, frequency] of ICE_NOTES_HZ.entries()) {
+        const start = audioContext.currentTime + ICE_NOTE_GAP_SEC * index;
+        const note = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+        note.frequency.value = frequency;
+        volume.gain.setValueAtTime(ICE_NOTE_GAIN, start);
+        volume.gain.exponentialRampToValueAtTime(0.0001, start + ICE_NOTE_SEC);
+        note.connect(volume).connect(audioContext.destination);
+        note.start(start);
+        note.stop(start + ICE_NOTE_SEC);
+    }
+}
+
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
 
 export function bowlFeedback(result, step, seed) {
@@ -18,7 +45,14 @@ export function createBowlControls(action, reduce) {
     const row = el('div', 'str-mix-actions');
     const status = el('div', 'str-mix-status');
     status.setAttribute('role', 'status');
-    const stir = button('str-btn str-btn-alt str-mix-stir', 'Мешать', () => action({ pass: true }));
+    let stepProduct;
+    const stir = button('str-btn str-btn-alt str-mix-stir', 'Мешать', () => {
+        if (stepProduct === 'lemonade') {
+            wakeAudio();
+            clinkIce();
+        }
+        action({ pass: true });
+    });
     const done = button('str-btn str-mix-done', 'Готово', () => action({ done: true }));
     row.append(stir, done);
     let stroke = null;
@@ -29,10 +63,15 @@ export function createBowlControls(action, reduce) {
         stroke = tip = null;
     }
 
+    function sendPass(pass, gestureToken) {
+        if (stepProduct === 'lemonade') clinkIce();
+        action({ stroke: pass }, gestureToken);
+    }
+
     function move(point, time, gestureToken) {
         const [next, pass] = moveMixStroke(stroke, point, time);
         stroke = next;
-        if (pass) action({ stroke: pass }, gestureToken);
+        if (pass) sendPass(pass, gestureToken);
         if (!stroke) {
             tip = null;
             return;
@@ -49,6 +88,8 @@ export function createBowlControls(action, reduce) {
     return {
         row, status, move, release,
         hint(step) {
+            if (step.params.product === 'shortcrust') return 'Собери масло, сахар и муку в тесто';
+            if (step.params.product === 'lemonade') return 'Води ложкой по льду · размешай лимонад';
             if (step.params.product === 'porridge') return 'Размешай комочки в кастрюле';
             if (step.params.product === 'blini_batter') return 'Води венчиком, пока тесто не станет гладким';
             if (step.params.product === 'mince') return 'Разомни фарш ложкой до однородности';
@@ -62,7 +103,7 @@ export function createBowlControls(action, reduce) {
         get motion() { return motion; },
         begin(state) {
             if (!motion) return;
-            motion = createBowlMotion();
+            motion = createBowlMotion(state?.product);
             if (state) motion.progress = Math.min(1, state.uniformity / state.targetUniformity);
         },
         sweep(state) {
@@ -71,8 +112,9 @@ export function createBowlControls(action, reduce) {
         advance(state, dt) {
             if (motion) advanceBowlMotion(motion, state, dt);
         },
-        down(point, time) {
+        down(point, time, product) {
             if (!hitsMixBowl(point)) return false;
+            if (product === 'lemonade') wakeAudio();
             stroke = startMixStroke(point, time);
             tip = { ...point, pose: 'level', time };
             return true;
@@ -80,10 +122,11 @@ export function createBowlControls(action, reduce) {
         up(point, time, gestureToken) {
             move(point, time, gestureToken);
             const pass = endMixStroke(stroke);
-            if (pass) action({ stroke: pass }, gestureToken);
+            if (pass) sendPass(pass, gestureToken);
             release();
         },
         refresh(state, step, paused) {
+            stepProduct = step?.params.product;
             updateElement(row, { hidden: !state });
             updateElement(status, { hidden: !state });
             updateElement(stir, { disabled: paused || !state });

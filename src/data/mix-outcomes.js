@@ -1,4 +1,4 @@
-import { PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
+import { LEMONADE_PRESENTATION, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
 
 const MIX_OUTCOMES = {
     labels: { smooth: 'Однородно', lumpy: 'Комочки', splashed: 'Брызги' },
@@ -45,8 +45,14 @@ const CURD = {
     comments: { smooth: ['Мука и яйцо разошлись в твороге.'], lumpy: ['В твороге ещё видны островки муки.'] },
 };
 
+const LEMONADE = { ...LEMONADE_PRESENTATION, labels: {
+    ...MIX_OUTCOMES.labels, ...LEMONADE_PRESENTATION.labels, smooth: 'Лёд перемешан',
+} };
+
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
+    if (step.params.product === 'lemonade') return LEMONADE;
+    if (step.params.product === 'shortcrust') return DOUGH_OUTCOMES;
     if (step.params?.product === 'porridge') return PORRIDGE;
     if (step.params?.product === 'mince') return MINCE;
     if (step.params?.product === 'curd') return CURD;

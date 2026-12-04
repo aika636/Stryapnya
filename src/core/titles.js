@@ -28,7 +28,7 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
             .map(t => ({ step: recipe?.steps.find(s => s.id === t.stepId), result: t.result }))];
         return entries.flatMap(({ step, result }) => {
             if (result.labels?.includes('заглушка')) return [];
-            const dough = ['dough', 'sponge_foam', 'sponge_batter', 'blini_batter'].includes(step?.params.product);
+            const dough = ['dough', 'sponge_foam', 'sponge_batter', 'blini_batter', 'shortcrust'].includes(step?.params.product);
             if (dough && result.tags?.includes('mix') && result.outcome === 'smooth') return [];
             const own = result.labels?.length ? result.labels : presentation(step)?.labels[result.outcome] ? [result.outcome] : [];
             return own.map(label => labelFor(label, step));

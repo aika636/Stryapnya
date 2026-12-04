@@ -9,12 +9,19 @@ export function createPot(params, seed) {
         vessel: 'pot', phase: 'ready', t: 0, p, ...heatWindow(p, roll()),
         doneness: 0, zone: 'raw', calmUntil: 0, events: [], result: null, autoOutcome: params.autoOutcome ?? 'monolith',
         glows: params.events?.some(event => event.type === 'glow') ?? false,
+        flares: params.events?.some(event => event.type === 'flare') ?? false,
         floats: params.events?.some(event => event.type === 'float') ?? false,
     };
 }
 
 export const potIsCalm = state => state.t < state.calmUntil;
-export const potHasFoam = state => state.phase === 'frying' && !state.glows && !state.floats && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
+export const potHasFoam = state => state.phase === 'frying' && !state.glows && !state.floats && !state.flares && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
+
+export function potFlame(state) {
+    if (!state.flares || state.phase !== 'frying' || state.t < state.ws) return 0;
+    if (state.zone === 'burnt') return 1;
+    return Math.max(0, 1 - (state.t - state.ws) / BALANCE.dragonPunch.flareSec);
+}
 
 export function potGlow(state) {
     if (!state.glows || state.zone === 'burnt') return 0;
@@ -53,6 +60,7 @@ export function stepPot(state, dt, input = {}) {
     if (state.t < state.ws && t >= state.ws) {
         if (state.glows) events.push({ type: 'glow' });
         if (state.floats) events.push({ type: 'float' });
+        if (state.flares) events.push({ type: 'flare' });
     }
     return {
         ...state, t, doneness: Math.min(1, t / state.p.tMax), zone: zoneAt(state, t),

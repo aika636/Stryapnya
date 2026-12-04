@@ -13,6 +13,8 @@ const FAST_STROKE_PX_SEC = 200;
 const MAX_ROCK_PX = 2.5;
 const COAST_RATE = 8;
 const BLEND_RATE = 13;
+const ICE_SWIRL_RAD_SEC = 11;
+const ICE_COAST_RATE = 3.8;
 const PIECE_GRAVITY_PX_SEC2 = 400;
 const SALAD_STARTS = [
     [-16, -12], [2, -13], [17, -9], [-27, -5], [-6, -3],
@@ -22,8 +24,9 @@ const SALAD_STARTS = [
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const makePiece = (x, y) => ({ x, y, startX: x, startY: y, vx: 0, vy: 0 });
 
-export function createBowlMotion() {
+export function createBowlMotion(product) {
     return {
+        ice: product === 'lemonade' ? { angle: 0, speed: 0 } : null,
         wake: Array.from({ length: WAKE_COUNT }, () => ({ age: WAKE_SEC, x: 0, y: 0, dx: 0, dy: 0 })),
         nextWake: 0, rock: 0, rockPeak: 0, rockAge: 0, progress: 0,
         clumps: MIX_CLUMPS.map(({ x, y }) => ({ ...makePiece(x, y), stretch: 0 })),
@@ -54,6 +57,7 @@ export function stirBowl(motion, from, to, elapsed) {
     const deltaY = to.y - from.y;
     const distance = Math.hypot(deltaX, deltaY);
     if (!distance) return;
+    if (motion.ice) motion.ice.speed = ICE_SWIRL_RAD_SEC * Math.sign(deltaX || deltaY);
     const dx = deltaX / distance;
     const dy = deltaY / distance;
     const steps = Math.ceil(distance / WAKE_SPACING_PX);
@@ -135,6 +139,10 @@ export function advanceBowlMotion(motion, state, dt) {
     if (state.phase !== 'done') advanceSweep(motion, dt);
     if (state.product === 'salad') advancePieces(motion.salad, dt, false);
     else advancePieces(motion.clumps, dt, true);
+    if (motion.ice) {
+        motion.ice.angle += motion.ice.speed * dt;
+        motion.ice.speed *= Math.exp(-ICE_COAST_RATE * dt);
+    }
     motion.rockAge += dt;
     motion.rock = motion.rockPeak * Math.sin(motion.rockAge * 29) * Math.exp(-motion.rockAge * 12);
 }

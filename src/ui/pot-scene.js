@@ -1,5 +1,5 @@
 import { POT } from '../core/gesture.js?v=0.10.0';
-import { potGlow, potHasFoam, potIsCalm, potRise } from '../core/pot.js?v=0.10.0';
+import { potFlame, potGlow, potHasFoam, potIsCalm, potRise } from '../core/pot.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
@@ -65,11 +65,14 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     let colors = BROTH_COLORS;
     if (compote) colors = COMPOTE_COLORS;
     else if (output === 'beet_soup.boiled') colors = BEET_BROTH_COLORS;
-    atlas.draw(ctx, compote ? 'station.compote' : 'station.pot', x, y);
+    let vessel = 'station.pot';
+    if (compote) vessel = 'station.compote';
+    if (state.flares) vessel = 'station.cauldron';
+    atlas.draw(ctx, vessel, x, y);
     const product = output?.split('.')[0];
     const frame = `pot.${product}.${state.zone}`;
     const hasSoupArt = Boolean(DISH_OUTCOMES.pot[product] && atlas.has(frame));
-    if (!hasSoupArt || !state.glows && product !== 'milk') {
+    if (!hasSoupArt || !state.glows && !state.flares && product !== 'milk') {
         ctx.fillStyle = state.floats ? PELMENI_WATER : colors[state.zone];
         ctx.fillRect(77, 151, 26, 10);
         ctx.fillRect(73, 153, 34, 6);
@@ -78,7 +81,13 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     if (hasSoupArt && state.floats) drawPelmeni(ctx, atlas, state, frame, x);
     else if (hasSoupArt) atlas.draw(ctx, frame, x, 159);
     if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
-    if (state.phase === 'frying') drawBoil(ctx, atlas, state, time, burnt && !state.glows && !state.floats, reduce);
+    if (state.phase === 'frying' && !state.flares) drawBoil(ctx, atlas, state, time, burnt && !state.glows && !state.floats, reduce);
     drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);
+    // В уменьшенном движении отметка остаётся видимой в течение всего окна готовности.
+    const flame = reduce && state.flares && state.zone === 'golden' ? 1 : potFlame(state);
+    if (flame) {
+        ctx.globalAlpha *= reduce ? 1 : 0.45 + flame * 0.55;
+        atlas.draw(ctx, 'punch.flare', x, 156);
+    }
     ctx.restore();
 }

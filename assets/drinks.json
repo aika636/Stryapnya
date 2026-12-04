@@ -1,0 +1,790 @@
+{
+  "size": [
+    640,
+    905
+  ],
+  "scale": 2,
+  "frames": {
+    "plated.dragon_punch.burnt": {
+      "rect": [
+        2,
+        2,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.dragon_punch.golden": {
+      "rect": [
+        148,
+        2,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.dragon_punch.overdone": {
+      "rect": [
+        294,
+        2,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.dragon_punch.pale": {
+      "rect": [
+        440,
+        2,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.balanced": {
+      "rect": [
+        2,
+        158,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.balanced.mint": {
+      "rect": [
+        148,
+        158,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.diluted": {
+      "rect": [
+        294,
+        158,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.diluted.mint": {
+      "rect": [
+        440,
+        158,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.sour": {
+      "rect": [
+        2,
+        314,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.sour.mint": {
+      "rect": [
+        148,
+        314,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.sweet": {
+      "rect": [
+        294,
+        314,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "plated.lemonade.sweet.mint": {
+      "rect": [
+        440,
+        314,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "serve.glass": {
+      "rect": [
+        2,
+        470,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "serve.punch_mug": {
+      "rect": [
+        148,
+        470,
+        144,
+        154
+      ],
+      "pivot": [
+        72,
+        76
+      ]
+    },
+    "mix.lemonade.pitcher": {
+      "rect": [
+        294,
+        470,
+        157,
+        125
+      ],
+      "pivot": [
+        78,
+        125
+      ]
+    },
+    "dose.glass": {
+      "rect": [
+        453,
+        470,
+        65,
+        103
+      ],
+      "pivot": [
+        32,
+        103
+      ]
+    },
+    "big.fireberries": {
+      "rect": [
+        520,
+        470,
+        97,
+        88
+      ],
+      "pivot": [
+        48,
+        88
+      ]
+    },
+    "cut.lemon.stock": {
+      "rect": [
+        2,
+        626,
+        138,
+        84
+      ],
+      "pivot": [
+        69,
+        84
+      ]
+    },
+    "cut.lemon.face": {
+      "rect": [
+        142,
+        626,
+        38,
+        84
+      ],
+      "pivot": [
+        19,
+        84
+      ]
+    },
+    "big.ice": {
+      "rect": [
+        182,
+        626,
+        97,
+        78
+      ],
+      "pivot": [
+        48,
+        78
+      ]
+    },
+    "big.lemon": {
+      "rect": [
+        281,
+        626,
+        92,
+        78
+      ],
+      "pivot": [
+        46,
+        78
+      ]
+    },
+    "big.mint": {
+      "rect": [
+        375,
+        626,
+        90,
+        78
+      ],
+      "pivot": [
+        45,
+        78
+      ]
+    },
+    "big.syrup": {
+      "rect": [
+        467,
+        626,
+        78,
+        78
+      ],
+      "pivot": [
+        39,
+        78
+      ]
+    },
+    "big.water": {
+      "rect": [
+        547,
+        626,
+        53,
+        78
+      ],
+      "pivot": [
+        26,
+        78
+      ]
+    },
+    "dose.water": {
+      "rect": [
+        2,
+        712,
+        53,
+        78
+      ],
+      "pivot": [
+        28,
+        44
+      ]
+    },
+    "station.cauldron": {
+      "rect": [
+        57,
+        712,
+        104,
+        76
+      ],
+      "pivot": [
+        52,
+        76
+      ]
+    },
+    "dose.punch": {
+      "rect": [
+        163,
+        712,
+        93,
+        72
+      ],
+      "pivot": [
+        43,
+        42
+      ]
+    },
+    "dose.syrup": {
+      "rect": [
+        258,
+        712,
+        71,
+        71
+      ],
+      "pivot": [
+        35,
+        38
+      ]
+    },
+    "dose.mug": {
+      "rect": [
+        331,
+        712,
+        85,
+        67
+      ],
+      "pivot": [
+        42,
+        67
+      ]
+    },
+    "cut.lemon.party": {
+      "rect": [
+        418,
+        712,
+        70,
+        57
+      ],
+      "pivot": [
+        53,
+        26
+      ]
+    },
+    "punch.flare": {
+      "rect": [
+        490,
+        712,
+        46,
+        52
+      ],
+      "pivot": [
+        23,
+        52
+      ]
+    },
+    "cut.lemon.piece.thick": {
+      "rect": [
+        538,
+        712,
+        65,
+        50
+      ],
+      "pivot": [
+        32,
+        50
+      ]
+    },
+    "cut.lemon.piece.plain.1": {
+      "rect": [
+        2,
+        792,
+        63,
+        46
+      ],
+      "pivot": [
+        31,
+        46
+      ]
+    },
+    "lemonade.mixed.balanced": {
+      "rect": [
+        67,
+        792,
+        24,
+        45
+      ],
+      "pivot": [
+        12,
+        45
+      ]
+    },
+    "lemonade.mixed.sweet": {
+      "rect": [
+        93,
+        792,
+        24,
+        45
+      ],
+      "pivot": [
+        12,
+        45
+      ]
+    },
+    "lemonade.mixed.sour": {
+      "rect": [
+        119,
+        792,
+        23,
+        45
+      ],
+      "pivot": [
+        11,
+        45
+      ]
+    },
+    "lemonade.mixed.diluted": {
+      "rect": [
+        144,
+        792,
+        22,
+        45
+      ],
+      "pivot": [
+        11,
+        45
+      ]
+    },
+    "cut.lemon.piece.plain.0": {
+      "rect": [
+        168,
+        792,
+        60,
+        42
+      ],
+      "pivot": [
+        30,
+        42
+      ]
+    },
+    "dragon_punch.poured.pale": {
+      "rect": [
+        230,
+        792,
+        45,
+        42
+      ],
+      "pivot": [
+        22,
+        42
+      ]
+    },
+    "dragon_punch.poured.golden": {
+      "rect": [
+        277,
+        792,
+        44,
+        42
+      ],
+      "pivot": [
+        22,
+        42
+      ]
+    },
+    "dragon_punch.poured.overdone": {
+      "rect": [
+        323,
+        792,
+        44,
+        42
+      ],
+      "pivot": [
+        22,
+        42
+      ]
+    },
+    "dragon_punch.poured.burnt": {
+      "rect": [
+        369,
+        792,
+        33,
+        42
+      ],
+      "pivot": [
+        16,
+        42
+      ]
+    },
+    "lemonade.syrup": {
+      "rect": [
+        404,
+        792,
+        22,
+        41
+      ],
+      "pivot": [
+        11,
+        41
+      ]
+    },
+    "lemonade.water": {
+      "rect": [
+        428,
+        792,
+        20,
+        41
+      ],
+      "pivot": [
+        10,
+        41
+      ]
+    },
+    "mix.lemonade.patches": {
+      "rect": [
+        450,
+        792,
+        121,
+        37
+      ],
+      "pivot": [
+        70,
+        50
+      ]
+    },
+    "mix.lemonade.ribbons": {
+      "rect": [
+        2,
+        840,
+        121,
+        37
+      ],
+      "pivot": [
+        70,
+        50
+      ]
+    },
+    "mix.lemonade.smooth": {
+      "rect": [
+        125,
+        840,
+        121,
+        37
+      ],
+      "pivot": [
+        70,
+        50
+      ]
+    },
+    "lemon.cut": {
+      "rect": [
+        248,
+        840,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "fireberries.raw": {
+      "rect": [
+        298,
+        840,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "ice.raw": {
+      "rect": [
+        332,
+        840,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "lemon.raw": {
+      "rect": [
+        366,
+        840,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "mint.raw": {
+      "rect": [
+        400,
+        840,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "syrup.raw": {
+      "rect": [
+        434,
+        840,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "water.raw": {
+      "rect": [
+        468,
+        840,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "pot.dragon_punch.burnt": {
+      "rect": [
+        502,
+        840,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        24
+      ]
+    },
+    "pot.dragon_punch.golden": {
+      "rect": [
+        562,
+        840,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        24
+      ]
+    },
+    "pot.dragon_punch.overdone": {
+      "rect": [
+        2,
+        879,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        24
+      ]
+    },
+    "pot.dragon_punch.pale": {
+      "rect": [
+        62,
+        879,
+        58,
+        24
+      ],
+      "pivot": [
+        29,
+        24
+      ]
+    },
+    "mix.lemonade.lemon": {
+      "rect": [
+        122,
+        879,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        24
+      ]
+    },
+    "mix.lemonade.ice": {
+      "rect": [
+        148,
+        879,
+        29,
+        23
+      ],
+      "pivot": [
+        14,
+        23
+      ]
+    },
+    "pot.dragon_punch.raw": {
+      "rect": [
+        179,
+        879,
+        25,
+        23
+      ],
+      "pivot": [
+        12,
+        23
+      ]
+    },
+    "dragon_punch.heated.burnt": {
+      "rect": [
+        206,
+        879,
+        42,
+        17
+      ],
+      "pivot": [
+        21,
+        17
+      ]
+    },
+    "dragon_punch.heated.golden": {
+      "rect": [
+        250,
+        879,
+        42,
+        17
+      ],
+      "pivot": [
+        21,
+        17
+      ]
+    },
+    "dragon_punch.heated.overdone": {
+      "rect": [
+        294,
+        879,
+        42,
+        17
+      ],
+      "pivot": [
+        21,
+        17
+      ]
+    },
+    "dragon_punch.heated.pale": {
+      "rect": [
+        338,
+        879,
+        42,
+        17
+      ],
+      "pivot": [
+        21,
+        17
+      ]
+    }
+  },
+  "animations": {}
+}

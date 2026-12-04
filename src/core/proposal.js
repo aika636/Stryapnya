@@ -73,7 +73,7 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     const missing = components.filter(component => component.required && !component.produced);
     const incomplete = early || missing.length > 0 ||
         recipe.steps.some(step => step.verb === 'assemble' && !result.assemblies.some(assembly => assembly.stepId === step.id));
-    const failed = components.some(component => component.critical || ['pale', 'lumpy'].includes(component.result?.outcome));
+    const failed = components.some(component => component.critical || ['pale', 'lumpy', 'sour', 'sweet', 'diluted'].includes(component.result?.outcome));
     const safeName = cleanSummaryName(name) || 'Блюдо';
     const ready = !incomplete && !failed && READY_WORDS[recipe.id];
     const heading = ready ? `${safeName} ${ready}` : safeName;

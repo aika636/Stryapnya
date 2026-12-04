@@ -1,9 +1,11 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.10.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.10.0';
 
 export function shapeHint(state) {
     const count = `${state.pressure.length + 1}/${state.presses}`;
     if (state.form === 'pelmeni') return `Прижми шов, отпусти на зелёном · ${count}`;
+    if (COOKIE_FORMS.includes(state.form)) return `Прижми формочку, отпусти на зелёном · ${count}`;
     return `Нажми до контура и отпусти · ${count}`;
 }
 

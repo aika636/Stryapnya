@@ -1,3 +1,5 @@
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.10.0';
+
 const CRUST = { pale: 'Бледные', golden: 'Золотистые', overdone: 'Подгорели снизу',
     burnt: 'Уголь', uneven_crust: 'Неровная корочка' };
 
@@ -6,7 +8,25 @@ function baking(labels, titles, comments) {
         comments };
 }
 
+const COOKIE_BAKING = baking({
+    pale: 'Бледное · сырое', golden: 'Золотистое', overdone: 'Подгорели края', burnt: 'Уголь', uneven_crust: 'Неровная корочка',
+}, {
+    pale: 'Поторопилось к чаю', golden: 'Хруст к чаю', overdone: 'Загар по краям', burnt: 'Уголь из формочки',
+}, {
+    pale: ['Печенье держит форму, но в середине ещё липкое тесто.',
+        'Формочки своё дело сделали. Теперь очередь духовки.', 'Песочное тесто сняли ещё до первого хруста.'],
+    golden: ['Краешки хрустят, а песочное тесто рассыпается в крошку.',
+        'У печенья хрустящий край и нежная середина.', 'Маслом пахнет так, что чай заварили заранее.'],
+    overdone: ['Серединки ещё хороши, зато края хрустят уже на весь дом.',
+        'У печенья образовалась тёмная рамочка.', 'По краям духовка оставила подпись.'],
+    burnt: ['Уголь отлично держит форму. Жаль, к чаю он уже не годится.',
+        'Противень выдал целую горку уголёчков.', 'По очертаниям это ещё печенье. По звуку уже уголь.'],
+    uneven_crust: ['Один край пытался загореть за весь противень.',
+        'На противне один бок заметно темнее другого.', 'Печенье повернулось к жару только одной стороной.'],
+});
+
 export const OVEN_OUTCOMES = {
+    ...Object.fromEntries(COOKIE_FORMS.map(form => [form, COOKIE_BAKING])),
     charlotte: baking({ ...CRUST, pale: 'Осела · сырая внутри', golden: 'Пышная и золотистая', overdone: 'Подгорела сверху' },
         { pale: 'Бисквит сел отдохнуть', golden: 'Золотой яблочный клин',
             overdone: 'Загорелая макушка', burnt: 'Яблочный уголёк' },
@@ -84,6 +104,12 @@ export function shapePresentation(step) {
     if (step?.verb !== 'shape') return;
     if (step.params.form === 'pelmeni') return PELMENI_SHAPE;
     if (step.params.form === 'syrniki') return SYRNIKI_SHAPE;
+    if (COOKIE_FORMS.includes(step.params.form)) return {
+        labels: { even: 'Чистый контур', crooked: 'Неровные края', overpressed: 'Расплющилось', underpressed: 'Неглубокий след' },
+        titles: { even: ['Три щелчка формочкой'], crooked: ['Края с характером'], overpressed: ['Тонкие как бумага'], underpressed: ['Ещё держатся за тесто'] },
+        comments: { even: ['Формочка оставила три ровных печенья.'], crooked: ['Кромка местами потянулась за формочкой.'],
+            overpressed: ['Песочное тесто расплющилось под формочкой.'], underpressed: ['Формочка едва оставила след.'] },
+    };
     if (step.params.form !== 'loaf') return SHAPE_OUTCOMES;
     return {
         ...SHAPE_OUTCOMES,

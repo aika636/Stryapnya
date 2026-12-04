@@ -1,6 +1,6 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
-import { matchLabel, recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.10.0';
+import { matchLabel, recipeForSelection, selectForm, selectionFor } from '../data/catalog-selection.js?v=0.10.0';
 import { TEMPLATES } from '../data/templates.js?v=0.10.0';
 import { QUICK_RECIPES, RECIPES } from '../data/recipes.js?v=0.10.0';
 import { createQuickParty, updateQuickParty } from '../core/quick.js?v=0.10.0';
@@ -13,7 +13,7 @@ import { createGesture, createGestureQueue, gripDown, gripMove, gripUp, gripCanc
     createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel, panDown, panMove, panSlide, panUp,
     potDown, potMove, potUp } from '../core/gesture.js?v=0.10.0';
 import { ovenCanRotate } from '../core/oven.js?v=0.10.0';
-import { shape, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.10.0';
+import { COOKIE_FORMS, shape, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.10.0';
 import { hitsOvenTray, ovenHint, ovenIntent, shapeHint } from './dough-controls.js?v=0.10.0';
 import { potHasFoam } from '../core/pot.js?v=0.10.0';
 import { cut } from '../core/verbs/cut.js?v=0.10.0';
@@ -65,7 +65,13 @@ const newSeed = () => (Math.random() * 4294967296) >>> 0;
 let current = null, defaultAtlas = null;
 
 function potHint(state) {
-    if (state?.phase !== 'frying') return 'Перетащи кастрюлю на конфорку';
+    if (state?.phase !== 'frying') return state?.flares ? 'Перетащи котелок на конфорку' : 'Перетащи кастрюлю на конфорку';
+    if (state.flares) {
+        if (state.zone === 'golden') return 'Пунш вспыхнул · сними котелок';
+        if (state.zone === 'overdone') return 'Пунш выкипает · пора снимать';
+        if (state.zone === 'burnt') return 'В котелке маленький костёр';
+        return 'Дождись вспышки огненных ягод';
+    }
     if (state.glows) {
         if (state.zone === 'golden') return 'Грибы засияли · сними кастрюлю с огня';
         if (state.zone === 'overdone') return 'Свечение тускнеет · сними кастрюлю';
@@ -542,8 +548,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         function toggle(product) {
             const field = template.exclusions.includes(product) ? 'remove' : 'add';
             const values = selection[field];
-            const next = template.choices ? [product]
-                : values.includes(product) ? values.filter(value => value !== product) : [...values, product];
+            const form = Object.hasOwn(template.forms ?? {}, product);
+            let next;
+            if (form) next = selectForm(template, values, product);
+            else if (template.choices) next = [product];
+            else next = values.includes(product) ? values.filter(value => value !== product) : [...values, product];
             showConfirmation({ ...selection, [field]: next }, match, product);
         }
         const start = renderSceneConfirmation(choices, {
@@ -1016,7 +1025,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             hintText = `${portionName(transition.step.output)} на подносе`;
             if (shownStep.params.vessel === 'oven') {
                 hintText = transition.state.result.labels.map(label => labelFor(label, shownStep)).join(' · ');
-            } else if (transition.state.glows) hintText = commentFor(transition.state.result, sess.seed, shownStep);
+            } else if (transition.state.glows || transition.state.flares) hintText = commentFor(transition.state.result, sess.seed, shownStep);
         } else if (step) {
             if (step.verb === 'heat') {
                 const frying = state?.phase === 'frying';
@@ -1037,7 +1046,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             } else if (doseState) {
                 hintText = doseHint(doseState);
             } else if (shapeState) {
-                actionText = shapeState.form === 'pelmeni' ? 'Защипнуть' : 'Давить';
+                actionText = 'Давить';
+                if (shapeState.form === 'pelmeni') actionText = 'Защипнуть';
+                if (COOKIE_FORMS.includes(shapeState.form)) actionText = 'Прижать формочку';
                 hintText = shapeHint(shapeState);
             } else if (plateState) {
                 const { hint: placementHint, hints } = PLATE_LAYOUTS[plateState.layout];
@@ -1091,8 +1102,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const step = currentStep();
         if (step?.verb !== 'mix') return;
         if (!sess.active) {
-            bowlControls.begin();
             sess = startStep(sess, step.id);
+            bowlControls.begin(sess.active.state);
             syncFrame();
         }
         commands.add(input, gestureToken);
@@ -1314,7 +1325,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             fryer.update(dt, state, fryerGrip);
         }
         if (before.phase === 'ready' && state.phase === 'frying' ||
-            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float'].includes(event.type))) vibrate();
+            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float', 'flare'].includes(event.type))) vibrate();
         if (sess.active) return inputs.length > 0 || stationChanged(step, before, state);
         if (isServingStep(step)) {
             finish();
@@ -1422,10 +1433,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (panControls.held || sess.active.state.flight || !hitsPan(p)) return;
             pan = panDown(p, eventTime(e));
         } else if (step?.verb === 'mix') {
-            if (!bowlControls.down(p, eventTime(e))) return;
+            if (!bowlControls.down(p, eventTime(e), step.params.product)) return;
             if (!sess.active) {
-                bowlControls.begin();
                 sess = startStep(sess, step.id);
+                bowlControls.begin(sess.active.state);
             }
         } else if (step?.verb === 'dose') {
             if (doseControls.held || sess.active.state.phase !== 'dry' || !hitsDoseSource(p)) return;

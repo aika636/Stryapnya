@@ -1,4 +1,11 @@
 export const INGREDIENTS = {
+    icing: { id: 'icing', name: 'Глазурь', asset: 'icing.raw', states: ['raw'] },
+    lemon: { id: 'lemon', name: 'Лимон', asset: 'lemon.raw', states: ['raw', 'cut'] },
+    water: { id: 'water', name: 'Вода', asset: 'water.raw', states: ['raw', 'poured'] },
+    syrup: { id: 'syrup', name: 'Сироп', asset: 'syrup.raw', states: ['raw', 'poured'] },
+    ice: { id: 'ice', name: 'Лёд', asset: 'ice.raw', states: ['raw'] },
+    mint: { id: 'mint', name: 'Мята', asset: 'mint.raw', states: ['raw'] },
+    fireberries: { id: 'fireberries', name: 'Огненные ягоды', asset: 'fireberries.raw', states: ['raw'] },
     mince: { id: 'mince', name: 'Фарш', asset: 'mince.raw', states: ['raw', 'mixed'] },
     ready_dough: { id: 'ready_dough', name: 'Готовое тесто', asset: 'ready_dough.raw', states: ['raw'] },
     curd: { id: 'curd', name: 'Творог', asset: 'curd.raw', states: ['raw', 'mixed'] },

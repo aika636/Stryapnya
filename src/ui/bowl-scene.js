@@ -142,8 +142,24 @@ function drawSplash(ctx, atlas, product, splash, age, reduce) {
     ctx.globalAlpha = 1;
 }
 
+const LEMONADE_ORBIT = { radiusX: 23, radiusY: 9, angleStep: 2 * Math.PI / 4 };
+
+function drawLemonade(ctx, atlas, progress, angle) {
+    atlas.draw(ctx, 'mix.lemonade.pitcher', MIX_BOWL.x, MIX_BOWL.bottom);
+    drawMixture(ctx, atlas, 'lemonade', progress, false);
+    const pieces = Array.from({ length: 4 }, (_, index) => {
+        const phase = angle + index * LEMONADE_ORBIT.angleStep;
+        return { x: MIX_BOWL.x + LEMONADE_ORBIT.radiusX * Math.cos(phase),
+            y: MIX_BOWL.y + 3 + LEMONADE_ORBIT.radiusY * Math.sin(phase), lemon: index === 0 };
+    });
+    for (const piece of pieces.sort((first, second) => first.y - second.y)) {
+        atlas.draw(ctx, piece.lemon ? 'mix.lemonade.lemon' : 'mix.lemonade.ice', piece.x, piece.y);
+    }
+}
+
 export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients, motion = RESTING_MIXTURE) {
     const progress = state.uniformity / state.targetUniformity;
+    const lemonade = state.product === 'lemonade';
     const animated = motion && !reduce && (state.product === 'egg' || state.product === 'salad');
     const rock = animated ? snapToScenePixel(motion.rock) : 0;
     const salad = state.product === 'salad';
@@ -154,7 +170,9 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         ctx.rotate(rock * ROCK_RADIANS_PER_PX);
         ctx.translate(-MIX_BOWL.x, -MIX_BOWL.bottom);
     }
-    if (state.product === 'porridge') {
+    if (lemonade) {
+        drawLemonade(ctx, atlas, progress, reduce ? 0 : motion?.ice?.angle ?? 0);
+    } else if (state.product === 'porridge') {
         ctx.save();
         ctx.translate(MIX_BOWL.x, PORRIDGE_POT_BOTTOM);
         ctx.scale(PORRIDGE_POT_SCALE, PORRIDGE_POT_SCALE);
@@ -163,7 +181,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     } else atlas.draw(ctx, 'mix.bowl', MIX_BOWL.x, MIX_BOWL.bottom);
     if (salad && animated) {
         drawSalad(ctx, motion);
-    } else {
+    } else if (!lemonade) {
         if (state.product === 'porridge' && state.result) {
             atlas.draw(ctx, `mix.porridge.${state.result.outcome}`, MIX_BOWL.x, PORRIDGE_LIQUID_BOTTOM);
         } else drawMixture(ctx, atlas, state.product, progress, animated);
@@ -187,7 +205,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     ctx.restore();
 
     if (state.phase !== 'done') {
-        const sweep = animated && motion.sweep.age < BUTTON_STIR_SEC ? motion.sweep : null;
+        const sweep = (animated || lemonade && !reduce && motion) && motion.sweep.age < BUTTON_STIR_SEC ? motion.sweep : null;
         const tool = tip ?? sweep ?? RESTING_TOOL;
         atlas.draw(ctx, `mix.${mixTool(state.product)}.${tool.pose}`, tool.x, tool.y);
     }

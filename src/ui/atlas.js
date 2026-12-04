@@ -34,14 +34,15 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-const SOURCE_PRIORITY = ['dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
+const SOURCE_PRIORITY = ['garnishes', 'cookies', 'drinks', 'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking'];
 const KITCHEN_SOURCES = ['stations', 'kitchen2', 'kitchen', 'atlas', 'food'];
 const DISH_SOURCES = {
     buckwheat_mushrooms: ['dishes'], fried_egg: ['dishes'], pasta_cheese: ['dishes'], dragon_egg: ['dishes'],
     pirozhki_cabbage: ['baking'], pirozhki_apple: ['baking'], home_bread: ['baking'],
     charlotte: ['baking', 'dessert'], glowcap_soup: ['dessert'],
-    semolina_porridge: ['breakfast'], blini: ['breakfast'],
-    pelmeni: ['dumplings'], syrniki: ['dumplings'],
+    semolina_porridge: ['breakfast', 'garnishes'], blini: ['breakfast', 'garnishes'],
+    pelmeni: ['dumplings', 'garnishes'], syrniki: ['dumplings', 'garnishes'],
+    cookies: ['baking', 'cookies', 'garnishes'], lemonade: ['drinks'], dragon_punch: ['drinks'],
 };
 const SOURCE_TIMEOUT_MS = 10000;
 const ART_REVISION = 2;

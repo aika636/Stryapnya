@@ -15,6 +15,10 @@ const OMELETTE_TOPPINGS = {
 };
 const HERB_EDGE_PX = 0.5;
 const TARGET_ALPHA = 0.58;
+const DRINKS = {
+    lemonade: { frame: 'serve.glass', ideal: 'balanced', y: -11 },
+    dragon_punch: { frame: 'serve.punch_mug', ideal: 'golden', y: -7 },
+};
 const DEEP_PLATE = 'serve.bowl.plated';
 const GLOWCAP_SURFACE = { x: PLATE.x, y: PLATE.y - 7, radiusX: 34, radiusY: 14 };
 // Центры и полуоси видимой жидкости в логических координатах цельных кадров супа.
@@ -199,7 +203,8 @@ function drawWholeDish(draw, family, [main, side], placements, ingredients) {
 }
 
 export function hasPlatedArt(atlas, mainId) {
-    if (TOPPED_PORTIONS[mainId]) return atlas.has?.(`plated.${TOPPED_PORTIONS[mainId]}.golden`);
+    const topped = TOPPED_PORTIONS[mainId];
+    if (topped) return atlas.has?.(`plated.${topped}.${DRINKS[topped]?.ideal ?? 'golden'}`);
     if (BAKED_PORTIONS.includes(mainId)) return atlas.has?.(`plated.${mainId.split('.')[0]}.golden`);
     const family = DISH_FAMILY[mainId];
     if (WHOLE_DISHES.includes(family) || family === 'glowcap_soup') return atlas.has?.(`plated.${family}.golden`);
@@ -233,9 +238,13 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
     const topped = TOPPED_PORTIONS[mainId];
     if (topped) {
         const toppings = placements.slice(1).filter(Boolean).map(item => item.portion).join('-');
-        if (placements[0] && main) draw(`${topped}.${heatOf(main)}${toppings ? '.' + toppings : ''}`);
+        const drink = DRINKS[topped];
+        const taste = topped === 'lemonade' ? main?.outcome ?? main?.tags?.find(tag =>
+            ['sour', 'balanced', 'sweet', 'diluted'].includes(tag)) ?? drink.ideal : undefined;
+        if (placements[0] && main) draw(`${topped}.${taste ?? heatOf(main)}${toppings ? '.' + toppings : ''}`);
+        else if (drink) atlas.draw(ctx, drink.frame, PLATE.x, PLATE.y);
         else if (topped === 'porridge') atlas.draw(ctx, DEEP_PLATE, PLATE.x, PLATE.y);
-        if (target) outlineTarget(ctx);
+        if (target) outlineTarget(ctx, drink ? { ...PLATE, y: PLATE.y + drink.y, radiusX: 24, radiusY: 13 } : PLATE);
         return;
     }
     const mainFamily = DISH_FAMILY[mainId];

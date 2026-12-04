@@ -6,6 +6,9 @@ import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 const rules = BALANCE.dose;
 const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 97, emptyY: 159, rise: 6, radiusX: 18, radiusY: 5 };
 const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 178, rise: 7, radiusX: 27, radiusY: 8 };
+const DOSE_GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 182, rise: 24, radiusX: 13, radiusY: 4 };
+const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 169, rise: 6, radiusX: 13, radiusY: 4 };
+const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
 const MAX_VISIBLE_LEVEL = 1.22;
 const RIM_INSET_PX = 1;
 const NOZZLES = {
@@ -13,6 +16,9 @@ const NOZZLES = {
     semolina: { x: 13, y: -17, color: '#F6D99A' },
     batter: { x: 26, y: 5, color: '#F9DDA9' },
     sugar: { x: 13, y: -17, color: '#FFF1D2' },
+    water: { x: 8, y: -20, color: '#ACDFEF' },
+    syrup: { x: 12, y: -16, color: '#E8B75A' },
+    punch: { x: 17, y: -13, color: '#E7783C' },
 };
 const MAX_ANGLE = 0.94;
 const LIFT_PX = 12;
@@ -59,6 +65,15 @@ function drawContents(ctx, atlas, state, vessel) {
     }
     atlas.draw(ctx, vessel.frame, vessel.x, vessel.y);
 
+    if (state.vessel === 'glass') {
+        const baseY = state.source === 'syrup' ? emptyY - 6 : emptyY;
+        ctx.fillStyle = state.source === 'syrup' ? '#D0DB97' : color;
+        ctx.globalAlpha *= 0.62;
+        const topY = Math.min(baseY, levelY);
+        ctx.fillRect(centerX - radiusX + 1, topY, radiusX * 2 - 2, emptyY - topY + 8);
+        ctx.globalAlpha /= 0.62;
+        atlas.draw(ctx, 'mix.lemonade.lemon', centerX, emptyY + 3);
+    }
     if (state.source === 'semolina') atlas.draw(ctx, 'pot.milk.golden', centerX, targetY + 6);
     if (state.amount > 0) {
         const shortRadius = Math.max(2, Math.floor(radiusY * spread));
@@ -105,8 +120,16 @@ function drawStream(ctx, state, from, to, time, reduce) {
 }
 
 export function drawDose(ctx, atlas, state, time, reduce) {
-    const vessel = state.vessel === 'pan' ? PAN : POT;
-    const target = drawContents(ctx, atlas, state, vessel);
+    let target;
+    if (state.vessel === 'mug') {
+        const half = state.amount * 2;
+        const first = drawContents(ctx, atlas, { ...state, amount: Math.min(1, half) }, FIRST_MUG);
+        const second = drawContents(ctx, atlas, { ...state, amount: Math.max(0, half - 1) }, SECOND_MUG);
+        target = half < 1 ? first : second;
+    } else {
+        const vessel = { pan: PAN, glass: DOSE_GLASS, pot: POT }[state.vessel];
+        target = drawContents(ctx, atlas, state, vessel);
+    }
     const nozzle = drawSource(ctx, atlas, state);
     drawStream(ctx, state, nozzle, target, time, reduce);
 }

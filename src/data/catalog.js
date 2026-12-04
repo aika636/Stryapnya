@@ -43,6 +43,17 @@ const syrniki = [...forms('сырник', ['', 'а', 'у', 'ом', 'е', 'и', '
     'творожные сырники', 'творожных сырников', 'творожным сырникам', 'творожными сырниками', 'творожных сырниках',
     'сырники из творога'];
 
+const cookies = [...forms('печень', ['е', 'я', 'ю', 'ем']), ...forms('печени', ['е', 'я', 'ю', 'ем', 'и']),
+    'песочное печенье', 'песочного печенья', 'песочным печеньем', 'домашнее печенье'];
+const lemonade = [...forms('лимонад', ['', 'а', 'у', 'ом', 'е']),
+    'домашний лимонад', 'домашнего лимонада', 'лимонный лимонад', 'лимонного лимонада'];
+const punch = forms('пунш', ['', 'а', 'у', 'ем', 'е']);
+const cookieAliases = [
+    { add: ['cookie_round'], phrases: ['круглое печенье', 'круглого печенья', ...followedBy(cookies, ['кружочками', 'в форме круга'])] },
+    { add: ['cookie_star'], phrases: ['печенье-звездочки', 'печенье звездочки', ...followedBy(cookies, ['звездочками', 'в форме звезды'])] },
+    { add: ['cookie_heart'], phrases: ['печенье-сердечки', 'печенье сердечки', ...followedBy(cookies, ['сердечками', 'в форме сердца'])] },
+];
+
 function entry(id, family, data) {
     const recipe = RECIPES[id];
     return { id, recipeId: id, name: recipe.name, family, ingredients: recipe.ingredients,
@@ -50,6 +61,25 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('cookies', 'cookies', {
+        templateId: 'cookies', accusative: 'печенье', synonyms: cookies,
+        presetAliases: [
+            ...cookieAliases,
+            ...[...cookieAliases, { phrases: cookies, add: [] }].map(({ phrases, add }) => ({
+                phrases: followedBy(phrases, ['с глазурью']), add: [...add, 'icing'],
+            })),
+        ],
+    }),
+    entry('lemonade', 'lemonade', {
+        templateId: 'lemonade', synonyms: lemonade,
+        presetAliases: [{ phrases: followedBy(lemonade, ['с мятой', 'со свежей мятой']), add: ['mint'] }],
+    }),
+    entry('dragon_punch', 'dragon_punch', {
+        synonyms: [
+            'драконий пунш', 'драконьего пунша', 'драконьему пуншу', 'драконьим пуншем', 'драконьем пунше',
+            'огненный пунш', 'огненного пунша', ...followedBy(punch, ['из огненных ягод']),
+        ],
+    }),
     entry('pelmeni', 'pelmeni', {
         templateId: 'pelmeni', synonyms: pelmeni,
         presetAliases: [
@@ -162,6 +192,9 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'cookies', name: 'Песочное печенье', variants: [{ recipeId: 'cookies', label: 'Круг, звезда или сердце · глазурь по желанию' }] },
+    { id: 'lemonade', name: 'Лимонад', variants: [{ recipeId: 'lemonade', label: 'Со льдом · мята по желанию' }] },
+    { id: 'dragon_punch', name: 'Драконий пунш', variants: [{ recipeId: 'dragon_punch', label: 'Из огненных ягод' }] },
     { id: 'pelmeni', name: 'Пельмени', variants: [{ recipeId: 'pelmeni', label: 'Из готового теста, со сметаной и укропом по желанию' }] },
     { id: 'syrniki', name: 'Сырники', variants: [{ recipeId: 'syrniki', label: 'Сметана и варенье по желанию' }] },
     { id: 'semolina_porridge', name: 'Манная каша', variants: [{ recipeId: 'semolina_porridge', label: 'Масло и варенье по желанию' }] },
@@ -202,6 +235,7 @@ export const COOKING_WORDS = [
     ...['реж', 'нареж'].flatMap(stem => forms(stem, ['у', 'ешь', 'ет', 'ем', 'ете', 'ут', 'ь', 'ьте'])),
     ...['нарез', 'взбив', 'смешив'].flatMap(stem => forms(stem, ['ать', 'аю', 'аешь', 'ает', 'аем', 'аете', 'ают', 'ал', 'ала', 'ало', 'али'])),
     'резать', 'резал', 'резала', 'резали', 'взбить', 'взобью', 'взобьет', 'взобьют', 'взбил', 'взбила', 'взбили',
+    'налить', 'налью', 'нальет', 'налила', 'налил', 'налей', 'налейте', 'заварить', 'заварю',
     'смешать', 'смешаю', 'смешает', 'смешал', 'смешала', 'испечь', 'испеку', 'испечет', 'испек', 'испекла', 'испекли',
 ];
 

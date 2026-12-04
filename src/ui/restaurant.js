@@ -1,7 +1,7 @@
 import { acceptedOrder, MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.10.0';
 import { resolveOrderSelection } from '../core/recognize.js?v=0.10.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
-import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.10.0';
+import { recipeForSelection, selectedForm, selectForm, selectionFor } from '../data/catalog-selection.js?v=0.10.0';
 import { TEMPLATES } from '../data/templates.js?v=0.10.0';
 import { button, el } from './dom.js?v=0.10.0';
 import { portionName } from './portions.js?v=0.10.0';
@@ -141,7 +141,7 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
         if (!selection) return;
         const recipe = recipeForSelection(selection);
         const dislikes = notes.filter(note => note.kind === 'disliked').map(note => note.ingredient);
-        const optional = TEMPLATES[selection.templateId]?.additions.map(item => item.product) ?? [];
+        const optional = TEMPLATES[selection.templateId]?.additions.filter(item => !item.form).map(item => item.product) ?? [];
         const products = new Set([...recipe.ingredients, ...optional, ...dislikes]);
         const controls = el('div', 'str-composition-chips');
         for (const product of products) {
@@ -162,6 +162,14 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
         if (template) {
             const controls = el('div', 'str-composition-chips');
             for (const item of template.additions) {
+                if (item.form) {
+                    const active = selectedForm(template, selection.add) === item.product;
+                    controls.append(toggleButton(item.label, active, () => {
+                        selection = { ...selection, add: selectForm(template, selection.add, item.product) };
+                        renderDish();
+                    }));
+                    continue;
+                }
                 const exclusion = template.exclusions.includes(item.product);
                 if (item.included && !exclusion) continue;
                 const field = exclusion ? 'remove' : 'add';

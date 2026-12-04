@@ -1,6 +1,6 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.10.0';
-import { pelmeniSeal, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
+import { COOKIE_FORMS, pelmeniSeal, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 
 const PRESS_ANGLES = [-0.29, 0.24, -0.13, 0.19];
@@ -67,8 +67,35 @@ function drawShapeSamples(ctx, atlas, state) {
     }
 }
 
+const COOKIE_SHEET = { width: 83, height: 48 };
+const CUTTER_OFFSET_PX = 12;
+
+function drawCookieShape(ctx, atlas, { form, phase, depth, pressure, presses }) {
+    const { x, y } = SHAPE_BOARD;
+    const [radiusX, radiusY] = SHAPE_SIZES[form];
+    const done = phase === 'done';
+    if (!done) {
+        box(ctx, atlas, 'shortcrust.sheet', x, y, COOKIE_SHEET.width, COOKIE_SHEET.height);
+        ctx.save();
+        ctx.translate(x, y);
+        drawContour(ctx, radiusX, radiusY, depth);
+        ctx.restore();
+        const lift = CUTTER_OFFSET_PX * (1 - clamp(depth, 0, 1));
+        box(ctx, atlas, `cutter.${form}`, x, y - lift, 2 * radiusX, 2 * radiusY);
+    }
+    for (const [index, value] of pressure.entries()) {
+        const sampleX = x + (index - (presses - 1) / 2) * SAMPLE_ROW.gap;
+        const scale = clamp(value, 0.65, 1.24);
+        box(ctx, atlas, `shape.${form}`, sampleX, done ? y : SAMPLE_ROW.y, SAMPLE_ROW.width * scale, SAMPLE_ROW.height * scale);
+    }
+}
+
 export function drawShape(ctx, atlas, state, inputs) {
     atlas.draw(ctx, 'cut.board.wide', 24, 121);
+    if (COOKIE_FORMS.includes(state.form)) {
+        drawCookieShape(ctx, atlas, state);
+        return;
+    }
     if (state.form === 'pelmeni' || state.form === 'syrniki') {
         drawShapeSamples(ctx, atlas, state);
         return;
@@ -110,9 +137,8 @@ function drawBakingPiece(ctx, atlas, family, x, y, w, h, heat) {
 }
 
 const CAKE_IN_OVEN = { y: -7, width: 68, height: 38 };
-function drawCakeInOven(ctx, atlas, state) {
-    const { y, width, height } = CAKE_IN_OVEN;
-    const frame = `oven.charlotte.${state.zone}`;
+function drawOvenFood(ctx, atlas, state, family, { y, width, height }) {
+    const frame = `oven.${family}.${state.zone}`;
     const [left, right] = state.sideHeat;
     const uneven = Math.min(0.25, Math.abs(left - right) / state.center);
     box(ctx, atlas, frame, 0, y, width, height);
@@ -133,8 +159,11 @@ function drawTray(ctx, atlas, state, position, output, tilt) {
     box(ctx, atlas, 'oven.tray', 0, 0, TRAY_SIZE.w, TRAY_SIZE.h);
     const heat = state.sideHeat.map(time => time / state.center);
     if (state.zone === 'burnt') heat.fill(2.4);
-    if (output === 'charlotte.baked') {
-        drawCakeInOven(ctx, atlas, state);
+    const family = output.split('.')[0];
+    if (COOKIE_FORMS.includes(family)) {
+        drawOvenFood(ctx, atlas, state, family, { y: -2, width: 64, height: 29 });
+    } else if (family === 'charlotte') {
+        drawOvenFood(ctx, atlas, state, family, CAKE_IN_OVEN);
     } else if (output === 'home_bread.baked') {
         for (const [index, side] of heat.entries()) {
             ctx.save();

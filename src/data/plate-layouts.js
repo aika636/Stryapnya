@@ -43,7 +43,25 @@ const syrniki = single(plate, null, 'Выложить сырники', 'Пере
 const jam = { id: 'jam', label: 'Положить варенье', hint: 'Положи варенье на тарелку' };
 const dill = { id: 'dill', label: 'Посыпать укропом', hint: 'Посыпь пельмени укропом' };
 
+const cookies = single(plate, null, 'Выложить печенье', 'Перенеси горку печенья на тарелку');
+const lemonade = {
+    ...single('serve.glass', null, 'Подать лимонад', 'Перенеси лимонад в стакан'),
+    zones: [{ ...MAIN, y: 145, radiusX: 24, radiusY: 28 }],
+};
+const dragonPunch = {
+    ...single('serve.punch_mug', 'ladle', 'Подать пунш', 'Перенеси пунш в кружку'),
+    zones: [{ ...MAIN, y: 149, radiusX: 29, radiusY: 23 }],
+};
+
 export const PLATE_LAYOUTS = {
+    cookies,
+    cookies_iced: plateToppings(cookies, 'Полей печенье глазурью'),
+    lemonade,
+    lemonade_mint: {
+        ...plateToppings(lemonade, 'Положи мяту в стакан'),
+        zones: [lemonade.zones[0], { ...lemonade.zones[0], id: 'topping' }],
+    },
+    dragon_punch: dragonPunch,
     pelmeni,
     syrniki,
     pelmeni_topped: plateToppings(pelmeni, 'Перенеси добавку к пельменям'),
