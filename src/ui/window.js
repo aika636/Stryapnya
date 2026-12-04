@@ -14,7 +14,7 @@ import { createGesture, createGestureQueue, gripDown, gripMove, gripUp, gripCanc
     potDown, potMove, potUp } from '../core/gesture.js?v=0.10.0';
 import { ovenCanRotate } from '../core/oven.js?v=0.10.0';
 import { shape, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.10.0';
-import { hitsOvenTray, ovenHint, ovenIntent } from './dough-controls.js?v=0.10.0';
+import { hitsOvenTray, ovenHint, ovenIntent, shapeHint } from './dough-controls.js?v=0.10.0';
 import { potHasFoam } from '../core/pot.js?v=0.10.0';
 import { cut } from '../core/verbs/cut.js?v=0.10.0';
 import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.10.0';
@@ -71,6 +71,12 @@ function potHint(state) {
         if (state.zone === 'overdone') return 'Свечение тускнеет · сними кастрюлю';
         if (state.zone === 'burnt') return 'Грибы ушли спать';
         return 'Подожди, пока грибы засияют';
+    }
+    if (state.floats) {
+        if (state.zone === 'golden') return 'Пельмени всплыли · сними кастрюлю';
+        if (state.zone === 'overdone') return 'Тесто расползается · пора снимать';
+        if (state.zone === 'burnt') return 'Пельмени слиплись';
+        return 'Дождись, пока пельмени всплывут';
     }
     if (potHasFoam(state)) return 'Пена через край · пора снимать';
     if (state.zone === 'golden') return 'Готово · сдвинь кастрюлю с огня';
@@ -974,8 +980,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             } else if (doseState) {
                 hintText = doseHint(doseState);
             } else if (shapeState) {
-                actionText = 'Давить';
-                hintText = `Нажми до контура и отпусти · ${shapeState.pressure.length + 1}/${shapeState.presses}`;
+                actionText = shapeState.form === 'pelmeni' ? 'Защипнуть' : 'Давить';
+                hintText = shapeHint(shapeState);
             } else if (plateState) {
                 const { hint: placementHint, hints } = PLATE_LAYOUTS[plateState.layout];
                 hintText = hints?.[plateState.placements.indexOf(null)] ?? placementHint;
@@ -1176,7 +1182,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (screen === 'final') return finale?.glow;
         if (screen !== 'kitchen') return false;
         if (activeStep()?.verb === 'assemble') return commands.pending();
-        const movingResult = transition && (!transition.toHeat || transition.age < CUT_ART_TIMING.settleSec);
+        const movingResult = transition && (!transition.toHeat || transition.age < CUT_ART_TIMING.partySec);
         return sess.active || movingResult || zone === 'stocks' && (fridge.animating || !reduce && sess.used.length < recipe.ingredients.length);
     }
 
@@ -1244,7 +1250,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             fryer.update(dt, state, fryerGrip);
         }
         if (before.phase === 'ready' && state.phase === 'frying' ||
-            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow'].includes(event.type))) vibrate();
+            state.events.some(event => ['shaken', 'cut', 'crack', 'flip', 'remove', 'sparks', 'pressed', 'rotated', 'glow', 'float'].includes(event.type))) vibrate();
         if (sess.active) return inputs.length > 0 || stationChanged(step, before, state);
         if (isServingStep(step)) {
             finish();

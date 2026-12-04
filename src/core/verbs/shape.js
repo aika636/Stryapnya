@@ -3,14 +3,20 @@ import { BALANCE } from '../balance.js?v=0.10.0';
 const rules = BALANCE.shape;
 
 export const SHAPE_BOARD = { x: 90, y: 163, radiusX: 48, radiusY: 28 };
-export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16] };
+export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16], pelmeni: [31, 19], syrniki: [26, 19] };
+
+export function pelmeniSeal(depth) {
+    if (depth < rules.evenMin) return 'open';
+    return depth <= rules.evenMax ? 'sealed' : 'ear';
+}
 
 function finishPress(state) {
     const pressure = [...state.pressure, state.depth];
     const next = { ...state, pressure, depth: 0, events: [{ type: 'pressed' }] };
     if (pressure.length < state.presses) return next;
-    const over = pressure.some(depth => depth >= rules.overMin);
-    const under = pressure.every(depth => depth < rules.underMax);
+    const pelmeni = state.form === 'pelmeni';
+    const over = pressure.some(depth => pelmeni ? pelmeniSeal(depth) === 'ear' : depth >= rules.overMin);
+    const under = pressure.every(depth => pelmeni ? pelmeniSeal(depth) === 'open' : depth < rules.underMax);
     const even = pressure.every(depth => depth >= rules.evenMin && depth <= rules.evenMax);
     let outcome = 'crooked';
     if (over) outcome = 'overpressed';
@@ -29,7 +35,11 @@ export const shape = {
     params: ['form', 'presses', 'thickness', 'elasticity'],
     events: [],
     outcomes: ['even', 'crooked', 'overpressed', 'underpressed'],
-    framesFor: ({ form }) => ['dough.raw', 'dough.round', `shape.${form}`],
+    framesFor: ({ form }) => {
+        if (form === 'pelmeni') return ['shape.pelmeni.filled', 'shape.pelmeni.sealed', 'shape.pelmeni.open', 'shape.pelmeni.ear'];
+        if (form === 'syrniki') return ['big.curd', 'shape.syrniki'];
+        return ['dough.raw', 'dough.round', `shape.${form}`];
+    },
     estimateSec: state => state.presses * (1 / state.rate + BALANCE.recipe.actionSec),
     create(params = {}) {
         const { form = 'pirozhok', presses = rules.defaultPresses, thickness = rules.thickness,

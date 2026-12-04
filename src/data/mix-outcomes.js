@@ -34,9 +34,22 @@ const PORRIDGE = {
     ...PORRIDGE_OUTCOMES, labels: { ...MIX_OUTCOMES.labels, ...PORRIDGE_OUTCOMES.labels },
 };
 
+const MINCE = {
+    labels: { ...MIX_OUTCOMES.labels, lumpy: 'Фарш комками', splashed: 'Фарш по краям' },
+    titles: { lumpy: ['У фарша разный калибр'] },
+    comments: { smooth: ['Фарш собрался в однородную начинку.'], lumpy: ['В начинке ещё попадаются комки.'] },
+};
+const CURD = {
+    labels: { ...MIX_OUTCOMES.labels, lumpy: 'Мучные комочки', splashed: 'Творог по краям' },
+    titles: { lumpy: ['Творог с островками муки'] },
+    comments: { smooth: ['Мука и яйцо разошлись в твороге.'], lumpy: ['В твороге ещё видны островки муки.'] },
+};
+
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
     if (step.params?.product === 'porridge') return PORRIDGE;
+    if (step.params?.product === 'mince') return MINCE;
+    if (step.params?.product === 'curd') return CURD;
     if (step.params?.product === 'dough') return DOUGH_OUTCOMES;
     if (step.params?.product === 'sponge_foam') return SPONGE_FOAM;
     if (step.params?.product === 'sponge_batter') return SPONGE_BATTER;

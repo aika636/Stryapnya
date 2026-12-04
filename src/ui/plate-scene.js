@@ -1,4 +1,5 @@
 import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
+import { TOPPED_PORTIONS } from '../data/portion-frames.js?v=0.10.0';
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { isServingStep } from '../core/recipe.js?v=0.10.0';
 import { drawBreadFilling, drawDishLayers, hasBreadFilling, hasPlatedArt } from './dish-art.js?v=0.10.0';
@@ -43,7 +44,7 @@ export function drawPlate(ctx, atlas, state, portions, recipe, { target, prepari
         return;
     }
     const { frame } = PLATE_LAYOUTS[layout];
-    const wholePlate = ['charlotte.baked', 'blini.fried'].includes(mainId) && placements[0] && portions[0];
+    const wholePlate = (mainId === 'charlotte.baked' || TOPPED_PORTIONS[mainId]) && placements[0] && portions[0];
     if (!wholePlate && (frame?.startsWith('serve.plate') || frame === 'serve.bread_board')) {
         atlas.draw(ctx, frame, PLATE.x, PLATE_BOTTOM);
     }

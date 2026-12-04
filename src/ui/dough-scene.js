@@ -1,9 +1,13 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.10.0';
-import { SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
+import { pelmeniSeal, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
 import { PAL } from './atlas.js?v=0.10.0';
 
 const PRESS_ANGLES = [-0.29, 0.24, -0.13, 0.19];
+const SAMPLE_ROW = { x: 90, y: 198, gap: 34, width: 30, height: 22 };
+const EAR_SAMPLE_WIDTH = 36;
+const PELMENI_WRAPPER = { width: 49, height: 38 };
+const SYRNIKI_START = { width: 27, height: 25 };
 const TRAY_SIZE = { w: 97, h: 31 };
 const DOOR = { x: 23, y: 98, w: 134, h: 75 };
 const OPEN_DOOR = { x: 20, y: 98, w: 140, h: 93 };
@@ -16,7 +20,12 @@ function box(ctx, atlas, frame, x, y, w, h) {
     else atlas.draw(ctx, frame, x, y + h / 2);
 }
 
-function drawContour(ctx, rx, ry, depth) {
+function pressureColor(depth, maxDepth) {
+    if (depth > maxDepth) return PAL.orange;
+    return depth >= BALANCE.shape.evenMin ? '#C9E495' : PAL.cream;
+}
+
+function drawContour(ctx, rx, ry, depth, maxDepth = BALANCE.shape.overMin) {
     ctx.beginPath();
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     ctx.setLineDash([3, 2]);
@@ -24,19 +33,52 @@ function drawContour(ctx, rx, ry, depth) {
     ctx.strokeStyle = PAL.choc;
     ctx.stroke();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = depth >= BALANCE.shape.overMin ? PAL.orange : depth >= BALANCE.shape.evenMin ? '#C9E495' : PAL.cream;
+    ctx.strokeStyle = pressureColor(depth, maxDepth);
     ctx.stroke();
     ctx.setLineDash([]);
 }
 
+function drawShapeSamples(ctx, atlas, state) {
+    const { x, y } = SHAPE_BOARD;
+    const { form, pressure, depth } = state;
+    const finished = state.phase === 'done';
+    const [radiusX, radiusY] = SHAPE_SIZES[form];
+    const pelmeni = form === 'pelmeni';
+    const sampleFrame = value => pelmeni ? `shape.pelmeni.${pelmeniSeal(value)}` : 'shape.syrniki';
+    const spread = Math.min(BALANCE.shape.pressLimit, depth);
+    const raw = pelmeni ? PELMENI_WRAPPER : SYRNIKI_START;
+    const width = raw.width + (radiusX * 2 - raw.width) * spread;
+    const height = raw.height + (radiusY * 2 - raw.height) * spread;
+    if (!finished) {
+        ctx.save();
+        ctx.translate(x, y);
+        let frame = sampleFrame(depth);
+        if (depth < BALANCE.shape.underMax) frame = pelmeni ? 'shape.pelmeni.filled' : 'big.curd';
+        box(ctx, atlas, frame, 0, 0, width, height);
+        drawContour(ctx, radiusX, radiusY, depth, BALANCE.shape.evenMax);
+        ctx.restore();
+    }
+    const rowY = finished ? y : SAMPLE_ROW.y;
+    for (const [index, value] of pressure.entries()) {
+        const sampleX = SAMPLE_ROW.x + (index - (state.presses - 1) / 2) * SAMPLE_ROW.gap;
+        const scale = pelmeni ? 1 : clamp(value, 0.6, 1.25);
+        const sampleWidth = pelmeni && pelmeniSeal(value) === 'ear' ? EAR_SAMPLE_WIDTH : SAMPLE_ROW.width * scale;
+        box(ctx, atlas, sampleFrame(value), sampleX, rowY, sampleWidth, SAMPLE_ROW.height * scale);
+    }
+}
+
 export function drawShape(ctx, atlas, state, inputs) {
+    atlas.draw(ctx, 'cut.board.wide', 24, 121);
+    if (state.form === 'pelmeni' || state.form === 'syrniki') {
+        drawShapeSamples(ctx, atlas, state);
+        return;
+    }
     const finished = state.phase === 'done';
     const depth = finished ? Math.max(...state.pressure) : state.depth;
     const [rx, ry] = SHAPE_SIZES[state.form];
     const spread = depth || state.pressure.at(-1) || 0;
     const filling = inputs.flatMap(input => input.ingredients ?? []).find(id => id === 'apple' || id === 'cabbage');
     const { x, y } = SHAPE_BOARD;
-    atlas.draw(ctx, 'cut.board.wide', 24, 121);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(PRESS_ANGLES[Math.min(state.pressure.length, PRESS_ANGLES.length - 1)]);

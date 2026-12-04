@@ -197,7 +197,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     const lower = panSideResult(state).outcome;
     const upper = state.sides.at(-1)?.outcome ?? 'raw';
     let outcome = done ? state.result.outcome : state.held ? lower : upper;
-    const showTop = DISH_OUTCOMES.pan[state.product] && state.product !== 'blini';
+    const showTop = DISH_OUTCOMES.pan[state.product] && !['blini', 'syrniki'].includes(state.product);
     if (showTop && !done) {
         const raw = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
         outcome = raw ? 'raw' : lower;

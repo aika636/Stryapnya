@@ -65,8 +65,25 @@ export const SHAPE_OUTCOMES = {
         overpressed: ['Начинка уже выглянула поздороваться.'], underpressed: ['Тесто всё ещё держится комком.'] },
 };
 
+const PELMENI_SHAPE = {
+    labels: { even: 'Швы закрыты', crooked: 'Шов раскрылся', overpressed: 'Пельмень с огромным ухом', underpressed: 'Пельмени раскрылись' },
+    titles: { even: ['Три крепких защипа'], crooked: ['Шов с характером'],
+        overpressed: ['Пельмень с огромным ухом'], underpressed: ['Фарш выглянул'] },
+    comments: { even: ['Все три пельменя крепко держат шов.'], crooked: ['У одного пельменя шов разошёлся.'],
+        overpressed: ['Одно ухо вышло таким большим, что слышит, как кипит вода.'], underpressed: ['Тесто разошлось, и начинка выглянула.'] },
+};
+
+const SYRNIKI_SHAPE = {
+    labels: { even: 'Ровные шайбы', crooked: 'Разная толщина', overpressed: 'Сырники расплющились', underpressed: 'Творожные комочки' },
+    titles: { ...SHAPE_OUTCOMES.titles, overpressed: ['Творожные лепёшки'] },
+    comments: { even: ['Все шайбы поместились в круг.'], crooked: ['Каждая шайба получилась своей толщины.'],
+        overpressed: ['Шайбы заняли почти всю доску.'], underpressed: ['Творог ещё держится комочками.'] },
+};
+
 export function shapePresentation(step) {
     if (step?.verb !== 'shape') return;
+    if (step.params.form === 'pelmeni') return PELMENI_SHAPE;
+    if (step.params.form === 'syrniki') return SYRNIKI_SHAPE;
     if (step.params.form !== 'loaf') return SHAPE_OUTCOMES;
     return {
         ...SHAPE_OUTCOMES,

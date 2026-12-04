@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    pelmeni: 'готовы', syrniki: 'готовы',
     semolina_porridge: 'готова', blini: 'готовы',
     charlotte: 'готова', glowcap_soup: 'готов',
     pirozhki_cabbage: 'готовы', pirozhki_apple: 'готовы', home_bread: 'готов',
@@ -34,6 +35,14 @@ const PASTRY = { pale: 'тесто бледное', golden: 'корочка зо
 const SHAPED = { crooked: 'форма неровная', underpressed: 'тесто осталось комком' };
 
 export const SUMMARY_OUTCOMES = {
+    'mince.mixed': { lumpy: 'фарш остался комками' },
+    'curd.mixed': { lumpy: 'в творожной массе остались мучные комочки' },
+    'pelmeni.shaped': { crooked: 'швы неровные', overpressed: 'у одного выросло огромное ухо', underpressed: 'швы раскрылись' },
+    'pelmeni.boiled': { pale: 'остались сырыми', golden: 'сварились в самый раз',
+        overdone: 'разварились, тесто расползлось', burnt: 'слиплись в один ком' },
+    'syrniki.shaped': { crooked: 'шайбы разной толщины', overpressed: 'расплющились при формовании', underpressed: 'остались творожными комками' },
+    'syrniki.fried': { pale: 'бледные и разваливаются', golden: 'румяные с обеих сторон',
+        overdone: 'пересушены', burnt: 'подгорели' },
     'porridge.mixed': { pale: 'получилась жидкой', golden: 'нежная и однородная',
         overdone: 'с комками', burnt: 'пригорела ко дну' },
     'blini.batter': { smooth: 'тесто однородное', lumpy: 'в тесте остались комочки' },

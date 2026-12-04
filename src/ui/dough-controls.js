@@ -1,6 +1,12 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.10.0';
 
+export function shapeHint(state) {
+    const count = `${state.pressure.length + 1}/${state.presses}`;
+    if (state.form === 'pelmeni') return `Прижми шов, отпусти на зелёном · ${count}`;
+    return `Нажми до контура и отпусти · ${count}`;
+}
+
 export function ovenHint(state) {
     if (state.phase === 'ready') return 'Задвинь противень вверх';
     if (ovenCanRotate(state)) return 'Один край темнеет · проведи по противню вбок';

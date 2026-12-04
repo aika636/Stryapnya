@@ -145,6 +145,21 @@ const fryBlini = { id: 'fry_blini', label: 'Пожарить блины', verb: 
     inputs: [pourBlini.output], output: 'blini.fried', params: { vessel: 'pan', product: 'blini', turns: 1,
         ...BALANCE.blini } };
 
+const mixMince = { id: 'mix_mince', label: 'Замесить фарш', verb: 'mix', zone: 'table',
+    inputs: ['mince'], output: 'mince.mixed', params: { product: 'mince', passes: BALANCE.mix.defaultPasses } };
+const shapePelmeni = { id: 'shape_pelmeni', label: 'Защипнуть пельмени', verb: 'shape', zone: 'table',
+    inputs: ['ready_dough', mixMince.output], output: 'pelmeni.shaped', params: { form: 'pelmeni', presses: 3 } };
+const boilPelmeni = { id: 'boil_pelmeni', label: 'Сварить пельмени', verb: 'heat', zone: 'heat',
+    inputs: [shapePelmeni.output], output: 'pelmeni.boiled',
+    params: { vessel: 'pot', targetSec: BALANCE.pelmeni.targetSec, windowSec: BALANCE.pelmeni.windowSec,
+        events: [{ type: 'float' }], autoOutcome: 'burnt' } };
+const mixCurd = { id: 'mix_curd', label: 'Смешать творог, яйцо и муку', verb: 'mix', zone: 'table',
+    inputs: ['curd', 'egg', 'flour'], output: 'curd.mixed', params: { product: 'curd', passes: BALANCE.mix.defaultPasses } };
+const shapeSyrniki = { id: 'shape_syrniki', label: 'Сформовать сырники', verb: 'shape', zone: 'table',
+    inputs: [mixCurd.output], output: 'syrniki.shaped', params: { form: 'syrniki', presses: 3 } };
+const frySyrniki = { id: 'fry_syrniki', label: 'Пожарить сырники', verb: 'turn', zone: 'heat',
+    inputs: [shapeSyrniki.output], output: 'syrniki.fried', params: { vessel: 'pan', product: 'syrniki', turns: 1, ...BALANCE.syrniki } };
+
 function topping(product, layout, withLabel, withoutLabel, forms) {
     return { product, steps: [], portion: product, attachTo: 'plate', layout,
         weight: 1, requirement: { ingredient: product, present: true },
@@ -153,15 +168,30 @@ function topping(product, layout, withLabel, withoutLabel, forms) {
 
 const butter = topping('butter', 'porridge_topped', 'маслом', 'масла',
     ['масло', 'масла', 'маслом', 'сливочное масло', 'сливочным маслом', 'сливочного масла']);
-const sourCream = {
-    ...topping('sour_cream', 'blini_topped', 'сметаной', 'сметаны',
+const sourCream = layout => ({
+    ...topping('sour_cream', layout, 'сметаной', 'сметаны',
         ['сметана', 'сметану', 'сметаны', 'сметаной', 'сметаною']),
     connector: ' со ',
-};
+});
+const dill = topping('dill', 'pelmeni_topped', 'укропом', 'укропа', ['укроп', 'укропа', 'укропом']);
 const jam = layout => topping('jam', layout, 'вареньем', 'варенья',
     ['варенье', 'вареньем', 'варенья', 'джем', 'джемом', 'джема']);
 
 export const TEMPLATES = {
+    pelmeni: {
+        base: base('pelmeni', 'Пельмени', ['mince', 'ready_dough'], [mixMince, shapePelmeni, boilPelmeni],
+            { mix_mince: 0.2, shape_pelmeni: 0.35, boil_pelmeni: 0.45 }, 'cooked'),
+        additions: [sourCream('pelmeni_topped'), dill],
+        combinedPlateLayout: 'pelmeni_both',
+        exclusions: [],
+    },
+    syrniki: {
+        base: base('syrniki', 'Сырники', mixCurd.inputs, [mixCurd, shapeSyrniki, frySyrniki],
+            { mix_curd: 0.25, shape_syrniki: 0.25, fry_syrniki: 0.5 }, 'cooked'),
+        additions: [sourCream('syrniki_topped'), jam('syrniki_topped')],
+        combinedPlateLayout: 'syrniki_both',
+        exclusions: [],
+    },
     semolina_porridge: {
         base: base('semolina_porridge', 'Манная каша', ['milk', 'semolina'],
             [pourMilk, heatMilk, pourSemolina, stirPorridge],
@@ -173,7 +203,7 @@ export const TEMPLATES = {
     blini: {
         base: base('blini', 'Блины', mixBlini.inputs, [mixBlini, pourBlini, fryBlini],
             { mix_blini: 0.25, pour_blini: 0.3, fry_blini: 0.45 }, 'cooked'),
-        additions: [sourCream, jam('blini_topped')],
+        additions: [sourCream('blini_topped'), jam('blini_topped')],
         combinedPlateLayout: 'blini_both',
         exclusions: [],
     },

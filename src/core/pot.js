@@ -9,11 +9,12 @@ export function createPot(params, seed) {
         vessel: 'pot', phase: 'ready', t: 0, p, ...heatWindow(p, roll()),
         doneness: 0, zone: 'raw', calmUntil: 0, events: [], result: null, autoOutcome: params.autoOutcome ?? 'monolith',
         glows: params.events?.some(event => event.type === 'glow') ?? false,
+        floats: params.events?.some(event => event.type === 'float') ?? false,
     };
 }
 
 export const potIsCalm = state => state.t < state.calmUntil;
-export const potHasFoam = state => state.phase === 'frying' && !state.glows && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
+export const potHasFoam = state => state.phase === 'frying' && !state.glows && !state.floats && !potIsCalm(state) && state.t >= state.we - state.p.foamLeadSec;
 
 export function potGlow(state) {
     if (!state.glows || state.zone === 'burnt') return 0;
@@ -22,12 +23,17 @@ export function potGlow(state) {
     return Math.max(0, Math.min(1, rise, fade));
 }
 
+export function potRise(state) {
+    const remaining = (state.ws - state.t) / BALANCE.pelmeni.riseSec;
+    return Math.max(0, Math.min(1, 1 - remaining));
+}
+
 function finishPot(state, time, auto) {
     const zone = auto ? state.autoOutcome : zoneAt(state, time);
     const outcome = zone === 'raw' ? 'pale' : zone;
     const result = {
         outcome, quality: heatQuality(state, time, auto), labels: [outcome],
-        critical: outcome === 'burnt' || auto, liftTime: time, auto, missed: 0, escaped: false,
+        critical: outcome === 'burnt' || auto || (state.floats && outcome === 'pale'), liftTime: time, auto, missed: 0, escaped: false,
     };
     return {
         ...state, t: time, phase: 'done', zone: outcome, doneness: Math.min(1, time / state.p.tMax),
@@ -43,7 +49,10 @@ export function stepPot(state, dt, input = {}) {
     const t = state.t + dt;
     if (t >= state.we + state.p.autoLiftAfter) return finishPot(state, t, true);
     const events = input.stir ? [{ type: 'stirred' }] : [];
-    if (state.glows && state.t < state.ws && t >= state.ws) events.push({ type: 'glow' });
+    if (state.t < state.ws && t >= state.ws) {
+        if (state.glows) events.push({ type: 'glow' });
+        if (state.floats) events.push({ type: 'float' });
+    }
     return {
         ...state, t, doneness: Math.min(1, t / state.p.tMax), zone: zoneAt(state, t),
         calmUntil: input.stir ? t + state.p.stirCalmSec : state.calmUntil,

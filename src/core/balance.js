@@ -72,6 +72,8 @@ export const BALANCE = freeze({
     },
     porridge: { extraPasses: 2, hotMilkSec: 7, hotMilkWindowSec: 3 },
     blini: { sideTargetSec: [6, 4.5], windowSec: 2.5 },
+    pelmeni: { targetSec: 10, windowSec: 3, riseSec: 1.2 },
+    syrniki: { sideTargetSec: [7, 6], windowSec: 2.5 },
     shape: {
         defaultPresses: 3,
         minPresses: 2,

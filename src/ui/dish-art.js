@@ -1,5 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { BAKED_PORTIONS, BREAKFAST_PORTIONS, breakfastOutcome } from '../data/portion-frames.js?v=0.10.0';
+import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome } from '../data/portion-frames.js?v=0.10.0';
 import { PLATE } from '../data/plate-layouts.js?v=0.10.0';
 import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.10.0';
 
@@ -199,7 +199,7 @@ function drawWholeDish(draw, family, [main, side], placements, ingredients) {
 }
 
 export function hasPlatedArt(atlas, mainId) {
-    if (BREAKFAST_PORTIONS[mainId]) return atlas.has?.(`plated.${BREAKFAST_PORTIONS[mainId]}.golden`);
+    if (TOPPED_PORTIONS[mainId]) return atlas.has?.(`plated.${TOPPED_PORTIONS[mainId]}.golden`);
     if (BAKED_PORTIONS.includes(mainId)) return atlas.has?.(`plated.${mainId.split('.')[0]}.golden`);
     const family = DISH_FAMILY[mainId];
     if (WHOLE_DISHES.includes(family) || family === 'glowcap_soup') return atlas.has?.(`plated.${family}.golden`);
@@ -230,11 +230,11 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
         if (target) outlineTarget(ctx, { ...PLATE, radiusX: PLATE.radiusX - 8, radiusY: PLATE.radiusY - 5 });
         return;
     }
-    const breakfast = BREAKFAST_PORTIONS[mainId];
-    if (breakfast) {
+    const topped = TOPPED_PORTIONS[mainId];
+    if (topped) {
         const toppings = placements.slice(1).filter(Boolean).map(item => item.portion).join('-');
-        if (placements[0] && main) draw(`${breakfast}.${heatOf(main)}${toppings ? '.' + toppings : ''}`);
-        else if (breakfast === 'porridge') atlas.draw(ctx, DEEP_PLATE, PLATE.x, PLATE.y);
+        if (placements[0] && main) draw(`${topped}.${heatOf(main)}${toppings ? '.' + toppings : ''}`);
+        else if (topped === 'porridge') atlas.draw(ctx, DEEP_PLATE, PLATE.x, PLATE.y);
         if (target) outlineTarget(ctx);
         return;
     }

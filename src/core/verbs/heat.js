@@ -40,7 +40,7 @@ export const heat = {
     params: ['vessel', 'targetSec', 'windowSec', 'events', 'autoOutcome'],
     id: 'heat',
     zone: 'heat',
-    events: ['separate', 'rotate', 'glow'],
+    events: ['separate', 'rotate', 'glow', 'float'],
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
     estimateSec: state => state.p.center + state.p.centerJitter + 2 * BALANCE.recipe.actionSec,
     framesFor: (state, step) => {
@@ -72,8 +72,8 @@ export const heat = {
         if (vessel === 'fryer') return createFryer(toFryerParams(params), seed);
         if (vessel === 'pot') {
             const events = params.events ?? [];
-            if (events.length > 1 || events.some(event => event?.type !== 'glow' || event.atProgress !== undefined)) {
-                throw new Error('[heat] кастрюля принимает одно событие glow');
+            if (events.length > 1 || events.some(event => !['glow', 'float'].includes(event?.type) || event.atProgress !== undefined)) {
+                throw new Error('[heat] кастрюля принимает одно событие glow или float');
             }
             validateTiming(params, BALANCE.heat);
             return createPot(params, seed);
@@ -96,7 +96,7 @@ export const heat = {
         if (!r) throw new Error('[heat] результат недоступен до конца шага');
         const tags = [r.outcome];
         if (isCooked(r.outcome)) tags.push('cooked');
-        if (r.critical) tags.push('burnt');
+        if (r.critical) tags.push(state.floats && r.outcome === 'pale' ? 'raw_center' : 'burnt');
         if (r.missed) tags.push(state.vessel === 'oven' ? 'uneven_crust' : 'clumped');
         return { ...r, tags };
     },

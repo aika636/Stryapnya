@@ -6,11 +6,15 @@ const ALIASES = {
     'loaf.shaped': 'shape.loaf', 'loaf.scored': 'shape.loaf.scored', 'pirozhok.shaped': 'shape.pirozhok',
     'compote.boiled': 'compote.cooked', 'potato.fried': 'fries.golden',
     'sponge.batter': 'sponge.pitcher',
+    'glowcap.cut': 'glowcap.sliced',
 };
 const BROTH_OUTCOMES = ['compote.boiled', 'beet_soup.boiled'];
 const BREAD = { 'toast.fried': 'toast', 'plain_toast.fried': 'plain_toast', 'sandwich.fried': 'sandwich' };
 export const BAKED_PORTIONS = ['pirozhki_cabbage.baked', 'pirozhki_apple.baked', 'home_bread.baked', 'charlotte.baked'];
-export const BREAKFAST_PORTIONS = { 'porridge.mixed': 'porridge', 'blini.fried': 'blini' };
+const BREAKFAST_PORTIONS = { 'porridge.mixed': 'porridge', 'blini.fried': 'blini' };
+export const TOPPED_PORTIONS = {
+    ...BREAKFAST_PORTIONS, 'pelmeni.boiled': 'pelmeni', 'syrniki.fried': 'syrniki',
+};
 
 export function breakfastOutcome(portion) {
     const family = BREAKFAST_PORTIONS[portion.id];
@@ -23,7 +27,7 @@ const DISH_PORTIONS = [
 ];
 
 export function portionFrameFor(id, outcome, critical = false) {
-    if (Object.hasOwn(BREAKFAST_PORTIONS, id)) {
+    if (Object.hasOwn(TOPPED_PORTIONS, id)) {
         const heat = ['pale', 'golden', 'overdone', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
         return `${id}.${heat}`;
     }
@@ -35,6 +39,10 @@ export function portionFrameFor(id, outcome, critical = false) {
         return `${id}.${heat}`;
     }
     if (BREAD[id]) return `${BREAD[id]}.${outcome ?? 'golden'}`;
+    if (id === 'pelmeni.shaped') {
+        if (outcome === 'overpressed') return 'pelmeni.shaped.ear';
+        if (outcome === 'underpressed' || outcome === 'crooked') return 'pelmeni.shaped.open';
+    }
     if (id === 'dough.mixed') return outcome === 'lumpy' ? 'dough.lumpy' : 'dough.raw';
     if (id === 'sponge.foam' && outcome === 'lumpy') return 'sponge.foam.low';
     if (id === 'salad.mixed' && outcome === 'lumpy') return 'salad.cut';

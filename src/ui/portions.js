@@ -5,7 +5,9 @@ import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
 
 import { breakfastOutcome, GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
 
-const NAMES = { 'milk.poured': 'Молоко в кастрюле', 'milk.heated': 'Нагретое молоко',
+const NAMES = {
+    'mince.mixed': 'Начинка', 'pelmeni.shaped': 'Слепленные пельмени', 'pelmeni.boiled': 'Пельмени',
+    'curd.mixed': 'Творожная масса', 'syrniki.shaped': 'Творожные шайбы', 'syrniki.fried': 'Сырники', 'milk.poured': 'Молоко в кастрюле', 'milk.heated': 'Нагретое молоко',
     'semolina.poured': 'Манка в молоке', 'porridge.mixed': 'Манная каша',
     'blini.batter': 'Жидкое тесто', 'blini.poured': 'Тесто на сковороде', 'blini.fried': 'Блины', 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики картофеля', 'potato.fried': 'Фри',
     'meat.cut': 'Кусочки', 'meat.fried': 'Мясо', 'egg.mixed': 'Смесь', 'egg.fried': 'Омлет',
@@ -26,7 +28,9 @@ const portionId = (portion, recipe) => portion.id === 'dish'
     ? recipe?.components.find(component => component.role === 'base')?.result ?? portion.id : portion.id;
 
 export function portionFrame(portion, recipe) {
-    return portionFrameFor(portionId(portion, recipe), outcomeOf(portion), portion.critical);
+    const id = portionId(portion, recipe);
+    const shapeOutcome = id === 'pelmeni.shaped' && ['overpressed', 'underpressed', 'crooked'].find(tag => portion.tags?.includes(tag));
+    return portionFrameFor(id, shapeOutcome || outcomeOf(portion), portion.critical);
 }
 
 const GARNISH_SPOTS = [[-5, 0], [4, 0], [-2, -3], [6, -3]];

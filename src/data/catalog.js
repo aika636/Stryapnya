@@ -36,6 +36,13 @@ const blini = [...forms('блин', ['а', 'у', 'ом', 'е', 'ы', 'ов', 'а
     'тонкие блины', 'тонких блинов', 'тонкими блинами', 'кружевные блины', 'блины на молоке',
     'тонкий блин', 'кружевной блин', 'блин на молоке'];
 
+const pelmeni = [...forms('пельмен', ['ь', 'я', 'ю', 'ем', 'е', 'и', 'ей', 'ям', 'ями', 'ях']),
+    'домашние пельмени', 'домашних пельменей', 'домашним пельменям', 'домашними пельменями', 'домашних пельменях',
+    'пельмени из готового теста'];
+const syrniki = [...forms('сырник', ['', 'а', 'у', 'ом', 'е', 'и', 'ов', 'ам', 'ами', 'ах']),
+    'творожные сырники', 'творожных сырников', 'творожным сырникам', 'творожными сырниками', 'творожных сырниках',
+    'сырники из творога'];
+
 function entry(id, family, data) {
     const recipe = RECIPES[id];
     return { id, recipeId: id, name: recipe.name, family, ingredients: recipe.ingredients,
@@ -43,6 +50,22 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('pelmeni', 'pelmeni', {
+        templateId: 'pelmeni', synonyms: pelmeni,
+        presetAliases: [
+            { phrases: followedBy(pelmeni, ['со сметаной', 'со сметаною']), add: ['sour_cream'] },
+            { phrases: followedBy(pelmeni, ['с укропом']), add: ['dill'] },
+            { phrases: followedBy(pelmeni, ['со сметаной и укропом', 'с укропом и сметаной']), add: ['sour_cream', 'dill'] },
+        ],
+    }),
+    entry('syrniki', 'syrniki', {
+        templateId: 'syrniki', synonyms: syrniki,
+        presetAliases: [
+            { phrases: followedBy(syrniki, ['со сметаной', 'со сметаною']), add: ['sour_cream'] },
+            { phrases: followedBy(syrniki, ['с вареньем', 'с джемом']), add: ['jam'] },
+            { phrases: followedBy(syrniki, ['со сметаной и вареньем', 'с вареньем и сметаной', 'со сметаной и джемом']), add: ['sour_cream', 'jam'] },
+        ],
+    }),
     entry('semolina_porridge', 'semolina_porridge', {
         templateId: 'semolina_porridge', accusative: 'манную кашу', synonyms: semolinaPorridge,
         presetAliases: [
@@ -139,6 +162,8 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'pelmeni', name: 'Пельмени', variants: [{ recipeId: 'pelmeni', label: 'Из готового теста, со сметаной и укропом по желанию' }] },
+    { id: 'syrniki', name: 'Сырники', variants: [{ recipeId: 'syrniki', label: 'Сметана и варенье по желанию' }] },
     { id: 'semolina_porridge', name: 'Манная каша', variants: [{ recipeId: 'semolina_porridge', label: 'Масло и варенье по желанию' }] },
     { id: 'blini', name: 'Блины', variants: [{ recipeId: 'blini', label: 'Сметана и варенье по желанию' }] },
     { id: 'pirozhki', name: 'Пирожки', variants: [{ recipeId: 'pirozhki_cabbage', label: 'С капустой' },

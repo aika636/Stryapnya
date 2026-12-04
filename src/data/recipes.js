@@ -74,6 +74,8 @@ export const RECIPES = {
     home_bread: instantiate(TEMPLATES.home_bread),
     semolina_porridge: instantiate(TEMPLATES.semolina_porridge),
     blini: instantiate(TEMPLATES.blini),
+    pelmeni: instantiate(TEMPLATES.pelmeni),
+    syrniki: instantiate(TEMPLATES.syrniki),
     charlotte: instantiate(TEMPLATES.charlotte),
     glowcap_soup: instantiate(TEMPLATES.glowcap_soup),
     mushroom_toast: {

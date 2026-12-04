@@ -51,6 +51,8 @@ export function createBowlControls(action, reduce) {
         hint(step) {
             if (step.params.product === 'porridge') return 'Размешай комочки в кастрюле';
             if (step.params.product === 'blini_batter') return 'Води венчиком, пока тесто не станет гладким';
+            if (step.params.product === 'mince') return 'Разомни фарш ложкой до однородности';
+            if (step.params.product === 'curd') return 'Вмешай яйцо и муку в творог';
             if (step.params.product === 'dough') return 'Води по тесту туда-сюда · собери комочки';
             if (step.params.product === 'sponge_foam') return 'Взбей яйца с сахаром до светлой пены';
             if (step.params.product === 'sponge_batter') return 'Мягко вмешай муку в пену';

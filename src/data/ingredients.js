@@ -1,4 +1,8 @@
 export const INGREDIENTS = {
+    mince: { id: 'mince', name: 'Фарш', asset: 'mince.raw', states: ['raw', 'mixed'] },
+    ready_dough: { id: 'ready_dough', name: 'Готовое тесто', asset: 'ready_dough.raw', states: ['raw'] },
+    curd: { id: 'curd', name: 'Творог', asset: 'curd.raw', states: ['raw', 'mixed'] },
+    dill: { id: 'dill', name: 'Укроп', asset: 'dill.raw', states: ['raw'] },
     milk: { id: 'milk', name: 'Молоко', asset: 'milk.raw', states: ['raw', 'poured', 'heated'] },
     semolina: { id: 'semolina', name: 'Манка', asset: 'semolina.raw', states: ['raw', 'poured'] },
     butter: { id: 'butter', name: 'Сливочное масло', asset: 'butter.raw', states: ['raw'] },
