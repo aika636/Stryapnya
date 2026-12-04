@@ -2,7 +2,7 @@ import { POT, SKIM } from '../core/gesture.js?v=0.10.0';
 import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
-import { PAL } from './atlas.js?v=0.10.0';
+import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { drawSoupGlow } from './soup-glow.js?v=0.10.0';
 
 const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
@@ -13,7 +13,7 @@ const VAPOR = [[90, 149], [81, 145], [99, 143], [88, 139]];
 const CALM_BOIL_SCALE = 0.2;
 const GRATE_BOTTOM_Y = 193;
 const MOON_RIPPLE_SPEED = 1.15;
-const MOON_SURFACE_Y = 155;
+const MOON_SURFACE_Y = 159;
 const MOON_RIPPLE_WIDTH = 18;
 const GLOW_SURFACE = { x: POT.burner.x, y: 155, radiusX: 22, radiusY: 7 };
 
@@ -56,9 +56,19 @@ function drawSkimFoam(ctx, atlas, state, time) {
     }
 }
 
-const PELMENI_WATER = '#7DAEBB';
+const PELMENI_WATER = '#C2C5C6';
 const PELMENI_SUBMERGED_PX = 4;
 const PELMENI_SURFACE_BOTTOM = 160;
+const PELMENI_VISIBLE_RISE = 0.5;
+
+function potFrame(atlas, frame, phase, state) {
+    if (state.floats && phase === 'pale' && potRise(state) >= PELMENI_VISIBLE_RISE) {
+        const rising = `${frame}.rising`;
+        const containedRise = depthFrame(atlas, rising);
+        if (containedRise !== rising) return containedRise;
+    }
+    return depthFrame(atlas, frame);
+}
 
 function drawPelmeni(ctx, atlas, state, frame, x) {
     const lift = potRise(state);
@@ -93,22 +103,28 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     let vessel = 'station.pot';
     if (compote) vessel = 'station.compote';
     if (state.flares) vessel = 'station.cauldron';
-    atlas.draw(ctx, vessel, x, y);
-    const product = output?.split('.')[0];
+    const product = output === 'beet_soup.boiled' && ingredients && !ingredients.includes('beet')
+        ? 'soup' : output?.split('.')[0];
     const phase = state.moon ? moonPhase(state) : state.zone;
     const frame = `pot.${product}.${phase}`;
+    const recessed = potFrame(atlas, frame, phase, state);
+    const contained = recessed !== frame;
     const hasSoupArt = Boolean(DISH_OUTCOMES.pot[product] && atlas.has(frame));
-    if (!hasSoupArt || !state.glows && !state.flares && !state.moon && product !== 'milk') {
+    atlas.draw(ctx, contained ? recessed : vessel, x, y);
+    if (!contained && (!hasSoupArt || !state.glows && !state.flares && !state.moon && product !== 'milk')) {
         ctx.fillStyle = state.floats ? PELMENI_WATER : colors[state.zone];
         ctx.fillRect(77, 151, 26, 10);
         ctx.fillRect(73, 153, 34, 6);
     }
     const burnt = state.zone === 'burnt' || state.zone === 'monolith';
-    if (hasSoupArt && state.floats) drawPelmeni(ctx, atlas, state, frame, x);
-    else if (hasSoupArt) atlas.draw(ctx, frame, x, 159);
+    if (hasSoupArt && !contained) {
+        if (state.floats) drawPelmeni(ctx, atlas, state, frame, x);
+        else atlas.draw(ctx, frame, x, 159);
+    }
     if (state.moon && !reduce) drawMoonRipples(ctx, state, x);
     if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
     if (state.phase === 'frying' && !state.flares) drawBoil(ctx, atlas, state, time, burnt && !state.glows && !state.floats, reduce);
+    if (contained) atlas.draw(ctx, 'depth.station.pot.front', x, y);
     if (!compote && potHasFoam(state)) drawFoam(ctx, reduce ? 0 : time);
     if (state.skim) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
     drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);

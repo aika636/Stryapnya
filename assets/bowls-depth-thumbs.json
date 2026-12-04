@@ -1,0 +1,93 @@
+{
+  "scale": 2,
+  "size": [
+    1260,
+    200
+  ],
+  "frames": {
+    "depth.album.veg_soup||": [
+      0,
+      0,
+      180,
+      100
+    ],
+    "depth.album.veg_salad||": [
+      180,
+      0,
+      180,
+      100
+    ],
+    "depth.album.beet_soup||": [
+      360,
+      0,
+      180,
+      100
+    ],
+    "depth.album.semolina_porridge||": [
+      540,
+      0,
+      180,
+      100
+    ],
+    "depth.album.chicken_broth||": [
+      720,
+      0,
+      180,
+      100
+    ],
+    "depth.album.veg_soup||onion": [
+      900,
+      0,
+      180,
+      100
+    ],
+    "depth.album.veg_salad||onion": [
+      1080,
+      0,
+      180,
+      100
+    ],
+    "depth.album.chicken_broth|herbs|": [
+      0,
+      100,
+      180,
+      100
+    ],
+    "depth.album.semolina_porridge|butter|": [
+      180,
+      100,
+      180,
+      100
+    ],
+    "depth.album.semolina_porridge|jam|": [
+      360,
+      100,
+      180,
+      100
+    ],
+    "depth.album.semolina_porridge|butter+jam|": [
+      540,
+      100,
+      180,
+      100
+    ],
+    "depth.album.beet_soup||onion": [
+      720,
+      100,
+      180,
+      100
+    ],
+    "depth.album.veg_salad|herbs|": [
+      900,
+      100,
+      180,
+      100
+    ],
+    "depth.album.veg_salad|herbs|onion": [
+      1080,
+      100,
+      180,
+      100
+    ]
+  }
+}

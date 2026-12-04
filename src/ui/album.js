@@ -56,7 +56,8 @@ function showPicture(atlas, recipe, dish, canvas) {
 }
 
 function drawThumbnail(atlas, slot, id) {
-    const frame = `album.${id}`;
+    const updated = `depth.album.${id}`;
+    const frame = atlas.has(updated) ? updated : `album.${id}`;
     if (!atlas.has(frame)) return;
     const canvas = el('canvas', 'str-icon');
     canvas.width = THUMB_BOX.w;

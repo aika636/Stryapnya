@@ -1,7 +1,7 @@
 import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.10.0';
 import { INGREDIENTS } from '../data/ingredients.js?v=0.10.0';
 import { el } from './dom.js?v=0.10.0';
-import { PAL } from './atlas.js?v=0.10.0';
+import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
 
 import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.10.0';
@@ -95,7 +95,14 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     const outcome = outcomeOf(portion);
     const id = portionId(portion, recipe);
     const availableFrame = frame.startsWith('fries.clump.') && !atlas.has?.(frame) ? 'fries.clump' : frame;
-    if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, availableFrame, x, y, time);
+    let shown = depthFrame(atlas, availableFrame);
+    if (frame === 'soup.plain' && shown !== frame && ['pale', 'overdone'].includes(outcome)) {
+        const variant = `soup.${outcome}`;
+        const revised = depthFrame(atlas, variant);
+        if (revised !== variant) shown = revised;
+    }
+    if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, shown, x, y, time);
+    if (shown !== availableFrame && ['soup.boiled', 'beet_soup.boiled'].includes(id)) return;
     const isBurnt = portion.critical || outcome === 'burnt' || outcome === 'monolith';
     if (!isBurnt && recipe?.showComposition) {
         const broth = id.endsWith('.boiled');

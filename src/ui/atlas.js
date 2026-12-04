@@ -35,9 +35,9 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-export const ALBUM_THUMB_SOURCES = ['fries-thumbs', 'album-thumbs'];
+export const ALBUM_THUMB_SOURCES = ['bowls-depth-thumbs', 'fries-thumbs', 'album-thumbs'];
 const SOURCE_PRIORITY = [
-    'fries', 'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
+    'bowls-depth', 'fries', 'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
     'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking',
     ...ALBUM_THUMB_SOURCES,
 ];
@@ -56,11 +56,25 @@ const DISH_SOURCES = {
 const SOURCE_TIMEOUT_MS = 10000;
 const ART_REVISION = 2;
 
+function needsBowlDepth(step) {
+    const { vessel, product } = step.params;
+    if (step.verb === 'mix') return product !== 'lemonade';
+    if (step.verb === 'turn') return product === 'egg';
+    if (step.verb === 'dose') return ['milk', 'semolina', 'batter'].includes(step.params.source);
+    return step.verb === 'heat' && vessel === 'pot' && !['glowcap_soup.boiled', 'compote.boiled', 'dragon_punch.heated'].includes(step.output);
+}
+
 export function sourcesForRecipe(recipe) {
     const sources = [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
+    if (recipe.steps.some(needsBowlDepth)) sources.push('bowls-depth');
     if (recipe.steps.some(step => step.verb === 'heat' && (step.params.vessel ?? 'fryer') === 'fryer')) sources.push('fries');
     if (recipe.steps.some(step => step.verb === 'heat' && step.params.events?.some(event => event.type === 'skim'))) sources.push('skim');
     return sources;
+}
+
+export function depthFrame(atlas, frame) {
+    const recessed = `depth.${frame}`;
+    return atlas.hasSources?.(['bowls-depth']) && atlas.has(recessed) ? recessed : frame;
 }
 
 function loadImage(url, signal) {

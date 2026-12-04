@@ -2,7 +2,7 @@ import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { bliniThickness, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.10.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
 import { drawGarnishes } from './portions.js?v=0.10.0';
-import { PAL } from './atlas.js?v=0.10.0';
+import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
 export const PAN = {
@@ -35,6 +35,9 @@ const OIL_SPOTS = [
 const LANDING_SPRAY = [[-23, -10, -64, 119], [21, -6, 62, 94], [-22, -4, -42, 75], [26, -13, 35, 122]];
 const LANDING_STEAM = [[-22, -14, -29], [24, -12, 24], [17, -19, 17]];
 const RESTING_SLIDE = { y: PAN.slideY };
+const EGG_POUR_SEC = 0.62;
+const EGG_POUR_STAGES = 4;
+const EGG_POUR = { bowlX: -22, bowlY: -41, nozzleX: -8, nozzleY: -35, surfaceY: -18, thinAt: 0.74 };
 
 export function hitsPan(point) {
     return Math.abs(point.x - PAN.panX) <= PAN.hitWidth / 2 && Math.abs(point.y - PAN.y) <= PAN.hitHeight / 2;
@@ -116,7 +119,7 @@ function drawFlight(ctx, atlas, state, reduce, ingredients, x, y, floorY) {
     const root = `turn.${state.product}`;
     const flipped = state.sides.at(-1).outcome;
     if (reduce) {
-        atlas.draw(ctx, `${root}.${flipped}`, x, floorY);
+        atlas.draw(ctx, depthFrame(atlas, `${root}.${flipped}`), x, floorY);
         drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, x, floorY - 8, 2);
         return;
     }
@@ -140,7 +143,7 @@ function drawFlight(ctx, atlas, state, reduce, ingredients, x, y, floorY) {
     ctx.save();
     ctx.translate(centerX, centerY + pivot);
     ctx.scale(1 + squash * SQUASH_WIDTH, scaleY);
-    atlas.draw(ctx, `${root}.${face}`, 0, -pivot);
+    atlas.draw(ctx, depthFrame(atlas, `${root}.${face}`), 0, -pivot);
     if (face !== 'burnt') drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, 0, -pivot - 8, 2);
     ctx.restore();
     if (landing > 0) drawLanding(ctx, x, y, landing);
@@ -162,6 +165,21 @@ function drawSparks(ctx, atlas, state, x, y, reduce) {
         const sparkY = y - height * (0.35 + progress);
         atlas.draw(ctx, 'spark', sparkX, sparkY, reduce ? 0 : state.sparkAge + height / 100);
     }
+}
+
+function drawEggPour(ctx, atlas, state, x, y) {
+    const progress = state.elapsed / EGG_POUR_SEC;
+    const stage = Math.min(EGG_POUR_STAGES - 1, Math.floor(progress * EGG_POUR_STAGES));
+    atlas.draw(ctx, `depth.turn.egg.pour.${stage}`, x, y);
+    atlas.draw(ctx, 'depth.turn.egg.jug', x + EGG_POUR.bowlX, y + EGG_POUR.bowlY);
+    const streamWidth = progress < EGG_POUR.thinAt ? 3 : 2;
+    const nozzleX = x + EGG_POUR.nozzleX;
+    const nozzleY = y + EGG_POUR.nozzleY;
+    const length = EGG_POUR.surfaceY - EGG_POUR.nozzleY;
+    ctx.fillStyle = '#DA9E40';
+    ctx.fillRect(nozzleX, nozzleY, streamWidth, length);
+    ctx.fillStyle = '#FFE5A1';
+    ctx.fillRect(nozzleX, nozzleY, 1, length - 2);
 }
 
 export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingredients, motion) {
@@ -193,6 +211,11 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         drawFlight(ctx, atlas, state, reduce, ingredients, foodX, foodY, PAN.foodY + dy);
         return;
     }
+    if (state.product === 'egg' && state.side === 0 && !done && !reduce && !tilt
+        && state.elapsed < EGG_POUR_SEC && depthFrame(atlas, 'turn.egg.jug') !== 'turn.egg.jug') {
+        drawEggPour(ctx, atlas, state, PAN.panX + dx, PAN.panY + dy);
+        return;
+    }
 
     const lower = panSideResult(state).outcome;
     const upper = state.sides.at(-1)?.outcome ?? 'raw';
@@ -210,7 +233,11 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     if (!done && thickness !== 'regular' && ['raw', 'golden'].includes(outcome)) {
         frame = `turn.blini.${thickness}.${outcome}`;
     }
-    atlas.draw(ctx, frame, foodX, foodY);
+    const rawEgg = frame === 'turn.egg.raw' && depthFrame(atlas, frame) !== frame;
+    if (rawEgg) {
+        const pose = tilt ? 'tilt' : 'flat';
+        atlas.draw(ctx, `depth.turn.egg.raw.${pose}`, PAN.panX + dx, PAN.panY + dy - lift);
+    } else atlas.draw(ctx, depthFrame(atlas, frame), foodX, foodY);
     if (outcome !== 'burnt') drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, foodX, foodY - 8, 2);
     if (!reduce && !done && !state.held) drawOil(ctx, state, foodX, foodY);
     if (panHasSparks(state) && !done) drawSparks(ctx, atlas, state, foodX, foodY - 9, reduce);

@@ -3,7 +3,7 @@ import { TOPPED_PORTIONS } from '../data/portion-frames.js?v=0.10.0';
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { isServingStep } from '../core/recipe.js?v=0.10.0';
 import { drawBreadFilling, drawDishLayers, hasBreadFilling, hasPlatedArt } from './dish-art.js?v=0.10.0';
-import { PAL } from './atlas.js?v=0.10.0';
+import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { drawPortion, portionFrame } from './portions.js?v=0.10.0';
 import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.10.0';
 
@@ -129,7 +129,7 @@ export function drawAssembly(ctx, atlas, state, inputs, recipe, controls) {
     if (layers) drawTrifleAssembly(ctx, atlas, state, portions, targetPortion);
     else if (layout === 'cake_tin') {
         const contents = placements[1] ? 'batter' : placements[0] ? 'apples' : 'empty';
-        atlas.draw(ctx, `cake_tin.${contents}`, PLATE.x, PLATE.y);
+        atlas.draw(ctx, depthFrame(atlas, `cake_tin.${contents}`), PLATE.x, PLATE.y);
         if (targetPortion) {
             const { x, y, radiusX, radiusY } = PLATE_LAYOUTS[layout].zones[placements.indexOf(null)];
             ctx.beginPath();

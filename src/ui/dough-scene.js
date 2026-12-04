@@ -1,7 +1,7 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.10.0';
 import { COOKIE_FORMS, pelmeniSeal, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.10.0';
-import { PAL } from './atlas.js?v=0.10.0';
+import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 
 const PRESS_ANGLES = [-0.29, 0.24, -0.13, 0.19];
 const SAMPLE_ROW = { x: 90, y: 198, gap: 34, width: 30, height: 22 };
@@ -139,7 +139,7 @@ function drawBakingPiece(ctx, atlas, family, x, y, w, h, heat) {
 
 const CAKE_IN_OVEN = { y: -7, width: 68, height: 38 };
 function drawOvenFood(ctx, atlas, state, family, { y, width, height }) {
-    const frame = `oven.${family}.${state.zone}`;
+    const frame = depthFrame(atlas, `oven.${family}.${state.zone}`);
     const [left, right] = state.sideHeat;
     const uneven = Math.min(0.25, Math.abs(left - right) / state.center);
     box(ctx, atlas, frame, 0, y, width, height);

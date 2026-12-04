@@ -1,11 +1,11 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { PAL } from './atlas.js?v=0.10.0';
+import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { DOSE_GRIP } from './dose-controls.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
 const rules = BALANCE.dose;
-const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 97, emptyY: 159, rise: 6, radiusX: 18, radiusY: 5 };
-const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 178, rise: 7, radiusX: 27, radiusY: 8 };
+const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 6, radiusX: 16, radiusY: 8 };
+const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 181, rise: 5, radiusX: 24, radiusY: 12 };
 const DOSE_GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 182, rise: 24, radiusX: 13, radiusY: 4 };
 const TRIFLE = { x: 118, y: 170, rimY: 145, markX: 147 };
 const TRIFLE_MARK_PX = 12;
@@ -13,6 +13,7 @@ const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 169, 
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
 const MAX_VISIBLE_LEVEL = 1.22;
 const RIM_INSET_PX = 1;
+const OPEN_SURFACE_RATIO = 0.51;
 const NOZZLES = {
     milk: { x: 19, y: -13, color: '#FFF5DB' },
     semolina: { x: 13, y: -17, color: '#F6D99A' },
@@ -66,7 +67,8 @@ function drawContents(ctx, atlas, state, vessel) {
         ctx.fillRect(centerX - 30, vessel.y - 3, 60, 6);
         ctx.fillRect(centerX - 22, vessel.y + 3, 44, 4);
     }
-    atlas.draw(ctx, vessel.frame, vessel.x, vessel.y);
+    const contained = vessel === POT || vessel === PAN;
+    atlas.draw(ctx, depthFrame(atlas, vessel.frame), vessel.x, vessel.y);
 
     if (state.vessel === 'glass') {
         const baseY = state.source === 'syrup' ? emptyY - 6 : emptyY;
@@ -77,12 +79,20 @@ function drawContents(ctx, atlas, state, vessel) {
         ctx.globalAlpha /= 0.62;
         atlas.draw(ctx, 'mix.lemonade.lemon', centerX, emptyY + 3);
     }
-    if (state.rice) atlas.draw(ctx, 'dose.moon_rice', centerX, emptyY + 2);
-    if (state.source === 'semolina') atlas.draw(ctx, 'pot.milk.golden', centerX, targetY + 6);
-    if (state.amount > 0) {
+    if (state.rice && state.amount === 0) atlas.draw(ctx, 'dose.moon_rice', centerX, emptyY);
+    if (state.amount > 0 || state.source === 'semolina') {
+        const width = Math.round(radiusX * spread);
         const shortRadius = Math.max(2, Math.floor(radiusY * spread));
-        const surfaceY = Math.min(levelY, emptyY - shortRadius + RIM_INSET_PX);
-        drawSurface(ctx, centerX, surfaceY, Math.round(radiusX * spread), shortRadius, color);
+        const surfaceY = contained ? levelY : Math.min(levelY, emptyY - shortRadius + RIM_INSET_PX);
+        if (state.source === 'semolina') drawSurface(ctx, centerX, targetY, radiusX, radiusY, PAL.cream);
+        if (state.amount > 0) drawSurface(ctx, centerX, surfaceY, width,
+            contained ? Math.round(width * OPEN_SURFACE_RATIO) : shortRadius, color);
+        if (state.rice && depthFrame(atlas, 'dose.moon_rice') !== 'dose.moon_rice') {
+            atlas.draw(ctx, 'depth.dose.moon_rice', centerX, surfaceY);
+        }
+    }
+    if (vessel === POT && depthFrame(atlas, 'station.pot.front') !== 'station.pot.front') {
+        atlas.draw(ctx, 'depth.station.pot.front', vessel.x, vessel.y);
     }
     drawDoseMark(ctx, state, centerX + radiusX, targetY - radiusY, emptyY + radiusY, targetY, levelY);
     return { x: centerX - 4, y: levelY - 1 };
