@@ -68,6 +68,27 @@ const album = {
     },
 };
 
+async function saveAlbumSettings(context) {
+    if (typeof context.saveSettings === 'function') {
+        await context.saveSettings();
+        return;
+    }
+
+    // В ST 1.19 немедленное сохранение экспортируется из script.js.
+    const { saveSettings } = await import('/script.js');
+    const { eventSource } = context;
+    const settingsUpdated = (context.eventTypes ?? context.event_types).SETTINGS_UPDATED;
+    let saved = false;
+    const markSaved = () => { saved = true; };
+    eventSource.on(settingsUpdated, markSaved);
+    try {
+        await saveSettings();
+    } finally {
+        eventSource.removeListener(settingsUpdated, markSaved);
+    }
+    if (!saved) throw new Error('SillyTavern не подтвердил запись настроек');
+}
+
 function addSettingsPanel() {
     if (soundCheckbox?.isConnected) return;
     const container = document.getElementById('extensions_settings');
@@ -81,9 +102,26 @@ function addSettingsPanel() {
     label.append(soundCheckbox, el('span', null, 'Звуки'));
     const feedback = el('div', 'str-album-settings-status');
     feedback.setAttribute('role', 'status');
-    const clear = button('menu_button str-clear-album', 'Очистить альбом', () => {
+    const clear = button('menu_button str-clear-album', 'Очистить альбом', async () => {
         if (!window.confirm('Очистить альбом? Лучшие результаты, титулы и избранное будут удалены.')) return;
-        if (album.update(() => ({ album: readAlbum() }))) feedback.textContent = 'Альбом очищен.';
+        const context = getContext();
+        const settings = getSettings(context);
+        if (settings === DEFAULTS) return;
+        const previous = settings.album;
+        const empty = readAlbum();
+        clear.disabled = true;
+        feedback.textContent = 'Сохраняем…';
+        settings.album = empty;
+        try {
+            await saveAlbumSettings(context);
+            feedback.textContent = 'Альбом очищен.';
+        } catch (error) {
+            if (settings.album === empty) settings.album = previous;
+            feedback.textContent = 'Не удалось очистить альбом. Попробуй ещё раз.';
+            console.error('[Stryapnya] ошибка сохранения альбома', error);
+        } finally {
+            clear.disabled = false;
+        }
     });
     panel.append(el('summary', null, 'Стряпня'), label, clear, feedback);
     container.append(panel);

@@ -5,6 +5,7 @@ import { el } from './dom.js?v=0.10.0';
 
 export const FINAL_PLATE = { width: 360, height: 200 };
 const PLATE_SCALE = 2.5;
+const ALBUM_ICON_SCALE = 0.5;
 
 export function finalePlate(name) {
     const canvas = el('canvas', 'str-final-plate');
@@ -35,8 +36,7 @@ function previewPlate(layout, portions) {
     return { layout, placements };
 }
 
-export function drawPlatedDish(ctx, atlas, recipe, dish, glowTime) {
-    const step = recipe.steps.find(isServingStep);
+function centerPlate(ctx) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
@@ -44,6 +44,11 @@ export function drawPlatedDish(ctx, atlas, recipe, dish, glowTime) {
     ctx.translate(FINAL_PLATE.width / 2, FINAL_PLATE.height / 2);
     ctx.scale(PLATE_SCALE, PLATE_SCALE);
     ctx.translate(-PLATE.x, -PLATE.y);
+}
+
+export function drawPlatedDish(ctx, atlas, recipe, dish, glowTime) {
+    const step = recipe.steps.find(isServingStep);
+    centerPlate(ctx);
     atlas.draw(ctx, 'bg.serve', 0, 0);
     if (step) {
         const portions = servedPortions(step, recipe, dish);
@@ -60,4 +65,21 @@ export function drawFinale(ctx, atlas, recipe, dish, glowTime) {
     ctx.clearRect(0, 0, FINAL_PLATE.width, FINAL_PLATE.height);
     ctx.imageSmoothingEnabled = false;
     drawPlatedDish(ctx, atlas, recipe, dish, glowTime);
+}
+
+export function albumDishIcon(atlas, recipe) {
+    const canvas = el('canvas', 'str-icon');
+    canvas.width = FINAL_PLATE.width * ALBUM_ICON_SCALE;
+    canvas.height = FINAL_PLATE.height * ALBUM_ICON_SCALE;
+    const ctx = canvas.getContext('2d');
+    const step = recipe.steps.find(isServingStep);
+    if (!ctx || !step) return canvas;
+    const portions = step.inputs.map(id => ({ id, ingredients: recipe.ingredients }));
+    ctx.scale(ALBUM_ICON_SCALE, ALBUM_ICON_SCALE);
+    ctx.imageSmoothingEnabled = false;
+    centerPlate(ctx);
+    const plate = previewPlate(step.params.layout, portions);
+    drawPlate(ctx, atlas, plate, portions, recipe, { ingredients: recipe.ingredients, uneven: [] });
+    ctx.restore();
+    return canvas;
 }

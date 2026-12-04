@@ -1202,7 +1202,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const albumResult = rememberDish(variant, dish, { stars, technique: T, title: dishTitle, labels: allLabels, seed });
         if (sessionOrder && !canShowOrderChange()) return;
         releaseGrip(); pauses.clear(); hideSheet(); screen = 'final';
-        const metrics = el('div', 'str-score-details');
+        const metrics = el('div', 'str-score-details str-final-metrics');
         const fitLabel = sessionOrder ? 'Соответствие заказу' : 'Соответствие просьбе';
         metrics.append(el('div', null, `${fitLabel}: ${Math.round(R * 100)}%`),
             el('div', null, `Техника: ${Math.round(T * 100)}%`));
@@ -1225,17 +1225,23 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const card = el('div', 'str-card'), labels = el('div', 'str-labels');
         for (const l of allLabels) labels.append(el('span', 'str-chip', l));
         const starsEl = el('div', 'str-stars', starsText(stars)); starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
-        const albumControls = albumResult && resultAlbumControls(variant, albumResult);
+        const favorite = albumResult && albumFavoriteButton(album, variant, albumResult.card);
+        const heading = el('div', 'str-final-heading');
+        heading.append(el('span', 'str-final-name', quickParty ? dishTitle : recipe.name));
+        if (albumResult?.newTitle) {
+            const badge = el('span', 'str-album-badge', 'Новый титул!');
+            badge.setAttribute('role', 'status');
+            heading.append(badge);
+        }
         if (quickParty) {
             quickExit = button('str-btn', '', () => {
                 close();
                 if (quickParty.reply === 'ready') quickOrder?.scrollToReply(quickReply);
             });
             card.append(el('div', 'str-ctitle', recipe.name));
-            if (albumControls) card.append(el('div', 'str-final-name', dishTitle));
+            if (favorite) card.append(heading);
             card.append(starsEl, metrics, labels);
-            if (albumControls) card.append(albumControls);
-            card.append(quickExit);
+            card.append(finaleActions(quickExit, favorite));
             final.append(plate, card);
             final.scrollTop = 0;
             refresh();
@@ -1246,30 +1252,30 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             () => saveFinalePng(atlas, platedRecipe, dish, { stars, title: dishTitle, labels: allLabels }));
         const albumSelection = variant?.selection;
         const again = button('str-btn str-btn-alt', 'Ещё раз', () => begin(platedRecipe, { selection: albumSelection }));
-        card.append(el('div', 'str-final-name', recipe.name), el('div', 'str-ctitle', dishTitle), starsEl, metrics, labels);
+        card.append(heading, el('div', 'str-ctitle', dishTitle), starsEl, metrics, labels);
         if (sessionOrder) {
             card.prepend(el('div', 'str-final-recipient', `${sessionOrder.recipient} · ${portionCount(sessionOrder.portions)}`));
         }
         if (recipe.showComposition && dish.ingredients.length) {
             card.append(el('div', 'str-final-composition', dish.ingredients.map(portionName).join(' · ')));
         }
-        if (albumControls) card.append(albumControls);
         if (!sessionOrder) {
             const quote = el('div', 'str-quote');
             const comment = commentForDish(dish, stars, seed, recipe);
             quote.append(el('div', 'str-cap', COMMENT_CAPTION), el('div', null, comment));
             card.append(quote);
         }
+        const saveActions = finaleActions(save, favorite);
         if (sessionOrder) {
             resultEditor = createResultEditor(restaurant.draft, restaurant, restaurantLine);
-            card.append(resultEditor.panel, save,
+            card.append(resultEditor.panel, saveActions,
                 button('str-btn str-btn-alt str-repeat-order', 'Повторить заказ', () => prepareSameSet(sessionOrder)),
                 button('str-btn str-btn-alt', 'К заказам', showOrderLobby));
         } else if (source) {
             resultEditor = createResultEditor(scene.draft, source, summaryLine(dish, recipe, { early: incomplete }));
             card.append(resultEditor.panel);
         }
-        if (!sessionOrder) card.append(save, again, button('str-btn str-btn-alt', 'Другое блюдо', choose));
+        if (!sessionOrder) card.append(saveActions, again, button('str-btn str-btn-alt', 'Другое блюдо', choose));
         final.append(plate, card);
         final.scrollTop = 0;
         refresh();
@@ -1284,14 +1290,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         return result ? { card, newTitle: result.newTitle } : null;
     }
 
-    function resultAlbumControls(variant, { card, newTitle }) {
-        const controls = el('div', 'str-album-controls');
-        if (newTitle) {
-            const badge = el('div', 'str-album-badge', 'Новый титул!');
-            badge.setAttribute('role', 'status');
-            controls.append(badge);
-        }
-        controls.append(albumFavoriteButton(album, variant, card));
+    function finaleActions(primary, favorite) {
+        if (!favorite) return primary;
+        const controls = el('div', 'str-final-actions');
+        controls.append(primary, favorite);
         return controls;
     }
 

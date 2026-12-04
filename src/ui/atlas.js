@@ -57,6 +57,10 @@ export function sourcesForRecipe(recipe) {
     return sources;
 }
 
+export function sourcesForAlbumIcon(recipe) {
+    return ['kitchen2', 'food', ...(DISH_SOURCES[recipe.id] ?? [])];
+}
+
 function loadImage(url, signal) {
     return new Promise((resolve, reject) => {
         const img = new Image();

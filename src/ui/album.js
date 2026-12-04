@@ -4,10 +4,9 @@ import { titlesForRecipe } from '../core/titles.js?v=0.10.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
 import { selectionFor } from '../data/catalog-selection.js?v=0.10.0';
 import { button, el } from './dom.js?v=0.10.0';
-import { sourcesForRecipe } from './atlas.js?v=0.10.0';
-import { drawFinale, finalePlate } from './finale.js?v=0.10.0';
+import { sourcesForAlbumIcon, sourcesForRecipe } from './atlas.js?v=0.10.0';
+import { albumDishIcon, drawFinale, finalePlate } from './finale.js?v=0.10.0';
 import { saveFinalePng } from './finale-export.js?v=0.10.0';
-import { icon, portionFrame } from './portions.js?v=0.10.0';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
 const FORM_NAMES = { cookie_round: 'Круг', cookie_star: 'Звезда', cookie_heart: 'Сердце' };
@@ -70,8 +69,9 @@ export function albumFavoriteButton(store, variant, card) {
         if (result) showPressed(result.pressed);
     });
     favorite.setAttribute('aria-label', 'В альбом');
+    favorite.title = 'В альбом';
     function showPressed(pressed) {
-        favorite.textContent = pressed ? '★ В альбоме' : '☆ В альбом';
+        favorite.textContent = pressed ? '★' : '☆';
         favorite.setAttribute('aria-pressed', String(pressed));
     }
     const entry = albumEntry(store.read(), variant);
@@ -85,10 +85,12 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
     let scroll = 0;
     let detailScroll = 0;
     let observer;
+    const visibleRecipes = new WeakMap();
     let page;
 
     function reset(name) {
         observer?.disconnect();
+        observer = null;
         page = el('section', 'str-album-page');
         const heading = el('h2', 'str-heading', name);
         heading.tabIndex = -1;
@@ -98,17 +100,10 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
         return heading;
     }
 
-    function drawIcon(slot, variant) {
-        const frame = portionFrame({ id: variant.recipe.components[0].result });
-        const sources = sourcesForRecipe(variant.recipe);
-        async function paint() {
-            if (!atlas.has(frame)) await atlas.load(sources);
-            if (slot.isConnected) slot.replaceChildren(icon(atlas, frame));
-        }
-        if (observer) {
-            slot.paint = paint;
-            observer.observe(slot);
-        } else void paint();
+    async function drawIcon(slot, recipe) {
+        const sources = sourcesForAlbumIcon(recipe);
+        if (!atlas.hasSources(sources)) await atlas.load(sources);
+        if (slot.isConnected) slot.replaceChildren(albumDishIcon(atlas, recipe));
     }
 
     function showGrid(returnVariant) {
@@ -122,7 +117,7 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
                 for (const item of items) {
                     if (!item.isIntersecting) continue;
                     currentObserver.unobserve(item.target);
-                    void item.target.paint();
+                    void drawIcon(item.target, visibleRecipes.get(item.target));
                 }
             }, { root: panel });
         }
@@ -145,7 +140,10 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
                 else tile.append(el('span', 'str-album-note', entry ? 'Нет результата' : 'Ещё не готовили'));
                 tile.append(el('span', 'str-album-count', `${entry?.titles.length ?? 0} из ${total} титулов`));
                 grid.append(tile);
-                drawIcon(art, variant);
+                if (observer) {
+                    visibleRecipes.set(art, recipe);
+                    observer.observe(art);
+                } else void drawIcon(art, recipe);
                 if (variant.id === returnVariant?.id) returnButton = tile;
             }
         }
