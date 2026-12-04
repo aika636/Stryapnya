@@ -38,7 +38,8 @@ import { drawStation } from './station.js?v=0.10.0';
 import { createPanMotion, hitsPan } from './pan-scene.js?v=0.10.0';
 import { createPanControls, panHint } from './pan-controls.js?v=0.10.0';
 import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.10.0';
-import { onSoundChange, setSoundEnabled, soundEnabled, stopSounds } from './sound.js?v=0.10.0';
+import { onSoundChange, playFinalSound, playStepSound, setSoundEnabled, soundEnabled, stopSounds,
+    stopStationSound, updateStationSound, wakeSound } from './sound.js?v=0.10.0';
 import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-controls.js?v=0.10.0';
 import { createPlateControls } from './plate-controls.js?v=0.10.0';
 import { hasBreadFilling } from './dish-art.js?v=0.10.0';
@@ -154,7 +155,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     title.id = previousGame ? 'str-window-title-foreground' : 'str-window-title';
     win.setAttribute('aria-labelledby', title.id);
     const pauseBtn = button('str-ibtn', '⏸', () => togglePause()); pauseBtn.setAttribute('aria-label', 'Пауза');
-    const soundBtn = button('str-ibtn str-sound-button', '', () => setSoundEnabled(!soundEnabled()));
+    const soundBtn = button('str-ibtn str-sound-button', '', event => {
+        setSoundEnabled(!soundEnabled());
+        if (event.isTrusted && event.detail > 0) wakeSound();
+    });
     soundBtn.setAttribute('aria-label', 'Звуки');
     const closeBtn = button('str-ibtn', '✕', close); closeBtn.setAttribute('aria-label', 'Закрыть');
     const minimizeBtn = button('str-back str-minimize', 'Свернуть', () => minimize('minimize'));
@@ -354,7 +358,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function pause(reason, value) {
-        if (value) { pauses.add(reason); releaseGrip(); } else pauses.delete(reason);
+        if (value) {
+            pauses.add(reason);
+            stopSounds();
+            releaseGrip();
+        } else pauses.delete(reason);
         last = null;
     }
 
@@ -403,6 +411,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function setZone(id) {
         if (!sess || screen !== 'kitchen' || restaurantStatus !== 'ready') return;
         if (zone !== id) {
+            stopSounds();
             releaseGrip();
             if (transition?.step.verb === 'cut') transition = null;
             zone = id;
@@ -443,6 +452,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         unavailableMatch = null;
         clearResultEditor();
         finale = null;
+        stopSounds();
         releaseGrip(); sess = recipe = null; pauses.clear(); transition = null;
         hideSheet();
         screen = 'choices';
@@ -623,6 +633,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         orderDraft = null;
         clearResultEditor();
         finale = null;
+        stopSounds();
         releaseGrip();
         recipe = dishRecipe;
         activeAlbumVariant = album ? albumVariant(recipe.id, selection) : null;
@@ -822,6 +833,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function showOrderLobby() {
+        stopSounds();
         saveBatch();
         orderDraft = null;
         clearResultEditor();
@@ -1202,6 +1214,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const albumResult = rememberDish(variant, dish, { stars, technique: T, title: dishTitle, labels: allLabels, seed });
         if (sessionOrder && !canShowOrderChange()) return;
         releaseGrip(); pauses.clear(); hideSheet(); screen = 'final';
+        stopSounds();
+        if (!root.hidden && !document.hidden) playFinalSound(stars);
         const metrics = el('div', 'str-score-details str-final-metrics');
         const fitLabel = sessionOrder ? 'Соответствие заказу' : 'Соответствие просьбе';
         metrics.append(el('div', null, `${fitLabel}: ${Math.round(R * 100)}%`),
@@ -1359,6 +1373,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (raf) cancelAnimationFrame(raf);
             raf = 0;
             last = null;
+            if (!root.hidden) stopStationSound();
         }
     }
 
@@ -1390,8 +1405,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (QUEUED_VERBS.has(step.verb) && inputs.length) {
             for (const command of inputs) {
                 if (!sess.active) break;
-                if (step.verb === 'mix' && command.pass) bowlControls.sweep(sess.active.state);
+                const previous = sess.active.state;
+                if (step.verb === 'mix' && command.pass) bowlControls.sweep(previous);
                 sess = stepActive(sess, stepDt / inputs.length, command);
+                playStepSound(step, previous, sess.active?.state ?? sess.last.state);
             }
         } else {
             if (step.verb === 'turn') input.hold = Boolean(pan) || panControls.held;
@@ -1405,8 +1422,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 shapeTravel = 0;
             }
             sess = stepActive(sess, stepDt, input);
+            playStepSound(step, before, sess.active?.state ?? sess.last.state);
         }
         const state = sess.active?.state ?? sess.last.state;
+        updateStationSound(step, state);
         if (step.params.vessel === 'fryer') {
             const lowered = before.phase === 'ready' && state.phase === 'frying';
             if (input.lower) fryerGrip = press(fryerGrip, 'lower');
@@ -1525,7 +1544,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (panControls.held || sess.active.state.flight || !hitsPan(p)) return;
             pan = panDown(p, eventTime(e));
         } else if (step?.verb === 'mix') {
-            if (!bowlControls.down(p, eventTime(e), step.params.product)) return;
+            if (!bowlControls.down(p, eventTime(e))) return;
             if (!sess.active) {
                 sess = startStep(sess, step.id);
                 bowlControls.begin(sess.active.state);
@@ -1643,8 +1662,15 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     canvas.addEventListener('pointerup', up);
     canvas.addEventListener('pointercancel', cancelGrip);
     canvas.addEventListener('lostpointercapture', cancelGrip);
+    function wakeFromPointer(event) {
+        if (!event.isTrusted || event.button !== 0 || root.hidden || document.hidden) return;
+        // Касание даёт браузеру активацию при отпускании пальца.
+        if (event.type === 'pointerup' || event.pointerType === 'mouse') wakeSound();
+    }
+    root.addEventListener('pointerdown', wakeFromPointer, true);
+    root.addEventListener('pointerup', wakeFromPointer, true);
     const onVis = () => {
-        if (document.hidden) stopSounds();
+        if (document.hidden && screen !== 'kitchen') stopSounds();
         if (restaurant && !document.hidden) {
             void restaurant.recover?.();
             syncRestaurant();

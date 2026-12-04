@@ -1,13 +1,56 @@
-const ICE_NOTES_HZ = [1350, 2110];
-const ICE_NOTE_SEC = 0.13;
-const ICE_NOTE_GAP_SEC = 0.026;
-const ICE_NOTE_GAIN = 0.018;
-const ICE_END_GAIN = 0.0001;
+import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { nextBubbleTime, planVoice } from '../core/sound-plan.js?v=0.10.0';
+
+const MASTER_GAIN = 0.4;
+const MIN_GAIN = 0.0001;
+const ATTACK_SEC = 0.008;
+const LOOP_RAMP_SEC = 0.045;
+const NOISE_BUFFER_SEC = 1;
+const FILTER_Q = 0.85;
+const CUT_PITCH_VARIATION = 0.09;
+const BUBBLE_PITCH_VARIATION = 0.1;
+const FINAL_DELAY_SEC = 0.14;
+const HAPPY_STARS = 4;
+const FAILURE_STARS = 2;
+const PRIORITY = { bubble: 0, effect: 1, loop: 2 };
+const EFFECTS = {
+    cut: [{ filter: 'bandpass', q: 2.8, hz: 670, endHz: 390, gain: 0.23, seconds: 0.065 }],
+    flip: [{ filter: 'bandpass', hz: 2300, endHz: 920, gain: 0.18, seconds: 0.19 }],
+    basket: [{ filter: 'highpass', hz: 2550, endHz: 3600, gain: 0.11, seconds: 0.21 }],
+    bubble: [{ hz: 270, endHz: 455, gain: 0.029, seconds: 0.075 }],
+    whisk: [{ filter: 'bandpass', q: 1.8, hz: 1120, endHz: 520, gain: 0.15, seconds: 0.082 }],
+    ice: [
+        { hz: 1350, gain: 0.045, seconds: 0.13 },
+        { hz: 2110, gain: 0.045, seconds: 0.13, delay: 0.026 },
+    ],
+    door: [{ filter: 'bandpass', q: 2.1, hz: 940, endHz: 570, gain: 0.28, seconds: 0.075 }],
+    timer: [
+        { hz: 988, gain: 0.065, seconds: 0.31 },
+        { hz: 1976, gain: 0.018, seconds: 0.16 },
+    ],
+    plate: [
+        { hz: 740, gain: 0.045, seconds: 0.16 },
+        { hz: 1660, gain: 0.02, seconds: 0.10 },
+    ],
+    happy: [
+        { hz: 523.25, gain: 0.055, seconds: 0.28 },
+        { hz: 659.25, gain: 0.048, seconds: 0.27, delay: 0.035 },
+        { hz: 783.99, gain: 0.054, seconds: 0.3, delay: 0.07 },
+    ],
+    failure: [{ hz: 235, endHz: 124, gain: 0.09, seconds: 0.23 }],
+};
+const LOOPS = {
+    sizzle: { filter: 'bandpass', quietHz: 1350, loudHz: 1950, quietGain: 0.027, loudGain: 0.091 },
+    pour: { filter: 'bandpass', quietHz: 610, loudHz: 1220, quietGain: 0, loudGain: 0.16 },
+};
 
 const changes = new EventTarget();
-const activeNotes = new Set();
+const activeVoices = new Set();
 let enabled = false;
 let audioContext;
+let noiseBuffer;
+let loopVoice;
+let nextBubbleAt = 0;
 
 export function soundEnabled() {
     return enabled;
@@ -29,34 +72,170 @@ export function wakeSound() {
     if (!enabled || !globalThis.AudioContext) return;
     try {
         audioContext ??= new globalThis.AudioContext();
-        if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
-    } catch { /* Звук необязателен: браузер может запретить Web Audio. */ }
+        if (audioContext.state === 'suspended' || audioContext.state === 'interrupted') {
+            audioContext.resume().catch(() => {});
+        }
+    } catch { /* Браузер может запретить Web Audio. */ }
 }
 
-export function clinkIce() {
-    if (!enabled || !audioContext || audioContext.state === 'closed') return;
-    const now = audioContext.currentTime;
-    for (const [index, frequency] of ICE_NOTES_HZ.entries()) {
-        const start = now + ICE_NOTE_GAP_SEC * index;
-        const end = start + ICE_NOTE_SEC;
-        const note = audioContext.createOscillator();
+function canPlay() {
+    return enabled && audioContext && audioContext.state !== 'closed';
+}
+
+function variedPitch(variation) {
+    return 1 + (Math.random() * 2 - 1) * variation;
+}
+
+function noise() {
+    if (!noiseBuffer) {
+        const sampleRate = audioContext.sampleRate;
+        noiseBuffer = audioContext.createBuffer(1, sampleRate * NOISE_BUFFER_SEC, sampleRate);
+        const samples = noiseBuffer.getChannelData(0);
+        for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+    }
+    return noiseBuffer;
+}
+
+function removeVoice(voice, stop = false) {
+    if (!activeVoices.delete(voice)) return;
+    if (voice === loopVoice) loopVoice = undefined;
+    if (stop) {
+        try { voice.source.stop(); } catch { /* Источник уже мог завершиться. */ }
+    }
+    for (const node of voice.nodes) node.disconnect();
+    if (voice === loopVoice) loopVoice = undefined;
+}
+
+function startVoice(tone, start, priority) {
+    const { expired, admitted, replace } = planVoice(activeVoices, audioContext.currentTime, priority);
+    for (const voice of expired) removeVoice(voice, true);
+    if (!admitted) return;
+    if (replace) removeVoice(replace, true);
+
+    const looping = tone.seconds === undefined;
+    const end = looping ? Infinity : start + tone.seconds;
+    const nodes = [];
+    try {
+        const source = tone.filter ? audioContext.createBufferSource() : audioContext.createOscillator();
+        nodes.push(source);
+        let frequency = source.frequency;
+        if (tone.filter) {
+            source.buffer = noise();
+            source.loop = looping;
+            const filter = audioContext.createBiquadFilter();
+            nodes.push(filter);
+            filter.type = tone.filter;
+            filter.Q.value = tone.q ?? FILTER_Q;
+            source.connect(filter);
+            frequency = filter.frequency;
+        }
+        frequency.setValueAtTime(tone.hz, start);
+        if (tone.endHz) frequency.exponentialRampToValueAtTime(tone.endHz, end);
+
         const volume = audioContext.createGain();
-        note.frequency.value = frequency;
-        volume.gain.setValueAtTime(ICE_NOTE_GAIN, start);
-        volume.gain.exponentialRampToValueAtTime(ICE_END_GAIN, end);
-        note.connect(volume).connect(audioContext.destination);
-        activeNotes.add(note);
-        note.addEventListener('ended', () => {
-            activeNotes.delete(note);
-            note.disconnect();
-            volume.disconnect();
-        }, { once: true });
-        note.start(start);
-        note.stop(end);
+        nodes.at(-1).connect(volume);
+        nodes.push(volume);
+        volume.connect(audioContext.destination);
+        volume.gain.setValueAtTime(looping ? 0 : MIN_GAIN, start);
+        if (!looping) {
+            volume.gain.exponentialRampToValueAtTime(tone.gain * MASTER_GAIN, start + ATTACK_SEC);
+            volume.gain.exponentialRampToValueAtTime(MIN_GAIN, end);
+        }
+        const voice = { source, nodes, frequency, volume, priority, end };
+        source.addEventListener('ended', () => removeVoice(voice), { once: true });
+        source.start(start);
+        if (!looping) source.stop(end);
+        activeVoices.add(voice);
+        return voice;
+    } catch {
+        for (const node of nodes) node.disconnect();
     }
 }
 
+function play(name, { delay = 0, pitch = 1, priority = PRIORITY.effect } = {}) {
+    const now = audioContext.currentTime;
+    for (const tone of EFFECTS[name]) {
+        const start = now + delay + (tone.delay ?? 0);
+        startVoice({ ...tone, hz: tone.hz * pitch, endHz: tone.endHz && tone.endHz * pitch }, start, priority);
+    }
+}
+
+export function playStepSound(step, before, state) {
+    if (!canPlay() || before === state) return;
+    if (step.verb === 'cut' && state.events.some(event => event.type === 'cut')) {
+        play('cut', { pitch: variedPitch(CUT_PITCH_VARIATION) });
+    }
+    if (step.verb === 'mix' && before.work !== state.work) {
+        play('whisk');
+        if (state.product === 'lemonade') play('ice');
+    }
+    if (step.verb === 'turn' && state.events.some(event => event.type === 'flip')) play('flip');
+    if (step.params.vessel === 'fryer' && before.phase === 'ready' && state.phase === 'frying') play('basket');
+    if (step.params.vessel === 'oven') {
+        const started = before.phase === 'ready' && state.phase === 'frying';
+        const opened = before.phase === 'frying' && state.phase === 'done';
+        if (started || opened) play('door');
+        if (state.phase === 'frying' && before.zone !== 'golden' && state.zone === 'golden') play('timer');
+    }
+}
+
+function stopLoop() {
+    if (loopVoice) removeVoice(loopVoice, true);
+}
+
+function updateLoop(name, level) {
+    if (loopVoice?.name !== name) stopLoop();
+    if (loopVoice?.level === level) return;
+    const { filter, quietHz, loudHz, quietGain, loudGain } = LOOPS[name];
+    const now = audioContext.currentTime;
+    const hz = quietHz + (loudHz - quietHz) * level;
+    const gain = (quietGain + (loudGain - quietGain) * level) * MASTER_GAIN;
+    loopVoice ??= startVoice({ filter, hz }, now, PRIORITY.loop);
+    if (!loopVoice) return;
+    loopVoice.name = name;
+    loopVoice.level = level;
+    loopVoice.frequency.setTargetAtTime(hz, now, LOOP_RAMP_SEC);
+    loopVoice.volume.gain.setTargetAtTime(gain, now, LOOP_RAMP_SEC);
+}
+
+export function updateStationSound(step, state) {
+    if (!canPlay()) return;
+    const frying = state.phase === 'frying';
+    const bubbling = frying && ['pot', 'fryer'].includes(step.params.vessel);
+    if (bubbling) {
+        const now = audioContext.currentTime;
+        if (now >= nextBubbleAt) {
+            nextBubbleAt = nextBubbleTime(now, nextBubbleAt, Math.random());
+            play('bubble', { pitch: variedPitch(BUBBLE_PITCH_VARIATION), priority: PRIORITY.bubble });
+        }
+    } else nextBubbleAt = 0;
+
+    if (step.verb === 'turn' && frying && !state.flight) {
+        const progress = Math.min(1, state.elapsed / state.windows[state.side].end);
+        updateLoop('sizzle', progress);
+        return;
+    }
+    if (step.verb === 'dose' && state.flow > 0) {
+        const drip = state.phase === 'dripping' ? state.drip / BALANCE.dose.dripSec : 1;
+        updateLoop('pour', Math.min(1, state.flow * drip));
+        return;
+    }
+    stopLoop();
+}
+
+export function stopStationSound() {
+    nextBubbleAt = 0;
+    stopLoop();
+}
+
+export function playFinalSound(stars) {
+    if (!canPlay()) return;
+    play('plate');
+    if (stars >= HAPPY_STARS) play('happy', { delay: FINAL_DELAY_SEC });
+    if (stars <= FAILURE_STARS) play('failure', { delay: FINAL_DELAY_SEC });
+}
+
 export function stopSounds() {
-    for (const note of activeNotes) note.stop();
-    activeNotes.clear();
+    nextBubbleAt = 0;
+    for (const voice of activeVoices) removeVoice(voice, true);
 }

@@ -4,7 +4,6 @@ import { labelFor, titleFor } from '../core/titles.js?v=0.10.0';
 import { commentFor } from '../core/comments.js?v=0.10.0';
 import { button, el, updateElement } from './dom.js?v=0.10.0';
 import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.10.0';
-import { clinkIce, wakeSound } from './sound.js?v=0.10.0';
 
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
 
@@ -19,14 +18,7 @@ export function createBowlControls(action, reduce) {
     const row = el('div', 'str-mix-actions');
     const status = el('div', 'str-mix-status');
     status.setAttribute('role', 'status');
-    let stepProduct;
-    const stir = button('str-btn str-btn-alt str-mix-stir', 'Мешать', () => {
-        if (stepProduct === 'lemonade') {
-            wakeSound();
-            clinkIce();
-        }
-        action({ pass: true });
-    });
+    const stir = button('str-btn str-btn-alt str-mix-stir', 'Мешать', () => action({ pass: true }));
     const done = button('str-btn str-mix-done', 'Готово', () => action({ done: true }));
     row.append(stir, done);
     let stroke = null;
@@ -37,15 +29,10 @@ export function createBowlControls(action, reduce) {
         stroke = tip = null;
     }
 
-    function sendPass(pass, gestureToken) {
-        if (stepProduct === 'lemonade') clinkIce();
-        action({ stroke: pass }, gestureToken);
-    }
-
     function move(point, time, gestureToken) {
         const [next, pass] = moveMixStroke(stroke, point, time);
         stroke = next;
-        if (pass) sendPass(pass, gestureToken);
+        if (pass) action({ stroke: pass }, gestureToken);
         if (!stroke) {
             tip = null;
             return;
@@ -88,23 +75,19 @@ export function createBowlControls(action, reduce) {
         advance(state, dt) {
             if (motion) advanceBowlMotion(motion, state, dt);
         },
-        down(point, time, product) {
+        down(point, time) {
             if (!hitsMixBowl(point)) return false;
-            if (product === 'lemonade') wakeSound();
             stroke = startMixStroke(point, time);
             tip = { ...point, pose: 'level', time };
             return true;
         },
         up(point, time, gestureToken) {
-            // На сенсорном экране браузер разрешает запуск Web Audio при отпускании пальца.
-            if (stepProduct === 'lemonade') wakeSound();
             move(point, time, gestureToken);
             const pass = endMixStroke(stroke);
-            if (pass) sendPass(pass, gestureToken);
+            if (pass) action({ stroke: pass }, gestureToken);
             release();
         },
         refresh(state, step, paused) {
-            stepProduct = step?.params.product;
             updateElement(row, { hidden: !state });
             updateElement(status, { hidden: !state });
             updateElement(stir, { disabled: paused || !state });
