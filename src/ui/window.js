@@ -31,7 +31,7 @@ import { commentFor, commentForDish, COMMENT_CAPTION } from '../core/comments.js
 import { createAtlas, sourcesForRecipe } from './atlas.js?v=0.10.0';
 import { createScene, W, H } from './scene.js?v=0.10.0';
 import { resetScene, sizeSceneCanvas } from './scene-canvas.js?v=0.10.0';
-import { el, button, updateElement, vibrate } from './dom.js?v=0.10.0';
+import { el, button, updateAttribute, updateElement, vibrate } from './dom.js?v=0.10.0';
 import { icon, portionFrame, portionName } from './portions.js?v=0.10.0';
 import { createFridge } from './fridge.js?v=0.10.0';
 import { drawStation, stationBackdrop } from './station.js?v=0.10.0';
@@ -156,10 +156,11 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const title = el('div', 'str-title', 'Стряпня');
     title.id = previousGame ? 'str-window-title-foreground' : 'str-window-title';
     win.setAttribute('aria-labelledby', title.id);
-    const pauseBtn = button('str-ibtn', '⏸', () => togglePause()); pauseBtn.setAttribute('aria-label', 'Пауза');
+    const pauseBtn = button('str-ibtn', '⏸', togglePause);
+    pauseBtn.setAttribute('aria-label', 'Пауза');
     const soundBtn = button('str-ibtn str-sound-button', '', event => {
         setSoundEnabled(!soundEnabled());
-        if (event.isTrusted && event.detail > 0) wakeSound();
+        if (event.isTrusted) wakeSound();
     });
     soundBtn.setAttribute('aria-label', 'Звуки');
     const closeBtn = button('str-ibtn', '✕', close); closeBtn.setAttribute('aria-label', 'Закрыть');
@@ -196,7 +197,6 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     artStatus.setAttribute('role', 'status');
     artStatus.hidden = true;
     const nowRow = el('div', 'str-now-row'), nowBtn = button('str-now', '', showRecipe);
-    nowRow.setAttribute('aria-live', 'polite');
     const orderHeading = el('span', 'str-order-heading');
     const nowLabel = el('span', 'str-order-now');
     if (restaurant) nowBtn.append(orderHeading, nowLabel);
@@ -209,10 +209,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const canvas = el('canvas', 'str-canvas');
     sizeSceneCanvas(backdrop, W, H);
     sizeSceneCanvas(canvas, W, H);
-    canvas.setAttribute('aria-label', 'Кухонная станция: перетаскивай продукты или пользуйся кнопками');
-    const hint = el('div', 'str-hint'); hint.setAttribute('aria-live', 'polite');
+    canvas.setAttribute('role', 'img');
+    const hint = el('div', 'str-hint');
     const cutResult = el('div', 'str-cut-result');
-    cutResult.setAttribute('role', 'status');
     const shakeBtn = button('str-shake', 'Встряхнуть', shake);
     const skimBtn = button('str-skim', 'Снять пену', () => {
         if (paused() || grip || !canSkimPot(sess.active?.state)) return;
@@ -271,7 +270,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     kitchen.append(artStatus, nowRow, stage, cutResult, stationActions, panControls.row, bowlControls.row, doseControls.row, plateControls.row, tray, tabs, orderNav);
     const final = el('div', 'str-final');
     const sheet = el('div', 'str-sheet'); sheet.hidden = true;
-    win.append(bar, orderRow, orderAlert, quickRow, choices, albumPanel, kitchen, final, sheet); root.append(win);
+    const announcement = el('div', 'str-announcement');
+    announcement.setAttribute('role', 'status');
+    win.append(bar, orderRow, orderAlert, quickRow, choices, albumPanel, kitchen, final, sheet, announcement);
+    root.append(win);
     const ctx = canvas.getContext('2d');
     const backdropContext = backdrop.getContext('2d');
     if (!ctx) throw new Error('[Stryapnya] Canvas 2D недоступен');
@@ -291,6 +293,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     let shapeTravel = 0;
     let pouringTilt = 0;
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
+    let pauseReturn = null;
     let finale = null;
     let artRequest = null;
     let unavailableMatch = null, showCandidates = true, source = null, resultEditor = null;
@@ -380,13 +383,27 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
 
     function togglePause() {
         if (screen !== 'kitchen' || !sheet.hidden) return;
-        if (paused()) resume(); else { pause('manual', true); refresh(); }
+        if (paused()) {
+            resume();
+            return;
+        }
+        pauseReturn = document.activeElement;
+        pause('manual', true);
+        refresh();
+        contBtn.focus({ preventScroll: true });
     }
 
     function resume() {
         if (document.hidden || !sheet.hidden || restaurantStatus !== 'ready' || artRequest) return;
+        const restoreFocus = document.activeElement === contBtn;
         if (sess?.active && activeStep().zone !== zone) { setZone(activeStep().zone); }
         pauses.delete('manual'); pauses.delete('away'); pauses.delete('hidden'); last = null; refresh();
+        if (restoreFocus && pauseBox.hidden) {
+            const target = win.contains(pauseReturn) && !pauseReturn.disabled && pauseReturn.getClientRects().length
+                ? pauseReturn : pauseBtn;
+            target.focus({ preventScroll: true });
+        }
+        pauseReturn = null;
     }
 
     function updateParty(event) {
@@ -922,10 +939,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function showZones() {
         showSheet('Кухня');
         for (const [id, name] of Object.entries(ZONES)) {
-            sheet.append(button('str-btn str-btn-alt', name, () => {
+            const station = button('str-btn str-btn-alt', name, () => {
                 hideSheet();
                 setZone(id);
-            }));
+            });
+            station.setAttribute('aria-pressed', String(id === zone));
+            sheet.append(station);
         }
         const cancel = button('str-btn', 'Продолжить', dismissSheet);
         sheet.append(cancel);
@@ -1022,7 +1041,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         }
         if (quickParty && screen === 'kitchen' && !transition && !sess.active) zone = nextHint(sess, recipe).zone;
         refreshQuick();
-        if (screen !== 'kitchen') return;
+        if (screen !== 'kitchen') {
+            if (screen !== 'final') updateElement(announcement, { textContent: '' });
+            return;
+        }
         prepare();
         const next = nextHint(sess, recipe), step = artRequest ? null : currentStep();
         const state = sess.active?.state ?? TABLE_VERBS[step?.verb]?.create(step.params);
@@ -1040,17 +1062,18 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (!tabs.hidden) for (const [id, tab] of Object.entries(tabButtons)) {
             tab.classList.toggle('str-tab-active', id === zone);
             tab.classList.toggle('str-tab-next', id === next.zone);
-            const current = String(id === zone);
+            const selected = String(id === zone);
             const label = ZONES[id] + (id === next.zone ? ', следующий шаг' : '');
-            if (tab.getAttribute('aria-current') !== current) tab.setAttribute('aria-current', current);
-            if (tab.getAttribute('aria-label') !== label) tab.setAttribute('aria-label', label);
+            updateAttribute(tab, 'aria-current', selected);
+            updateAttribute(tab, 'aria-pressed', selected);
+            updateAttribute(tab, 'aria-label', label);
         }
         updateElement(pauseBox, { hidden: !paused() || !sheet.hidden || restaurantStatus !== 'ready' || orderSaving() || Boolean(artRequest) });
+        updateElement(sceneArea, { inert: !pauseBox.hidden });
         const resumeText = sess.active && activeStep().zone !== zone ? `Продолжить · ${ZONES[activeStep().zone]}` : 'Продолжить';
         updateElement(contBtn, { textContent: resumeText });
-        const pauseLabel = paused() ? 'Продолжить' : 'Пауза';
         updateElement(pauseBtn, { textContent: paused() ? '▶' : '⏸' });
-        if (pauseBtn.getAttribute('aria-label') !== pauseLabel) pauseBtn.setAttribute('aria-label', pauseLabel);
+        updateAttribute(pauseBtn, 'aria-pressed', String(paused()));
         const panFeedback = transition?.step.zone === zone && transition.step.verb === 'turn';
         const mixFeedback = transition?.step.zone === zone && transition.step.verb === 'mix';
         const heatFeedback = shownStep?.verb === 'heat';
@@ -1064,7 +1087,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const ovenState = step?.params.vessel === 'oven' && !transition ? state : null;
         act.classList.toggle('str-shape-press', Boolean(shapeState));
         hint.classList.toggle('str-hint-shape', Boolean(shapeState || shapeFeedback));
-        if (shapeState) act.setAttribute('aria-pressed', String(shapeButton !== null));
+        if (shapeState) updateAttribute(act, 'aria-pressed', String(shapeButton !== null));
         else if (act.getAttribute('aria-pressed') != null) act.removeAttribute('aria-pressed');
         updateElement(rotateTray, { hidden: paused() || !ovenCanRotate(ovenState) });
         updateElement(skimBtn, { hidden: paused() || Boolean(transition) || !canSkimPot(state) || !state.skim.islands.length });
@@ -1084,6 +1107,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         updateElement(cutResult, { hidden: !cutFeedback, textContent: cutComment });
         updateElement(shakeBtn, { hidden: paused() || !step || step.verb !== 'heat' || !state?.clump });
         let hintText = '';
+        let resultText = cutComment;
         let actionText = act.textContent;
         let actionDisabled = paused() || Boolean(transition);
         if (zone === 'stocks') {
@@ -1098,16 +1122,20 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else if (panFeedback) {
             const { result } = transition.state;
             actionText = labelFor(result.outcome, transition.step);
+            resultText = actionText;
             hintText = commentFor(result, sess.seed, transition.step);
         } else if (mixFeedback || shapeFeedback || doseFeedback) {
             const feedback = bowlFeedback(transition.state.result, transition.step, sess.seed);
             actionText = feedback.label;
+            resultText = actionText;
             hintText = feedback.hint;
         } else if (transition?.state.layout === 'trifle_layers') {
             actionText = transition.state.result.outcome === 'scrambled' ? 'Слои перепутаны' : 'Слои собраны';
+            resultText = actionText;
             hintText = 'Дальше полей шоколадным сиропом';
         } else if (heatFeedback) {
             actionText = labelFor(transition.state.result.outcome, transition.step);
+            resultText = actionText;
             hintText = `${portionName(transition.step.output)} на подносе`;
             if (shownStep.params.vessel === 'oven' || transition.state.skim) {
                 hintText = transition.state.result.labels.map(label => labelFor(label, shownStep)).join(' · ');
@@ -1156,7 +1184,24 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         updateElement(stationActions, { hidden: act.hidden && skimBtn.hidden });
         updateElement(act, { textContent: actionText, disabled: actionDisabled });
         updateElement(hint, { textContent: hintText, hidden: !hintText });
+        if (shownStep?.verb === 'assemble' && !resultText) {
+            const labels = transition.state.result.labels.map(label => labelFor(label, shownStep));
+            resultText = labels.join(' · ') || 'Порции разложены';
+        }
+        const cutProgress = cutState && !cutFeedback ? nowText : '';
+        updateSceneDescription(shownStep ?? step, next, { hintText, resultText, cutProgress });
         if (!quickParty) refreshTray();
+    }
+
+    function updateSceneDescription(step, next, { hintText, resultText, cutProgress }) {
+        let task = step?.label ?? next.label;
+        if (zone === 'stocks' && next.zone !== 'stocks') task = 'Продукты для блюда';
+        const description = `${ZONES[zone]} · ${task}`;
+        updateAttribute(canvas, 'aria-label', description);
+        if (!sheet.hidden) return;
+        const messages = [cutProgress || description, resultText, hintText].filter(Boolean);
+        const text = pauseBox.hidden ? [...new Set(messages)].join('. ') : 'Пауза';
+        updateElement(announcement, { textContent: text });
     }
 
     function doAct(gestureToken) {
@@ -1251,7 +1296,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         else if (pc) drawFinale(pc, atlas, recipe, dish);
         const card = el('div', 'str-card'), labels = el('div', 'str-labels');
         for (const l of allLabels) labels.append(el('span', 'str-chip', l));
-        const starsEl = el('div', 'str-stars', starsText(stars)); starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
+        const starsLabel = `Звёзд: ${stars} из 5`;
+        const starsEl = el('div', 'str-stars', starsText(stars));
+        starsEl.setAttribute('aria-label', starsLabel);
+        updateElement(announcement, { textContent: [recipe.name, dishTitle, starsLabel, ...allLabels].join('. ') });
         const favorite = albumResult && albumFavoriteButton(album, variant, albumResult.card);
         const heading = el('div', 'str-final-heading');
         heading.append(el('span', 'str-final-name', quickParty ? dishTitle : recipe.name));
@@ -1325,7 +1373,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function showSheet(heading) {
-        sheetReturn = document.activeElement; pause('sheet', true);
+        if (sheet.hidden) sheetReturn = document.activeElement;
+        pause('sheet', true);
         sheet.replaceChildren(el('h2', 'str-heading', heading)); sheet.hidden = false; refresh();
     }
     function hideSheet() {
@@ -1722,21 +1771,25 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         } else syncFrame();
     };
     const onKey = e => {
-        if (quickParty?.minimized) return;
+        if (root.hidden || e.defaultPrevented) return;
         if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
             if (!sheet.hidden && !orderSaving()) dismissSheet();
+            else if (screen === 'kitchen' && !paused() && restaurantStatus === 'ready') togglePause();
             else close();
+            return;
         }
-        if (e.key === 'Tab') {
-            const container = sheet.hidden || orderSaving() ? win : sheet;
-            const nodes = [...container.querySelectorAll('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled)')]
-                .filter(control => control.getClientRects().length && !control.closest('[inert]'));
-            const first = nodes[0], end = nodes.at(-1);
-            if (e.shiftKey && (document.activeElement === first || !container.contains(document.activeElement))) { e.preventDefault(); end?.focus(); }
-            else if (!e.shiftKey && (document.activeElement === end || !container.contains(document.activeElement))) { e.preventDefault(); first?.focus(); }
-        }
+        if (e.key !== 'Tab') return;
+        const container = sheet.hidden || orderSaving() ? win : sheet;
+        const controls = [...container.querySelectorAll('button, input, textarea, select')]
+            .filter(control => !control.disabled && control.tabIndex >= 0 && control.getClientRects().length &&
+                getComputedStyle(control).visibility === 'visible' && !control.closest('[inert]'));
+        const boundary = e.shiftKey ? controls[0] : controls.at(-1);
+        if (document.activeElement !== boundary && container.contains(document.activeElement)) return;
+        e.preventDefault();
+        const target = e.shiftKey ? controls.at(-1) : controls[0];
+        target?.focus();
     };
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
     const unsubscribeRestaurant = restaurant?.draft.subscribe(syncRestaurant);

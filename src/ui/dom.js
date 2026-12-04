@@ -19,4 +19,8 @@ export function updateElement(node, properties) {
     }
 }
 
+export function updateAttribute(node, attribute, value) {
+    if (node.getAttribute(attribute) !== value) node.setAttribute(attribute, value);
+}
+
 export const vibrate = () => { try { globalThis.navigator?.vibrate?.(10); } catch { /* Не все устройства поддерживают вибрацию. */ } };
