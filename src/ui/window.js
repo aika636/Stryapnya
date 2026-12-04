@@ -1,4 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
+import { albumVariant, captureAlbumCard, recordAlbumResult } from '../core/album.js?v=0.10.0';
 import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
 import { matchLabel, recipeForSelection, selectForm, selectionFor } from '../data/catalog-selection.js?v=0.10.0';
 import { TEMPLATES } from '../data/templates.js?v=0.10.0';
@@ -42,11 +43,12 @@ import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-c
 import { createPlateControls } from './plate-controls.js?v=0.10.0';
 import { hasBreadFilling } from './dish-art.js?v=0.10.0';
 import { sceneLayout } from './layout.js?v=0.10.0';
-import { drawFinale, FINAL_PLATE } from './finale.js?v=0.10.0';
+import { drawFinale, finalePlate } from './finale.js?v=0.10.0';
 import { SERVED_GLOW } from './soup-glow.js?v=0.10.0';
 import { saveFinalePng } from './finale-export.js?v=0.10.0';
 import { createResultEditor, renderSceneConfirmation, renderUnavailable } from './roleplay.js?v=0.10.0';
 import { ORDER_MESSAGES, orderCheckLabel, portionCount, renderOrderDraft, renderOrderStrip, ticketDetails } from './restaurant.js?v=0.10.0';
+import { albumFavoriteButton, createAlbumView } from './album.js?v=0.10.0';
 
 const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix, shape };
@@ -124,7 +126,7 @@ export function closeGame() {
 
 /** Одна оболочка сессии; browser API используются только при открытии. */
 export function openGame({ reduceMotion = false, scene, chatSuggestions, quickReply, quickOrder,
-    restaurant, orderRequest, openRestaurant, spriteAtlas } = {}) {
+    restaurant, orderRequest, openRestaurant, spriteAtlas, album } = {}) {
     if (restaurant && current && !current.minimized()) current.close();
     const previousGame = (scene || restaurant) && current?.minimized() ? current : null;
     if (current && !previousGame) {
@@ -140,7 +142,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     const bar = el('div', 'str-bar');
     const back = button('str-back', '‹ Кухня', () => {
         if (restaurant) showOrderLobby();
-        else if (screen === 'confirmation') {
+        else if (screen === 'album') {
+            if (!albumView.back()) showChoices();
+        } else if (screen === 'confirmation') {
             if (unavailableMatch) showMatch(unavailableMatch);
             else showChoices();
         } else if (!sess || screen === 'final') choose();
@@ -174,6 +178,13 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     notice.append(noticeText, readBtn, playBtn);
     quickRow.append(quickProgress, notice);
     const choices = el('div', 'str-choices');
+    const albumPanel = el('div', 'str-album');
+    const albumView = album && createAlbumView(albumPanel, {
+        atlas, store: album, onNavigate: refresh,
+        cook(variant) {
+            pickRecipe(variant.selection);
+        },
+    });
     const kitchen = el('div', 'str-body');
     const artStatus = el('div', 'str-art-status');
     artStatus.setAttribute('role', 'status');
@@ -250,7 +261,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     kitchen.append(artStatus, nowRow, stage, cutResult, stationActions, panControls.row, bowlControls.row, doseControls.row, plateControls.row, tray, tabs, orderNav);
     const final = el('div', 'str-final');
     const sheet = el('div', 'str-sheet'); sheet.hidden = true;
-    win.append(bar, orderRow, orderAlert, quickRow, choices, kitchen, final, sheet); root.append(win);
+    win.append(bar, orderRow, orderAlert, quickRow, choices, albumPanel, kitchen, final, sheet); root.append(win);
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('[Stryapnya] Canvas 2D недоступен');
     const fryer = createScene(atlas, { reduce });
@@ -259,6 +270,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }, { reduce });
     const commands = createGestureQueue();
     let screen = 'choices', recipe = null, sess = null, zone = 'stocks', transition = null;
+    let activeAlbumVariant = null;
     let knife = createKnifeGesture(), pan = null, panOffset = null, potGrip = null;
     let fryerGrip = createGesture();
     let grip = null, last = null, time = 0, raf = 0, closed = false;
@@ -427,6 +439,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function showChoices() {
+        leaveAlbum();
         unavailableMatch = null;
         clearResultEditor();
         finale = null;
@@ -443,6 +456,16 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         loadMenuArt();
     }
 
+    function showAlbum() {
+        screen = 'album';
+        title.textContent = 'Альбом';
+        albumView.open();
+    }
+
+    function leaveAlbum() {
+        if (screen === 'album') albumView.close();
+    }
+
     async function loadMenuArt() {
         const names = ['kitchen'];
         if (atlas.hasSources(names)) return;
@@ -454,12 +477,14 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         choices.querySelectorAll('button, input')[focusIndex]?.focus({ preventScroll: true });
     }
 
+    function pickRecipe(selection) {
+        if (scene || selection.templateId) showConfirmation(selection);
+        else begin(recipeForSelection(selection), { selection });
+    }
+
     function renderRecipeCard(selection, label) {
         const dishRecipe = recipeForSelection(selection);
-        const card = button('str-recipe', '', () => {
-            if (scene || selection.templateId) showConfirmation(selection);
-            else begin(dishRecipe);
-        });
+        const card = button('str-recipe', '', () => pickRecipe(selection));
         card.dataset.strRecipe = selection.recipeId;
         if (selection.add.length) card.dataset.strAdd = selection.add.join(',');
         if (selection.remove.length) card.dataset.strRemove = selection.remove.join(',');
@@ -480,6 +505,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         const candidates = scene && showCandidates ? scene.matches : [];
         const heading = scene ? 'Блюдо из этой сцены' : 'Что приготовим?';
         choices.replaceChildren(el('h2', 'str-heading', heading));
+        if (albumView) choices.append(button('str-btn str-btn-alt str-open-album', 'Альбом', showAlbum));
         if (!scene && openRestaurant) {
             choices.append(button('str-btn str-btn-alt', 'Заказы в этом чате', openRestaurant));
         }
@@ -564,6 +590,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function showConfirmation(selection, match, focusProduct) {
+        leaveAlbum();
         unavailableMatch = match?.unavailable ? match : null;
         const dishRecipe = recipeForSelection(selection);
         const template = TEMPLATES[selection.templateId];
@@ -583,7 +610,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             adjustments: match?.adjustments, toggle, change: chooseOther,
             cook: () => {
                 source = scene ? createProposal({ ...scene, match, selection }) : null;
-                begin(dishRecipe);
+                begin(dishRecipe, { selection });
             },
         });
         if (!focusProduct) choices.scrollTop = 0;
@@ -591,12 +618,14 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         start.focus({ preventScroll: Boolean(focusProduct) });
     }
 
-    function begin(dishRecipe, saved) {
+    function begin(dishRecipe, { saved, selection } = {}) {
+        leaveAlbum();
         orderDraft = null;
         clearResultEditor();
         finale = null;
         releaseGrip();
         recipe = dishRecipe;
+        activeAlbumVariant = album ? albumVariant(recipe.id, selection) : null;
         screen = 'kitchen';
         pauses.clear();
         if (recipe.quick) quickParty ??= createQuickParty();
@@ -748,7 +777,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         sessionOrder = order;
         const saved = restaurant.batches.get(order.id);
         restaurant.batches.delete(order.id);
-        begin(recipeForSelection(order.variant), saved);
+        begin(recipeForSelection(order.variant), { saved, selection: order.variant });
     }
 
     async function selectOrder(order) {
@@ -940,9 +969,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     function refreshControls() {
         if (closed) return;
         updateElement(choices, { hidden: !['choices', 'confirmation', 'order-lobby', 'order-confirmation'].includes(screen) });
+        updateElement(albumPanel, { hidden: screen !== 'album' });
         updateElement(kitchen, { hidden: screen !== 'kitchen' });
         updateElement(final, { hidden: screen !== 'final' });
-        const backText = screen === 'confirmation' || screen === 'choices' ? '‹ Блюда' : '‹ Кухня';
+        let backText = '‹ Кухня';
+        if (screen === 'album') backText = albumView.backLabel();
+        else if (screen === 'confirmation' || screen === 'choices') backText = '‹ Блюда';
         updateElement(back, { hidden: Boolean(quickParty) || screen === (restaurant ? 'order-lobby' : 'choices'),
             textContent: restaurant ? '‹ Заказы' : backText });
         updateElement(pauseBtn, { hidden: screen !== 'kitchen' || restaurantStatus !== 'ready' || Boolean(artRequest) });
@@ -1150,18 +1182,25 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
 
     async function finish() {
         const platedRecipe = recipe, dish = serve(sess);
+        const seed = sess.seed;
+        const variant = activeAlbumVariant;
         const score = sessionOrder ? scoreOrder(sessionOrder, platedRecipe, dish) : scoreDish(platedRecipe, dish);
         const { stars, R, T, composition } = score;
         const incomplete = recipe.steps.some(s => !sess.done[s.id]);
+        const allLabels = labelsForDish(dish, platedRecipe).slice(0, incomplete ? 2 : 3);
+        if (incomplete) allLabels.push('Не всё готово');
+        const dishTitle = titleForDish(dish, stars, seed, platedRecipe);
         let restaurantLine;
         if (sessionOrder) {
             restaurantLine = orderSummary(sessionOrder, recipe, dish, composition, { early: incomplete });
             const result = await updateOrders(current => completeOrder(current, sessionOrder.id, {
                 summary: restaurantLine, ingredients: dish.ingredients, stars, R, T, checks: composition,
             }));
-            if (result.error || !canShowOrderChange()) return;
+            if (result.error) return;
             sessionOrder = result.order;
         }
+        const albumResult = rememberDish(variant, dish, { stars, technique: T, title: dishTitle, labels: allLabels, seed });
+        if (sessionOrder && !canShowOrderChange()) return;
         releaseGrip(); pauses.clear(); hideSheet(); screen = 'final';
         const metrics = el('div', 'str-score-details');
         const fitLabel = sessionOrder ? 'Соответствие заказу' : 'Соответствие просьбе';
@@ -1176,10 +1215,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             metrics.append(el('div', null, item.present ? `Не хватает: ${product}` : `Добавлено вопреки просьбе: ${product}`));
         }
         final.replaceChildren();
-        const plate = el('canvas', 'str-final-plate');
-        plate.width = FINAL_PLATE.width;
-        plate.height = FINAL_PLATE.height;
-        plate.setAttribute('aria-label', recipe.name);
+        const plate = finalePlate(recipe.name);
         const pc = plate.getContext('2d');
         const outcome = dish.components[0]?.result?.outcome;
         const glow = !reduce && (dish.recipeId === 'glowcap_soup' && SERVED_GLOW[outcome] > 0 ||
@@ -1187,17 +1223,19 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         finale = pc ? { ctx: pc, dish, glow } : null;
         if (pc) drawFinale(pc, atlas, recipe, dish);
         const card = el('div', 'str-card'), labels = el('div', 'str-labels');
-        const allLabels = labelsForDish(dish, recipe).slice(0, incomplete ? 2 : 3);
-        if (incomplete) allLabels.push('Не всё готово');
         for (const l of allLabels) labels.append(el('span', 'str-chip', l));
         const starsEl = el('div', 'str-stars', starsText(stars)); starsEl.setAttribute('aria-label', `Звёзд: ${stars} из 5`);
-        const dishTitle = titleForDish(dish, stars, sess.seed, recipe);
+        const albumControls = albumResult && resultAlbumControls(variant, albumResult);
         if (quickParty) {
             quickExit = button('str-btn', '', () => {
                 close();
                 if (quickParty.reply === 'ready') quickOrder?.scrollToReply(quickReply);
             });
-            card.append(el('div', 'str-ctitle', recipe.name), starsEl, metrics, labels, quickExit);
+            card.append(el('div', 'str-ctitle', recipe.name));
+            if (albumControls) card.append(el('div', 'str-final-name', dishTitle));
+            card.append(starsEl, metrics, labels);
+            if (albumControls) card.append(albumControls);
+            card.append(quickExit);
             final.append(plate, card);
             final.scrollTop = 0;
             refresh();
@@ -1206,7 +1244,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         }
         const save = button('str-btn str-save-png', 'Сохранить картинку',
             () => saveFinalePng(atlas, platedRecipe, dish, { stars, title: dishTitle, labels: allLabels }));
-        const again = button('str-btn str-btn-alt', 'Ещё раз', () => begin(platedRecipe));
+        const albumSelection = variant?.selection;
+        const again = button('str-btn str-btn-alt', 'Ещё раз', () => begin(platedRecipe, { selection: albumSelection }));
         card.append(el('div', 'str-final-name', recipe.name), el('div', 'str-ctitle', dishTitle), starsEl, metrics, labels);
         if (sessionOrder) {
             card.prepend(el('div', 'str-final-recipient', `${sessionOrder.recipient} · ${portionCount(sessionOrder.portions)}`));
@@ -1214,9 +1253,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (recipe.showComposition && dish.ingredients.length) {
             card.append(el('div', 'str-final-composition', dish.ingredients.map(portionName).join(' · ')));
         }
+        if (albumControls) card.append(albumControls);
         if (!sessionOrder) {
             const quote = el('div', 'str-quote');
-            const comment = commentForDish(dish, stars, sess.seed, recipe);
+            const comment = commentForDish(dish, stars, seed, recipe);
             quote.append(el('div', 'str-cap', COMMENT_CAPTION), el('div', null, comment));
             card.append(quote);
         }
@@ -1234,6 +1274,25 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         final.scrollTop = 0;
         refresh();
         save.focus({ preventScroll: true });
+    }
+
+    function rememberDish(variant, dish, details) {
+        if (!variant) return null;
+        const card = captureAlbumCard(variant, dish, { ...details, date: Date.now() });
+        if (!card) return null;
+        const result = album.update(current => recordAlbumResult(current, variant, card));
+        return result ? { card, newTitle: result.newTitle } : null;
+    }
+
+    function resultAlbumControls(variant, { card, newTitle }) {
+        const controls = el('div', 'str-album-controls');
+        if (newTitle) {
+            const badge = el('div', 'str-album-badge', 'Новый титул!');
+            badge.setAttribute('role', 'status');
+            controls.append(badge);
+        }
+        controls.append(albumFavoriteButton(album, variant, card));
+        return controls;
     }
 
     function showSheet(heading) {
@@ -1623,6 +1682,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (closed) return;
         stopSounds();
         unsubscribeSound();
+        leaveAlbum();
         if (restaurant) saveBatch();
         unsubscribeRestaurant?.();
         clearResultEditor();

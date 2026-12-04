@@ -1,6 +1,6 @@
 import { dosePresentation } from '../data/dose-outcomes.js?v=0.10.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.10.0';
-import { pickIdx } from './rng.js?v=0.10.0';
+import { deriveSeed, pickIdx } from './rng.js?v=0.10.0';
 import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.10.0';
 import { cutPresentation } from '../data/cut-outcomes.js?v=0.10.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.10.0';
@@ -56,22 +56,66 @@ export function titleFor(result, seed, step) {
 }
 
 const GENERIC = [[2, 'Съедобно, если очень постараться'], [4, 'Вполне прилично'], [5, 'Шедевр без свидетелей']];
+const MISSING_BASE_TITLE = 'Обед без главного';
+const HEATED_OUTCOMES = ['pale', 'golden', 'overdone', 'burnt'];
+const featuredTitle = step => ['porridge', 'moon_porridge', 'blini'].includes(step?.params.product) ||
+    step?.params.source === 'chocolate';
+const componentStep = (recipe, component) => recipe.steps.find(step => step.output === component?.result);
+
+function dishTitleOutcomes(step, titles) {
+    if (step.verb === 'turn') return HEATED_OUTCOMES;
+    if (step.params.vessel === 'fryer') return [...HEATED_OUTCOMES, 'monolith', 'clumped', 'escaped'];
+    if (step.params.vessel === 'oven') return HEATED_OUTCOMES;
+    if (step.params.vessel === 'pot') {
+        const { cloudyAsOutcome, autoOutcome = 'monolith' } = step.params;
+        const outcomes = HEATED_OUTCOMES.map(outcome => cloudyAsOutcome && outcome === 'overdone' ? 'cloudy' : outcome);
+        return [...new Set([...outcomes, autoOutcome])];
+    }
+    if (step.params.source === 'punch') return HEATED_OUTCOMES;
+    if (step.verb === 'mix' && Object.hasOwn(titles, 'lumpy')) return ['smooth', 'lumpy'];
+    return Object.keys(titles);
+}
+
+export const titleId = title => deriveSeed(0, title).toString(36);
+
+export function titlesForRecipe(recipe) {
+    const bases = recipe.components.filter(component => component.role === 'base');
+    const names = new Set(bases.some(component => component.required) ? [MISSING_BASE_TITLE] : []);
+    let generic = true;
+    for (const component of bases) {
+        const step = componentStep(recipe, component);
+        const titles = presentation(step)?.titles ?? {};
+        const outcomes = dishTitleOutcomes(step, titles);
+        const alwaysTitled = outcomes.length > 0 && outcomes.every(outcome => Object.hasOwn(titles, outcome));
+        if (component.required && alwaysTitled) generic = false;
+        for (const outcome of outcomes) {
+            for (const name of titles[outcome] ?? []) names.add(name);
+        }
+        if (alwaysTitled && featuredTitle(step)) continue;
+        for (const technique of recipe.steps.filter(step => Object.hasOwn(component.technique, step.id) && step.verb === 'mix')) {
+            const title = mixPresentation(technique)?.titles;
+            for (const name of title?.lumpy ?? title?.pale ?? []) names.add(name);
+        }
+    }
+    if (generic) for (const [, name] of GENERIC) names.add(name);
+    return [...names].map(name => ({ id: titleId(name), name }));
+}
 
 /** Титул блюда по самой заметной черте: провал основы, затем её метка, затем общий по звёздам. */
 export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId]) {
     const bases = dish.components.filter(c => c.role === 'base');
-    if (bases.some(c => c.required && !c.produced)) return 'Обед без главного';
-    const stepFor = c => recipe?.steps.find(s => s.output === recipe.components.find(x => x.id === c.id)?.result);
+    if (bases.some(c => c.required && !c.produced)) return MISSING_BASE_TITLE;
+    const stepFor = c => recipe && componentStep(recipe, recipe.components.find(x => x.id === c.id));
     const known = c => c.produced && presentation(stepFor(c))?.titles?.[c.result?.outcome];
     const failed = bases.find(c => c.critical && known(c));
     if (failed) return titleFor(failed.result, seed, stepFor(failed));
-    const featured = bases.find(c => known(c) && (
-        ['porridge', 'moon_porridge', 'blini'].includes(stepFor(c)?.params.product) || stepFor(c)?.params.source === 'chocolate'));
+    const featured = bases.find(c => known(c) && featuredTitle(stepFor(c)));
     if (featured) return titleFor(featured.result, seed, stepFor(featured));
     const lumpy = bases.flatMap(c => c.produced ? c.techniques ?? [] : [])
         .find(t => t.result.outcome === 'lumpy' && t.result.tags?.includes('mix'));
     const mixStep = lumpy && recipe?.steps.find(s => s.id === lumpy.stepId);
-    if (mixStep) return titleFor(lumpy.result, seed, mixStep);
+    const mixTitle = mixStep && titleFor(lumpy.result, seed, mixStep);
+    if (mixTitle) return mixTitle;
     const pick = bases.find(known);
     if (pick) return titleFor(pick.result, seed, stepFor(pick));
     return GENERIC.find(([max]) => stars <= max)[1];

@@ -12,6 +12,12 @@ const heatTiming = {
 };
 
 export const BALANCE = freeze({
+    album: {
+        favoritesPerVariant: 12,
+        cardBytes: 4096,
+        labelChars: 80,
+        tagsPerComponent: 48,
+    },
     fryer: {
         ...heatTiming,
         tMax: 16,             // время, к которому шкала доходит до 1

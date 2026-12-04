@@ -1,9 +1,19 @@
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { drawPlate } from './plate-scene.js?v=0.10.0';
 import { isServingStep } from '../core/recipe.js?v=0.10.0';
+import { el } from './dom.js?v=0.10.0';
 
 export const FINAL_PLATE = { width: 360, height: 200 };
 const PLATE_SCALE = 2.5;
+
+export function finalePlate(name) {
+    const canvas = el('canvas', 'str-final-plate');
+    canvas.width = FINAL_PLATE.width;
+    canvas.height = FINAL_PLATE.height;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', name);
+    return canvas;
+}
 
 function servedPortions(step, recipe, dish) {
     return step.inputs.map(id => {

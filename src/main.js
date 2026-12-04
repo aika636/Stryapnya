@@ -1,7 +1,8 @@
 import { VERSION } from './version.js?v=0.10.0';
 import { createChatAdapter, getContext } from './st/chat.js?v=0.10.0';
-import { el } from './ui/dom.js?v=0.10.0';
+import { button, el } from './ui/dom.js?v=0.10.0';
 import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.10.0';
+import { readAlbum } from './core/album.js?v=0.10.0';
 
 const MODULE_NAME = 'Stryapnya';
 const DEFAULTS = Object.freeze({ reduceMotion: false, chatSuggestions: true, sound: false });
@@ -23,7 +24,8 @@ function addStylesheet() {
 function getSettings(context = getContext()) {
     const settings = context?.extensionSettings;
     if (!settings) return DEFAULTS;
-    if (!settings[MODULE_NAME] || typeof settings[MODULE_NAME] !== 'object') settings[MODULE_NAME] = {};
+    const stored = settings[MODULE_NAME];
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) settings[MODULE_NAME] = {};
     const current = settings[MODULE_NAME];
     for (const [key, value] of Object.entries(DEFAULTS)) {
         if (typeof current[key] !== typeof value) current[key] = value;
@@ -50,6 +52,22 @@ function saveSoundSetting() {
     context.saveSettingsDebounced?.();
 }
 
+const album = {
+    read: () => readAlbum(getSettings().album),
+    update(change) {
+        const context = getContext();
+        const settings = getSettings(context);
+        if (settings === DEFAULTS) return null;
+        const before = readAlbum(settings.album);
+        const result = change(before);
+        if (result.album !== before) {
+            settings.album = result.album;
+            context.saveSettingsDebounced?.();
+        }
+        return result;
+    },
+};
+
 function addSettingsPanel() {
     if (soundCheckbox?.isConnected) return;
     const container = document.getElementById('extensions_settings');
@@ -61,7 +79,13 @@ function addSettingsPanel() {
     soundCheckbox.checked = soundEnabled();
     soundCheckbox.addEventListener('change', event => setSoundEnabled(event.currentTarget.checked));
     label.append(soundCheckbox, el('span', null, 'Звуки'));
-    panel.append(el('summary', null, 'Стряпня'), label);
+    const feedback = el('div', 'str-album-settings-status');
+    feedback.setAttribute('role', 'status');
+    const clear = button('menu_button str-clear-album', 'Очистить альбом', () => {
+        if (!window.confirm('Очистить альбом? Лучшие результаты, титулы и избранное будут удалены.')) return;
+        if (album.update(() => ({ album: readAlbum() }))) feedback.textContent = 'Альбом очищен.';
+    });
+    panel.append(el('summary', null, 'Стряпня'), label, clear, feedback);
     container.append(panel);
 }
 
@@ -83,6 +107,7 @@ async function openGame({ scene, quickReply, restaurant, orderRequest } = {}) {
             },
             quickOrder: adapter.quickOrder,
             chatSuggestions: { enabled: settings.chatSuggestions, setEnabled: setChatSuggestions },
+            album,
         });
         closeWindow = game.closeGame;
     } catch (e) {
