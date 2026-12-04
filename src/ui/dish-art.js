@@ -1,5 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, trifleOutcome } from '../data/portion-frames.js?v=0.10.0';
+import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.10.0';
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
 import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.10.0';
 import { depthFrame } from './atlas.js?v=0.10.0';
@@ -45,7 +45,6 @@ const DISH_FAMILY = {
     'glowcap_soup.boiled': 'glowcap_soup',
 };
 const WHOLE_DISHES = ['buckwheat', 'pasta', 'fried_egg', 'dragon_egg'];
-const EGG_TOPPINGS = [TOMATO, 'cheese', 'herbs'];
 
 function heatOutcome(portion) {
     return portion.outcome ?? breakfastOutcome(portion) ?? ['monolith', ...HEATS, 'cloudy'].find(heat => portion.tags?.includes(heat));
@@ -210,7 +209,7 @@ function drawWholeDish(draw, family, [main, side], placements, ingredients) {
     const sidePlaced = placements[1] && side;
     const heat = mainPlaced && heatOf(main);
     if (family === 'fried_egg') {
-        const toppings = EGG_TOPPINGS.filter(product => ingredients.includes(product)).join('-');
+        const toppings = portionGarnishes('fried_egg.fried', ingredients).join('-');
         if (mainPlaced) draw(`fried_egg.${heat}${toppings ? `.${toppings}` : ''}`);
         return;
     }

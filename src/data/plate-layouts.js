@@ -13,7 +13,7 @@ const LAYER_ZONES = [MAIN, { ...MAIN, id: 'topping' }];
 
 function withTopping(label, hint) {
     return {
-        frame: plate, label, hint, zones: [MAIN, { ...MAIN, id: 'topping', y: MAIN.y - 7 }],
+        frame: 'serve.plate.staples', label, hint, zones: [MAIN, { ...MAIN, id: 'topping', y: MAIN.y - 7 }],
         homes: [{ x: 54, y: HOME.y }, { x: 126, y: HOME.y }],
         tools: [null, null],
     };

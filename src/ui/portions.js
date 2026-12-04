@@ -71,6 +71,12 @@ export function drawGarnishes(ctx, atlas, id, ingredients, x, y, scale = 1) {
     ctx.restore();
 }
 
+export function friedEggToppedFrame(atlas, frame, ingredients) {
+    const toppings = portionGarnishes('fried_egg.fried', ingredients).join('-');
+    const toppedFrame = `${frame}.${toppings}`;
+    return toppings && atlas.has?.(toppedFrame) ? toppedFrame : frame;
+}
+
 // Пятна лежат внутри готового спрайта 24×16 с pivot [12, 15], посуда не закрашивается.
 const SCORCH = {
     'omelette.cooked': [[5, 6, 4, 2], [10, 3, 5, 2], [16, 7, 4, 2], [5, 11, 5, 2], [13, 12, 5, 1]],
@@ -101,9 +107,11 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
         const revised = depthFrame(atlas, variant);
         if (revised !== variant) shown = revised;
     }
-    if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, shown, x, y, time);
-    if (shown !== availableFrame && ['soup.boiled', 'beet_soup.boiled'].includes(id)) return;
     const isBurnt = portion.critical || outcome === 'burnt' || outcome === 'monolith';
+    const showEggToppings = id === 'fried_egg.fried' && !isBurnt && recipe?.showComposition;
+    const composed = showEggToppings ? friedEggToppedFrame(atlas, shown, portion.ingredients) : shown;
+    if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, composed, x, y, time);
+    if (composed !== shown || shown !== availableFrame && ['soup.boiled', 'beet_soup.boiled'].includes(id)) return;
     if (!isBurnt && recipe?.showComposition) {
         const broth = id.endsWith('.boiled');
         drawGarnishes(ctx, atlas, id, portion.ingredients, x, y - (broth ? 6 : 4));

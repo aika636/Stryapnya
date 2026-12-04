@@ -35,15 +35,17 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-export const ALBUM_THUMB_SOURCES = ['bowls-depth-thumbs', 'fries-thumbs', 'album-thumbs'];
+export const ALBUM_THUMB_SOURCES = ['bowls-depth-thumbs', 'fries-thumbs', 'staples-thumbs', 'album-thumbs'];
 const SOURCE_PRIORITY = [
-    'pour', 'bowls-depth', 'fries', 'moon-porridge', 'cookie-trifle', 'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
+    'pour', 'staples', 'pan-eggs', 'egg-and-cuts', 'bowls-depth', 'fries', 'moon-porridge', 'cookie-trifle',
+    'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
     'dumplings', 'breakfast', 'dessert', 'dishes', 'food', 'kitchen2', 'stations', 'kitchen', 'atlas', 'baking',
     ...ALBUM_THUMB_SOURCES,
 ];
 const KITCHEN_SOURCES = ['stations', 'kitchen2', 'kitchen', 'atlas', 'food'];
 const DISH_SOURCES = {
-    buckwheat_mushrooms: ['dishes'], fried_egg: ['dishes'], pasta_cheese: ['dishes'], dragon_egg: ['dishes'],
+    buckwheat_mushrooms: ['dishes', 'staples'], pasta_cheese: ['dishes', 'staples'],
+    fried_egg: ['dishes', 'pan-eggs'], dragon_egg: ['dishes', 'pan-eggs'],
     pirozhki_cabbage: ['baking'], pirozhki_apple: ['baking'], home_bread: ['baking'],
     charlotte: ['baking', 'dessert'], glowcap_soup: ['dessert'],
     semolina_porridge: ['breakfast', 'garnishes'], blini: ['breakfast', 'garnishes'],
@@ -54,7 +56,8 @@ const DISH_SOURCES = {
     chicken_broth: ['broth'],
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 2;
+const ART_REVISION = 3;
+const EGG_AND_CUT_PRODUCTS = ['egg', 'tomato', 'cheese'];
 
 function needsBowlDepth(step) {
     const { vessel, product } = step.params;
@@ -66,6 +69,7 @@ function needsBowlDepth(step) {
 
 export function sourcesForRecipe(recipe) {
     const sources = [...KITCHEN_SOURCES, ...(DISH_SOURCES[recipe.id] ?? [])];
+    if (recipe.ingredients.some(product => EGG_AND_CUT_PRODUCTS.includes(product))) sources.push('egg-and-cuts');
     if (recipe.steps.some(step => step.verb === 'dose' || step.verb === 'mix' && step.params.product === 'lemonade')) {
         sources.push('pour');
     }

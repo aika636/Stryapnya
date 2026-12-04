@@ -31,13 +31,15 @@ function drawFoam(ctx, time) {
     ctx.fillRect(104, 160, 2, 8 - drip);
 }
 
-function drawBoil(ctx, atlas, state, time, burnt, reduce) {
+function drawBoil(ctx, atlas, state, time, { burnt, reduce, grainSurface }) {
     const progress = Math.min(1, state.t / state.ws);
     const strength = potIsCalm(state) ? progress * CALM_BOIL_SCALE : progress;
     const animation = reduce ? 0 : time;
-    for (const [index, [x, y]] of BUBBLES.entries()) {
-        if (index >= BUBBLES.length * strength) break;
-        atlas.draw(ctx, 'bubble', x, y, animation * (0.45 + strength) + index * 0.13);
+    if (!grainSurface) {
+        for (const [index, [x, y]] of BUBBLES.entries()) {
+            if (index >= BUBBLES.length * strength) break;
+            atlas.draw(ctx, 'bubble', x, y, animation * (0.45 + strength) + index * 0.13);
+        }
     }
     for (const [index, [x, y]] of VAPOR.entries()) {
         if (index >= VAPOR.length * strength) break;
@@ -123,9 +125,15 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     }
     if (state.moon && !reduce) drawMoonRipples(ctx, state, x);
     if (!burnt) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
-    if (state.phase === 'frying' && !state.flares) drawBoil(ctx, atlas, state, time, burnt && !state.glows && !state.floats, reduce);
+    if (state.phase === 'frying' && !state.flares) {
+        drawBoil(ctx, atlas, state, time, {
+            burnt: burnt && !state.glows && !state.floats,
+            reduce,
+            grainSurface: contained && product === 'buckwheat' && (phase === 'golden' || phase === 'overdone'),
+        });
+    }
     if (contained) atlas.draw(ctx, 'depth.station.pot.front', x, y);
-    if (!compote && potHasFoam(state)) drawFoam(ctx, reduce ? 0 : time);
+    if (!compote && product !== 'buckwheat' && potHasFoam(state)) drawFoam(ctx, reduce ? 0 : time);
     if (state.skim) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
     drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);
     // В уменьшенном движении отметка остаётся видимой в течение всего окна готовности.

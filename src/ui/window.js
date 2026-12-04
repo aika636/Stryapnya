@@ -103,7 +103,12 @@ function potHint(state, step) {
         if (state.t > state.we) return 'Пора снимать · держи за ручку';
         return 'Дождись пены на поверхности';
     }
-    if (step.output !== 'compote.boiled' && potHasFoam(state)) return 'Пена через край · пора снимать';
+    if (step.output === 'buckwheat.boiled') {
+        if (state.zone === 'overdone') return 'Гречка слипается · пора снимать';
+        if (state.zone === 'burnt') return 'Гречка пригорает · сними кастрюлю';
+    } else if (step.output !== 'compote.boiled' && potHasFoam(state)) {
+        return 'Пена через край · пора снимать';
+    }
     if (state.zone === 'golden') return 'Готово · сдвинь кастрюлю с огня';
     return 'Помешай кругом · снимай за ручку';
 }

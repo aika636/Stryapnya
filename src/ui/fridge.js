@@ -71,7 +71,8 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
         takeSelected() {
             if (!selected) return;
             const id = selected; selected = null; drag = returning = null;
-            plop = { frame: portionFrame({ id }), age: 0 };
+            const frame = id === 'buckwheat' && atlas.has('big.buckwheat') ? 'big.buckwheat' : portionFrame({ id });
+            plop = { frame, age: 0 };
             take(id);
         },
         update(dt) {
