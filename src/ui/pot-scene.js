@@ -73,6 +73,13 @@ function potFrame(atlas, frame, phase, state) {
     return depthFrame(atlas, frame);
 }
 
+function cloudyPotFrame(atlas, product, phase, state) {
+    if (phase !== 'cloudy' && !potHasFoamCap(state) && !state.result?.labels?.includes('cloudy')) return null;
+    const frame = `pot.${product}.cloudy`;
+    const recessed = depthFrame(atlas, frame);
+    return recessed !== frame ? recessed : null;
+}
+
 function drawPelmeni(ctx, atlas, state, frame, x) {
     const lift = potRise(state);
     ctx.save();
@@ -110,8 +117,12 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     const product = output === 'beet_soup.boiled' && ingredients && !ingredients.includes('beet')
         ? 'soup' : output?.split('.')[0];
     const phase = state.moon ? moonPhase(state) : state.zone;
-    const frame = `pot.${product}.${phase}`;
-    const recessed = potFrame(atlas, frame, phase, state);
+    const burnt = state.zone === 'burnt' || state.zone === 'monolith';
+    const soup = product === 'chicken_broth' || product === 'soup';
+    const drySoup = soup && burnt;
+    const frame = `pot.${product}.${drySoup ? 'burnt' : phase}`;
+    const cloudy = soup && !burnt ? cloudyPotFrame(atlas, product, phase, state) : null;
+    const recessed = cloudy ?? potFrame(atlas, frame, phase, state);
     const contained = recessed !== frame;
     const punchFrame = `station.cauldron.${phase}`;
     const paintedPunch = state.flares && atlas.has(punchFrame);
@@ -123,7 +134,6 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         ctx.fillRect(77, 151, 26, 10);
         ctx.fillRect(73, 153, 34, 6);
     }
-    const burnt = state.zone === 'burnt' || state.zone === 'monolith';
     if (hasSoupArt && !contained && !paintedPunch) {
         if (state.floats) drawPelmeni(ctx, atlas, state, frame, x);
         else atlas.draw(ctx, frame, x, 159);
@@ -143,7 +153,7 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         atlas.draw(ctx, front, x, y);
     }
     if (!compote && product !== 'buckwheat' && potHasFoam(state)) drawFoam(ctx, reduce ? 0 : time);
-    if (state.skim) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
+    if (state.skim && !drySoup) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
     drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);
     // В уменьшенном движении отметка остаётся видимой в течение всего окна готовности.
     const flame = reduce && state.flares && state.zone === 'golden' ? 1 : potFlame(state);

@@ -144,7 +144,10 @@ function drawSoup(ctx, atlas, draw, family, portion, ingredients, uneven, deepPl
     if (!recessed && thick) draw(`${family}.detail.${filling}.${thick}.${heat}`);
     if (cloudy) {
         if (!coloredCloudy) draw(`soup.cloudy.${family}.${heat}`);
-        if (portion.tags.includes('foam_cap')) draw(`soup.foam_cap.${heat}`);
+        if (portion.tags.includes('foam_cap')) {
+            const foamFamily = family === 'soup' && coloredCloudy && heat !== 'burnt' ? 'veg_soup' : 'soup';
+            draw(`${foamFamily}.foam_cap.${heat}`);
+        }
     }
     if (deepPlate && !recessed) ctx.restore();
 }
