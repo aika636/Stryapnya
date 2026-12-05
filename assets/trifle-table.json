@@ -1,0 +1,514 @@
+{
+  "size": [
+    640,
+    705
+  ],
+  "scale": 2,
+  "frames": {
+    "plated.cookie_trifle.drowned": {
+      "rect": [
+        2,
+        2,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "plated.cookie_trifle.drowned.berries": {
+      "rect": [
+        126,
+        2,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "plated.cookie_trifle.layered": {
+      "rect": [
+        250,
+        2,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "plated.cookie_trifle.layered.berries": {
+      "rect": [
+        374,
+        2,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "plated.cookie_trifle.runny": {
+      "rect": [
+        498,
+        2,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "plated.cookie_trifle.runny.berries": {
+      "rect": [
+        2,
+        152,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "plated.cookie_trifle.scrambled": {
+      "rect": [
+        126,
+        152,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "plated.cookie_trifle.scrambled.berries": {
+      "rect": [
+        250,
+        152,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    },
+    "depth.mix.cream.patches": {
+      "rect": [
+        374,
+        152,
+        192,
+        128
+      ],
+      "pivot": [
+        96,
+        126
+      ]
+    },
+    "depth.mix.cream.ribbons": {
+      "rect": [
+        2,
+        302,
+        192,
+        128
+      ],
+      "pivot": [
+        96,
+        126
+      ]
+    },
+    "depth.mix.cream.smooth": {
+      "rect": [
+        196,
+        302,
+        192,
+        128
+      ],
+      "pivot": [
+        96,
+        126
+      ]
+    },
+    "serve.trifle_glass": {
+      "rect": [
+        390,
+        302,
+        100,
+        110
+      ],
+      "pivot": [
+        50,
+        59
+      ]
+    },
+    "serve.trifle_glass.front": {
+      "rect": [
+        492,
+        302,
+        100,
+        110
+      ],
+      "pivot": [
+        50,
+        59
+      ]
+    },
+    "trifle.stack.layered": {
+      "rect": [
+        2,
+        432,
+        100,
+        110
+      ],
+      "pivot": [
+        50,
+        59
+      ]
+    },
+    "trifle.stack.runny": {
+      "rect": [
+        104,
+        432,
+        100,
+        110
+      ],
+      "pivot": [
+        50,
+        59
+      ]
+    },
+    "trifle.stack.scrambled": {
+      "rect": [
+        206,
+        432,
+        100,
+        110
+      ],
+      "pivot": [
+        50,
+        59
+      ]
+    },
+    "big.berries": {
+      "rect": [
+        308,
+        432,
+        116,
+        86
+      ],
+      "pivot": [
+        58,
+        86
+      ]
+    },
+    "big.chocolate_syrup": {
+      "rect": [
+        426,
+        432,
+        115,
+        86
+      ],
+      "pivot": [
+        57,
+        86
+      ]
+    },
+    "big.cream": {
+      "rect": [
+        2,
+        544,
+        118,
+        83
+      ],
+      "pivot": [
+        59,
+        83
+      ]
+    },
+    "big.biscuit": {
+      "rect": [
+        122,
+        544,
+        118,
+        81
+      ],
+      "pivot": [
+        59,
+        81
+      ]
+    },
+    "mix.cream.smooth": {
+      "rect": [
+        242,
+        544,
+        102,
+        80
+      ],
+      "pivot": [
+        51,
+        80
+      ]
+    },
+    "dose.chocolate": {
+      "rect": [
+        346,
+        544,
+        80,
+        60
+      ],
+      "pivot": [
+        40,
+        30
+      ]
+    },
+    "table.cream.whipped.peaks": {
+      "rect": [
+        428,
+        544,
+        63,
+        49
+      ],
+      "pivot": [
+        31,
+        49
+      ]
+    },
+    "cookie_trifle.stacked.layered": {
+      "rect": [
+        493,
+        544,
+        42,
+        46
+      ],
+      "pivot": [
+        21,
+        46
+      ]
+    },
+    "cookie_trifle.stacked.runny": {
+      "rect": [
+        537,
+        544,
+        42,
+        46
+      ],
+      "pivot": [
+        21,
+        46
+      ]
+    },
+    "cookie_trifle.stacked.scrambled": {
+      "rect": [
+        581,
+        544,
+        42,
+        46
+      ],
+      "pivot": [
+        21,
+        46
+      ]
+    },
+    "cookie_trifle.poured.layered": {
+      "rect": [
+        2,
+        629,
+        39,
+        46
+      ],
+      "pivot": [
+        19,
+        46
+      ]
+    },
+    "cookie_trifle.poured.runny": {
+      "rect": [
+        43,
+        629,
+        39,
+        46
+      ],
+      "pivot": [
+        19,
+        46
+      ]
+    },
+    "cookie_trifle.poured.scrambled": {
+      "rect": [
+        84,
+        629,
+        36,
+        46
+      ],
+      "pivot": [
+        18,
+        46
+      ]
+    },
+    "cookie_trifle.poured.drowned": {
+      "rect": [
+        122,
+        629,
+        35,
+        46
+      ],
+      "pivot": [
+        17,
+        46
+      ]
+    },
+    "mix.cream.ribbons": {
+      "rect": [
+        159,
+        629,
+        135,
+        44
+      ],
+      "pivot": [
+        67,
+        44
+      ]
+    },
+    "table.biscuit.raw": {
+      "rect": [
+        296,
+        629,
+        64,
+        44
+      ],
+      "pivot": [
+        32,
+        44
+      ]
+    },
+    "table.berries.raw": {
+      "rect": [
+        362,
+        629,
+        54,
+        40
+      ],
+      "pivot": [
+        27,
+        40
+      ]
+    },
+    "mix.cream.patches": {
+      "rect": [
+        418,
+        629,
+        141,
+        37
+      ],
+      "pivot": [
+        70,
+        37
+      ]
+    },
+    "cream.whipped.peaks": {
+      "rect": [
+        561,
+        629,
+        45,
+        35
+      ],
+      "pivot": [
+        22,
+        35
+      ]
+    },
+    "trifle.layer.biscuit": {
+      "rect": [
+        2,
+        677,
+        71,
+        26
+      ],
+      "pivot": [
+        35,
+        26
+      ]
+    },
+    "trifle.layer.cream": {
+      "rect": [
+        75,
+        677,
+        71,
+        26
+      ],
+      "pivot": [
+        35,
+        26
+      ]
+    },
+    "trifle.layer.runny": {
+      "rect": [
+        148,
+        677,
+        71,
+        26
+      ],
+      "pivot": [
+        35,
+        26
+      ]
+    },
+    "table.cream.whipped.runny": {
+      "rect": [
+        221,
+        677,
+        67,
+        25
+      ],
+      "pivot": [
+        33,
+        25
+      ]
+    },
+    "cream.whipped.runny": {
+      "rect": [
+        290,
+        677,
+        48,
+        20
+      ],
+      "pivot": [
+        24,
+        20
+      ]
+    },
+    "trifle.syrup.ribbon": {
+      "rect": [
+        340,
+        677,
+        56,
+        10
+      ],
+      "pivot": [
+        28,
+        5
+      ]
+    },
+    "trifle.stack.drowned": {
+      "rect": [
+        2,
+        2,
+        122,
+        148
+      ],
+      "pivot": [
+        61,
+        97
+      ]
+    }
+  },
+  "animations": {}
+}

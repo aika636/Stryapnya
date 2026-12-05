@@ -6,7 +6,8 @@ const SHELF_X = [56, 86];
 const SHELF_Y = [85, 130, 40];
 const DROP_HIGHLIGHT = { x: 3, y: 168, width: 174, height: 47 };
 const TABLE_PRODUCTS = new Set(['buckwheat', 'flour', 'butter', 'sugar', 'egg', 'icing',
-    'lemon', 'water', 'syrup', 'ice', 'mint', 'fireberries']);
+    'lemon', 'water', 'syrup', 'ice', 'mint', 'fireberries', 'moon_rice', 'star_sugar',
+    'biscuit', 'cream', 'chocolate_syrup', 'berries']);
 export const FRIDGE_SPRITE_HEIGHT = 16;
 
 function shelfSlot(index) {

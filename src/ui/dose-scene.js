@@ -10,7 +10,7 @@ const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, ris
 const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 175, rise: 3, radiusX: 25, radiusY: 7 };
 const GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 187, rise: 28, radiusX: 15, radiusY: 3, scale: 0.69 };
 const SYRUP_GLASS = { ...GLASS, emptyY: 159, rise: 6 };
-const TRIFLE = { x: 118, y: 170, rimY: 145, markX: 147 };
+const TRIFLE = { x: 118, y: 170, surfaceY: 156, overflowY: 145, markX: 147 };
 const TRIFLE_MARK_PX = 12;
 const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 172, rise: 6, radiusX: 12, radiusY: 4 };
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
@@ -25,6 +25,8 @@ const PUNCH_COLORS = {
     burnt: { body: '#542C35', light: '#AB5732', edge: '#311E28' },
 };
 const GRAIN_FLECKS = [[-4, 1], [-3, -1], [-1, 0], [1, -2], [3, 0], [5, 1], [1, 2]];
+const MOON_POT = 'dose.moon_pot';
+const MOON_MILK = 'depth.dose.moon_milk';
 
 function drawSurface(ctx, centerX, levelY, radiusX, radiusY, body, light, edge) {
     for (let offset = -radiusY; offset <= radiusY; offset++) {
@@ -65,7 +67,10 @@ function drawContents(ctx, atlas, state, vessel, colors) {
         drawSurface(ctx, centerX, vessel.y - 1, 29, 4, colors.body, colors.light, colors.edge);
     }
     if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'back');
-    else atlas.draw(ctx, depthFrame(atlas, vessel.frame), vessel.x, vessel.y);
+    else {
+        const frame = state.rice && atlas.has(MOON_POT) ? MOON_POT : depthFrame(atlas, vessel.frame);
+        atlas.draw(ctx, frame, vessel.x, vessel.y);
+    }
 
     if (glass) {
         const syrup = state.source === 'syrup' && state.amount > 0;
@@ -82,10 +87,13 @@ function drawContents(ctx, atlas, state, vessel, colors) {
         }
         if (state.amount > 0 && colors.grains) {
             impactY = drawGrainPile(ctx, impactX, atRest, state.amount, colors, state.flow > 0);
+        } else if (state.amount > 0 && state.rice && atlas.has(MOON_MILK)) {
+            atlas.drawFrameBox(ctx, MOON_MILK,
+                { x: centerX - width, y: levelY - height, w: 2 * width, h: 2 * height });
         } else if (state.amount > 0) {
             drawSurface(ctx, centerX, levelY, width, height, colors.body, colors.light, colors.edge);
         }
-        if (state.rice) {
+        if (state.rice && (state.amount === 0 || !atlas.has(MOON_MILK))) {
             atlas.draw(ctx, depthFrame(atlas, 'dose.moon_rice'), centerX, levelY);
         }
     }
@@ -103,7 +111,9 @@ function finishContents(ctx, atlas, state, target) {
         atlas.draw(ctx, 'dose.mug.front', vessel.x, vessel.y);
     }
     if (vessel === POT && depthFrame(atlas, 'station.pot.front') !== 'station.pot.front') {
-        atlas.draw(ctx, 'depth.station.pot.front', vessel.x, vessel.y);
+        const moonFront = 'pot.moon_rice.front';
+        const frame = state.rice && atlas.has(moonFront) ? moonFront : 'depth.station.pot.front';
+        atlas.draw(ctx, frame, vessel.x, vessel.y);
     }
     drawDoseMark(ctx, state, vessel.centerX + vessel.radiusX, targetY - vessel.radiusY,
         vessel.emptyY + vessel.radiusY, targetY, levelY);
@@ -121,19 +131,24 @@ function drawDoseMark(ctx, state, markX, top, bottom, targetY, levelY) {
 }
 
 function drawTrifleDose(ctx, atlas, state) {
-    const { x, y, rimY, markX } = TRIFLE;
+    const { x, y, surfaceY, overflowY, markX } = TRIFLE;
     const excess = state.amount > rules.exactThrough;
     atlas.draw(ctx, `trifle.stack.${excess ? 'drowned' : state.stack}`, x, y);
     const levelY = Math.round(y + TRIFLE_MARK_PX * (1 - state.amount));
     drawDoseMark(ctx, state, markX, y - TRIFLE_MARK_PX, y + TRIFLE_MARK_PX, y, levelY);
     if (state.amount > 0 && !excess) {
         const length = Math.round(14 * state.amount);
-        ctx.fillStyle = '#51251E';
-        ctx.fillRect(x - length, rimY, length * 2, 2);
-        ctx.fillStyle = '#A66442';
-        ctx.fillRect(x - length + 1, rimY, length, 1);
+        const ribbon = 'trifle.syrup.ribbon';
+        if (atlas.has(ribbon)) {
+            atlas.drawFrameBox(ctx, ribbon, { x: x - length, y: surfaceY - 2.5, w: length * 2, h: 5 });
+        } else {
+            ctx.fillStyle = '#51251E';
+            ctx.fillRect(x - length, surfaceY, length * 2, 2);
+            ctx.fillStyle = '#A66442';
+            ctx.fillRect(x - length + 1, surfaceY, length, 1);
+        }
     }
-    return { x, y: rimY, rippleRadius: 6 };
+    return { x, y: excess ? overflowY : surfaceY, rippleRadius: 6 };
 }
 
 function drawPour(ctx, atlas, state, landing, time, reduce, colors) {

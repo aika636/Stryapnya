@@ -40,6 +40,7 @@ export const ALBUM_THUMB_SOURCES = [
 ];
 const SOURCE_PRIORITY = [
     'cookie-table', 'lemonade-table', 'punch-table',
+    'moon-table', 'trifle-table',
     'pantry', 'pelmeni-syrniki', 'glowcap-cuts', 'pour', 'staples', 'pan-eggs', 'egg-and-cuts',
     'bowls-depth', 'fries', 'moon-porridge', 'cookie-trifle',
     'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
@@ -56,12 +57,13 @@ const DISH_SOURCES = {
     pelmeni: ['dumplings', 'pelmeni-syrniki'], syrniki: ['dumplings', 'pelmeni-syrniki'],
     cookies: ['baking', 'cookies', 'cookie-table', 'garnishes'],
     lemonade: ['drinks', 'lemonade-table'], dragon_punch: ['drinks', 'punch-table'],
-    moon_porridge: ['moon-porridge', 'breakfast'], cookie_trifle: ['cookie-trifle'],
+    moon_porridge: ['moon-table', 'moon-porridge', 'breakfast'],
+    cookie_trifle: ['trifle-table', 'cookie-trifle'],
     veg_soup: ['cloudy-soups'], beet_soup: ['cloudy-soups'],
     chicken_broth: ['broth'],
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 6;
+const ART_REVISION = 7;
 const EGG_AND_CUT_PRODUCTS = ['egg', 'tomato', 'cheese'];
 const PANTRY_PRODUCTS = ['sour_cream', 'jam', 'dill', 'egg'];
 

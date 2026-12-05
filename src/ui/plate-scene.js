@@ -136,6 +136,8 @@ function drawTrifleAssembly(ctx, atlas, state, portions, target) {
         if (portion.id === 'cream.whipped') texture = portion.tags?.includes('lumpy') ? 'runny' : 'cream';
         atlas.draw(ctx, `trifle.layer.${texture}`, PLATE.x, TRIFLE_LAYER_BOTTOM - layer * TRIFLE_LAYER_PX);
     }
+    const front = `${frame}.front`;
+    if (atlas.has(front)) atlas.draw(ctx, front, PLATE.x, PLATE.y);
     if (target) {
         const { x, y, radiusX, radiusY } = zones[0];
         ctx.beginPath();

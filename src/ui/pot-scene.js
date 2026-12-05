@@ -137,7 +137,11 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
             grainSurface: contained && product === 'buckwheat' && (phase === 'golden' || phase === 'overdone'),
         });
     }
-    if (contained) atlas.draw(ctx, 'depth.station.pot.front', x, y);
+    if (contained) {
+        const moonFront = 'pot.moon_rice.front';
+        const front = state.moon && atlas.has(moonFront) ? moonFront : 'depth.station.pot.front';
+        atlas.draw(ctx, front, x, y);
+    }
     if (!compote && product !== 'buckwheat' && potHasFoam(state)) drawFoam(ctx, reduce ? 0 : time);
     if (state.skim) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
     drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);

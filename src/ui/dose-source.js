@@ -25,7 +25,8 @@ export function doseMaterial(source) {
 export function drawDoseSource(ctx, atlas, state, targetX) {
     const source = SOURCES[state.source];
     const pose = Math.round(state.tilt * TILT_STEPS);
-    const frame = `pour.${state.source}.${pose}`;
+    const moonMilk = `pour.moon_milk.${pose}`;
+    const frame = state.rice && atlas.has(moonMilk) ? moonMilk : `pour.${state.source}.${pose}`;
     const painted = atlas.has(frame);
     const [gripX, gripY] = source.oldGrip ?? [0, 0];
     const [lipX, lipY] = painted ? [source.lipX, source.lipY] : source.oldLip;

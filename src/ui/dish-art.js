@@ -305,7 +305,11 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
                 if (animateSurface) animateSurface(MOON_GLINT_BOUNDS, drawMoonGlints);
                 else drawMoonGlints(ctx, glowTime);
             }
-        } else atlas.draw(ctx, frame, PLATE.x, PLATE.y);
+        } else {
+            atlas.draw(ctx, frame, PLATE.x, PLATE.y);
+            const front = `${frame}.front`;
+            if (!moon && atlas.has(front)) atlas.draw(ctx, front, PLATE.x, PLATE.y);
+        }
         if (target) outlineTarget(ctx, zones[placements.indexOf(null)]);
         return;
     }
