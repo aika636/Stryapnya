@@ -14,9 +14,16 @@ const TRIFLE = { x: 118, y: 170, rimY: 145, markX: 147 };
 const TRIFLE_MARK_PX = 12;
 const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 172, rise: 6, radiusX: 12, radiusY: 4 };
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
+const GLASS_GARNISH = { x: 129, y: 155 };
 const MAX_VISIBLE_LEVEL = 1.22;
 const WATER_COLORS = { surface: '#B3DDD5', light: '#E7F5E4', body: 'rgba(125,194,197,.64)', shade: '#8AC0C1' };
 const SYRUP_COLORS = { surface: '#F3DA8D', light: '#FFF5CB', body: 'rgba(213,175,84,.63)', shade: '#CAAA61' };
+const PUNCH_COLORS = {
+    pale: { body: '#A93D4A', light: '#F88F69', edge: '#692A35' },
+    golden: { body: '#DE5C2D', light: '#FFB456', edge: '#93352A' },
+    overdone: { body: '#733C35', light: '#C46B43', edge: '#47242F' },
+    burnt: { body: '#542C35', light: '#AB5732', edge: '#311E28' },
+};
 const GRAIN_FLECKS = [[-4, 1], [-3, -1], [-1, 0], [1, -2], [3, 0], [5, 1], [1, 2]];
 
 function drawSurface(ctx, centerX, levelY, radiusX, radiusY, body, light, edge) {
@@ -65,7 +72,7 @@ function drawContents(ctx, atlas, state, vessel, colors) {
         if (state.amount > 0 || state.source === 'syrup') {
             drawGlassLiquid(ctx, vessel, levelY, syrup ? SYRUP_COLORS : WATER_COLORS);
         }
-        atlas.draw(ctx, 'mix.lemonade.lemon', centerX + 1, GLASS.emptyY + 2);
+        if (!atlas.has('dose.lemon.rim')) atlas.draw(ctx, 'mix.lemonade.lemon', centerX + 1, GLASS.emptyY + 2);
     } else {
         const spread = Math.min(1, 0.46 + state.amount / 1.6);
         const width = Math.round(radiusX * spread);
@@ -89,6 +96,12 @@ function drawContents(ctx, atlas, state, vessel, colors) {
 function finishContents(ctx, atlas, state, target) {
     const { vessel, targetY, levelY, layeredGlass } = target;
     if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'front');
+    if (state.vessel === 'glass' && atlas.has('dose.lemon.rim')) {
+        atlas.draw(ctx, 'dose.lemon.rim', GLASS_GARNISH.x, GLASS_GARNISH.y);
+    }
+    if (state.vessel === 'mug' && atlas.has('dose.mug.front')) {
+        atlas.draw(ctx, 'dose.mug.front', vessel.x, vessel.y);
+    }
     if (vessel === POT && depthFrame(atlas, 'station.pot.front') !== 'station.pot.front') {
         atlas.draw(ctx, 'depth.station.pot.front', vessel.x, vessel.y);
     }
@@ -143,11 +156,12 @@ export function drawDose(ctx, atlas, state, time, reduce) {
         return;
     }
     if (state.vessel === 'mug') {
+        const liquid = PUNCH_COLORS[state.heat] ?? PUNCH_COLORS.golden;
         const volume = state.amount * 2;
         const first = { ...state, amount: Math.min(1, volume) };
         const second = { ...state, amount: Math.max(0, volume - 1) };
-        const firstTarget = drawContents(ctx, atlas, first, FIRST_MUG, colors);
-        const secondTarget = drawContents(ctx, atlas, second, SECOND_MUG, colors);
+        const firstTarget = drawContents(ctx, atlas, first, FIRST_MUG, liquid);
+        const secondTarget = drawContents(ctx, atlas, second, SECOND_MUG, liquid);
         drawPour(ctx, atlas, state, volume < 1 ? firstTarget : secondTarget, time, reduce, colors);
         finishContents(ctx, atlas, first, firstTarget);
         finishContents(ctx, atlas, second, secondTarget);

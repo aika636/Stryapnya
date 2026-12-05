@@ -5,6 +5,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SHELF_X = [56, 86];
 const SHELF_Y = [85, 130, 40];
 const DROP_HIGHLIGHT = { x: 3, y: 168, width: 174, height: 47 };
+const TABLE_PRODUCTS = new Set(['buckwheat', 'flour', 'butter', 'sugar', 'egg', 'icing',
+    'lemon', 'water', 'syrup', 'ice', 'mint', 'fireberries']);
 export const FRIDGE_SPRITE_HEIGHT = 16;
 
 function shelfSlot(index) {
@@ -71,7 +73,8 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
         takeSelected() {
             if (!selected) return;
             const id = selected; selected = null; drag = returning = null;
-            const frame = id === 'buckwheat' && atlas.has('big.buckwheat') ? 'big.buckwheat' : portionFrame({ id });
+            const tableFrame = `big.${id}`;
+            const frame = TABLE_PRODUCTS.has(id) && atlas.has(tableFrame) ? tableFrame : portionFrame({ id });
             plop = { frame, age: 0 };
             take(id);
         },

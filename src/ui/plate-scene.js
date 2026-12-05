@@ -17,7 +17,10 @@ const TABLE_GARNISH = {
     sour_cream: { w: 36, h: 30 },
     jam: { w: 31, h: 36 },
     dill: { w: 47, h: 34 },
+    icing: { w: 35, h: 37 },
+    mint: { w: 32, h: 27 },
 };
+const PUNCH_LADLE_COLORS = { pale: '#AC4149', golden: '#F57232', overdone: '#803921', burnt: '#54252C' };
 
 function drawSourcePortion(ctx, atlas, portion, point, recipe, scale = SOURCE_SCALE) {
     ctx.save();
@@ -72,7 +75,8 @@ function drawLadle(ctx, atlas, portion, { x, y }) {
     const glowcapColors = { pale: '#92BCC3', golden: '#79E2D9', overdone: '#649FA3', burnt: '#5D6976' };
     atlas.draw(ctx, 'serve.ladle', x, y + 11);
     const heat = Object.keys(glowcapColors).find(outcome => portion.tags?.includes(outcome)) ?? 'golden';
-    ctx.fillStyle = colors[portion.id] ?? glowcapColors[heat];
+    const drink = portion.id === 'dragon_punch.poured' ? PUNCH_LADLE_COLORS : glowcapColors;
+    ctx.fillStyle = colors[portion.id] ?? drink[heat];
     ctx.fillRect(x - 18, y + 3, 15, 2);
     ctx.fillRect(x - 16, y + 5, 11, 2);
 }
@@ -84,6 +88,11 @@ function drawSource(ctx, atlas, portion, point, tool, recipe) {
     if (garnish && atlas.has(frame)) {
         const { w, h } = garnish;
         atlas.drawFrameBox(ctx, frame, { x: x - w / 2, y: y + 7 - h, w, h });
+        return;
+    }
+    const tableFrame = `table.${portionFrame(portion, recipe)}`;
+    if (atlas.has(tableFrame)) {
+        atlas.draw(ctx, tableFrame, x, y + 7);
         return;
     }
     switch (tool) {

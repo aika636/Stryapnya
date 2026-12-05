@@ -16,6 +16,7 @@ const MOON_RIPPLE_SPEED = 1.15;
 const MOON_SURFACE_Y = 159;
 const MOON_RIPPLE_WIDTH = 18;
 const GLOW_SURFACE = { x: POT.burner.x, y: 155, radiusX: 22, radiusY: 7 };
+const PUNCH_SPICES = { x: 147, y: 189 };
 
 function drawFoam(ctx, time) {
     const drip = Math.floor(time * 6) % 4;
@@ -95,6 +96,7 @@ function drawMoonRipples(ctx, state, x) {
 
 export function drawPot(ctx, atlas, state, position, time, reduce, output, ingredients, grip) {
     const { x, y } = POT.burner;
+    if (state.flares && atlas.has('punch.spices')) atlas.draw(ctx, 'punch.spices', PUNCH_SPICES.x, PUNCH_SPICES.y);
     if (state.phase === 'frying') atlas.draw(ctx, 'flame', x, GRATE_BOTTOM_Y, reduce ? 0 : time);
     ctx.save();
     ctx.translate(Math.round(position.x - x), Math.round(position.y - y));
@@ -111,15 +113,18 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     const frame = `pot.${product}.${phase}`;
     const recessed = potFrame(atlas, frame, phase, state);
     const contained = recessed !== frame;
+    const punchFrame = `station.cauldron.${phase}`;
+    const paintedPunch = state.flares && atlas.has(punchFrame);
+    if (paintedPunch) vessel = punchFrame;
     const hasSoupArt = Boolean(DISH_OUTCOMES.pot[product] && atlas.has(frame));
     atlas.draw(ctx, contained ? recessed : vessel, x, y);
-    if (!contained && (!hasSoupArt || !state.glows && !state.flares && !state.moon && product !== 'milk')) {
+    if (!contained && !paintedPunch && (!hasSoupArt || !state.glows && !state.flares && !state.moon && product !== 'milk')) {
         ctx.fillStyle = state.floats ? PELMENI_WATER : colors[state.zone];
         ctx.fillRect(77, 151, 26, 10);
         ctx.fillRect(73, 153, 34, 6);
     }
     const burnt = state.zone === 'burnt' || state.zone === 'monolith';
-    if (hasSoupArt && !contained) {
+    if (hasSoupArt && !contained && !paintedPunch) {
         if (state.floats) drawPelmeni(ctx, atlas, state, frame, x);
         else atlas.draw(ctx, frame, x, 159);
     }
@@ -139,7 +144,7 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     // В уменьшенном движении отметка остаётся видимой в течение всего окна готовности.
     const flame = reduce && state.flares && state.zone === 'golden' ? 1 : potFlame(state);
     if (flame) {
-        ctx.globalAlpha *= reduce ? 1 : 0.45 + flame * 0.55;
+        if (!paintedPunch && !reduce) ctx.globalAlpha *= 0.45 + flame * 0.55;
         atlas.draw(ctx, 'punch.flare', x, 156);
     }
     ctx.restore();

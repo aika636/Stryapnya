@@ -36,9 +36,10 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 export const ALBUM_THUMB_SOURCES = [
-    'dumplings-thumbs', 'bowls-depth-thumbs', 'fries-thumbs', 'staples-thumbs', 'album-thumbs',
+    'sweets-thumbs', 'dumplings-thumbs', 'bowls-depth-thumbs', 'fries-thumbs', 'staples-thumbs', 'album-thumbs',
 ];
 const SOURCE_PRIORITY = [
+    'cookie-table', 'lemonade-table', 'punch-table',
     'pantry', 'pelmeni-syrniki', 'glowcap-cuts', 'pour', 'staples', 'pan-eggs', 'egg-and-cuts',
     'bowls-depth', 'fries', 'moon-porridge', 'cookie-trifle',
     'cloudy-soups', 'skim', 'broth', 'garnishes', 'cookies', 'drinks',
@@ -53,7 +54,8 @@ const DISH_SOURCES = {
     charlotte: ['baking', 'dessert'], glowcap_soup: ['dessert', 'glowcap-cuts'],
     semolina_porridge: ['breakfast', 'garnishes'], blini: ['breakfast', 'garnishes'],
     pelmeni: ['dumplings', 'pelmeni-syrniki'], syrniki: ['dumplings', 'pelmeni-syrniki'],
-    cookies: ['baking', 'cookies', 'garnishes'], lemonade: ['drinks'], dragon_punch: ['drinks'],
+    cookies: ['baking', 'cookies', 'cookie-table', 'garnishes'],
+    lemonade: ['drinks', 'lemonade-table'], dragon_punch: ['drinks', 'punch-table'],
     moon_porridge: ['moon-porridge', 'breakfast'], cookie_trifle: ['cookie-trifle'],
     veg_soup: ['cloudy-soups'], beet_soup: ['cloudy-soups'],
     chicken_broth: ['broth'],

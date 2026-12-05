@@ -44,7 +44,9 @@ export function drawDoseSource(ctx, atlas, state, targetX) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
-        atlas.draw(ctx, `dose.${state.source}`, -gripX, -gripY);
+        const outcomeFrame = `dose.punch.${state.heat ?? 'golden'}`;
+        const frame = state.source === 'punch' && atlas.has(outcomeFrame) ? outcomeFrame : `dose.${state.source}`;
+        atlas.draw(ctx, frame, -gripX, -gripY);
         ctx.restore();
     }
     return { x: x + offsetX, y: y + offsetY, bend };

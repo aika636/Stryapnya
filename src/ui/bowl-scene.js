@@ -32,6 +32,23 @@ const MOON_GRAINS = [[-26, 4], [22, -1], [-11, -7], [9, 7], [0, -13], [30, 5]];
 const GRAIN_RISE_PX = 12;
 const ROCK_RADIANS_PER_PX = 0.017;
 const EGG_LIQUID = { y: MIX_BOWL.y + 3, radiusX: 35, radiusY: 17 };
+const MIXTURES_WITHOUT_TARGET = new Set(['shortcrust', 'dough', 'curd']);
+const SHORTCRUST_STOCK = [
+    { frame: 'big.flour', x: 23, y: 199 },
+    { frame: 'big.butter', x: 147, y: 216 },
+    { frame: 'big.sugar', x: 157, y: 172 },
+];
+const ICE_BUCKET = { x: 37, y: 199 };
+
+function drawBowlSupplies(ctx, atlas, product) {
+    if (product === 'shortcrust') {
+        for (const { frame, x, y } of SHORTCRUST_STOCK) {
+            if (atlas.has(frame)) atlas.draw(ctx, frame, x, y);
+        }
+    } else if (product === 'lemonade' && atlas.has('big.ice_bucket')) {
+        atlas.draw(ctx, 'big.ice_bucket', ICE_BUCKET.x, ICE_BUCKET.y);
+    }
+}
 
 function drawMixture(ctx, atlas, product, progress, animated, outcome) {
     let texture = 'patches';
@@ -178,6 +195,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     const salad = state.product === 'salad';
     const clump = mixClump(state);
     const recessedBowl = depthFrame(atlas, 'mix.bowl') !== 'mix.bowl';
+    drawBowlSupplies(ctx, atlas, state.product);
     ctx.save();
     if (rock) {
         ctx.translate(MIX_BOWL.x + rock, MIX_BOWL.bottom - Math.abs(rock) / 2);
@@ -226,7 +244,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     if (depthFrame(atlas, 'mix.bowl.front') !== 'mix.bowl.front' && !lemonade && !['moon_porridge', 'porridge'].includes(state.product)) {
         atlas.draw(ctx, 'depth.mix.bowl.front', MIX_BOWL.x, MIX_BOWL.bottom);
     }
-    if (state.phase !== 'done' && clump) {
+    if (state.phase !== 'done' && clump && !MIXTURES_WITHOUT_TARGET.has(state.product)) {
         if (recessedBowl && state.product !== 'egg') drawIngredientTarget(ctx, clump);
         else {
             if (!animated) drawClump(ctx, clump.x, clump.y, 5, 0);
