@@ -28,7 +28,7 @@ import { portionGarnishes } from '../data/portion-frames.js?v=0.10.0';
 import { scoreDish, starsText } from '../core/score.js?v=0.10.0';
 import { titleForDish, labelsForDish, labelFor } from '../core/titles.js?v=0.10.0';
 import { commentFor, commentForDish, COMMENT_CAPTION } from '../core/comments.js?v=0.10.0';
-import { createAtlas, sourcesForRecipe } from './atlas.js?v=0.10.0';
+import { createAtlas, MENU_SOURCES, sourcesForRecipe } from './atlas.js?v=0.10.0';
 import { createScene, W, H } from './scene.js?v=0.10.0';
 import { resetScene, sizeSceneCanvas } from './scene-canvas.js?v=0.10.0';
 import { el, button, updateAttribute, updateElement, vibrate } from './dom.js?v=0.10.0';
@@ -513,9 +513,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     async function loadMenuArt() {
-        const names = ['kitchen'];
-        if (atlas.hasSources(names)) return;
-        const failed = await atlas.load(names);
+        if (atlas.hasSources(MENU_SOURCES)) return;
+        const failed = await atlas.load(MENU_SOURCES);
         if (closed || screen !== 'choices' || failed.length) return;
         for (const card of choices.querySelectorAll('.str-recipe')) {
             const frame = menuFrames.get(card);
