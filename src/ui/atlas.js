@@ -59,7 +59,7 @@ const DISH_SOURCES = {
     chicken_broth: ['broth'],
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 5;
+const ART_REVISION = 6;
 const EGG_AND_CUT_PRODUCTS = ['egg', 'tomato', 'cheese'];
 const PANTRY_PRODUCTS = ['sour_cream', 'jam', 'dill', 'egg'];
 

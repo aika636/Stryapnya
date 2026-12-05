@@ -624,6 +624,150 @@
         10,
         14
       ]
+    },
+    "oven.pirozhok.overdone": {
+      "rect": [
+        2,
+        1056,
+        64,
+        38
+      ],
+      "pivot": [
+        32,
+        38
+      ]
+    },
+    "oven.pirozhok.burnt": {
+      "rect": [
+        68,
+        1056,
+        64,
+        38
+      ],
+      "pivot": [
+        32,
+        38
+      ]
+    },
+    "oven.loaf.overdone": {
+      "rect": [
+        134,
+        1056,
+        130,
+        72
+      ],
+      "pivot": [
+        65,
+        72
+      ]
+    },
+    "oven.loaf.burnt": {
+      "rect": [
+        266,
+        1056,
+        130,
+        72
+      ],
+      "pivot": [
+        65,
+        72
+      ]
+    },
+    "oven.tray.front": {
+      "rect": [
+        398,
+        1056,
+        194,
+        62
+      ],
+      "pivot": [
+        97,
+        62
+      ]
+    },
+    "cut.loaf.score.0": {
+      "rect": [
+        594,
+        1056,
+        30,
+        32
+      ],
+      "pivot": [
+        15,
+        32
+      ]
+    },
+    "cut.loaf.score.1": {
+      "rect": [
+        626,
+        1056,
+        30,
+        32
+      ],
+      "pivot": [
+        15,
+        32
+      ]
+    },
+    "cut.loaf.score.2": {
+      "rect": [
+        658,
+        1056,
+        30,
+        32
+      ],
+      "pivot": [
+        15,
+        32
+      ]
+    },
+    "shape.pirozhok.filling.apple": {
+      "rect": [
+        690,
+        1056,
+        43,
+        23
+      ],
+      "pivot": [
+        21,
+        23
+      ]
+    },
+    "shape.pirozhok.split.apple": {
+      "rect": [
+        735,
+        1056,
+        126,
+        70
+      ],
+      "pivot": [
+        63,
+        70
+      ]
+    },
+    "shape.pirozhok.filling.cabbage": {
+      "rect": [
+        863,
+        1056,
+        43,
+        23
+      ],
+      "pivot": [
+        21,
+        23
+      ]
+    },
+    "shape.pirozhok.split.cabbage": {
+      "rect": [
+        2,
+        1130,
+        126,
+        70
+      ],
+      "pivot": [
+        63,
+        70
+      ]
     }
   }
 }

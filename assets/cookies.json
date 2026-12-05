@@ -1,7 +1,7 @@
 {
   "size": [
     640,
-    1328
+    1413
   ],
   "scale": 2,
   "frames": {
@@ -819,6 +819,150 @@
       "pivot": [
         43,
         58
+      ]
+    },
+    "oven.cookie_round.single.raw": {
+      "rect": [
+        2,
+        1330,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_round.single.golden": {
+      "rect": [
+        56,
+        1330,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_round.single.overdone": {
+      "rect": [
+        110,
+        1330,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_round.single.burnt": {
+      "rect": [
+        164,
+        1330,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_star.single.raw": {
+      "rect": [
+        218,
+        1330,
+        53,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_star.single.golden": {
+      "rect": [
+        273,
+        1330,
+        53,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_star.single.overdone": {
+      "rect": [
+        328,
+        1330,
+        53,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_star.single.burnt": {
+      "rect": [
+        383,
+        1330,
+        53,
+        40
+      ],
+      "pivot": [
+        26,
+        40
+      ]
+    },
+    "oven.cookie_heart.single.raw": {
+      "rect": [
+        438,
+        1330,
+        53,
+        39
+      ],
+      "pivot": [
+        26,
+        39
+      ]
+    },
+    "oven.cookie_heart.single.golden": {
+      "rect": [
+        493,
+        1330,
+        53,
+        39
+      ],
+      "pivot": [
+        26,
+        39
+      ]
+    },
+    "oven.cookie_heart.single.overdone": {
+      "rect": [
+        548,
+        1330,
+        53,
+        39
+      ],
+      "pivot": [
+        26,
+        39
+      ]
+    },
+    "oven.cookie_heart.single.burnt": {
+      "rect": [
+        2,
+        1372,
+        53,
+        39
+      ],
+      "pivot": [
+        26,
+        39
       ]
     }
   },

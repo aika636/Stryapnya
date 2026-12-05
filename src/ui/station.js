@@ -32,7 +32,8 @@ const GUIDE_DASH_PX = 3;
 const GUIDE_PERIOD_PX = 6;
 const GUIDE_OUTLINE_PX = 3;
 const GUIDE_STRIPE_PX = 1;
-const LOAF_SCORE_SLANT_PX = 3;
+const LOAF_SCORE_BOX = { width: 15, height: 16 };
+const LOAF_SCORE_TOP = [155, 151, 148];
 
 function drawBoard(ctx, atlas, roomy) {
     const frame = roomy ? 'cut.board.wide' : 'cut.board';
@@ -163,14 +164,13 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
     drawBoard(ctx, atlas, Boolean(art));
     if (plan.mode === 'score') {
         atlas.draw(ctx, 'big.loaf', CUT_BOARD.x, CUT_BOARD.y);
-        ctx.strokeStyle = PAL.tan;
-        ctx.lineWidth = 2;
-        for (const { id, start, end } of cutLines(state).filter(line => line.cut)) {
-            const { at } = state.cuts.find(cut => cut.id === id);
-            ctx.beginPath();
-            ctx.moveTo(at + LOAF_SCORE_SLANT_PX, start);
-            ctx.lineTo(at - LOAF_SCORE_SLANT_PX, end);
-            ctx.stroke();
+        for (const [index, { id, cut }] of cutLines(state).entries()) {
+            if (!cut) continue;
+            const { at } = state.cuts.find(incision => incision.id === id);
+            const size = LOAF_SCORE_BOX;
+            atlas.drawFrameBox(ctx, `cut.loaf.score.${index}`, {
+                x: at - size.width / 2, y: LOAF_SCORE_TOP[index], w: size.width, h: size.height,
+            });
         }
         drawCutGuides(ctx, state);
         drawCutKnife(ctx, atlas, state, knife, transition?.age ?? 0);

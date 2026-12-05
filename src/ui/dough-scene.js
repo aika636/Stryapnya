@@ -8,12 +8,25 @@ const SAMPLE_ROW = { x: 90, y: 198, gap: 34, width: 30, height: 22 };
 const EAR_SAMPLE_WIDTH = 36;
 const PELMENI_WRAPPER = { width: 49, height: 38 };
 const SYRNIKI_START = { width: 27, height: 25 };
-const TRAY_SIZE = { w: 97, h: 31 };
+const TRAY_BOUNDS = { x: -48.5, y: -26, w: 97, h: 42 };
+const PASTRY_ROWS = [
+    { columns: [-17, 17], bottom: -10, width: 23, height: 13 },
+    { columns: [-20, 20], bottom: 8, width: 26, height: 14 },
+];
+const COOKIE_ROWS = [
+    { columns: [-23, 0, 23], bottom: -10, width: 14, height: 10 },
+    { columns: [-25, 0, 25], bottom: 8, width: 16, height: 11 },
+];
+const LOAF_ON_TRAY = { x: -33, y: -22, w: 66, h: 32 };
+const CAKE_ON_TRAY = { x: -30, y: -24, w: 60, h: 33 };
+const TRAY_SHADOW = { inset: 3, height: 2, edge: '#AD8766', contact: '#89674E' };
+const MAX_UNEVEN_SHADE = 0.25;
+const CRUST_SHADE_STEPS = 6;
+const FILLING_SIZE = { width: 14, height: 8 };
 const DOOR = { x: 23, y: 98, w: 134, h: 75 };
 const OPEN_DOOR = { x: 20, y: 98, w: 140, h: 93 };
 const WINDOW = { x: 32, y: 116, w: 116, h: 49 };
 const INNER_DOOR = { x: WINDOW.x - 4, y: WINDOW.y - 7, w: WINDOW.w + 8, h: 84 };
-const BROWNING_START = 0.35;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 function box(ctx, atlas, frame, x, y, w, h) {
@@ -115,72 +128,84 @@ export function drawShape(ctx, atlas, state, inputs) {
     const frame = finished && flat ? `shape.${state.form}` : flat ? 'dough.round' : 'dough.raw';
     const width = 32 + (rx * 2 - 32) * spread;
     const height = 26 + (ry * 2 - 26) * spread;
-    box(ctx, atlas, frame, 0, 0, width, height);
-    if (filling && (!finished || state.result.outcome === 'overpressed')) {
-        const { evenMax, overMin } = BALANCE.shape;
-        const spill = clamp((spread - evenMax) / (overMin - evenMax), 0, 1);
-        box(ctx, atlas, `garnish.${filling}`, spill * width / 2, 0, 15, 11);
+    const split = filling && spread > BALANCE.shape.evenMax && (!finished || state.result.outcome === 'overpressed');
+    if (split) {
+        box(ctx, atlas, `shape.pirozhok.split.${filling}`, 0, 0, width, height);
+    } else {
+        box(ctx, atlas, frame, 0, 0, width, height);
+        if (filling && !finished) {
+            box(ctx, atlas, `shape.pirozhok.filling.${filling}`, 0, -1, FILLING_SIZE.width, FILLING_SIZE.height);
+        }
     }
     ctx.restore();
 }
 
-function drawBakingPiece(ctx, atlas, family, x, y, w, h, heat) {
-    const brown = clamp((heat - BROWNING_START) / (1 - BROWNING_START), 0, 1);
+function drawTrayShadow(ctx, { x, y, w, h }) {
+    const { inset, height, edge, contact } = TRAY_SHADOW;
+    const bottom = y + h;
+    ctx.fillStyle = edge;
+    ctx.fillRect(x + inset, bottom - height, w - inset * 2, height + 1);
+    ctx.fillStyle = contact;
+    ctx.fillRect(x + inset * 2, bottom - height, w - inset * 4, height);
+}
+
+function drawOvenPiece(ctx, atlas, frame, { x, y, w, h }, shade = 0) {
     ctx.save();
-    if (brown < 1) box(ctx, atlas, `oven.${family}.raw`, x, y, w, h);
-    if (brown > 0) {
-        ctx.globalAlpha *= brown;
-        const darkness = clamp(1 - (heat - 1) * 0.62, 0.25, 1);
-        ctx.filter = `brightness(${darkness}) saturate(${darkness + 0.12})`;
-        box(ctx, atlas, `oven.${family}.golden`, x, y, w, h);
-    }
+    if (shade) ctx.filter = `brightness(${1 - shade})`;
+    box(ctx, atlas, frame, x + w / 2, y + h / 2, w, h);
     ctx.restore();
 }
 
-const CAKE_IN_OVEN = { y: -7, width: 68, height: 38 };
-function drawOvenFood(ctx, atlas, state, family, { y, width, height }) {
-    const frame = depthFrame(atlas, `oven.${family}.${state.zone}`);
-    const [left, right] = state.sideHeat;
-    const uneven = Math.min(0.25, Math.abs(left - right) / state.center);
-    box(ctx, atlas, frame, 0, y, width, height);
-    if (!uneven || state.zone === 'burnt') return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(left >= right ? -width / 2 : 0, y - height / 2, width / 2, height);
-    ctx.clip();
-    ctx.filter = `brightness(${1 - uneven})`;
-    box(ctx, atlas, frame, 0, y, width, height);
-    ctx.restore();
+function drawTrayRows(ctx, atlas, frame, rows, hotSide, shade) {
+    for (const { columns, bottom, width, height } of rows) {
+        for (const x of columns) {
+            const bounds = { x: x - width / 2, y: bottom - height, w: width, h: height };
+            const onHotSide = Math.sign(x) === hotSide;
+            drawTrayShadow(ctx, bounds);
+            drawOvenPiece(ctx, atlas, frame, bounds, onHotSide ? shade : 0);
+        }
+    }
+}
+
+function drawLargeBake(ctx, atlas, frame, bounds, hotSide, shade) {
+    drawTrayShadow(ctx, bounds);
+    if (!shade) {
+        drawOvenPiece(ctx, atlas, frame, bounds);
+        return;
+    }
+    const stripWidth = bounds.w / CRUST_SHADE_STEPS;
+    for (let index = 0; index < CRUST_SHADE_STEPS; index++) {
+        const offset = hotSide < 0 ? index : CRUST_SHADE_STEPS - 1 - index;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bounds.x + offset * stripWidth, bounds.y, stripWidth, bounds.h);
+        ctx.clip();
+        drawOvenPiece(ctx, atlas, frame, bounds, shade * (1 - index / CRUST_SHADE_STEPS));
+        ctx.restore();
+    }
 }
 
 function drawTray(ctx, atlas, state, position, output, tilt) {
     ctx.save();
     ctx.translate(Math.round(position.x), Math.round(position.y));
     ctx.rotate(tilt);
-    box(ctx, atlas, 'oven.tray', 0, 0, TRAY_SIZE.w, TRAY_SIZE.h);
+    drawOvenPiece(ctx, atlas, 'oven.tray', TRAY_BOUNDS);
+    const [left, right] = state.sideHeat;
+    const hotSide = left >= right ? -1 : 1;
+    const shade = state.zone === 'burnt' ? 0 : Math.min(MAX_UNEVEN_SHADE, Math.abs(left - right) / state.center);
     const family = output.split('.')[0];
+    const stage = state.zone === 'pale' ? 'raw' : state.zone;
     if (COOKIE_FORMS.includes(family)) {
-        drawOvenFood(ctx, atlas, state, family, { y: -2, width: 64, height: 29 });
+        drawTrayRows(ctx, atlas, `oven.${family}.single.${stage}`, COOKIE_ROWS, hotSide, shade);
     } else if (family === 'charlotte') {
-        drawOvenFood(ctx, atlas, state, family, CAKE_IN_OVEN);
+        const frame = depthFrame(atlas, `oven.charlotte.${state.zone}`);
+        drawLargeBake(ctx, atlas, frame, CAKE_ON_TRAY, hotSide, shade);
+    } else if (family === 'home_bread') {
+        drawLargeBake(ctx, atlas, `oven.loaf.${stage}`, LOAF_ON_TRAY, hotSide, shade);
     } else {
-        const loaf = output === 'home_bread.baked';
-        for (const [index, seconds] of state.sideHeat.entries()) {
-            const side = state.zone === 'burnt' ? 2.4 : seconds / state.center;
-            if (!loaf) {
-                const offset = index ? 1 : -1;
-                drawBakingPiece(ctx, atlas, 'pirozhok', offset * 19, -7, 27, 16, side);
-                drawBakingPiece(ctx, atlas, 'pirozhok', offset * 23, 3, 29, 18, side);
-                continue;
-            }
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(index ? 0 : -40, -20, 40, 40);
-            ctx.clip();
-            drawBakingPiece(ctx, atlas, 'loaf', 0, -4, 66, 29, side);
-            ctx.restore();
-        }
+        drawTrayRows(ctx, atlas, `oven.pirozhok.${stage}`, PASTRY_ROWS, hotSide, shade);
     }
+    atlas.drawFrameBox(ctx, 'oven.tray.front', TRAY_BOUNDS);
     ctx.restore();
 }
 
