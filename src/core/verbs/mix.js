@@ -47,17 +47,26 @@ function lemonadeOutcome(tags, smooth) {
     return smooth ? 'balanced' : 'diluted';
 }
 
+function olivierOutcome(tags, smooth) {
+    if (['pale', 'burnt'].some(outcome => tags.includes(outcome))) return 'undercooked';
+    if (aboveMark(tags, 'mayonnaise')) return 'drowned';
+    if (!smooth || tags.includes(doseTag('mayonnaise', 'low')) || tags.includes(doseTag('peas', 'low'))) return 'dry';
+    return 'balanced';
+}
+
 function finish(state) {
     const smooth = state.uniformity >= state.targetUniformity;
     let outcome = smooth ? 'smooth' : 'lumpy';
     if (state.porridgeTags) outcome = porridgeOutcome(state, smooth);
     if (state.moonTags) outcome = moonOutcome(state.moonTags, smooth);
     if (state.lemonadeTags) outcome = lemonadeOutcome(state.lemonadeTags, smooth);
+    if (state.olivierTags) outcome = olivierOutcome(state.olivierTags, smooth);
     const labels = state.splashes ? [outcome, 'splashed'] : [outcome];
     const penalty = Math.min(rules.maxSplashPenalty, state.splashes * rules.splashPenalty);
-    const qualityCap = BALANCE.lemonade.qualityCap[outcome] ?? 1;
+    const qualityCap = (state.olivierTags ? BALANCE.olivier.qualityCap : BALANCE.lemonade.qualityCap)[outcome] ?? 1;
     const quality = Math.max(0, Math.min(qualityCap, Math.min(1, state.uniformity / state.targetUniformity) - penalty));
     const tags = ['mix', ...labels];
+    if (state.olivierTags) tags.push(`olivier_${outcome}`);
     if (state.porridgeTags) {
         tags.push(`porridge_${outcome}`);
         if (outcome === 'golden' || outcome === 'overdone') tags.push('cooked');
@@ -100,9 +109,10 @@ export const mix = {
         const porridgeTags = product === 'porridge' ? inputs.flatMap(input => input.tags) : null;
         const moonTags = product === 'moon_porridge' ? inputs.flatMap(input => input.tags) : null;
         const lemonadeTags = product === 'lemonade' ? inputs.flatMap(input => input.tags) : null;
+        const olivierTags = product === 'olivier' ? inputs.flatMap(input => input.tags) : null;
         const extraPasses = porridgeTags?.includes(doseTag('semolina', 'fast')) ? BALANCE.porridge.extraPasses : 0;
         return {
-            phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, moonTags, lemonadeTags, work: 0, uniformity: 0,
+            phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, moonTags, lemonadeTags, olivierTags, work: 0, uniformity: 0,
             clumpIndex: 0, splashes: 0, splash: null, events: [], result: null,
         };
     },

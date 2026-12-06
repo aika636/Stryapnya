@@ -1,6 +1,9 @@
 /** Координаты продукта на доске, в логических пикселях сцены. */
 export const CUT_BOARD = Object.freeze({ x: 42, y: 134, w: 96, h: 64 });
 const STOCK_BOARDS = {
+    pepperoni: { x: 80, y: 139, w: 70, h: 39 },
+    boiled_egg: { x: 83, y: 139, w: 59, h: 40 },
+    bologna: { x: 82, y: 140, w: 68, h: 39 },
     'potato.sticks': { x: 87, y: 132, w: 50, h: 64 },
     'potato.dice': { x: 78, y: 137, w: 72, h: 42 },
     'tomato': { x: 86, y: 137, w: 50, h: 47 },
@@ -29,6 +32,9 @@ const fromEdge = (stock, count) => [{
 }];
 
 export const CUT_PLANS = {
+    pepperoni: { slices: fromEdge('pepperoni', 3) },
+    boiled_egg: { dice: fromEdge('boiled_egg', 3) },
+    bologna: { dice: fromEdge('bologna', 3) },
     potato: { sticks: fromEdge('potato.sticks', 4), dice: fromEdge('potato.dice', 3) },
     carrot: { dice: fromEdge('carrot', 3) },
     meat: { chunks: fromEdge('meat', 3) },

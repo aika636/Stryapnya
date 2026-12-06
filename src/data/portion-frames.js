@@ -1,3 +1,4 @@
+import { popularDish, popularOutcome } from './popular-frames.js?v=0.11.0';
 import { INGREDIENTS } from './ingredients.js?v=0.11.0';
 
 const ALIASES = {
@@ -45,6 +46,12 @@ export function trifleOutcome(portion) {
 }
 
 export function portionFrameFor(id, outcome, critical = false) {
+    if (popularDish(id)) return `${id}.${popularOutcome(id, outcome, [], critical)}`;
+    if (['patty.fried', 'olivier_veg.boiled'].includes(id)) {
+        const heat = ['pale', 'overdone', 'golden', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
+        return `${id}.${heat}`;
+    }
+    if (id.startsWith('olivier.')) return id;
     if (id === 'cookie_trifle.poured') return `${id}.${TRIFLE_OUTCOMES.includes(outcome) ? outcome : 'layered'}`;
     if (id === 'cookie_trifle.stacked') return `${id}.${['scrambled', 'runny'].includes(outcome) ? outcome : 'layered'}`;
     if (id === 'cream.whipped') return `${id}.${outcome === 'lumpy' ? 'runny' : 'peaks'}`;

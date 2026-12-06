@@ -9,12 +9,20 @@ const SOURCE_HALF_HEIGHT = 18;
 function portionAt(point, state, scale) {
     const hit = TOUCH_RADIUS_CSS_PX / scale;
     const { homes } = PLATE_LAYOUTS[state.layout];
-    return state.portions.find((portion, index) => {
-        if (!acceptsPortion(state, index)) return false;
+    let closest = null;
+    let distance = Infinity;
+    for (const [index, portion] of state.portions.entries()) {
+        if (!acceptsPortion(state, index)) continue;
         const { x, y } = homes[index];
-        return Math.abs(point.x - x) <= Math.max(hit, SOURCE_HALF_WIDTH) &&
-            Math.abs(point.y - y) <= Math.max(hit, SOURCE_HALF_HEIGHT);
-    });
+        const horizontal = Math.abs(point.x - x);
+        const vertical = Math.abs(point.y - y);
+        if (horizontal > Math.max(hit, SOURCE_HALF_WIDTH) || vertical > Math.max(hit, SOURCE_HALF_HEIGHT)) continue;
+        const gap = Math.hypot(horizontal, vertical);
+        if (gap >= distance) continue;
+        closest = portion;
+        distance = gap;
+    }
+    return closest;
 }
 
 export function createPlateControls(action) {

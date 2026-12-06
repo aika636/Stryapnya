@@ -1,4 +1,4 @@
-import { DISH_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+import { DISH_OUTCOMES, PANCAKE_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 const labels = { low: 'Мало', exact: 'Точно до метки', high: 'Многовато', overflow: 'Перелил' };
 const spills = { water: 'Водопад', syrup: 'Сиропный потоп', punch: 'Пунш ушёл через край', milk: 'Молочное озеро', semolina: 'Манный бархан', batter: 'Половник без дна', sugar: 'Сахарный сугроб' };
@@ -16,16 +16,17 @@ export function dosePresentation(step) {
     if (step?.verb !== 'dose') return;
     const source = step.params.source ?? 'milk';
     if (source === 'chocolate') return { ...TRIFLE_OUTCOMES, labels: { ...labels, ...TRIFLE_OUTCOMES.labels } };
+    if (source === 'maple') return { ...PANCAKE_OUTCOMES, labels: { ...labels, ...PANCAKE_OUTCOMES.labels } };
     const punch = source === 'punch' ? DISH_OUTCOMES.pot.dragon_punch : null;
     return {
         labels: { ...punch?.labels, ...labels },
-        titles: { ...punch?.titles, low: ['Чуть-чуть'], exact: ['Ровно по метке'], high: ['Щедрая рука'], overflow: [spills[source]] },
+        titles: { ...punch?.titles, low: ['Чуть-чуть'], exact: ['Ровно по метке'], high: ['Щедрая рука'], overflow: [spills[source] ?? 'Щедрая порция'] },
         comments: {
             ...punch?.comments,
             low: [source === 'batter' ? 'Тесто легло островками. Первый блин будет дырявым.' : 'До отметки ещё видно просвет.'],
             exact: ['Последняя капля легла точно к метке.'],
             high: [source === 'batter' ? 'Тесто легло толстым слоем.' : 'Последние капли перевалили за отметку.'],
-            overflow: [overflowComments[source]],
+            overflow: [overflowComments[source] ?? 'Лишняя порция добралась до края.'],
         },
     };
 }

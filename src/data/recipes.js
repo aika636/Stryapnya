@@ -2,6 +2,7 @@ import { BALANCE } from '../core/balance.js?v=0.11.0';
 
 import { fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.11.0';
 import { COMPOTE, instantiate, TEMPLATES } from './templates.js?v=0.11.0';
+import { OLIVIER } from './popular-recipes.js?v=0.11.0';
 
 const fryerHeat = {
     vessel: 'fryer', targetSec: 9, windowSec: 2.5,
@@ -10,6 +11,10 @@ const fryerHeat = {
 const quick = BALANCE.quick;
 const quickCuts = (...products) => ({ products: products.map(product => ({ product, mode: 'quick' })) });
 export const RECIPES = {
+    pizza: instantiate(TEMPLATES.pizza),
+    burger: instantiate(TEMPLATES.burger),
+    olivier: OLIVIER,
+    pancakes: instantiate(TEMPLATES.pancakes),
     fries: {
         id: 'fries', name: 'Картошка фри',
         ingredients: ['potato'],

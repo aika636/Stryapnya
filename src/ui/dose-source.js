@@ -8,6 +8,10 @@ const LEGACY_ANGLE = 0.94;
 const SAME_JUG = { lipX: 42, lipY: -33, angle: 1 };
 const SAME_PACKET = { lipX: 29, lipY: -31, angle: 1.08 };
 const SOURCES = {
+    peas: { oldLip: [12, -14], body: '#87A049', light: '#C6D56A', edge: '#526632', grains: true },
+    mayonnaise: { oldLip: [10, -14], body: '#F3E2AE', light: '#FFF6D6', edge: '#BFA16D' },
+    pancake_batter: { oldLip: [17, -11], body: '#EFD19A', light: '#FFF2C7', edge: '#C79658' },
+    maple: { oldLip: [9, -18], body: '#BB6220', light: '#FFA942', edge: '#79370F' },
     milk: { ...SAME_JUG, oldLip: [19, -13], body: '#F6E9CE', light: '#FFFDF0', edge: '#C8C9B9' },
     semolina: { ...SAME_PACKET, oldLip: [17, -15], body: '#E8C387', light: '#FFF0BB', edge: '#B68B58', grains: true },
     batter: { lipX: 38, lipY: -9, angle: 0.86, oldLip: [28, 4], body: '#EAC387', light: '#FFF0C2', edge: '#A97542' },
@@ -27,7 +31,7 @@ export function drawDoseSource(ctx, atlas, state, targetX) {
     const pose = Math.round(state.tilt * TILT_STEPS);
     const moonMilk = `pour.moon_milk.${pose}`;
     const frame = state.rice && atlas.has(moonMilk) ? moonMilk : `pour.${state.source}.${pose}`;
-    const painted = atlas.has(frame);
+    const painted = Number.isFinite(source.angle) && atlas.has(frame);
     const punchOutcome = state.source === 'punch' ? `dose.punch.${state.heat ?? 'golden'}` : null;
     const punchPose = punchOutcome && (pose ? `${punchOutcome}.${pose}` : punchOutcome);
     const paintedPunch = punchPose && atlas.has(punchPose);

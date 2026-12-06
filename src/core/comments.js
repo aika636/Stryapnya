@@ -26,6 +26,7 @@ export function commentFor(result, seed, step, { stars = 0, served = false } = {
     if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
     if (step?.verb === 'mix') pool = mixPresentation(step).comments ?? pool;
     if (step?.verb === 'shape') pool = shapePresentation(step).comments;
+    if (step?.verb === 'assemble') pool = COMMENTS.assemble[product];
     if (step?.verb === 'dose') pool = dosePresentation(step).comments;
     const lines = pool?.[commentKey(result, step)];
     const available = served ? lines : lines?.filter(line => typeof line === 'string');

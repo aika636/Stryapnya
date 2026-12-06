@@ -1,3 +1,4 @@
+import { OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 const MIX_OUTCOMES = {
@@ -59,8 +60,12 @@ const MOON_PORRIDGE = {
     labels: { ...MOON_PORRIDGE_OUTCOMES.labels, smooth: 'Зёрна поднялись' },
 };
 
+const OLIVIER = { ...OLIVIER_OUTCOMES, labels: { ...OLIVIER_OUTCOMES.labels, smooth: 'Равномерно перемешано' } };
+
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
+    if (step.params.product === 'olivier') return OLIVIER;
+    if (step.params.product === 'pizza_dough') return DOUGH_OUTCOMES;
     if (step.params.product === 'cream') return CREAM;
     if (step.params.product === 'moon_porridge') return MOON_PORRIDGE;
     if (step.params.product === 'lemonade') return LEMONADE;

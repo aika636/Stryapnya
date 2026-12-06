@@ -3,6 +3,12 @@
 .str-sound-setting { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; }
 .str-clear-album { min-width: 48px; min-height: 48px; }
 .str-album-settings-status { font-size: 14px; }
+.str-comment-settings { margin-bottom: 12px; }
+.str-comment-note { font-size: 13px; overflow-wrap: anywhere; }
+.str-comment-options { margin-top: 8px; }
+.str-comment-voice { margin-top: 8px; overflow-wrap: anywhere; }
+.str-comment-field { display: grid; gap: 4px; margin-top: 8px; }
+.str-comment-field > .text_pole { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; }
 
 .str-root {
     --str-ink: #211c2b;
@@ -198,7 +204,7 @@
 .str-stars { font-size: 30px; letter-spacing: 2px; color: var(--str-gold); }
 .str-labels { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .str-chip { padding: 2px 10px; font-size: 14px; background: var(--str-panel); border: 2px solid var(--str-ink); }
-.str-quote { font-size: 16px; }
+.str-quote { font-size: 16px; overflow-wrap: anywhere; }
 .str-result-editor { display: grid; gap: 6px; padding: 8px 0; border-block: 1px solid var(--str-alt); text-align: left; }
 .str-result-label { display: grid; gap: 4px; font-size: 14px; }
 .str-result-text {

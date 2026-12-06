@@ -8,7 +8,8 @@ const outcomes = ['low', 'exact', 'high', 'overflow'];
 export const doseTag = (source, outcome) => `dose_${source}_${outcome}`;
 export const doseWarning = state => state.amount >= rules.slowAt;
 
-const VESSEL_FRAMES = { pan: 'turn.pan', pot: 'station.pot', glass: 'dose.glass', mug: 'dose.mug', trifle: 'serve.trifle_glass' };
+const VESSEL_FRAMES = { pan: 'turn.pan', pot: 'station.pot', glass: 'dose.glass', mug: 'dose.mug', trifle: 'serve.trifle_glass',
+    olivier: 'serve.olivier_bowl', pancakes: 'serve.pancakes_plate' };
 
 function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, seed, inputs = []) {
     if (!Object.hasOwn(rules.sources, source)) throw new Error('[dose] неизвестный продукт для дозирования');
@@ -16,7 +17,7 @@ function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, 
         throw new Error('[dose] нужно от одной до трёх доз');
     }
     const { vessel, perSec } = rules.sources[source];
-    const heat = source === 'punch'
+    const heat = ['punch', 'maple'].includes(source)
         ? ['burnt', 'overdone', 'golden', 'pale'].find(outcome => inputs[0]?.tags.includes(outcome)) : undefined;
     const rice = inputs.some(input => input.id === 'moon_rice');
     const stack = source === 'chocolate' ? trifleStackOutcome(inputs[0]?.tags) : undefined;
@@ -62,6 +63,7 @@ function finish(state) {
     else if (amount > rules.exactThrough) outcome = 'high';
     const tags = ['dose', doseTag(source, outcome)];
     if (isCooked(state.heat)) tags.push('cooked');
+    if (source === 'maple' && amount > 0) tags.push('maple_poured');
     let trifle = state.stack;
     if (trifle && ['high', 'overflow'].includes(outcome)) trifle = 'drowned';
     if (trifle) tags.push(`cookie_trifle_${trifle}`, trifle);
@@ -95,12 +97,16 @@ function step(state, dt, input = {}) {
 
 export const dose = {
     id: 'dose', params: ['source', 'doses'], events: [],
-    zoneFor: params => params?.source === 'batter' || params?.source === 'semolina' ? 'heat' : 'table',
+    zoneFor: params => ['batter', 'pancake_batter', 'semolina'].includes(params?.source) ? 'heat' : 'table',
     estimateSec: state => rules.capacity / (state.perSec * rules.buttonTilt * rules.slowRate)
         + state.doses * (rules.dripSec + BALANCE.recipe.actionSec),
     framesFor(state, step) {
         const frames = [`dose.${state.source}`, VESSEL_FRAMES[state.vessel]];
         if (step?.inputs?.includes('moon_rice')) frames.push('dose.moon_rice');
+        if (state.vessel === 'pancakes') {
+            for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) frames.push(`plated.pancakes.${outcome}`);
+        }
+        if (state.vessel === 'olivier') frames.push('dose.olivier.diced', 'dose.olivier.peas');
         if (state.vessel === 'trifle') {
             for (const outcome of TRIFLE_OUTCOMES) frames.push(`trifle.stack.${outcome}`, `cookie_trifle.poured.${outcome}`);
         }

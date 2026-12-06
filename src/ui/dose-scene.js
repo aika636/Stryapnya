@@ -13,6 +13,9 @@ const GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 187, 
 const SYRUP_GLASS = { ...GLASS, emptyY: 159, rise: 6 };
 const TRIFLE = { x: 118, y: 170, surfaceY: 165, overflowY: 148, markX: 147 };
 const TRIFLE_MARK_PX = 12;
+const SALAD_BOWL = { x: 111, y: 170, surfaceY: 163, markX: 154 };
+const PANCAKE_PLATE = { x: 113, y: 176, surfaceY: 147, markX: 155 };
+const TOPPING_MARK = 12;
 const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 172, rise: 6, radiusX: 12, radiusY: 4 };
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
 const MAX_VISIBLE_LEVEL = 1.22;
@@ -185,8 +188,30 @@ function drawPour(ctx, atlas, state, landing, time, reduce, colors) {
     drawDoseStream(ctx, from, landing.y, from.bend, strength, frameTime, colors, colors.grains, remaining);
 }
 
+function drawToppingDose(ctx, atlas, state, colors) {
+    const pancakes = state.vessel === 'pancakes';
+    const vessel = pancakes ? PANCAKE_PLATE : SALAD_BOWL;
+    const { x, y, surfaceY, markX } = vessel;
+    const heat = state.heat ?? 'golden';
+    const mayonnaise = state.source === 'mayonnaise';
+    const frame = pancakes ? `plated.pancakes.${heat}` : mayonnaise ? 'dose.olivier.peas' : 'dose.olivier.diced';
+    atlas.draw(ctx, frame, x, y);
+    const levelY = Math.round(y + TOPPING_MARK * (1 - state.amount));
+    drawDoseMark(ctx, state, markX, y - TOPPING_MARK, y + TOPPING_MARK, y, levelY);
+    if (state.amount > 0) {
+        if (pancakes) atlas.draw(ctx, 'dose.maple.ribbon', x, y);
+        else if (mayonnaise) drawRecessedSurface(ctx, x, surfaceY, 8 + Math.round(8 * state.amount), 3, colors);
+        else drawGrainPile(ctx, x, surfaceY, state.amount, colors, state.flow > 0);
+    }
+    return { x, y: surfaceY, rippleRadius: 5 };
+}
+
 export function drawDose(ctx, atlas, state, time, reduce) {
     const colors = doseMaterial(state.source);
+    if (state.vessel === 'olivier' || state.vessel === 'pancakes') {
+        drawPour(ctx, atlas, state, drawToppingDose(ctx, atlas, state, colors), time, reduce, colors);
+        return;
+    }
     if (state.vessel === 'trifle') {
         drawPour(ctx, atlas, state, drawTrifleDose(ctx, atlas, state), time, reduce, colors);
         return;

@@ -15,6 +15,23 @@ export function finalePlate(name) {
     return canvas;
 }
 
+export function finaleComment(caption, text, request) {
+    const quote = el('div', 'str-quote');
+    const speaker = el('div', 'str-cap', caption);
+    const line = el('div', null, text);
+    quote.append(speaker, line);
+    if (request) {
+        quote.setAttribute('aria-live', 'polite');
+        quote.setAttribute('aria-atomic', 'true');
+        void request.reply.then(reply => {
+            if (!reply || !quote.isConnected || !request.isCurrent()) return;
+            speaker.textContent = reply.name;
+            line.textContent = reply.text;
+        });
+    }
+    return quote;
+}
+
 function servedPortions(step, recipe, dish) {
     return step.inputs.map(id => {
         if (recipe.ingredients.includes(id)) return dish.ingredients.includes(id) ? { id, ingredients: [id] } : null;

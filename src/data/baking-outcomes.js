@@ -1,5 +1,7 @@
 import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.11.0';
 
+import { PIZZA_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+
 const CRUST = { pale: 'Бледные', golden: 'Золотистые', overdone: 'Подгорели снизу',
     burnt: 'Уголь', uneven_crust: 'Неровная корочка' };
 
@@ -26,6 +28,7 @@ const COOKIE_BAKING = baking({
 });
 
 export const OVEN_OUTCOMES = {
+    pizza: PIZZA_OUTCOMES,
     ...Object.fromEntries(COOKIE_FORMS.map(form => [form, COOKIE_BAKING])),
     charlotte: baking({ ...CRUST, pale: 'Осела · сырая внутри', golden: 'Пышная и золотистая', overdone: 'Подгорела сверху' },
         { pale: 'Бисквит сел отдохнуть', golden: 'Золотой яблочный клин',

@@ -133,9 +133,10 @@ export const cut = {
     estimateSec: state => state.p.products.flatMap(product => product.stages)
         .reduce((seconds, stage) => seconds + stage.positions.length * BALANCE.recipe.cutStrokeSec, 0),
     framesFor: state => state.p.products.flatMap(({ product }) => {
-        if (product !== 'cabbage' && product !== 'glowcap') return [`big.${product}`];
+        if (!['cabbage', 'glowcap', 'pepperoni', 'boiled_egg', 'bologna'].includes(product)) return [`big.${product}`];
         const { stock, face, pieces, party, settledSlice } = CUT_ART[product];
-        return [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame].filter(Boolean);
+        const portion = product === 'glowcap' ? 'glowcap.sliced' : `${product}.cut`;
+        return [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame, portion].filter(Boolean);
     }),
     id: 'cut', stub: false, events: [],
     create(params, seed = 1) {

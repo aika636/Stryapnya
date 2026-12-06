@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    pizza: 'готова', burger: 'готов', olivier: 'готов', pancakes: 'готовы',
     moon_porridge: 'готова', cookie_trifle: 'готов',
     chicken_broth: 'готов',
     cookies: 'готово', lemonade: 'готов', dragon_punch: 'готов',
@@ -41,7 +42,15 @@ const COOKIES = { pale: 'бледное и ещё сырое', golden: 'золо
     overdone: 'края подгорели', burnt: 'превратилось в уголь', uneven_crust: 'один край темнее другого' };
 const SOUP_FOAM = { cloudy: 'бульон мутный', foam_cap: 'пена полезла через край' };
 
+const PANCAKES = { pale: 'бледные', golden: 'золотистые и пышные', overdone: 'резиновые', burnt: 'пригорели' };
+
 export const SUMMARY_OUTCOMES = {
+    'patty.fried': { pale: 'котлета сочная', golden: 'котлета с корочкой', overdone: 'котлета суховата', burnt: 'котлета сгорела' },
+    'pizza.baked': { pale: 'бледная', golden: 'золотистая, сыр запёкся пузырями', overdone: 'край подгорел', burnt: 'уголь' },
+    'burger.stacked': { pale: 'с сочной котлетой', golden: 'котлета с корочкой', overdone: 'котлета суховата',
+        burnt: 'котлета сгорела', scrambled: 'слои перепутаны' },
+    'olivier.mixed': { dry: 'суховат', balanced: 'в самый раз', drowned: 'утонул в майонезе', undercooked: 'овощи недоварены' },
+    'pancakes.fried': PANCAKES, 'pancakes.syrup': PANCAKES,
     'moon_rice.boiled': { pale: 'лунный рис ещё сырой', golden: 'лунный рис сварился', burnt: 'лунный рис пригорел' },
     'moon_porridge.mixed': { pale: 'сырая, как в новолуние', golden: 'мягкая и сияет, как полная луна',
         overdone: 'с комками и лунными кратерами', burnt: 'пригорела до затмения' },

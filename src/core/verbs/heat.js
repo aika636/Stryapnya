@@ -56,7 +56,7 @@ export const heat = {
         if (state.vessel === 'oven') {
             const dish = step.output.split('.')[0];
             const family = dish === 'home_bread' ? 'loaf' : 'pirozhok';
-            const stages = dish === 'charlotte' || COOKIE_FORMS.includes(dish)
+            const stages = ['charlotte', 'pizza'].includes(dish) || COOKIE_FORMS.includes(dish)
                 ? ['raw', 'pale', 'golden', 'overdone', 'burnt'].map(outcome => `oven.${dish}.${outcome}`)
                 : [`oven.${family}.raw`, `oven.${family}.golden`];
             return ['bg.oven', 'oven.tray', 'oven.door', 'oven.door.open',

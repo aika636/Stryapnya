@@ -217,7 +217,7 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
     const shownState = transition?.state ?? state;
     if (background) atlas.draw(ctx, stationBackdrop(zone, shown, shownState), 0, 0);
     if (shown?.params.vessel === 'oven' && shownState) {
-        drawOven(ctx, atlas, shown, shownState, ovenGrip, reduce);
+        drawOven(ctx, atlas, shown, shownState, ovenGrip, reduce, composition);
         if (shownState.phase !== 'ready') drawMeter(ctx, shownState, viewTop);
         return;
     }

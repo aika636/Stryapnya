@@ -1,0 +1,574 @@
+{
+  "size": [
+    1536,
+    232
+  ],
+  "scale": 2,
+  "frames": {
+    "plated.olivier.drowned": {
+      "rect": [
+        2,
+        2,
+        182,
+        141
+      ],
+      "pivot": [
+        91,
+        70
+      ]
+    },
+    "plated.olivier.dry": {
+      "rect": [
+        186,
+        2,
+        182,
+        141
+      ],
+      "pivot": [
+        91,
+        70
+      ]
+    },
+    "plated.olivier.balanced": {
+      "rect": [
+        370,
+        2,
+        180,
+        141
+      ],
+      "pivot": [
+        90,
+        70
+      ]
+    },
+    "plated.olivier.undercooked": {
+      "rect": [
+        552,
+        2,
+        178,
+        141
+      ],
+      "pivot": [
+        89,
+        70
+      ]
+    },
+    "dose.olivier.diced": {
+      "rect": [
+        732,
+        2,
+        129,
+        100
+      ],
+      "pivot": [
+        64,
+        50
+      ]
+    },
+    "serve.olivier_bowl": {
+      "rect": [
+        863,
+        2,
+        158,
+        97
+      ],
+      "pivot": [
+        79,
+        48
+      ]
+    },
+    "cut.boiled_egg.stock": {
+      "rect": [
+        1023,
+        2,
+        118,
+        80
+      ],
+      "pivot": [
+        59,
+        80
+      ]
+    },
+    "cut.bologna.stock": {
+      "rect": [
+        1143,
+        2,
+        136,
+        78
+      ],
+      "pivot": [
+        68,
+        78
+      ]
+    },
+    "big.bologna": {
+      "rect": [
+        1281,
+        2,
+        92,
+        76
+      ],
+      "pivot": [
+        46,
+        76
+      ]
+    },
+    "big.mayonnaise": {
+      "rect": [
+        1375,
+        2,
+        54,
+        76
+      ],
+      "pivot": [
+        27,
+        76
+      ]
+    },
+    "big.boiled_egg": {
+      "rect": [
+        1431,
+        2,
+        93,
+        70
+      ],
+      "pivot": [
+        46,
+        70
+      ]
+    },
+    "big.peas": {
+      "rect": [
+        2,
+        145,
+        93,
+        63
+      ],
+      "pivot": [
+        46,
+        63
+      ]
+    },
+    "dose.peas": {
+      "rect": [
+        97,
+        145,
+        63,
+        59
+      ],
+      "pivot": [
+        31,
+        59
+      ]
+    },
+    "mix.olivier.patches": {
+      "rect": [
+        162,
+        145,
+        130,
+        55
+      ],
+      "pivot": [
+        65,
+        60
+      ]
+    },
+    "mix.olivier.ribbons": {
+      "rect": [
+        294,
+        145,
+        130,
+        55
+      ],
+      "pivot": [
+        65,
+        60
+      ]
+    },
+    "mix.olivier.smooth": {
+      "rect": [
+        426,
+        145,
+        130,
+        55
+      ],
+      "pivot": [
+        65,
+        60
+      ]
+    },
+    "dose.mayonnaise": {
+      "rect": [
+        558,
+        145,
+        39,
+        55
+      ],
+      "pivot": [
+        19,
+        55
+      ]
+    },
+    "cut.boiled_egg.party": {
+      "rect": [
+        599,
+        145,
+        73,
+        52
+      ],
+      "pivot": [
+        36,
+        52
+      ]
+    },
+    "cut.bologna.party": {
+      "rect": [
+        674,
+        145,
+        63,
+        52
+      ],
+      "pivot": [
+        31,
+        52
+      ]
+    },
+    "olivier.mixed.undercooked": {
+      "rect": [
+        739,
+        145,
+        49,
+        39
+      ],
+      "pivot": [
+        24,
+        39
+      ]
+    },
+    "olivier.mixed.balanced": {
+      "rect": [
+        790,
+        145,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "olivier.mixed.drowned": {
+      "rect": [
+        841,
+        145,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "olivier.mixed.dry": {
+      "rect": [
+        892,
+        145,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "olivier_veg.boiled.burnt": {
+      "rect": [
+        943,
+        145,
+        49,
+        34
+      ],
+      "pivot": [
+        24,
+        34
+      ]
+    },
+    "olivier_veg.boiled.golden": {
+      "rect": [
+        994,
+        145,
+        49,
+        34
+      ],
+      "pivot": [
+        24,
+        34
+      ]
+    },
+    "olivier_veg.boiled.overdone": {
+      "rect": [
+        1045,
+        145,
+        49,
+        34
+      ],
+      "pivot": [
+        24,
+        34
+      ]
+    },
+    "olivier_veg.boiled.pale": {
+      "rect": [
+        1096,
+        145,
+        49,
+        34
+      ],
+      "pivot": [
+        24,
+        34
+      ]
+    },
+    "cut.bologna.piece.plain.0": {
+      "rect": [
+        1147,
+        145,
+        40,
+        33
+      ],
+      "pivot": [
+        20,
+        33
+      ]
+    },
+    "boiled_egg.cut": {
+      "rect": [
+        1189,
+        145,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "bologna.cut": {
+      "rect": [
+        1239,
+        145,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "bologna.raw": {
+      "rect": [
+        1289,
+        145,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "cut.boiled_egg.piece.plain.0": {
+      "rect": [
+        1323,
+        145,
+        40,
+        28
+      ],
+      "pivot": [
+        20,
+        28
+      ]
+    },
+    "mayonnaise.raw": {
+      "rect": [
+        1365,
+        145,
+        20,
+        28
+      ],
+      "pivot": [
+        10,
+        28
+      ]
+    },
+    "olivier.diced": {
+      "rect": [
+        1387,
+        145,
+        49,
+        25
+      ],
+      "pivot": [
+        24,
+        25
+      ]
+    },
+    "pot.olivier_veg.burnt": {
+      "rect": [
+        1438,
+        145,
+        64,
+        20
+      ],
+      "pivot": [
+        32,
+        20
+      ]
+    },
+    "pot.olivier_veg.golden": {
+      "rect": [
+        2,
+        210,
+        64,
+        20
+      ],
+      "pivot": [
+        32,
+        20
+      ]
+    },
+    "pot.olivier_veg.overdone": {
+      "rect": [
+        68,
+        210,
+        64,
+        20
+      ],
+      "pivot": [
+        32,
+        20
+      ]
+    },
+    "pot.olivier_veg.pale": {
+      "rect": [
+        134,
+        210,
+        64,
+        20
+      ],
+      "pivot": [
+        32,
+        20
+      ]
+    },
+    "pot.olivier_veg.raw": {
+      "rect": [
+        200,
+        210,
+        64,
+        20
+      ],
+      "pivot": [
+        32,
+        20
+      ]
+    },
+    "peas.raw": {
+      "rect": [
+        266,
+        210,
+        30,
+        20
+      ],
+      "pivot": [
+        15,
+        20
+      ]
+    },
+    "cut.bologna.piece.plain.1": {
+      "rect": [
+        1147,
+        145,
+        40,
+        33
+      ],
+      "pivot": [
+        20,
+        33
+      ]
+    },
+    "cut.bologna.piece.thick": {
+      "rect": [
+        1147,
+        145,
+        40,
+        33
+      ],
+      "pivot": [
+        20,
+        33
+      ]
+    },
+    "cut.boiled_egg.piece.plain.1": {
+      "rect": [
+        1323,
+        145,
+        40,
+        28
+      ],
+      "pivot": [
+        20,
+        28
+      ]
+    },
+    "cut.boiled_egg.piece.thick": {
+      "rect": [
+        1323,
+        145,
+        40,
+        28
+      ],
+      "pivot": [
+        20,
+        28
+      ]
+    },
+    "olivier.peas": {
+      "rect": [
+        892,
+        145,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "olivier.dressed": {
+      "rect": [
+        790,
+        145,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "dose.olivier.peas": {
+      "rect": [
+        732,
+        2,
+        129,
+        100
+      ],
+      "pivot": [
+        64,
+        50
+      ]
+    }
+  },
+  "animations": {}
+}

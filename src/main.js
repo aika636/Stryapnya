@@ -3,14 +3,20 @@ import { createChatAdapter, getContext } from './st/chat.js?v=0.11.0';
 import { button, el } from './ui/dom.js?v=0.11.0';
 import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.11.0';
 import { readAlbum } from './core/album.js?v=0.11.0';
+import { COMMENT_DEFAULTS, createCharacterComments } from './st/character-comment.js?v=0.11.0';
+import { createCommentSettings } from './ui/comment-settings.js?v=0.11.0';
 
 const MODULE_NAME = 'Stryapnya';
-const DEFAULTS = Object.freeze({ reduceMotion: false, chatSuggestions: true, sound: false });
+const DEFAULTS = Object.freeze({
+    reduceMotion: false, chatSuggestions: true, sound: false, ...COMMENT_DEFAULTS,
+});
+const characterComments = createCharacterComments(getSettings);
 let chatAdapter = null;
 let closeWindow = null;
 let controlsTimer = null;
 let soundCheckbox = null;
 let unsubscribeSound = null;
+let commentSettings = null;
 
 function addStylesheet() {
     if (document.querySelector('link[rel="stylesheet"][data-str-own]')) return;
@@ -123,7 +129,9 @@ function addSettingsPanel() {
             clear.disabled = false;
         }
     });
-    panel.append(el('summary', null, 'Стряпня'), label, clear, feedback);
+    commentSettings = createCommentSettings(getContext, getSettings, characterComments.cancelPending);
+    panel.addEventListener('toggle', () => { if (panel.open) commentSettings?.refresh(); });
+    panel.append(el('summary', null, 'Стряпня'), label, commentSettings.panel, clear, feedback);
     container.append(panel);
 }
 
@@ -146,6 +154,7 @@ async function openGame({ scene, quickReply, restaurant, orderRequest } = {}) {
             quickOrder: adapter.quickOrder,
             chatSuggestions: { enabled: settings.chatSuggestions, setEnabled: setChatSuggestions },
             album,
+            characterComments,
         });
         closeWindow = game.closeGame;
     } catch (e) {
@@ -193,6 +202,10 @@ export function enable() {
             openScene: scene => openGame({ scene }),
             openQuick: quickReply => openGame({ quickReply }),
             openRestaurant: (restaurant, orderRequest) => openGame({ restaurant, orderRequest }),
+            onChatChanged: () => {
+                characterComments.cancelPending();
+                commentSettings?.refresh();
+            },
         });
         window.addEventListener('pagehide', onPageHide);
         if (!addControls()) {
@@ -218,6 +231,8 @@ export function disable() {
     closeWindow = null;
     chatAdapter?.dispose();
     chatAdapter = null;
+    characterComments.cancelPending();
+    commentSettings = null;
     unsubscribeSound?.();
     unsubscribeSound = null;
     document.querySelector('.str-settings[data-str-own]')?.remove();

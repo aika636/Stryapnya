@@ -1,3 +1,4 @@
+import { POPULAR_TOPPINGS } from '../data/popular-frames.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.11.0';
 import { COOKIE_FORMS, pelmeniSeal, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.11.0';
@@ -26,6 +27,7 @@ const FILLING_SIZE = { width: 14, height: 8 };
 const DOOR = { x: 23, y: 98, w: 134, h: 75 };
 const OPEN_DOOR = { x: 20, y: 98, w: 140, h: 93 };
 const WINDOW = { x: 32, y: 116, w: 116, h: 49 };
+const PIZZA_TOPPING_SHADE = { raw: 0, pale: 0.1, golden: 0.15, overdone: 0.26, burnt: 0.69 };
 const INNER_DOOR = { x: WINDOW.x - 4, y: WINDOW.y - 7, w: WINDOW.w + 8, h: 84 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -125,7 +127,9 @@ export function drawShape(ctx, atlas, state, inputs) {
     ctx.rotate(PRESS_ANGLES[Math.min(state.pressure.length, PRESS_ANGLES.length - 1)]);
     if (!finished) drawContour(ctx, rx, ry, depth);
     const flat = spread >= BALANCE.shape.underMax;
-    const frame = finished && flat ? `shape.${state.form}` : flat ? 'dough.round' : 'dough.raw';
+    let frame = flat ? 'dough.round' : 'dough.raw';
+    if (state.form === 'pizza') frame = flat ? 'shape.pizza' : 'pizza.mixed';
+    else if (finished && flat) frame = `shape.${state.form}`;
     const width = 32 + (rx * 2 - 32) * spread;
     const height = 26 + (ry * 2 - 26) * spread;
     const split = filling && spread > BALANCE.shape.evenMax && (!finished || state.result.outcome === 'overpressed');
@@ -185,7 +189,7 @@ function drawLargeBake(ctx, atlas, frame, bounds, hotSide, shade) {
     }
 }
 
-function drawTray(ctx, atlas, state, position, output, tilt) {
+function drawTray(ctx, atlas, state, position, output, tilt, ingredients) {
     ctx.save();
     ctx.translate(Math.round(position.x), Math.round(position.y));
     ctx.rotate(tilt);
@@ -197,6 +201,12 @@ function drawTray(ctx, atlas, state, position, output, tilt) {
     const stage = state.zone === 'pale' ? 'raw' : state.zone;
     if (COOKIE_FORMS.includes(family)) {
         drawTrayRows(ctx, atlas, `oven.${family}.single.${stage}`, COOKIE_ROWS, hotSide, shade);
+    } else if (family === 'pizza') {
+        drawLargeBake(ctx, atlas, `oven.pizza.${state.zone}`, CAKE_ON_TRAY, hotSide, shade);
+        const toppingShade = PIZZA_TOPPING_SHADE[state.zone];
+        for (const product of POPULAR_TOPPINGS.pizza) {
+            if (ingredients.includes(product)) drawOvenPiece(ctx, atlas, `oven.pizza.topping.${product}`, CAKE_ON_TRAY, toppingShade);
+        }
     } else if (family === 'charlotte') {
         const frame = depthFrame(atlas, `oven.charlotte.${state.zone}`);
         drawLargeBake(ctx, atlas, frame, CAKE_ON_TRAY, hotSide, shade);
@@ -218,7 +228,7 @@ function drawDoor(ctx, atlas, frame, bounds) {
     }
 }
 
-export function drawOven(ctx, atlas, step, state, grip, reduce) {
+export function drawOven(ctx, atlas, step, state, grip, reduce, ingredients = []) {
     const doorOpen = state.phase !== 'frying';
     const { rest, inside } = OVEN_TRAY;
     const dx = grip ? grip.last.x - grip.start.x : 0;
@@ -227,7 +237,7 @@ export function drawOven(ctx, atlas, step, state, grip, reduce) {
     if (doorOpen || pullingOut) {
         drawDoor(ctx, atlas, 'oven.door.open', OPEN_DOOR);
         const y = doorOpen ? clamp(rest.y + dy, inside.y, rest.y) : clamp(inside.y + dy, inside.y, rest.y);
-        drawTray(ctx, atlas, state, { x: rest.x + clamp(dx, -12, 12), y }, step.output, 0);
+        drawTray(ctx, atlas, state, { x: rest.x + clamp(dx, -12, 12), y }, step.output, 0, ingredients);
         return;
     }
     ctx.save();
@@ -240,7 +250,7 @@ export function drawOven(ctx, atlas, step, state, grip, reduce) {
         atlas.drawFrameBox(ctx, 'oven.door.open', INNER_DOOR);
     }
     const turnTilt = reduce ? 0 : clamp(dx / 100, -0.27, 0.27);
-    drawTray(ctx, atlas, state, inside, step.output, turnTilt);
+    drawTray(ctx, atlas, state, inside, step.output, turnTilt, ingredients);
     ctx.restore();
     drawDoor(ctx, atlas, 'oven.door', DOOR);
     if (ovenCanRotate(state)) {

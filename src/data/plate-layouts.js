@@ -62,7 +62,40 @@ const chickenBroth = {
     zones: LAYER_ZONES, homes: [null, HOME], tools: [null, null], preplaced: 1,
 };
 
+const PIZZA_HOME_X = [30, 70, 110, 150];
+const PIZZA_HOME_Y = [210, 94];
+const BURGER_HOME_X = [18, 54, 90, 126, 162];
+const BURGER_HOME_Y = [210, 103];
+const pizza = single('serve.pizza_board', null, 'Подать пиццу', 'Перенеси нарезанную пиццу на доску');
+const burger = single('serve.burger_board', null, 'Подать бургер', 'Перенеси бургер на доску');
+const olivier = single('serve.olivier_bowl', null, 'Подать оливье', 'Перенеси салат в салатник');
+const pancakes = single('serve.pancakes_plate', null, 'Подать панкейки', 'Перенеси стопку на тарелку');
+
+function tableLayouts(prefix, sizes, frame, columns, rows, hint, ordered) {
+    return Object.fromEntries(sizes.map(size => {
+        const slots = Array.from({ length: size }, (_, index) => index);
+        const layout = {
+            zone: 'table', frame, hint, ordered, label: ordered ? 'Положить следующий слой' : 'Сложить следующий слой',
+            zones: slots.map(index => ({ ...MAIN, id: `layer_${index}` })),
+            homes: slots.map(index => ({ x: columns[index % columns.length], y: rows[Math.floor(index / columns.length)] })),
+            tools: slots.map(() => null),
+            ...(!ordered && { layers: slots }),
+        };
+        return [`${prefix}_${size}`, layout];
+    }));
+}
+
 export const PLATE_LAYOUTS = {
+    pizza,
+    burger,
+    olivier,
+    pancakes,
+    pancakes_topped_1: plateToppings(pancakes, 'Добавь к стопке'),
+    pancakes_topped_2: plateToppings(pancakes, 'Положи ягоды на стопку', { id: 'butter', label: 'Положить масло', hint: 'Положи масло на стопку' }),
+    ...tableLayouts('pizza_build', [4, 5, 6, 7, 8], 'serve.pizza_board', PIZZA_HOME_X, PIZZA_HOME_Y,
+        'Перенеси круг теста на доску, затем соус, сыр и начинку', true),
+    ...tableLayouts('burger_stack', [6, 7, 8, 9], 'serve.burger_board', BURGER_HOME_X, BURGER_HOME_Y,
+        'Снизу вверх: низ булочки, салат, котлета, сыр, овощи, добавки и верх булочки', false),
     moon_porridge: moonPorridge,
     moon_porridge_topped: plateToppings(moonPorridge, 'Посыпь кашу звёздным сахаром'),
     cookie_trifle: trifle,

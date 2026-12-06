@@ -1,3 +1,4 @@
+import { BURGER_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
 import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
 import { deriveSeed, pickIdx } from './rng.js?v=0.11.0';
@@ -6,7 +7,7 @@ import { cutPresentation } from '../data/cut-outcomes.js?v=0.11.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.11.0';
 import { RECIPES } from '../data/recipes.js?v=0.11.0';
 
-const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? dosePresentation(step) ?? heatPresentation(step);
+const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? dosePresentation(step) ?? heatPresentation(step) ?? (step?.output === 'burger.stacked' ? BURGER_OUTCOMES : undefined);
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 const ASSEMBLY_LABELS = { messy: 'Небрежно', scrambled: 'Слои перепутаны' };
@@ -30,7 +31,7 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
             .map(t => ({ step: recipe?.steps.find(s => s.id === t.stepId), result: t.result }))];
         return entries.flatMap(({ step, result }) => {
             if (result.labels?.includes('заглушка')) return [];
-            const dough = ['dough', 'sponge_foam', 'sponge_batter', 'blini_batter', 'shortcrust'].includes(step?.params.product);
+            const dough = ['dough', 'sponge_foam', 'sponge_batter', 'blini_batter', 'shortcrust', 'pizza_dough', 'pancake_batter'].includes(step?.params.product);
             if (dough && result.tags?.includes('mix') && result.outcome === 'smooth') return [];
             const own = result.labels?.length ? result.labels : presentation(step)?.labels[result.outcome] ? [result.outcome] : [];
             return own.map(label => labelFor(label, step));
@@ -59,7 +60,8 @@ const GENERIC = [[2, 'Съедобно, если очень постаратьс
 const MISSING_BASE_TITLE = 'Обед без главного';
 const HEATED_OUTCOMES = ['pale', 'golden', 'overdone', 'burnt'];
 const featuredTitle = step => ['porridge', 'moon_porridge', 'blini'].includes(step?.params.product) ||
-    step?.params.source === 'chocolate';
+    ['chocolate', 'maple'].includes(step?.params.source) ||
+    ['pizza.baked', 'burger.stacked', 'olivier.mixed', 'pancakes.fried'].includes(step?.output);
 const componentStep = (recipe, component) => recipe.steps.find(step => step.output === component?.result);
 
 function dishTitleOutcomes(step, titles) {

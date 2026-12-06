@@ -1,5 +1,5 @@
 import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { bliniThickness, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.11.0';
+import { panBatterThickness, pancakeBubbles, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.11.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
 import { drawGarnishes, friedEggToppedFrame } from './portions.js?v=0.11.0';
 import { depthFrame, PAL } from './atlas.js?v=0.11.0';
@@ -12,6 +12,7 @@ export const PAN = {
     holdLiftPx: 9, slideX: 34, slideY: 24,
 };
 
+const PANCAKE_SIZE = { thin: 0.78, thick: 1.14 };
 const FOLLOW_RATE = 24;
 const FLIGHT_HEIGHT_PX = 46;
 const FLIGHT_TRAVEL_PX = 18;
@@ -237,7 +238,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     const lower = panSideResult(state).outcome;
     const upper = state.sides.at(-1)?.outcome ?? 'raw';
     let outcome = done ? state.result.outcome : state.held ? lower : upper;
-    const showTop = DISH_OUTCOMES.pan[state.product] && !['blini', 'syrniki'].includes(state.product);
+    const showTop = DISH_OUTCOMES.pan[state.product] && !['blini', 'syrniki', 'pancakes'].includes(state.product);
     if (showTop && !done) {
         const raw = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
         outcome = raw ? 'raw' : lower;
@@ -249,15 +250,23 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     if (!done && lower === 'burnt') outcome = 'burnt';
     if (done && outcome === 'burnt' && state.product === 'meat') outcome = 'puck';
     let frame = `turn.${state.product}.${outcome}`;
-    const thickness = bliniThickness(state);
-    if (!done && thickness !== 'regular' && ['raw', 'golden'].includes(outcome)) {
+    const thickness = panBatterThickness(state);
+    if (state.product === 'blini' && !done && thickness !== 'regular' && ['raw', 'golden'].includes(outcome)) {
         frame = `turn.blini.${thickness}.${outcome}`;
     }
+    const pancakeSize = state.product === 'pancakes' ? PANCAKE_SIZE[thickness] ?? 1 : 1;
+    if (!done && pancakeBubbles(state) && outcome !== 'burnt') frame = 'turn.pancakes.bubbles';
     const rawEgg = frame === 'turn.egg.raw' && depthFrame(atlas, frame) !== frame;
     if (rawEgg) {
         const pose = tilt ? 'tilt' : 'flat';
         atlas.draw(ctx, `depth.turn.egg.raw.${pose}`, PAN.panX + dx, PAN.panY + dy - lift);
         drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, foodX, foodY - 8, 2);
+    } else if (pancakeSize !== 1 && !done) {
+        ctx.save();
+        ctx.translate(foodX, foodY);
+        ctx.scale(pancakeSize, pancakeSize);
+        drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, 0, 0);
+        ctx.restore();
     } else drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, foodX, foodY);
     if (!reduce && !done && !state.held) drawOil(ctx, state, foodX, foodY);
     if (panHasSparks(state) && !done) drawSparks(ctx, atlas, state, foodX, foodY - 9, reduce);

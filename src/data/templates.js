@@ -1,5 +1,6 @@
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.11.0';
+import { POPULAR_TEMPLATES } from './popular-recipes.js?v=0.11.0';
 
 const carrot = cutIngredient('carrot', 'dice', 'морковь');
 const potato = { ...cutIngredient('potato', 'dice', 'картофель'), output: 'potato.diced' };
@@ -239,6 +240,7 @@ const drizzleTrifle = { id: 'drizzle_trifle', label: 'Полить шокола�
     inputs: [stackTrifle.output, 'chocolate_syrup'], output: 'cookie_trifle.poured', params: { source: 'chocolate' } };
 
 export const TEMPLATES = {
+    ...POPULAR_TEMPLATES,
     moon_porridge: {
         base: base('moon_porridge', 'Лунная каша', ['moon_rice', 'milk'], [soakMoonRice, boilMoonRice, stirMoonPorridge],
             { pour_milk: 0.2, boil_moon_rice: 0.45, stir_moon_porridge: 0.35 }, 'cooked'),
@@ -465,7 +467,8 @@ export function instantiate(template, { add = [], remove = [] } = {}) {
         ...selected.map(item => ({ ...item.requirement, weight: item.weight })),
         ...excluded.map(item => ({ ingredient: item.product, present: false, weight: item.weight })),
     ];
-    return { ...recipe, name, steps, components: normalizeWeights(components),
+    const variant = { ...recipe, name, steps, components: normalizeWeights(components),
         ingredients: [...recipe.ingredients, ...selected.map(item => item.product)],
         order, gameVersion: Boolean(gameVersion), showComposition: true };
+    return template.adjustRecipe?.(variant, selected) ?? variant;
 }

@@ -83,7 +83,7 @@ function sourceMessageVersion(context, sourceKey) {
     return message ? messageKey(index, message) : null;
 }
 
-export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, openRestaurant }) {
+export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, openRestaurant, onChatChanged }) {
     const subscriptions = [];
     const draftListeners = new Set();
     const recognition = new Map();
@@ -383,6 +383,7 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         refresh();
     });
     subscribe('CHAT_CHANGED', () => {
+        onChatChanged?.();
         quickOrder.chatChanged();
         void orderStore.chatChanged();
         observeChat();

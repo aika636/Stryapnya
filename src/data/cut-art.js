@@ -17,6 +17,9 @@ function preparedArt(stock, kind, width, height, faceWidth) {
 }
 
 export const CUT_ART = {
+    pepperoni: preparedArt('pepperoni', 'slice', 31, 22, 16),
+    boiled_egg: preparedArt('boiled_egg', 'row', 30, 18, 15),
+    bologna: preparedArt('bologna', 'row', 33, 17, 15),
     'potato.sticks': {
         stock: 'cut.potato.stock',
         face: 'cut.potato.stock.face',

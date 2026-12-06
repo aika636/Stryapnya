@@ -1,3 +1,4 @@
+import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.11.0';
 import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.11.0';
 import { INGREDIENTS } from '../data/ingredients.js?v=0.11.0';
 import { el } from './dom.js?v=0.11.0';
@@ -7,6 +8,12 @@ import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.11.0';
 import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
 
 const NAMES = {
+    'pizza.mixed': 'Тесто для пиццы', 'pizza.shaped': 'Круг теста', 'pizza.prepared': 'Пицца на противне', 'pizza.baked': 'Пицца',
+    'burger.vegetables': 'Овощи для бургера', 'burger.stacked': 'Бургер',
+    'olivier_veg.boiled': 'Варёные овощи и яйца', 'olivier.diced': 'Овощи, яйца и колбаса кубиками',
+    'olivier.peas': 'Оливье с горошком', 'olivier.dressed': 'Оливье с майонезом', 'olivier.mixed': 'Оливье',
+    'pancakes.batter': 'Тесто для панкейков', 'pancakes.poured': 'Круг теста', 'pancakes.fried': 'Панкейки',
+    'pancakes.syrup': 'Панкейки с сиропом',
     'moon_rice.soaked': 'Лунный рис в молоке', 'moon_rice.boiled': 'Варёный лунный рис', 'moon_porridge.mixed': 'Лунная каша',
     'cream.whipped': 'Крем', 'cookie_trifle.stacked': 'Десерт слоями', 'cookie_trifle.poured': 'Трайфл',
     'chicken_broth.boiled': 'Куриный бульон',
@@ -38,6 +45,7 @@ const portionId = (portion, recipe) => portion.id === 'dish'
 
 export function portionFrame(portion, recipe) {
     const id = portionId(portion, recipe);
+    if (popularDish(id)) return portionFrameFor(id, popularOutcome(id, portion.outcome, portion.tags, portion.critical));
     const shapeOutcome = id === 'pelmeni.shaped' && ['overpressed', 'underpressed', 'crooked'].find(tag => portion.tags?.includes(tag));
     const heat = PUNCH_PORTIONS.includes(id) && portion.tags?.find(tag => ['pale', 'golden', 'overdone', 'burnt'].includes(tag));
     if (id === 'cookie_trifle.poured') return portionFrameFor(id, trifleOutcome(portion));

@@ -44,7 +44,7 @@ import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-c
 import { createPlateControls } from './plate-controls.js?v=0.11.0';
 import { hasBreadFilling } from './dish-art.js?v=0.11.0';
 import { sceneLayout } from './layout.js?v=0.11.0';
-import { drawAnimatedFinale, drawFinale, finalePlate } from './finale.js?v=0.11.0';
+import { drawAnimatedFinale, drawFinale, finaleComment, finalePlate } from './finale.js?v=0.11.0';
 import { saveFinalePng } from './finale-export.js?v=0.11.0';
 import { createResultEditor, renderSceneConfirmation, renderUnavailable } from './roleplay.js?v=0.11.0';
 import { ORDER_MESSAGES, orderCheckLabel, portionCount, renderOrderDraft, renderOrderStrip, ticketDetails } from './restaurant.js?v=0.11.0';
@@ -134,7 +134,7 @@ export function closeGame() {
 
 /** Одна оболочка сессии; browser API используются только при открытии. */
 export function openGame({ reduceMotion = false, scene, chatSuggestions, quickReply, quickOrder,
-    restaurant, orderRequest, openRestaurant, spriteAtlas, album } = {}) {
+    restaurant, orderRequest, openRestaurant, spriteAtlas, album, characterComments } = {}) {
     if (restaurant && current && !current.minimized()) current.close();
     const previousGame = (scene || restaurant) && current?.minimized() ? current : null;
     if (current && !previousGame) {
@@ -300,6 +300,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
     let pauseReturn = null;
     let finale = null;
+    let commentChatKey = null;
+    let finalCommentRequest = null;
     let artRequest = null;
     let unavailableMatch = null, showCandidates = true, source = null, resultEditor = null;
     let suggestionsEnabled = chatSuggestions?.enabled;
@@ -482,10 +484,16 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         resultEditor = null;
     }
 
+    function cancelFinalComment() {
+        finalCommentRequest?.cancel();
+        finalCommentRequest = null;
+    }
+
     function showChoices() {
         leaveAlbum();
         unavailableMatch = null;
         clearResultEditor();
+        cancelFinalComment();
         finale = null;
         final.replaceChildren();
         stopSounds();
@@ -668,6 +676,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         leaveAlbum();
         orderDraft = null;
         clearResultEditor();
+        cancelFinalComment();
+        commentChatKey = restaurant?.chatKey ?? source?.chatKey ?? characterComments?.chatKey();
         finale = null;
         final.replaceChildren();
         stopSounds();
@@ -875,6 +885,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         saveBatch();
         orderDraft = null;
         clearResultEditor();
+        cancelFinalComment();
         hideSheet();
         screen = 'order-lobby';
         artRequest = null;
@@ -1261,6 +1272,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     async function finish() {
+        if (screen !== 'kitchen') return;
         const platedRecipe = recipe, dish = serve(sess);
         const seed = sess.seed;
         const variant = activeAlbumVariant;
@@ -1342,11 +1354,10 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (recipe.showComposition && dish.ingredients.length) {
             card.append(el('div', 'str-final-composition', dish.ingredients.map(portionName).join(' · ')));
         }
-        if (!sessionOrder) {
-            const quote = el('div', 'str-quote');
-            const comment = commentForDish(dish, stars, seed, recipe);
-            quote.append(el('div', 'str-cap', COMMENT_CAPTION), el('div', null, comment));
-            card.append(quote);
+        const dishSummary = summaryLine(dish, recipe, { early: incomplete });
+        finalCommentRequest = requestFinalComment(dish, dishSummary);
+        if (!sessionOrder || finalCommentRequest) {
+            card.append(finaleComment(COMMENT_CAPTION, commentForDish(dish, stars, seed, recipe), finalCommentRequest));
         }
         const saveActions = finaleActions(save, favorite);
         if (sessionOrder) {
@@ -1355,7 +1366,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 button('str-btn str-btn-alt str-repeat-order', 'Повторить заказ', () => prepareSameSet(sessionOrder)),
                 button('str-btn str-btn-alt', 'К заказам', showOrderLobby));
         } else if (source) {
-            resultEditor = createResultEditor(scene.draft, source, summaryLine(dish, recipe, { early: incomplete }));
+            resultEditor = createResultEditor(scene.draft, source, dishSummary);
             card.append(resultEditor.panel);
         }
         if (!sessionOrder) card.append(saveActions, again, button('str-btn str-btn-alt', 'Другое блюдо', choose));
@@ -1363,6 +1374,19 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         final.scrollTop = 0;
         refresh();
         save.focus({ preventScroll: true });
+    }
+
+    function requestFinalComment(dish, summary) {
+        if (!characterComments) return null;
+        const situation = sessionOrder ? 'Персонажу подали его заказ.' : 'Повар подал блюдо персонажу.';
+        const ingredients = dish.ingredients.map(portionName).join(', ');
+        return characterComments.start({
+            sourceChatKey: commentChatKey,
+            sourceMessageKey: sessionOrder?.sourceMessageKey ?? source?.messageKey,
+            recipient: sessionOrder?.recipient,
+            scene: situation,
+            dish: ingredients ? `${summary} На тарелке: ${ingredients}.` : summary,
+        });
     }
 
     function rememberDish(variant, dish, details) {
@@ -1824,6 +1848,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (restaurant) saveBatch();
         unsubscribeRestaurant?.();
         clearResultEditor();
+        cancelFinalComment();
         closed = true; releaseGrip(); cancelAnimationFrame(raf); ro?.disconnect();
         if (quickReply) {
             quickReply.listener = null;

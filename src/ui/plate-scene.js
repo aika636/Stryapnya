@@ -7,6 +7,9 @@ import { depthFrame, PAL } from './atlas.js?v=0.11.0';
 import { drawPortion, portionFrame } from './portions.js?v=0.11.0';
 import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.11.0';
 
+import { popularDish } from '../data/popular-frames.js?v=0.11.0';
+import { drawPopularAssembly, drawPopularPlate } from './popular-art.js?v=0.11.0';
+
 const TRIFLE_LAYER_BOTTOM = PLATE.y + 20;
 const TRIFLE_LAYER_PX = 10;
 const PLATE_BOTTOM = PLATE.y + 35;
@@ -14,6 +17,15 @@ const CARRY_LIFT_PX = 12;
 const SOURCE_SCALE = 1.5;
 const SHADOW_Y = 11;
 const TABLE_GARNISH = {
+    tomato_sauce: { w: 29, h: 23 },
+    ham: { w: 29, h: 22 },
+    olives: { w: 29, h: 22 },
+    bun_bottom: { w: 27, h: 22 },
+    bun_top: { w: 27, h: 22 },
+    lettuce: { w: 27, h: 23 },
+    extra_cheese: { w: 27, h: 21 },
+    bacon: { w: 27, h: 21 },
+    burger_sauce: { w: 27, h: 22 },
     sour_cream: { w: 36, h: 30 },
     jam: { w: 31, h: 36 },
     dill: { w: 47, h: 34 },
@@ -53,6 +65,10 @@ function drawFallback(ctx, atlas, state, portions, recipe, target) {
 export function drawPlate(ctx, atlas, state, portions, recipe, { target, preparing = false, ingredients, uneven, glowTime, animateSurface } = {}) {
     const { layout, placements } = state;
     const mainId = portions[0]?.id ?? recipe.steps.find(isServingStep).inputs[0];
+    if (popularDish(mainId)) {
+        drawPopularPlate(ctx, atlas, mainId, PLATE_LAYOUTS[layout], portions, placements, target, ingredients);
+        return;
+    }
     if (!hasPlatedArt(atlas, mainId)) {
         drawFallback(ctx, atlas, state, portions, recipe, target);
         return;
@@ -152,7 +168,9 @@ export function drawAssembly(ctx, atlas, state, inputs, recipe, controls) {
     const { layout, placements } = state;
     const { homes, tools, layers } = PLATE_LAYOUTS[layout];
     const portions = layers ? layers.map(index => inputs[index]) : inputs;
-    if (layers) drawTrifleAssembly(ctx, atlas, state, portions, targetPortion);
+    if (layout.startsWith('pizza_build_') || layout.startsWith('burger_stack_')) {
+        drawPopularAssembly(ctx, atlas, PLATE_LAYOUTS[layout], state, portions, targetPortion);
+    } else if (layers) drawTrifleAssembly(ctx, atlas, state, portions, targetPortion);
     else if (layout === 'cake_tin') {
         const contents = placements[1] ? 'batter' : placements[0] ? 'apples' : 'empty';
         atlas.draw(ctx, depthFrame(atlas, `cake_tin.${contents}`), PLATE.x, PLATE.y);

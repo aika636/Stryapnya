@@ -71,6 +71,13 @@ const cookieAliases = [
     { add: ['cookie_heart'], phrases: ['печенье-сердечки', 'печенье сердечки', ...followedBy(cookies, ['сердечками', 'в форме сердца'])] },
 ];
 
+const pizza = forms('пицц', ['а', 'у', 'ы', 'е', 'ей', 'ею', '', 'ам', 'ами', 'ах']);
+const burger = ['бургер', 'гамбургер', 'чизбургер'].flatMap(stem =>
+    forms(stem, ['', 'а', 'у', 'ом', 'е', 'ы', 'ов', 'ам', 'ами', 'ах']));
+const olivier = ['оливье', ...forms('оливьешк', ['а', 'у', 'и', 'е', 'ой', 'ами']), ...followedBy(salad, ['оливье', 'оливьешка'])];
+const pancakes = [...forms('панкейк', ['', 'и', 'а', 'у', 'ом', 'е', 'ов', 'ам', 'ами', 'ах']),
+    'американские блинчики', 'американских блинчиков', 'американские блины', 'американских блинов'];
+
 function entry(id, family, data) {
     const recipe = RECIPES[id];
     return { id, recipeId: id, name: recipe.name, family, ingredients: recipe.ingredients,
@@ -78,6 +85,16 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('pizza', 'pizza', { templateId: 'pizza', accusative: 'пиццу', synonyms: pizza,
+        presetAliases: [{ phrases: followedBy(pizza, ['с пепперони', 'пепперони', 'с острой колбасой', 'с колбасой']), add: ['pepperoni'] }] }),
+    entry('burger', 'burger', { templateId: 'burger', synonyms: burger,
+        presetAliases: [{ phrases: followedBy(burger, ['с сыром', 'с двойным сыром']), add: ['extra_cheese'] }] }),
+    entry('olivier', 'olivier', { synonyms: olivier }),
+    entry('pancakes', 'pancakes', { templateId: 'pancakes', synonyms: pancakes,
+        presetAliases: [
+            { phrases: followedBy(pancakes, ['с кленовым сиропом']), add: ['maple_syrup'] },
+            { phrases: followedBy(pancakes, ['со сливочным маслом', 'с маслом']), add: ['butter'] },
+        ] }),
     entry('moon_porridge', 'moon_porridge', {
         templateId: 'moon_porridge', accusative: 'лунную кашу', synonyms: moonPorridge,
         presetAliases: [{ phrases: followedBy(moonPorridge, ['со звездным сахаром']), add: ['star_sugar'] }],
@@ -221,6 +238,10 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'pizza', name: 'Пицца', variants: [{ recipeId: 'pizza', label: 'Пепперони, грибы, ветчина и оливки по желанию' }] },
+    { id: 'burger', name: 'Бургер', variants: [{ recipeId: 'burger', label: 'С котлетой, сыром и овощами' }] },
+    { id: 'olivier', name: 'Оливье', variants: [{ recipeId: 'olivier', label: 'С колбасой, горошком и майонезом' }] },
+    { id: 'pancakes', name: 'Панкейки', variants: [{ recipeId: 'pancakes', label: 'Сироп, ягоды и масло по желанию' }] },
     { id: 'moon_porridge', name: 'Лунная каша', variants: [{ recipeId: 'moon_porridge', label: 'Из лунного риса · звёздный сахар по желанию' }] },
     { id: 'cookie_trifle', name: 'Десерт из печенья с кремом', variants: [{ recipeId: 'cookie_trifle', label: 'С шоколадным сиропом · ягоды по желанию' }] },
     { id: 'cookies', name: 'Песочное печенье', variants: [{ recipeId: 'cookies', label: 'Круг, звезда или сердце · глазурь по желанию' }] },

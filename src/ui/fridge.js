@@ -7,7 +7,8 @@ const SHELF_Y = [85, 130, 40];
 const DROP_HIGHLIGHT = { x: 3, y: 168, width: 174, height: 47 };
 const TABLE_PRODUCTS = new Set(['buckwheat', 'flour', 'butter', 'sugar', 'egg', 'icing',
     'lemon', 'water', 'syrup', 'ice', 'mint', 'fireberries', 'moon_rice', 'star_sugar',
-    'biscuit', 'cream', 'chocolate_syrup', 'berries']);
+    'biscuit', 'cream', 'chocolate_syrup', 'berries', 'yeast', 'pepperoni', 'patty',
+    'peas', 'mayonnaise', 'bologna', 'baking_powder', 'maple_syrup']);
 export const FRIDGE_SPRITE_HEIGHT = 16;
 
 function shelfSlot(index) {
@@ -15,14 +16,15 @@ function shelfSlot(index) {
 }
 
 export function fridgeSlots(recipe, used, viewTop) {
-    const slots = recipe.ingredients.map((id, index) => ({ id, ...shelfSlot(index) }));
+    const capacity = SHELF_X.length * SHELF_Y.length;
+    const slots = recipe.ingredients.slice(0, capacity).map((id, index) => ({ id, ...shelfSlot(index) }));
     const visible = slots.filter(slot => slot.y - FRIDGE_SPRITE_HEIGHT >= viewTop);
-    const remaining = slots.slice(visible.length).filter(slot => !used.includes(slot.id));
-    // Если верх обрезан, продукты с него занимают места, которые уже освободились.
+    const remaining = recipe.ingredients.slice(visible.length).filter(id => !used.includes(id));
+    // Запасы за пределами видимых полок занимают освободившиеся места.
     return visible.flatMap(slot => {
         if (!used.includes(slot.id)) return [slot];
         const next = remaining.shift();
-        return next ? [{ ...slot, id: next.id }] : [];
+        return next ? [{ ...slot, id: next }] : [];
     });
 }
 

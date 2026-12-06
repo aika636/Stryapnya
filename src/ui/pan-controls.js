@@ -1,4 +1,4 @@
-import { lastPanSide, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.11.0';
+import { lastPanSide, pancakeBubbles, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.11.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
 import { button, el, updateElement } from './dom.js?v=0.11.0';
 
@@ -16,6 +16,8 @@ export function panHint(state, compact) {
 function statusText(state) {
     if (state.phase === 'ready') return 'Яйцо в скорлупе';
     if (panHasSparks(state)) return 'Со сковороды вылетели искры!';
+    if (pancakeBubbles(state)) return state.elapsed >= state.windows[0].start
+        ? 'Пузырьки лопаются · переворачивай' : 'Появляются пузырьки';
     const labels = DISH_OUTCOMES.pan[state.product]?.labels;
     if (state.windows.length === 1 && labels) return labels[panSideResult(state).outcome];
     if (state.flight) return state.flight.tossed ? 'Кусочек выпрыгнул!' : 'Переворот!';
