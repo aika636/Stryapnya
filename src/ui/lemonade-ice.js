@@ -1,5 +1,5 @@
 import { MIX_BOWL } from '../core/mix.js?v=0.10.0';
-import { drawGlassLayer, drawGlassLiquid } from './pour-glass.js?v=0.10.0';
+import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.10.0';
 import { drawPourRipple } from './pour-effects.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
@@ -97,7 +97,7 @@ export function drawLemonadeIce(ctx, atlas, progress, motion, reduce) {
     else atlas.draw(ctx, 'mix.lemonade.pitcher', MIX_BOWL.x, MIX_BOWL.bottom);
     const colors = progress >= 0.5 ? { ...DRINK, surface: '#F6D982' } : DRINK;
     drawGlassLiquid(ctx, GLASS, SURFACE_Y, colors);
-    atlas.draw(ctx, 'mix.lemonade.lemon', GLASS.x - 12, SURFACE_Y + 4);
+    drawGlassSlice(ctx, atlas, GLASS, SURFACE_Y);
     const settled = reduce || !motion;
     const age = settled ? ICE_ENTRY_SEC : motion.age;
     const stir = settled ? 0 : motion.stir;
@@ -106,4 +106,5 @@ export function drawLemonadeIce(ctx, atlas, progress, motion, reduce) {
     for (const piece of pieces) drawCube(ctx, atlas, piece);
     for (const piece of pieces) drawIceSplash(ctx, piece);
     if (layered) drawGlassLayer(ctx, atlas, GLASS, 'front');
+    if (atlas.has('dose.lemon.rim')) drawGlassRim(ctx, atlas, GLASS);
 }

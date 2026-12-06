@@ -7,6 +7,8 @@ const EXIT_DEPTH_PX = 7;
 const GRAIN_FALL_SEC = 0.48;
 const GRAIN_SAMPLES = 65;
 const RIPPLE_RATE_HZ = 4;
+const LAST_DROP_COUNT = 3;
+const DROP_SPACING = 0.22;
 
 function exitOffset(depth, bend) {
     const fall = Math.min(1, depth / EXIT_DEPTH_PX);
@@ -56,8 +58,9 @@ function drawGrains(ctx, from, surfaceY, bend, strength, time, colors, tail) {
 
 function drawLastDrops(ctx, from, surfaceY, bend, remaining, colors) {
     const length = surfaceY - from.y;
-    for (let index = 0; index < 3; index++) {
-        const fall = (1 - remaining) * 1.35 - index * 0.22;
+    const fallProgress = (1 - remaining) * (1 + (LAST_DROP_COUNT - 1) * DROP_SPACING);
+    for (let index = 0; index < LAST_DROP_COUNT; index++) {
+        const fall = fallProgress - index * DROP_SPACING;
         if (fall < 0 || fall >= 1) continue;
         const depth = length * fall ** 1.6;
         const size = 1.5 - index * PIXEL;

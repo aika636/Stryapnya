@@ -39,7 +39,7 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 13;
+const ART_REVISION = 14;
 
 export function sourcesForRecipe(recipe) {
     return DISH_SOURCES[recipe.id] ?? MENU_SOURCES;

@@ -2,19 +2,19 @@ import { BALANCE } from '../core/balance.js?v=0.10.0';
 import { depthFrame, PAL } from './atlas.js?v=0.10.0';
 import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.10.0';
 import { drawDoseStream, drawPourImpact } from './pour-effects.js?v=0.10.0';
-import { drawGlassLayer, drawGlassLiquid } from './pour-glass.js?v=0.10.0';
+import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.10.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
 const rules = BALANCE.dose;
 const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 6, radiusX: 18, radiusY: 7 };
 const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 177, rise: 5, radiusX: 28, radiusY: 10 };
-const GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 187, rise: 28, radiusX: 15, radiusY: 3, scale: 0.69 };
+const GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 187, rise: 28,
+    radiusX: 15, radiusY: 3, markX: 142, scale: 0.69 };
 const SYRUP_GLASS = { ...GLASS, emptyY: 159, rise: 6 };
-const TRIFLE = { x: 118, y: 170, surfaceY: 156, overflowY: 145, markX: 147 };
+const TRIFLE = { x: 118, y: 170, surfaceY: 165, overflowY: 148, markX: 147 };
 const TRIFLE_MARK_PX = 12;
 const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 172, rise: 6, radiusX: 12, radiusY: 4 };
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
-const GLASS_GARNISH = { x: 129, y: 155 };
 const MAX_VISIBLE_LEVEL = 1.22;
 const SURFACE_PIXEL = 0.5;
 const WATER_COLORS = { surface: '#B3DDD5', light: '#E7F5E4', body: 'rgba(125,194,197,.64)', shade: '#8AC0C1' };
@@ -97,7 +97,7 @@ function drawContents(ctx, atlas, state, vessel, colors) {
         if (state.amount > 0 || state.source === 'syrup') {
             drawGlassLiquid(ctx, vessel, levelY, syrup ? SYRUP_COLORS : WATER_COLORS);
         }
-        if (!atlas.has('dose.lemon.rim')) atlas.draw(ctx, 'mix.lemonade.lemon', centerX + 1, GLASS.emptyY + 2);
+        drawGlassSlice(ctx, atlas, vessel, levelY);
     } else {
         const spread = Math.min(1, 0.46 + state.amount / 1.6);
         const width = Math.round(radiusX * spread);
@@ -126,7 +126,7 @@ function finishContents(ctx, atlas, state, target) {
     const { vessel, targetY, levelY, layeredGlass } = target;
     if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'front');
     if (state.vessel === 'glass' && atlas.has('dose.lemon.rim')) {
-        atlas.draw(ctx, 'dose.lemon.rim', GLASS_GARNISH.x, GLASS_GARNISH.y);
+        drawGlassRim(ctx, atlas, vessel);
     }
     if (state.vessel === 'mug' && atlas.has('dose.mug.front')) {
         atlas.draw(ctx, 'dose.mug.front', vessel.x, vessel.y);
@@ -136,7 +136,7 @@ function finishContents(ctx, atlas, state, target) {
         const frame = state.rice && atlas.has(moonFront) ? moonFront : 'depth.station.pot.front';
         atlas.draw(ctx, frame, vessel.x, vessel.y);
     }
-    drawDoseMark(ctx, state, vessel.centerX + vessel.radiusX, targetY - vessel.radiusY,
+    drawDoseMark(ctx, state, vessel.markX ?? vessel.centerX + vessel.radiusX, targetY - vessel.radiusY,
         vessel.emptyY + vessel.radiusY, targetY, levelY);
 }
 
@@ -158,7 +158,7 @@ function drawTrifleDose(ctx, atlas, state) {
     const levelY = Math.round(y + TRIFLE_MARK_PX * (1 - state.amount));
     drawDoseMark(ctx, state, markX, y - TRIFLE_MARK_PX, y + TRIFLE_MARK_PX, y, levelY);
     if (state.amount > 0 && !excess) {
-        const length = Math.round(14 * state.amount);
+        const length = Math.max(1, Math.round(14 * state.amount));
         const ribbon = 'trifle.syrup.ribbon';
         if (atlas.has(ribbon)) {
             atlas.drawFrameBox(ctx, ribbon, { x: x - length, y: surfaceY - 2.5, w: length * 2, h: 5 });
