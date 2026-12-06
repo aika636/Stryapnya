@@ -83,6 +83,14 @@ function drawLadle(ctx, atlas, portion, { x, y }) {
 
 function drawSource(ctx, atlas, portion, point, tool, recipe) {
     const { x, y } = point;
+    if (tool === 'basket') {
+        const basketY = y + 19;
+        const [, state] = portionFrame(portion, recipe).split('.');
+        drawBasketBack(ctx, atlas, x, basketY);
+        drawBasketFood(ctx, atlas, state, x, basketY);
+        drawBasketFront(ctx, atlas, x, basketY);
+        return;
+    }
     const garnish = TABLE_GARNISH[portion.id];
     const frame = `big.${portion.id}`;
     if (garnish && atlas.has(frame)) {
@@ -96,14 +104,6 @@ function drawSource(ctx, atlas, portion, point, tool, recipe) {
         return;
     }
     switch (tool) {
-        case 'basket': {
-            const basketY = y + 19;
-            const [, shape, heat] = portionFrame(portion, recipe).split('.');
-            drawBasketBack(ctx, atlas, x, basketY);
-            drawBasketFood(ctx, atlas, heat ?? shape, x, basketY, shape === 'clump');
-            drawBasketFront(ctx, atlas, x, basketY);
-            return;
-        }
         case 'ladle':
             drawLadle(ctx, atlas, portion, point);
             return;

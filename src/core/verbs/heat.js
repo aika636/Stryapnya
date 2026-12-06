@@ -75,9 +75,8 @@ export const heat = {
             }
             return frames;
         }
-        const stages = ['raw', 'pale', 'golden', 'overdone', 'burnt'];
-        return ['fryer.body', 'basket.back', 'basket.front', 'fries.basket.monolith',
-            ...stages.flatMap(stage => [`fries.basket.${stage}`, `fries.basket.clump.${stage}`])];
+        const stages = ['raw', 'pale', 'golden', 'overdone', 'burnt', 'clump', 'monolith'];
+        return ['fryer.body', 'basket.back', 'basket.front', ...stages.map(stage => `fries.basket.${stage}`)];
     },
     create(params = {}, seed = 1) {
         const vessel = params.vessel ?? 'fryer';

@@ -3,14 +3,15 @@ import { resetScene, snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.10.0';
 
 export const W = 180, H = 240;
-const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = 169;
+const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = 165;
 const OIL_SURFACE_Y = 149;
 const BASIN_FRONT_Y = 159;
 const OIL_OVERLAY_ALPHA = 0.24;
 const WET_MESH_ALPHA = 0.45;
 const TOSS_SEC = 0.32;
-const PILE_HOP_PX = 2;
+const PILE_HOP_PX = 1;
 const FLIGHT_BASE_Y = -5;
+const FLIGHT_SCALE = 0.6;
 const FRY_FLIGHTS = [
     { x: -8, drift: -1, height: 2, angle: -0.4 },
     { x: -3, drift: -2, height: 4, angle: -0.25 },
@@ -32,6 +33,7 @@ function drawFryToss(ctx, atlas, toss, arc) {
         ctx.translate(snapToScenePixel(flight.x + flight.drift * arc),
             snapToScenePixel(FLIGHT_BASE_Y - flight.height * arc));
         ctx.rotate(flight.angle * arc);
+        ctx.scale(FLIGHT_SCALE, FLIGHT_SCALE);
         atlas.draw(ctx, toss.frames[index % toss.frames.length], 0, 0);
         ctx.restore();
     }
@@ -201,7 +203,7 @@ export function createScene(atlas, { reduce = false } = {}) {
             ctx.save();
             clipRows(ctx, 0, BASIN_FRONT_Y);
             basketTransform(ctx, basketX, basketY, tilt);
-            drawBasketFood(ctx, atlas, zone, 0, -hop, clumped);
+            drawBasketFood(ctx, atlas, clumped ? 'clump' : zone, 0, -hop);
             if (toss) drawFryToss(ctx, atlas, toss, arc);
             ctx.restore();
 

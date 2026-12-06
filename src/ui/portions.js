@@ -44,7 +44,7 @@ export function portionFrame(portion, recipe) {
     if (id === 'cookie_trifle.stacked') return portionFrameFor(id, trifleStackOutcome(portion.tags));
     const outcome = shapeOutcome || heat || outcomeOf(portion);
     if (id === 'potato.fried' && outcome !== 'monolith' && portion.tags?.includes('clumped')) {
-        return `fries.clump.${outcome ?? (portion.critical ? 'burnt' : 'golden')}`;
+        return 'fries.clump';
     }
     return portionFrameFor(id, outcome, portion.critical);
 }
@@ -100,8 +100,7 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     x = Math.round(x); y = Math.round(y);
     const outcome = outcomeOf(portion);
     const id = portionId(portion, recipe);
-    const availableFrame = frame.startsWith('fries.clump.') && !atlas.has?.(frame) ? 'fries.clump' : frame;
-    let shown = depthFrame(atlas, availableFrame);
+    let shown = depthFrame(atlas, frame);
     if (frame === 'soup.plain' && shown !== frame && ['pale', 'overdone'].includes(outcome)) {
         const variant = `soup.${outcome}`;
         const revised = depthFrame(atlas, variant);
@@ -111,7 +110,7 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     const showEggToppings = id === 'fried_egg.fried' && !isBurnt && recipe?.showComposition;
     const composed = showEggToppings ? friedEggToppedFrame(atlas, shown, portion.ingredients) : shown;
     if (!drawCutGroup(ctx, atlas, CUT_GROUPS[id], x, y)) atlas.draw(ctx, composed, x, y, time);
-    if (composed !== shown || shown !== availableFrame && ['soup.boiled', 'beet_soup.boiled'].includes(id)) return;
+    if (composed !== shown || shown !== frame && ['soup.boiled', 'beet_soup.boiled'].includes(id)) return;
     if (!isBurnt && recipe?.showComposition) {
         const broth = id.endsWith('.boiled');
         drawGarnishes(ctx, atlas, id, portion.ingredients, x, y - (broth ? 6 : 4));
