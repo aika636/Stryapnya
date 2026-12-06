@@ -1,7 +1,6 @@
 import { CUT_ART_TIMING, cutStock, pieceProgress, restingCutPiece } from './cut-art-geometry.js?v=0.10.0';
 import { cutWidthClass } from './cut-geometry.js?v=0.10.0';
 
-const TOMATO_TAPER_RATIO = 0.19;
 const POTATO_FACE_PX = 2.5;
 const TOMATO_EDGE_END = 0.36;
 const TOMATO_EDGE_HEIGHT = 35;
@@ -57,10 +56,7 @@ function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
         return;
     }
     if (art.remainders) {
-        const inset = (1 - rest.w / board.w) * board.h * TOMATO_TAPER_RATIO;
-        atlas.drawFrameBox(ctx, art.remainders[cutCount - 1], {
-            x: rest.x, y: board.y + inset, w: rest.w, h: board.h - inset,
-        });
+        atlas.drawFrameBox(ctx, art.remainders[cutCount - 1], board);
         return;
     }
     if (product === 'cheese') {
