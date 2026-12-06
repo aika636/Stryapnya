@@ -1,0 +1,1342 @@
+{
+  "size": [
+    1536,
+    991
+  ],
+  "scale": 2,
+  "frames": {
+    "plated.caesar.burnt_croutons": {
+      "rect": [
+        2,
+        2,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.burnt_croutons.cherry_tomato": {
+      "rect": [
+        194,
+        2,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.burnt_croutons.cherry_tomato.parmesan": {
+      "rect": [
+        386,
+        2,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.burnt_croutons.parmesan": {
+      "rect": [
+        578,
+        2,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.burnt_croutons.shrimp": {
+      "rect": [
+        770,
+        2,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.burnt_croutons.shrimp.cherry_tomato": {
+      "rect": [
+        962,
+        2,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.burnt_croutons.shrimp.cherry_tomato.parmesan": {
+      "rect": [
+        1154,
+        2,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.burnt_croutons.shrimp.parmesan": {
+      "rect": [
+        2,
+        134,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken": {
+      "rect": [
+        194,
+        134,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken.cherry_tomato": {
+      "rect": [
+        386,
+        134,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken.cherry_tomato.parmesan": {
+      "rect": [
+        578,
+        134,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken.parmesan": {
+      "rect": [
+        770,
+        134,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken.shrimp": {
+      "rect": [
+        962,
+        134,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken.shrimp.cherry_tomato": {
+      "rect": [
+        1154,
+        134,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken.shrimp.cherry_tomato.parmesan": {
+      "rect": [
+        2,
+        266,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.dry_chicken.shrimp.parmesan": {
+      "rect": [
+        194,
+        266,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy": {
+      "rect": [
+        386,
+        266,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy.cherry_tomato": {
+      "rect": [
+        578,
+        266,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy.cherry_tomato.parmesan": {
+      "rect": [
+        770,
+        266,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy.parmesan": {
+      "rect": [
+        962,
+        266,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy.shrimp": {
+      "rect": [
+        1154,
+        266,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy.shrimp.cherry_tomato": {
+      "rect": [
+        2,
+        398,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy.shrimp.cherry_tomato.parmesan": {
+      "rect": [
+        194,
+        398,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.juicy.shrimp.parmesan": {
+      "rect": [
+        386,
+        398,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted": {
+      "rect": [
+        578,
+        398,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted.cherry_tomato": {
+      "rect": [
+        770,
+        398,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted.cherry_tomato.parmesan": {
+      "rect": [
+        962,
+        398,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted.parmesan": {
+      "rect": [
+        1154,
+        398,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted.shrimp": {
+      "rect": [
+        2,
+        530,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted.shrimp.cherry_tomato": {
+      "rect": [
+        194,
+        530,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted.shrimp.cherry_tomato.parmesan": {
+      "rect": [
+        386,
+        530,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "plated.caesar.wilted.shrimp.parmesan": {
+      "rect": [
+        578,
+        530,
+        190,
+        130
+      ],
+      "pivot": [
+        95,
+        65
+      ]
+    },
+    "big.caesar_chicken": {
+      "rect": [
+        770,
+        530,
+        192,
+        128
+      ],
+      "pivot": [
+        96,
+        128
+      ]
+    },
+    "big.cherry_tomato": {
+      "rect": [
+        964,
+        530,
+        192,
+        128
+      ],
+      "pivot": [
+        96,
+        128
+      ]
+    },
+    "big.romaine": {
+      "rect": [
+        1158,
+        530,
+        192,
+        128
+      ],
+      "pivot": [
+        96,
+        128
+      ]
+    },
+    "serve.caesar_bowl": {
+      "rect": [
+        1352,
+        530,
+        170,
+        116
+      ],
+      "pivot": [
+        85,
+        58
+      ]
+    },
+    "mix.caesar.wilted": {
+      "rect": [
+        2,
+        662,
+        144,
+        110
+      ],
+      "pivot": [
+        72,
+        110
+      ]
+    },
+    "mix.caesar.burnt_croutons": {
+      "rect": [
+        148,
+        662,
+        140,
+        110
+      ],
+      "pivot": [
+        70,
+        110
+      ]
+    },
+    "mix.caesar.ribbons": {
+      "rect": [
+        290,
+        662,
+        139,
+        110
+      ],
+      "pivot": [
+        69,
+        110
+      ]
+    },
+    "mix.caesar.ribbons.shrimp": {
+      "rect": [
+        431,
+        662,
+        139,
+        110
+      ],
+      "pivot": [
+        69,
+        110
+      ]
+    },
+    "mix.caesar.wilted.shrimp": {
+      "rect": [
+        572,
+        662,
+        139,
+        110
+      ],
+      "pivot": [
+        69,
+        110
+      ]
+    },
+    "mix.caesar.burnt_croutons.shrimp": {
+      "rect": [
+        713,
+        662,
+        137,
+        110
+      ],
+      "pivot": [
+        68,
+        110
+      ]
+    },
+    "mix.caesar.smooth": {
+      "rect": [
+        852,
+        662,
+        137,
+        110
+      ],
+      "pivot": [
+        68,
+        110
+      ]
+    },
+    "mix.caesar.smooth.shrimp": {
+      "rect": [
+        991,
+        662,
+        137,
+        110
+      ],
+      "pivot": [
+        68,
+        110
+      ]
+    },
+    "mix.caesar.patches": {
+      "rect": [
+        1130,
+        662,
+        151,
+        105
+      ],
+      "pivot": [
+        75,
+        105
+      ]
+    },
+    "dose.caesar.greens": {
+      "rect": [
+        1283,
+        662,
+        141,
+        98
+      ],
+      "pivot": [
+        70,
+        49
+      ]
+    },
+    "dose.caesar.greens.cherry_tomato": {
+      "rect": [
+        2,
+        774,
+        141,
+        98
+      ],
+      "pivot": [
+        70,
+        49
+      ]
+    },
+    "cut.romaine.stock": {
+      "rect": [
+        145,
+        774,
+        152,
+        94
+      ],
+      "pivot": [
+        76,
+        94
+      ]
+    },
+    "cut.caesar_chicken.stock": {
+      "rect": [
+        299,
+        774,
+        150,
+        84
+      ],
+      "pivot": [
+        75,
+        84
+      ]
+    },
+    "cut.cherry_tomato.stock": {
+      "rect": [
+        451,
+        774,
+        132,
+        84
+      ],
+      "pivot": [
+        66,
+        84
+      ]
+    },
+    "turn.dinner_pan.front": {
+      "rect": [
+        585,
+        774,
+        176,
+        76
+      ],
+      "pivot": [
+        88,
+        74
+      ]
+    },
+    "turn.dinner_pan.front.tilt": {
+      "rect": [
+        763,
+        774,
+        176,
+        76
+      ],
+      "pivot": [
+        88,
+        74
+      ]
+    },
+    "cut.caesar_chicken.party": {
+      "rect": [
+        941,
+        774,
+        147,
+        63
+      ],
+      "pivot": [
+        73,
+        63
+      ]
+    },
+    "cut.cherry_tomato.party": {
+      "rect": [
+        1090,
+        774,
+        147,
+        63
+      ],
+      "pivot": [
+        73,
+        63
+      ]
+    },
+    "cut.romaine.party": {
+      "rect": [
+        1239,
+        774,
+        147,
+        63
+      ],
+      "pivot": [
+        73,
+        63
+      ]
+    },
+    "dose.caesar_dressing": {
+      "rect": [
+        1388,
+        774,
+        67,
+        51
+      ],
+      "pivot": [
+        33,
+        51
+      ]
+    },
+    "turn.caesar_chicken.burnt": {
+      "rect": [
+        1457,
+        774,
+        68,
+        45
+      ],
+      "pivot": [
+        34,
+        45
+      ]
+    },
+    "turn.caesar_chicken.golden": {
+      "rect": [
+        2,
+        874,
+        68,
+        45
+      ],
+      "pivot": [
+        34,
+        45
+      ]
+    },
+    "turn.caesar_chicken.overdone": {
+      "rect": [
+        72,
+        874,
+        68,
+        45
+      ],
+      "pivot": [
+        34,
+        45
+      ]
+    },
+    "turn.caesar_chicken.pale": {
+      "rect": [
+        142,
+        874,
+        68,
+        45
+      ],
+      "pivot": [
+        34,
+        45
+      ]
+    },
+    "turn.caesar_chicken.raw": {
+      "rect": [
+        212,
+        874,
+        61,
+        45
+      ],
+      "pivot": [
+        30,
+        45
+      ]
+    },
+    "turn.croutons.burnt": {
+      "rect": [
+        275,
+        874,
+        61,
+        45
+      ],
+      "pivot": [
+        30,
+        45
+      ]
+    },
+    "turn.croutons.golden": {
+      "rect": [
+        338,
+        874,
+        61,
+        45
+      ],
+      "pivot": [
+        30,
+        45
+      ]
+    },
+    "turn.croutons.overdone": {
+      "rect": [
+        401,
+        874,
+        61,
+        45
+      ],
+      "pivot": [
+        30,
+        45
+      ]
+    },
+    "turn.croutons.pale": {
+      "rect": [
+        464,
+        874,
+        61,
+        45
+      ],
+      "pivot": [
+        30,
+        45
+      ]
+    },
+    "turn.croutons.raw": {
+      "rect": [
+        527,
+        874,
+        61,
+        45
+      ],
+      "pivot": [
+        30,
+        45
+      ]
+    },
+    "turn.caesar_shrimp.burnt": {
+      "rect": [
+        590,
+        874,
+        58,
+        45
+      ],
+      "pivot": [
+        29,
+        45
+      ]
+    },
+    "turn.caesar_shrimp.golden": {
+      "rect": [
+        650,
+        874,
+        58,
+        45
+      ],
+      "pivot": [
+        29,
+        45
+      ]
+    },
+    "turn.caesar_shrimp.overdone": {
+      "rect": [
+        710,
+        874,
+        58,
+        45
+      ],
+      "pivot": [
+        29,
+        45
+      ]
+    },
+    "turn.caesar_shrimp.pale": {
+      "rect": [
+        770,
+        874,
+        58,
+        45
+      ],
+      "pivot": [
+        29,
+        45
+      ]
+    },
+    "turn.caesar_shrimp.raw": {
+      "rect": [
+        830,
+        874,
+        58,
+        45
+      ],
+      "pivot": [
+        29,
+        45
+      ]
+    },
+    "cherry_tomato.cut": {
+      "rect": [
+        890,
+        874,
+        44,
+        39
+      ],
+      "pivot": [
+        22,
+        39
+      ]
+    },
+    "caesar_shrimp.fried.burnt": {
+      "rect": [
+        936,
+        874,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "caesar_shrimp.fried.golden": {
+      "rect": [
+        987,
+        874,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "caesar_shrimp.fried.overdone": {
+      "rect": [
+        1038,
+        874,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "caesar_shrimp.fried.pale": {
+      "rect": [
+        1089,
+        874,
+        49,
+        38
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
+    "caesar.greens": {
+      "rect": [
+        1140,
+        874,
+        49,
+        37
+      ],
+      "pivot": [
+        24,
+        37
+      ]
+    },
+    "cut.caesar_chicken.piece.plain.0": {
+      "rect": [
+        1191,
+        874,
+        43,
+        37
+      ],
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "cut.cherry_tomato.piece.plain.0": {
+      "rect": [
+        1236,
+        874,
+        43,
+        37
+      ],
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "croutons.fried.burnt": {
+      "rect": [
+        1281,
+        874,
+        49,
+        36
+      ],
+      "pivot": [
+        24,
+        36
+      ]
+    },
+    "croutons.fried.golden": {
+      "rect": [
+        1332,
+        874,
+        49,
+        36
+      ],
+      "pivot": [
+        24,
+        36
+      ]
+    },
+    "croutons.fried.overdone": {
+      "rect": [
+        1383,
+        874,
+        49,
+        36
+      ],
+      "pivot": [
+        24,
+        36
+      ]
+    },
+    "croutons.fried.pale": {
+      "rect": [
+        1434,
+        874,
+        49,
+        36
+      ],
+      "pivot": [
+        24,
+        36
+      ]
+    },
+    "caesar.dressed": {
+      "rect": [
+        1485,
+        874,
+        49,
+        34
+      ],
+      "pivot": [
+        24,
+        34
+      ]
+    },
+    "caesar_chicken.fried.burnt": {
+      "rect": [
+        2,
+        921,
+        49,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "caesar_chicken.fried.golden": {
+      "rect": [
+        53,
+        921,
+        49,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "caesar_chicken.fried.overdone": {
+      "rect": [
+        104,
+        921,
+        49,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "caesar_chicken.fried.pale": {
+      "rect": [
+        155,
+        921,
+        49,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "cut.romaine.piece.plain.0": {
+      "rect": [
+        206,
+        921,
+        45,
+        32
+      ],
+      "pivot": [
+        22,
+        32
+      ]
+    },
+    "romaine.raw": {
+      "rect": [
+        253,
+        921,
+        27,
+        29
+      ],
+      "pivot": [
+        13,
+        29
+      ]
+    },
+    "caesar.mixed.juicy": {
+      "rect": [
+        282,
+        921,
+        49,
+        27
+      ],
+      "pivot": [
+        24,
+        27
+      ]
+    },
+    "caesar.mixed.burnt_croutons": {
+      "rect": [
+        333,
+        921,
+        49,
+        26
+      ],
+      "pivot": [
+        24,
+        26
+      ]
+    },
+    "caesar.mixed.dry_chicken": {
+      "rect": [
+        384,
+        921,
+        49,
+        26
+      ],
+      "pivot": [
+        24,
+        26
+      ]
+    },
+    "cherry_tomato.raw": {
+      "rect": [
+        435,
+        921,
+        30,
+        26
+      ],
+      "pivot": [
+        15,
+        26
+      ]
+    },
+    "caesar.mixed.wilted": {
+      "rect": [
+        467,
+        921,
+        49,
+        25
+      ],
+      "pivot": [
+        24,
+        25
+      ]
+    },
+    "parmesan.raw": {
+      "rect": [
+        40,
+        957,
+        42,
+        32
+      ],
+      "pivot": [
+        21,
+        32
+      ]
+    },
+    "caesar_dressing.raw": {
+      "rect": [
+        550,
+        921,
+        30,
+        23
+      ],
+      "pivot": [
+        15,
+        23
+      ]
+    },
+    "shrimp.raw": {
+      "rect": [
+        2,
+        957,
+        36,
+        32
+      ],
+      "pivot": [
+        18,
+        32
+      ]
+    },
+    "turn.caesar_shrimp.bite": {
+      "rect": [
+        614,
+        921,
+        26,
+        18
+      ],
+      "pivot": [
+        13,
+        18
+      ]
+    },
+    "turn.caesar_chicken.bite": {
+      "rect": [
+        642,
+        921,
+        17,
+        18
+      ],
+      "pivot": [
+        8,
+        18
+      ]
+    },
+    "cut.caesar_chicken.piece.plain.1": {
+      "rect": [
+        1191,
+        874,
+        43,
+        37
+      ],
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "cut.caesar_chicken.piece.thick": {
+      "rect": [
+        1191,
+        874,
+        43,
+        37
+      ],
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "cut.romaine.piece.plain.1": {
+      "rect": [
+        206,
+        921,
+        45,
+        32
+      ],
+      "pivot": [
+        22,
+        32
+      ]
+    },
+    "cut.romaine.piece.thick": {
+      "rect": [
+        206,
+        921,
+        45,
+        32
+      ],
+      "pivot": [
+        22,
+        32
+      ]
+    },
+    "cut.cherry_tomato.piece.plain.1": {
+      "rect": [
+        1236,
+        874,
+        43,
+        37
+      ],
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "cut.cherry_tomato.piece.thick": {
+      "rect": [
+        1236,
+        874,
+        43,
+        37
+      ],
+      "pivot": [
+        21,
+        37
+      ]
+    },
+    "mix.caesar.dry_chicken": {
+      "rect": [
+        290,
+        662,
+        139,
+        110
+      ],
+      "pivot": [
+        69,
+        110
+      ]
+    },
+    "mix.caesar.juicy": {
+      "rect": [
+        852,
+        662,
+        137,
+        110
+      ],
+      "pivot": [
+        68,
+        110
+      ]
+    },
+    "mix.caesar.patches.shrimp": {
+      "rect": [
+        1130,
+        662,
+        151,
+        105
+      ],
+      "pivot": [
+        75,
+        105
+      ]
+    },
+    "mix.caesar.dry_chicken.shrimp": {
+      "rect": [
+        431,
+        662,
+        139,
+        110
+      ],
+      "pivot": [
+        69,
+        110
+      ]
+    },
+    "mix.caesar.juicy.shrimp": {
+      "rect": [
+        991,
+        662,
+        137,
+        110
+      ],
+      "pivot": [
+        68,
+        110
+      ]
+    }
+  },
+  "animations": {}
+}

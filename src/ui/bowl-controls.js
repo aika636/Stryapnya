@@ -22,7 +22,9 @@ export function createBowlControls(action, reduce) {
     status.setAttribute('role', 'status');
     const stir = button('str-btn str-btn-alt str-mix-stir', 'Мешать', () => action({ pass: true }));
     const done = button('str-btn str-mix-done', 'Готово', () => action({ done: true }));
-    row.append(stir, done);
+    const fire = button('str-btn str-btn-alt str-mix-fire', 'Огонь', () => action({ toggleFire: true }));
+    fire.hidden = true;
+    row.append(stir, fire, done);
     let stroke = null;
     let tip = null;
     let motion = reduce ? null : createBowlMotion();
@@ -55,6 +57,7 @@ export function createBowlControls(action, reduce) {
     return {
         row, status, move, release,
         hint(step) {
+            if (step.params.product === 'carbonara') return 'Вмешай соус на сковороде с выключенным огнём';
             if (step.params.product === 'shortcrust') return 'Собери масло, сахар и муку в тесто';
             if (step.params.product === 'lemonade') return 'Води ложкой по льду · размешай лимонад';
             if (step.params.product === 'moon_porridge') return 'Води ложкой · подними звёздные крупинки';
@@ -108,6 +111,12 @@ export function createBowlControls(action, reduce) {
             updateElement(status, { hidden: !state });
             updateElement(stir, { disabled: paused || !state });
             updateElement(done, { disabled: paused || !state });
+            const carbonara = state?.product === 'carbonara';
+            updateElement(fire, { hidden: !carbonara, disabled: paused || !carbonara });
+            if (carbonara) {
+                updateElement(fire, { textContent: state.fire ? 'Выключить огонь' : 'Включить огонь' });
+                fire.setAttribute('aria-pressed', String(state.fire));
+            }
             if (!state) return;
             const ready = state.uniformity >= state.targetUniformity;
             let caption = state.clumps ? 'Однородность' : 'Перемешано';

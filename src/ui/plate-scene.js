@@ -168,7 +168,7 @@ export function drawAssembly(ctx, atlas, state, inputs, recipe, controls) {
     const { layout, placements } = state;
     const { homes, tools, layers } = PLATE_LAYOUTS[layout];
     const portions = layers ? layers.map(index => inputs[index]) : inputs;
-    if (layout.startsWith('pizza_build_') || layout.startsWith('burger_stack_')) {
+    if (['pizza_build_', 'burger_stack_', 'rolls_build_'].some(prefix => layout.startsWith(prefix))) {
         drawPopularAssembly(ctx, atlas, PLATE_LAYOUTS[layout], state, portions, targetPortion);
     } else if (layers) drawTrifleAssembly(ctx, atlas, state, portions, targetPortion);
     else if (layout === 'cake_tin') {

@@ -1,4 +1,4 @@
-import { OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+import { CAESAR_OUTCOMES, CARBONARA_OUTCOMES, OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 const MIX_OUTCOMES = {
@@ -60,10 +60,26 @@ const MOON_PORRIDGE = {
     labels: { ...MOON_PORRIDGE_OUTCOMES.labels, smooth: 'Зёрна поднялись' },
 };
 
+const YOLKS = {
+    labels: { ...MIX_OUTCOMES.labels, smooth: 'Желтки и сыр смешаны', lumpy: 'Крупинки сыра' },
+    comments: { smooth: ['Сыр разошёлся в желтках, смесь стала гладкой.'], lumpy: ['Желтки ещё не связали сыр.'] },
+};
+
+const SHRIMP_CAESAR = {
+    ...CAESAR_OUTCOMES,
+    labels: { ...CAESAR_OUTCOMES.labels, dry_chicken: 'Сухие креветки' },
+    comments: { ...CAESAR_OUTCOMES.comments, dry_chicken: ['Креветки стали упругими, как хвостики от пружин.'] },
+};
+
 const OLIVIER = { ...OLIVIER_OUTCOMES, labels: { ...OLIVIER_OUTCOMES.labels, smooth: 'Равномерно перемешано' } };
 
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
+    if (step.params.product === 'caesar') {
+        return step.inputs.includes('caesar_shrimp.fried') ? SHRIMP_CAESAR : CAESAR_OUTCOMES;
+    }
+    if (step.params.product === 'carbonara') return CARBONARA_OUTCOMES;
+    if (step.params.product === 'carbonara_yolks') return YOLKS;
     if (step.params.product === 'olivier') return OLIVIER;
     if (step.params.product === 'pizza_dough') return DOUGH_OUTCOMES;
     if (step.params.product === 'cream') return CREAM;

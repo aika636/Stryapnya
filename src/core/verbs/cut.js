@@ -1,3 +1,4 @@
+import { doseTag } from './dose.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
 import { CUT_ART } from '../../data/cut-art.js?v=0.11.0';
 import { CUT_BOARD, cutPlan, cutSourcePosition } from '../../data/cut-plans.js?v=0.11.0';
@@ -85,6 +86,21 @@ function match(state, input) {
     return { line: nearest.line, at: g.at, quality: clamp(1 - nearest.distance / B.capture, 0, 1) };
 }
 
+function rollResult(tags, cutOutcome, quality) {
+    if (tags.includes('pale')) {
+        return { outcome: 'raw_rice', quality: Math.min(quality, BALANCE.rolls.looseQuality), critical: true, extra: ['raw_center'] };
+    }
+    const mush = ['overdone', 'burnt', doseTag('sushi_rice', 'high'), doseTag('sushi_rice', 'overflow')];
+    if (mush.some(tag => tags.includes(tag))) {
+        return { outcome: 'mushy_rice', quality: Math.min(quality, BALANCE.rolls.looseQuality), critical: false, extra: [] };
+    }
+    const loose = ['messy', 'crooked', 'underpressed', 'overpressed', doseTag('sushi_rice', 'low')];
+    if (cutOutcome === 'chaos' || loose.some(tag => tags.includes(tag))) {
+        return { outcome: 'fallen_apart', quality: Math.min(quality, BALANCE.rolls.looseQuality), critical: false, extra: [] };
+    }
+    return { outcome: 'neat_roll', quality, critical: false, extra: [] };
+}
+
 function applyCut(state, hit) {
     const { line } = hit;
     const stage = state.p.products[state.productIndex].stages[state.stage];
@@ -122,8 +138,11 @@ function applyCut(state, hit) {
     const outcome = quality >= B.even ? 'even' : quality >= B.rustic ? 'rustic' : 'chaos';
     const uneven = completed.filter(({ cuts }) => cuts.some(cut => Math.abs(cut.at - cut.target) >= B.visibleOffsetPx))
         .map(({ product }) => product);
-    return { ...next, completed, phase: 'done',
-        result: { outcome, quality, uneven, labels: [outcome], tags: ['cut', outcome], critical: false } };
+    const result = next.rollTags ? rollResult(next.rollTags, outcome, quality) : { outcome, quality, critical: false, extra: [] };
+    return { ...next, completed, phase: 'done', result: {
+        outcome: result.outcome, quality: result.quality, uneven, labels: [result.outcome],
+        tags: ['cut', result.outcome, ...result.extra], critical: result.critical,
+    } };
 }
 
 /** Время нужно только для визуальных эффектов; ожидание не завершает нарезку и не меняет качество. */
@@ -133,14 +152,17 @@ export const cut = {
     estimateSec: state => state.p.products.flatMap(product => product.stages)
         .reduce((seconds, stage) => seconds + stage.positions.length * BALANCE.recipe.cutStrokeSec, 0),
     framesFor: state => state.p.products.flatMap(({ product }) => {
-        if (!['cabbage', 'glowcap', 'pepperoni', 'boiled_egg', 'bologna'].includes(product)) return [`big.${product}`];
+        if (!['cabbage', 'glowcap', 'pepperoni', 'boiled_egg', 'bologna', 'sushi_roll', 'salmon', 'avocado',
+            'caesar_chicken', 'romaine', 'cherry_tomato'].includes(product)) return [`big.${product}`];
         const { stock, face, pieces, party, settledSlice } = CUT_ART[product];
         const portion = product === 'glowcap' ? 'glowcap.sliced' : `${product}.cut`;
-        return [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame, portion].filter(Boolean);
+        const separatePortion = ['sushi_roll', 'caesar_chicken', 'romaine'].includes(product) ? null : portion;
+        return [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame, separatePortion].filter(Boolean);
     }),
     id: 'cut', stub: false, events: [],
-    create(params, seed = 1) {
-        return { p: parameters(params), seed, phase: 'cutting', t: 0, productIndex: 0, stage: 0,
+    create(params, seed = 1, inputs = []) {
+        const rollTags = params.product === 'sushi_roll' ? inputs.flatMap(input => input.tags) : null;
+        return { p: parameters(params), seed, rollTags, phase: 'cutting', t: 0, productIndex: 0, stage: 0,
             cuts: [], completed: [], qualities: [], hits: 0, lastImpact: null, events: [], result: null };
     },
     step(state, dt, input = {}) {

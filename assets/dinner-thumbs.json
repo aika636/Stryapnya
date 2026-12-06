@@ -1,0 +1,418 @@
+{
+  "size": [
+    732,
+    614
+  ],
+  "scale": 2,
+  "frames": {
+    "depth.album.rolls||": {
+      "rect": [
+        366,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|cucumber|": {
+      "rect": [
+        366,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "sushi_roll.cut.neat_roll": {
+      "rect": [
+        366,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|salmon|": {
+      "rect": [
+        184,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|cucumber+salmon|": {
+      "rect": [
+        184,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado|": {
+      "rect": [
+        548,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado+cucumber|": {
+      "rect": [
+        548,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|sesame|": {
+      "rect": [
+        184,
+        512,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|cucumber+sesame|": {
+      "rect": [
+        184,
+        512,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado+salmon|": {
+      "rect": [
+        366,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado+cucumber+salmon|": {
+      "rect": [
+        366,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|salmon+sesame|": {
+      "rect": [
+        2,
+        512,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|cucumber+salmon+sesame|": {
+      "rect": [
+        2,
+        512,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado+sesame|": {
+      "rect": [
+        2,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado+cucumber+sesame|": {
+      "rect": [
+        2,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado+salmon+sesame|": {
+      "rect": [
+        548,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.rolls|avocado+cucumber+salmon+sesame|": {
+      "rect": [
+        548,
+        410,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.carbonara||": {
+      "rect": [
+        2,
+        206,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "carbonara.mixed.creamy": {
+      "rect": [
+        2,
+        206,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.carbonara|black_pepper|": {
+      "rect": [
+        184,
+        206,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.carbonara|extra_parmesan|": {
+      "rect": [
+        548,
+        206,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.carbonara|black_pepper+extra_parmesan|": {
+      "rect": [
+        366,
+        206,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar||": {
+      "rect": [
+        2,
+        2,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "caesar.mixed.juicy": {
+      "rect": [
+        2,
+        2,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar|shrimp|": {
+      "rect": [
+        2,
+        104,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar|cherry_tomato|": {
+      "rect": [
+        184,
+        2,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar|parmesan|": {
+      "rect": [
+        548,
+        2,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar|cherry_tomato+shrimp|": {
+      "rect": [
+        184,
+        104,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar|parmesan+shrimp|": {
+      "rect": [
+        548,
+        104,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar|cherry_tomato+parmesan|": {
+      "rect": [
+        366,
+        2,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.caesar|cherry_tomato+parmesan+shrimp|": {
+      "rect": [
+        366,
+        104,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.fried_potatoes||": {
+      "rect": [
+        2,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "fried_potatoes.fried.golden": {
+      "rect": [
+        2,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "depth.album.fried_potatoes|dill|": {
+      "rect": [
+        184,
+        308,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    }
+  },
+  "animations": {}
+}

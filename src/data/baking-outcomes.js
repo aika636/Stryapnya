@@ -103,8 +103,18 @@ const SYRNIKI_SHAPE = {
         overpressed: ['Шайбы заняли почти всю доску.'], underpressed: ['Творог ещё держится комочками.'] },
 };
 
+const ROLL_SHAPE = baking({
+    even: 'Плотный ролл', crooked: 'Неровный ролл', overpressed: 'Начинку выдавило', underpressed: 'Нори держатся слабо',
+}, {
+    even: 'Ровный шов', crooked: 'Коврик ушёл набок', overpressed: 'Начинка за бортом', underpressed: 'Рулет распускается',
+}, {
+    even: ['Нори плотно обхватили рис и начинку.'], crooked: ['Один конец получился шире другого.'],
+    overpressed: ['Из-под нори выступил рис.'], underpressed: ['Лист едва держит шов и может раскрыться под ножом.'],
+});
+
 export function shapePresentation(step) {
     if (step?.verb !== 'shape') return;
+    if (step.params.form === 'sushi_roll') return ROLL_SHAPE;
     if (step.params.form === 'pelmeni') return PELMENI_SHAPE;
     if (step.params.form === 'syrniki') return SYRNIKI_SHAPE;
     if (COOKIE_FORMS.includes(step.params.form)) return {

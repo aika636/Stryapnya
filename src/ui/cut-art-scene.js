@@ -21,6 +21,7 @@ const FAN_STAGGER_PX = [0, -5, 2, -3];
 const FAN_TILT_RAD = -0.17;
 const FAN_TURN_RAD = 0.11;
 const FLAT_FAN = { x: 69, y: 185, stepX: 14, stepY: 3, angle: -0.40, turn: 0.23 };
+const ROLL_ROWS = { columns: 4, x: 45, y: 170, gapX: 29, gapY: 22, tilt: 0.1 };
 const ROW_TILT_RAD = 1.24;
 const SLICE_THICKNESS_SCALE = 0.58;
 
@@ -70,6 +71,11 @@ function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
 }
 
 function preparedTarget(art, index) {
+    if (art.kind === 'roll') {
+        return { x: ROLL_ROWS.x + index % ROLL_ROWS.columns * ROLL_ROWS.gapX,
+            y: ROLL_ROWS.y + Math.floor(index / ROLL_ROWS.columns) * ROLL_ROWS.gapY,
+            angle: index % 2 ? ROLL_ROWS.tilt : -ROLL_ROWS.tilt };
+    }
     const angle = art.kind === 'row' ? ROW_TILT_RAD : FAN_TILT_RAD + index * FAN_TURN_RAD;
     return { x: FAN_START_X + index * FAN_STEP_PX, y: PARTY_Y + FAN_STAGGER_PX[index], angle };
 }

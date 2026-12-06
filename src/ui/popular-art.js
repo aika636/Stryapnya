@@ -22,8 +22,10 @@ export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placem
     if (main && placements[0]) {
         const outcome = popularOutcome(mainId, main.outcome, main.tags, main.critical);
         const maple = mainId === 'pancakes.syrup' && main.tags?.includes('maple_poured') ? ['maple_syrup'] : [];
-        const toppings = family === 'pancakes' ? [...maple, ...placements.slice(1).filter(Boolean).map(item => item.portion)]
-            : ingredients ?? main.ingredients ?? [];
+        const placed = placements.slice(1).filter(Boolean).map(item => item.portion);
+        let toppings = ingredients ?? main.ingredients ?? [];
+        if (family === 'pancakes') toppings = [...maple, ...placed];
+        if (family === 'carbonara' || family === 'fried_potatoes') toppings = placed;
         const base = `plated.${family}.${outcome}`;
         const key = base + toppingSuffix(family, toppings);
         atlas.draw(ctx, key !== base && !atlas.has(key) ? base : key, PLATE.x, PLATE.y);
@@ -34,9 +36,11 @@ export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placem
 export function drawPopularAssembly(ctx, atlas, layout, state, portions, target) {
     const pizza = state.layout.startsWith('pizza_build_');
     atlas.draw(ctx, layout.frame, PLATE.x, pizza ? PLATE.y : BURGER_BASE_Y);
-    if (pizza) {
+    const rolls = state.layout.startsWith('rolls_build_');
+    if (pizza || rolls) {
+        const family = rolls ? 'rolls' : 'pizza';
         for (const [index, portion] of portions.entries()) {
-            if (state.placements[index]) atlas.draw(ctx, `pizza.layer.${portion.id}`, PLATE.x, PLATE.y);
+            if (state.placements[index]) atlas.draw(ctx, `${family}.layer.${portion.id}`, PLATE.x, PLATE.y);
         }
     } else {
         for (const [layer, index] of state.layerOrder.entries()) {

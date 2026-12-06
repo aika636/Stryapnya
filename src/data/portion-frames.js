@@ -2,6 +2,7 @@ import { popularDish, popularOutcome } from './popular-frames.js?v=0.11.0';
 import { INGREDIENTS } from './ingredients.js?v=0.11.0';
 
 const ALIASES = {
+    'extra_parmesan.raw': 'parmesan.raw',
     'vegetables.raw': 'veg.raw', 'vegetables.cut': 'veg.cut', 'egg.fried': 'omelette.cooked',
     'soup.boiled': 'soup.plain', 'beet_soup.boiled': 'beet_soup.cooked',
     'loaf.shaped': 'shape.loaf', 'loaf.scored': 'shape.loaf.scored', 'pirozhok.shaped': 'shape.pirozhok',
@@ -47,7 +48,8 @@ export function trifleOutcome(portion) {
 
 export function portionFrameFor(id, outcome, critical = false) {
     if (popularDish(id)) return `${id}.${popularOutcome(id, outcome, [], critical)}`;
-    if (['patty.fried', 'olivier_veg.boiled'].includes(id)) {
+    if (['patty.fried', 'olivier_veg.boiled', 'sushi_rice.boiled', 'spaghetti.boiled', 'bacon.fried',
+        'croutons.fried', 'caesar_chicken.fried', 'caesar_shrimp.fried'].includes(id)) {
         const heat = ['pale', 'overdone', 'golden', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
         return `${id}.${heat}`;
     }

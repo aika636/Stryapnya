@@ -16,6 +16,12 @@ export function dosePresentation(step) {
     if (step?.verb !== 'dose') return;
     const source = step.params.source ?? 'milk';
     if (source === 'chocolate') return { ...TRIFLE_OUTCOMES, labels: { ...labels, ...TRIFLE_OUTCOMES.labels } };
+    if (source === 'sushi_rice') return {
+        labels,
+        titles: { low: ['Неполная миска'], exact: ['Ровно по метке'], high: ['Щедрая горка'], overflow: ['Миска с верхом'] },
+        comments: { low: ['Риса не хватило до метки.'], exact: ['Зёрна легли ровно по метке.'],
+            high: ['Над меткой осталась лишняя горстка.'], overflow: ['С лишней горкой рис при варке слипнется.'] },
+    };
     if (source === 'maple') return { ...PANCAKE_OUTCOMES, labels: { ...labels, ...PANCAKE_OUTCOMES.labels } };
     const punch = source === 'punch' ? DISH_OUTCOMES.pot.dragon_punch : null;
     return {

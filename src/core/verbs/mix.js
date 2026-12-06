@@ -54,6 +54,23 @@ function olivierOutcome(tags, smooth) {
     return 'balanced';
 }
 
+function carbonaraOutcome(state, smooth) {
+    if (state.hotSec >= BALANCE.carbonara.curdleAtSec) return 'curdled';
+    if (state.baconTags.some(tag => tag === 'overdone' || tag === 'burnt')) return 'burnt_bacon';
+    if (!smooth || ['pale', 'overdone', 'burnt'].some(tag => state.pastaTags.includes(tag)) ||
+        state.sauceTags.includes('lumpy') || state.baconTags.includes('pale')) return 'dry';
+    return 'creamy';
+}
+
+function caesarOutcome(tags, smooth) {
+    if (tags.includes('croutons_burnt')) return 'burnt_croutons';
+    if (['pale', 'overdone', 'burnt'].some(outcome => tags.includes(`caesar_chicken_${outcome}`) ||
+        tags.includes(`caesar_shrimp_${outcome}`))) return 'dry_chicken';
+    if (aboveMark(tags, 'caesar_dressing') || !smooth) return 'wilted';
+    if (tags.includes(doseTag('caesar_dressing', 'low'))) return 'dry_chicken';
+    return 'juicy';
+}
+
 function finish(state) {
     const smooth = state.uniformity >= state.targetUniformity;
     let outcome = smooth ? 'smooth' : 'lumpy';
@@ -61,9 +78,12 @@ function finish(state) {
     if (state.moonTags) outcome = moonOutcome(state.moonTags, smooth);
     if (state.lemonadeTags) outcome = lemonadeOutcome(state.lemonadeTags, smooth);
     if (state.olivierTags) outcome = olivierOutcome(state.olivierTags, smooth);
+    if (state.product === 'carbonara') outcome = carbonaraOutcome(state, smooth);
+    if (state.caesarTags) outcome = caesarOutcome(state.caesarTags, smooth);
     const labels = state.splashes ? [outcome, 'splashed'] : [outcome];
     const penalty = Math.min(rules.maxSplashPenalty, state.splashes * rules.splashPenalty);
-    const qualityCap = (state.olivierTags ? BALANCE.olivier.qualityCap : BALANCE.lemonade.qualityCap)[outcome] ?? 1;
+    const caps = BALANCE[state.product]?.qualityCap ?? BALANCE.lemonade.qualityCap;
+    const qualityCap = caps[outcome] ?? 1;
     const quality = Math.max(0, Math.min(qualityCap, Math.min(1, state.uniformity / state.targetUniformity) - penalty));
     const tags = ['mix', ...labels];
     if (state.olivierTags) tags.push(`olivier_${outcome}`);
@@ -80,7 +100,7 @@ function finish(state) {
 
 export const mix = {
     params: ['product', 'passes', 'targetUniformity', 'clumps'],
-    zoneFor: params => ['porridge', 'moon_porridge'].includes(params?.product) ? 'heat' : 'table',
+    zoneFor: params => ['porridge', 'moon_porridge', 'carbonara'].includes(params?.product) ? 'heat' : 'table',
     estimateSec: state => {
         const extra = state.product === 'porridge' ? BALANCE.porridge.extraPasses : 0;
         return (state.passes + extra) * BALANCE.recipe.mixPassSec + BALANCE.recipe.actionSec;
@@ -90,12 +110,15 @@ export const mix = {
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         const pot = ['porridge', 'moon_porridge'].includes(product);
         const textures = ['patches', 'ribbons', 'smooth'];
+        if (product === 'carbonara') textures.push('dry', 'creamy', 'curdled', 'burnt_bacon');
+        if (product === 'caesar') textures.push('dry_chicken', 'juicy', 'wilted', 'burnt_croutons');
         if (pot) textures.push('pale', 'golden', 'overdone', 'burnt');
         if (product === 'lemonade') {
             return ['mix.lemonade.pitcher', 'mix.lemonade.ice', 'mix.lemonade.lemon', ...textures.map(texture => `mix.lemonade.${texture}`),
                 ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`)];
         }
-        return [pot ? 'station.pot' : 'mix.bowl', ...textures.map(texture => `mix.${product}.${texture}`),
+        const vessel = product === 'carbonara' ? 'mix.carbonara.pan' : pot ? 'station.pot' : 'mix.bowl';
+        return [vessel, ...textures.map(texture => `mix.${product}.${texture}`),
             ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`), ...[0, 1, 2].map(index => `${splash}.${index}`)];
     },
     outcomes: ['smooth', 'lumpy', 'sour', 'balanced', 'sweet', 'diluted'],
@@ -110,10 +133,17 @@ export const mix = {
         const moonTags = product === 'moon_porridge' ? inputs.flatMap(input => input.tags) : null;
         const lemonadeTags = product === 'lemonade' ? inputs.flatMap(input => input.tags) : null;
         const olivierTags = product === 'olivier' ? inputs.flatMap(input => input.tags) : null;
+        const caesarTags = product === 'caesar' ? inputs.flatMap(input => input.tags) : null;
+        const carbonara = product === 'carbonara' ? {
+            fire: false, hotSec: 0,
+            pastaTags: inputs.find(input => input.id === 'spaghetti.boiled')?.tags ?? [],
+            baconTags: inputs.find(input => input.id === 'bacon.fried')?.tags ?? [],
+            sauceTags: inputs.find(input => input.id === 'carbonara.sauce')?.tags ?? [],
+        } : null;
         const extraPasses = porridgeTags?.includes(doseTag('semolina', 'fast')) ? BALANCE.porridge.extraPasses : 0;
         return {
             phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, moonTags, lemonadeTags, olivierTags, work: 0, uniformity: 0,
-            clumpIndex: 0, splashes: 0, splash: null, events: [], result: null,
+            clumpIndex: 0, splashes: 0, splash: null, events: [], result: null, caesarTags, ...carbonara,
         };
     },
     step(state, dt, input = {}) {
@@ -121,7 +151,12 @@ export const mix = {
         if (input.done) return finish(state);
         const splash = state.splash;
         const age = (splash?.age ?? 0) + dt;
-        const next = splash ? { ...state, splash: age < rules.splashSec ? { ...splash, age } : null } : state;
+        let next = splash ? { ...state, splash: age < rules.splashSec ? { ...splash, age } : null } : state;
+        if (state.product === 'carbonara') {
+            const fire = input.toggleFire ? !state.fire : state.fire;
+            const hotSec = fire ? Math.min(BALANCE.carbonara.curdleAtSec, state.hotSec + dt) : state.hotSec;
+            if (fire !== state.fire || hotSec !== state.hotSec) next = { ...next, fire, hotSec };
+        }
         if (input.pass) return applyPass(next, { hitsClump: true, rushed: false });
         const pass = measureMixPass(input.stroke, mixClump(next));
         return pass ? applyPass(next, pass) : next;

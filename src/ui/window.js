@@ -1477,7 +1477,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (step?.verb === 'assemble') return false;
         if (step?.verb === 'cut') return state.t - (state.lastImpact?.at ?? -Infinity) < CUT_MOTION_SEC;
         if (step?.verb === 'mix') {
-            return bowlControls.animating || Boolean(state.splash) ||
+            return state.fire || bowlControls.animating || Boolean(state.splash) ||
                 !reduce && state.product === 'moon_porridge' && state.uniformity > 0;
         }
         if (step?.verb === 'shape') return Boolean(grip) || shapeButton !== null;
@@ -1507,6 +1507,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             if (step.params.vessel === 'oven') return ovenHint(before) !== ovenHint(after);
             return canSkimPot(before) !== canSkimPot(after) || potHint(before, step) !== potHint(after, step);
         }
+        if (step.verb === 'mix' && before.fire !== after.fire) return true;
         if (step.verb === 'turn') {
             return before.held !== after.held || Boolean(before.flight) !== Boolean(after.flight) ||
                 panHasSparks(before) !== panHasSparks(after) ||

@@ -1,3 +1,4 @@
+import { PAN } from './pan-scene.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { MIX_BOWL, mixTool } from '../core/mix.js?v=0.11.0';
 import { mixClump } from '../core/verbs/mix.js?v=0.11.0';
@@ -59,10 +60,13 @@ function drawBowlSupplies(ctx, atlas, product) {
     }
 }
 
+function mixTexture(progress) {
+    if (progress >= 1) return 'smooth';
+    return progress >= TEXTURE_CHANGE ? 'ribbons' : 'patches';
+}
+
 function drawMixture(ctx, atlas, product, progress, outcome) {
-    let texture = 'patches';
-    if (progress >= 1) texture = 'smooth';
-    else if (progress >= TEXTURE_CHANGE) texture = 'ribbons';
+    const texture = mixTexture(progress);
     const frame = product === 'egg' ? EGG_TEXTURE[texture] : `mix.${product}.${outcome ?? texture}`;
     const recessed = depthFrame(atlas, frame);
     if (recessed !== frame) {
@@ -215,6 +219,9 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     const animated = motion && !reduce && (state.product === 'egg' || state.product === 'salad');
     const rock = animated ? snapToScenePixel(motion.rock) : 0;
     const salad = state.product === 'salad';
+    const carbonara = state.product === 'carbonara';
+    const caesar = state.product === 'caesar';
+    const yolks = state.product === 'carbonara_yolks';
     const clump = mixClump(state);
     const recessedBowl = depthFrame(atlas, 'mix.bowl') !== 'mix.bowl';
     const contained = recessedBowl && CONTAINED_MIXTURES.has(state.product);
@@ -233,7 +240,10 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         ctx.scale(PORRIDGE_POT_SCALE, PORRIDGE_POT_SCALE);
         atlas.draw(ctx, 'station.pot', 0, 0);
         ctx.restore();
-    } else if (state.product !== 'moon_porridge' && state.product !== 'porridge') {
+    } else if (carbonara) {
+        if (state.fire) atlas.draw(ctx, 'flame', PAN.x, PAN.flameY, reduce ? 0 : time);
+        atlas.draw(ctx, 'mix.carbonara.pan', PAN.panX, PAN.panY);
+    } else if (!caesar && !yolks && state.product !== 'moon_porridge' && state.product !== 'porridge') {
         atlas.draw(ctx, depthFrame(atlas, 'mix.bowl'), MIX_BOWL.x, MIX_BOWL.bottom);
     }
     if (state.product === 'moon_porridge') {
@@ -244,9 +254,19 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         } else {
             drawMixture(ctx, atlas, state.product, progress);
         }
+    } else if (caesar) {
+        const texture = state.result?.outcome ?? mixTexture(progress);
+        const shrimp = ingredients?.includes('shrimp') ? '.shrimp' : '';
+        const frame = `mix.caesar.${texture}`;
+        atlas.draw(ctx, frame + shrimp, MIX_BOWL.x, MIX_BOWL.bottom);
+    } else if (yolks) {
+        const texture = mixTexture(progress);
+        atlas.draw(ctx, `mix.carbonara_yolks.${texture}`, MIX_BOWL.x, MIX_BOWL.bottom);
+    } else if (carbonara) {
+        const outcome = state.hotSec >= BALANCE.carbonara.curdleAtSec ? 'curdled' : state.result?.outcome ?? mixTexture(progress);
+        atlas.draw(ctx, `mix.carbonara.${outcome}`, PAN.x, PAN.foodY);
     } else if (!lemonade) {
-        drawMixture(ctx, atlas, state.product, progress,
-            state.product === 'porridge' ? state.result?.outcome : undefined);
+        drawMixture(ctx, atlas, state.product, progress, state.product === 'porridge' ? state.result?.outcome : undefined);
         if (animated) {
             ctx.save();
             if (contained) clipBowlOpening(ctx);
@@ -267,7 +287,8 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         drawSplash(ctx, atlas, state.product, state.splash, splashAge, reduce, contained);
         ctx.restore();
     }
-    if (depthFrame(atlas, 'mix.bowl.front') !== 'mix.bowl.front' && !lemonade && !['moon_porridge', 'porridge'].includes(state.product)) {
+    if (carbonara) atlas.draw(ctx, 'mix.carbonara.pan.front', PAN.panX, PAN.panY);
+    if (!carbonara && !caesar && !yolks && depthFrame(atlas, 'mix.bowl.front') !== 'mix.bowl.front' && !lemonade && !['moon_porridge', 'porridge'].includes(state.product)) {
         atlas.draw(ctx, 'depth.mix.bowl.front', MIX_BOWL.x, MIX_BOWL.bottom);
     }
     if (state.phase !== 'done' && clump && !MIXTURES_WITHOUT_TARGET.has(state.product)) {

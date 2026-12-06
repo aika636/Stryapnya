@@ -80,6 +80,7 @@ export const assemble = {
     },
     framesFor({ layout, portions }) {
         const { frame, tools } = PLATE_LAYOUTS[layout];
+        if (layout.startsWith('rolls_build_')) return [frame, ...portions.map(portion => `rolls.layer.${portion}`), 'serve.shadow'];
         if (layout === 'trifle_layers') return [frame, 'trifle.layer.biscuit', 'trifle.layer.cream',
             'trifle.layer.runny', 'serve.shadow'];
         if (layout.startsWith('moon_porridge') || layout.startsWith('cookie_trifle')) {

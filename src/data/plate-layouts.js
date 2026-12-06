@@ -85,7 +85,19 @@ function tableLayouts(prefix, sizes, frame, columns, rows, hint, ordered) {
     }));
 }
 
+const carbonara = single('serve.carbonara_plate', null, 'Подать карбонару', 'Переложи гнездо спагетти на тарелку');
+const friedPotatoes = single('serve.fried_potatoes_pan', null, 'Подать картошку', 'Перенеси картошку на сковороду');
+
 export const PLATE_LAYOUTS = {
+    rolls: single('serve.rolls_board', null, 'Подать роллы', 'Перенеси кусочки на доску к имбирю, васаби и соевому соусу'),
+    carbonara_1: carbonara,
+    carbonara_2: plateToppings(carbonara, 'Приправь пасту'),
+    carbonara_3: plateToppings(carbonara, 'Добавь перец', { id: 'parmesan', label: 'Посыпать сыром', hint: 'Посыпь пасту пармезаном' }),
+    caesar: single('serve.caesar_bowl', null, 'Подать цезарь', 'Перенеси салат в тарелку'),
+    fried_potatoes_1: friedPotatoes,
+    fried_potatoes_2: plateToppings(friedPotatoes, 'Посыпь картошку укропом'),
+    ...tableLayouts('rolls_build', [4, 5, 6, 7], 'serve.roll_mat', PIZZA_HOME_X, PIZZA_HOME_Y,
+        'Выложи нори, затем рис, сливочный сыр и начинку', true),
     pizza,
     burger,
     olivier,

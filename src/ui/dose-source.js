@@ -8,6 +8,8 @@ const LEGACY_ANGLE = 0.94;
 const SAME_JUG = { lipX: 42, lipY: -33, angle: 1 };
 const SAME_PACKET = { lipX: 29, lipY: -31, angle: 1.08 };
 const SOURCES = {
+    sushi_rice: { oldLip: [11, -15], body: '#E8DBBB', light: '#FFF7E4', edge: '#BCAB83', grains: true },
+    caesar_dressing: { oldLip: [-13, -7], body: '#E6D1A5', light: '#FFF0CD', edge: '#B49972' },
     peas: { oldLip: [12, -14], body: '#87A049', light: '#C6D56A', edge: '#526632', grains: true },
     mayonnaise: { oldLip: [10, -14], body: '#F3E2AE', light: '#FFF6D6', edge: '#BFA16D' },
     pancake_batter: { oldLip: [17, -11], body: '#EFD19A', light: '#FFF2C7', edge: '#C79658' },

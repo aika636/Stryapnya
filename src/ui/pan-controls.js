@@ -8,6 +8,9 @@ const UNDERSIDE = { pale: 'бледный', golden: 'румяный', overdone: 
 export function panHint(state, compact) {
     if (state.phase === 'ready') return 'Коснись сковороды, чтобы разбить яйцо';
     if (state.windows.length === 1 && DISH_OUTCOMES.pan[state.product]) return 'Сдвинь сковороду с огня, когда будет готово';
+    if (state.product === 'fried_potatoes') return lastPanSide(state)
+        ? 'Сдвинь сковороду с огня, когда появится корочка'
+        : 'Подбрось сковороду вверх, чтобы перемешать';
     if (!compact) return PAN_HINT;
     return lastPanSide(state) ? 'Держи — подсмотри низ · сдвинь, чтобы снять'
         : 'Держи — подсмотри низ · флик вверх — переворот';
@@ -75,7 +78,7 @@ export function createPanControls(action) {
             updateElement(status, { hidden: !state });
             updateElement(crack, { disabled: disabled || !ready, hidden: !ready });
             updateElement(lift, { disabled: disabled || ready, hidden: ready });
-            updateElement(flip, { disabled: disabled || lastPanSide(state),
+            updateElement(flip, { textContent: state?.product === 'fried_potatoes' ? 'Перемешать' : 'Перевернуть', disabled: disabled || lastPanSide(state),
                 hidden: ready || (compact || singleSide) && Boolean(state) && lastPanSide(state) });
             updateElement(remove, { disabled: disabled || ready || !lastPanSide(state),
                 hidden: ready || compact && Boolean(state) && !lastPanSide(state) });

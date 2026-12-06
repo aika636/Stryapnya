@@ -1,3 +1,5 @@
+import { ROLL_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+
 /** Нарезка: подписи общие, титулы и реплики различаются по продукту. */
 export const CUT_LABELS = { even: 'Ровно', rustic: 'По настроению', chaos: 'Строительный набор' };
 
@@ -13,5 +15,8 @@ export const CUT_OUTCOMES = {
 };
 
 const DEFAULT_CUT = { labels: CUT_LABELS };
-export const cutPresentation = step => step?.verb === 'cut'
-    ? CUT_OUTCOMES[step.output?.split('.')[0]] ?? DEFAULT_CUT : undefined;
+export function cutPresentation(step) {
+    if (step?.verb !== 'cut') return;
+    if (step.output === 'sushi_roll.cut') return ROLL_OUTCOMES;
+    return CUT_OUTCOMES[step.output?.split('.')[0]] ?? DEFAULT_CUT;
+}

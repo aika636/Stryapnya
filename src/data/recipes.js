@@ -11,6 +11,10 @@ const fryerHeat = {
 const quick = BALANCE.quick;
 const quickCuts = (...products) => ({ products: products.map(product => ({ product, mode: 'quick' })) });
 export const RECIPES = {
+    rolls: instantiate(TEMPLATES.rolls),
+    carbonara: instantiate(TEMPLATES.carbonara),
+    caesar: instantiate(TEMPLATES.caesar),
+    fried_potatoes: instantiate(TEMPLATES.fried_potatoes),
     pizza: instantiate(TEMPLATES.pizza),
     burger: instantiate(TEMPLATES.burger),
     olivier: OLIVIER,

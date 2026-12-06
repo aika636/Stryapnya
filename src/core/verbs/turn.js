@@ -100,6 +100,7 @@ function remove(state, sideResult, auto) {
     if (Number.isFinite(state.sparkAge)) labels.push('sparks');
     const tags = [...labels];
     if (rawCenter) tags.push('raw_center');
+    if (['caesar_chicken', 'caesar_shrimp', 'croutons'].includes(state.product)) tags.push(`${state.product}_${outcome}`);
     if (state.batterTags) tags.push(`${state.product}_${outcome}`);
     if (outcome !== 'burnt' && (isCooked(worst.outcome) || state.product === 'patty' && outcome === 'pale')) tags.push('cooked');
     return { ...state, phase: 'done', held: false, sides, events: [{ type: 'remove' }],
@@ -142,7 +143,7 @@ export const turn = {
     estimateSec: (state, params) => params.sideTargetSec.reduce((sum, target) => sum + target + rules.targetJitterSec, 0)
         + (state.windows.length - 1) * rules.flightSec + (params.crack ? 2 : 1) * BALANCE.recipe.actionSec,
     framesFor: ({ product, windows, phase }) => {
-        const poses = windows.length > 1 && !['pancakes', 'patty'].includes(product) ? ['edge.0', 'edge.1', 'bite'] : [];
+        const poses = windows.length > 1 && !['pancakes', 'patty', 'bacon', 'caesar_chicken', 'caesar_shrimp', 'fried_potatoes'].includes(product) ? ['edge.0', 'edge.1', 'bite'] : [];
         if (product === 'meat') poses.push('puck');
         if (product === 'pancakes') poses.push('bubbles');
         if (product === 'blini') poses.push('thin.raw', 'thin.golden', 'thick.raw', 'thick.golden');

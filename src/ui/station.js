@@ -135,6 +135,8 @@ function drawCutGuides(ctx, state) {
 }
 
 function cutPortionId({ product, mode }) {
+    if (product === 'caesar_chicken') return 'caesar_chicken.fried';
+    if (product === 'romaine') return 'caesar.greens';
     return product === 'potato' && mode === 'dice' ? 'potato.diced' : `${product}.cut`;
 }
 

@@ -71,6 +71,14 @@ const cookieAliases = [
     { add: ['cookie_heart'], phrases: ['печенье-сердечки', 'печенье сердечки', ...followedBy(cookies, ['сердечками', 'в форме сердца'])] },
 ];
 
+const rolls = [...forms('ролл', ['', 'ы', 'а', 'у', 'ом', 'е', 'ов', 'ам', 'ами', 'ах']), 'суши', 'маки'];
+const philadelphia = ['филадельфия', 'филадельфию', 'филадельфии', 'филадельфией'];
+const carbonara = [...forms('карбонар', ['а', 'у', 'ы', 'е', 'ой']), 'спагетти карбонара', 'паста карбонара',
+    'пасту карбонара', 'пасты карбонара'];
+const caesar = [...forms('цезар', ['ь', 'я', 'ю', 'ем', 'е']), ...followedBy(salad, ['цезарь', 'цезаря'])];
+const friedPotatoes = ['жареная картошка с грибами', 'жареную картошку с грибами', 'жареной картошки с грибами',
+    'жареный картофель с грибами', 'жареного картофеля с грибами', 'картошка с грибами', 'картошку с грибами',
+    'картошки с грибами', 'картофель с грибами', 'картофеля с грибами', ...forms('жарех', ['а', 'у', 'и', 'е', 'ой'])];
 const pizza = forms('пицц', ['а', 'у', 'ы', 'е', 'ей', 'ею', '', 'ам', 'ами', 'ах']);
 const burger = ['бургер', 'гамбургер', 'чизбургер'].flatMap(stem =>
     forms(stem, ['', 'а', 'у', 'ом', 'е', 'ы', 'ов', 'ам', 'ами', 'ах']));
@@ -85,6 +93,17 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('rolls', 'rolls', { templateId: 'rolls', synonyms: rolls, presetAliases: [
+        { phrases: [...philadelphia, ...followedBy(rolls, philadelphia)], add: ['salmon'] },
+        { phrases: followedBy(rolls, ['с огурцом']), add: ['cucumber'] },
+    ] }),
+    entry('carbonara', 'carbonara', { templateId: 'carbonara', accusative: 'пасту карбонара', synonyms: carbonara,
+        presetAliases: [{ phrases: followedBy(carbonara, ['с пармезаном', 'с добавочным пармезаном']), add: ['extra_parmesan'] }] }),
+    entry('caesar', 'caesar', { templateId: 'caesar', accusative: 'цезарь', synonyms: caesar, presetAliases: [
+        { phrases: followedBy(caesar, ['с креветками']), add: ['shrimp'] },
+    ] }),
+    entry('fried_potatoes', 'fried_potatoes', { templateId: 'fried_potatoes',
+        accusative: 'жареную картошку с грибами и луком', synonyms: friedPotatoes }),
     entry('pizza', 'pizza', { templateId: 'pizza', accusative: 'пиццу', synonyms: pizza,
         presetAliases: [{ phrases: followedBy(pizza, ['с пепперони', 'пепперони', 'с острой колбасой', 'с колбасой']), add: ['pepperoni'] }] }),
     entry('burger', 'burger', { templateId: 'burger', synonyms: burger,
@@ -238,6 +257,11 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'rolls', name: 'Роллы', variants: [{ recipeId: 'rolls', label: 'С огурцом или с лососем' }] },
+    { id: 'carbonara', name: 'Карбонара', variants: [{ recipeId: 'carbonara', label: 'С беконом и соусом из желтков' }] },
+    { id: 'caesar', name: 'Цезарь', variants: [{ recipeId: 'caesar', label: 'С курицей или креветками' }] },
+    { id: 'fried_potatoes', name: 'Жареная картошка с грибами',
+        variants: [{ recipeId: 'fried_potatoes', label: 'С грибами и луком' }] },
     { id: 'pizza', name: 'Пицца', variants: [{ recipeId: 'pizza', label: 'Пепперони, грибы, ветчина и оливки по желанию' }] },
     { id: 'burger', name: 'Бургер', variants: [{ recipeId: 'burger', label: 'С котлетой, сыром и овощами' }] },
     { id: 'olivier', name: 'Оливье', variants: [{ recipeId: 'olivier', label: 'С колбасой, горошком и майонезом' }] },

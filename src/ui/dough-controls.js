@@ -4,6 +4,7 @@ import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.11.0';
 
 export function shapeHint(state) {
     const count = `${state.pressure.length + 1}/${state.presses}`;
+    if (state.form === 'sushi_roll') return `Прижми коврик, отпусти на зелёном · ${count}`;
     if (state.form === 'pizza') return `Прижми и раскатай до зелёного контура · ${count}`;
     if (state.form === 'pelmeni') return `Прижми шов, отпусти на зелёном · ${count}`;
     if (COOKIE_FORMS.includes(state.form)) return `Прижми формочку, отпусти на зелёном · ${count}`;

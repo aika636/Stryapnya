@@ -17,6 +17,12 @@ function preparedArt(stock, kind, width, height, faceWidth) {
 }
 
 export const CUT_ART = {
+    sushi_roll: preparedArt('sushi_roll', 'roll', 22, 18, 19),
+    salmon: preparedArt('salmon', 'slice', 30, 20, 17),
+    avocado: preparedArt('avocado', 'row', 30, 15, 17),
+    caesar_chicken: preparedArt('caesar_chicken', 'slice', 30, 19, 17),
+    romaine: preparedArt('romaine', 'chunk', 27, 21, 17),
+    cherry_tomato: preparedArt('cherry_tomato', 'slice', 22, 18, 14),
     pepperoni: preparedArt('pepperoni', 'slice', 31, 22, 16),
     boiled_egg: preparedArt('boiled_egg', 'row', 30, 18, 15),
     bologna: preparedArt('bologna', 'row', 33, 17, 15),

@@ -14,6 +14,7 @@ const SYRUP_GLASS = { ...GLASS, emptyY: 159, rise: 6 };
 const TRIFLE = { x: 118, y: 170, surfaceY: 165, overflowY: 148, markX: 147 };
 const TRIFLE_MARK_PX = 12;
 const SALAD_BOWL = { x: 111, y: 170, surfaceY: 163, markX: 154 };
+const RICE_BOWL = { ...POT, frame: 'dose.rice_bowl', x: 108, y: 198, centerX: 108, emptyY: 178, rise: 6 };
 const PANCAKE_PLATE = { x: 113, y: 176, surfaceY: 147, markX: 155 };
 const TOPPING_MARK = 12;
 const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 172, rise: 6, radiusX: 12, radiusY: 4 };
@@ -82,7 +83,7 @@ function drawContents(ctx, atlas, state, vessel, colors) {
     const levelY = Math.round(emptyY - rise * Math.min(state.amount, MAX_VISIBLE_LEVEL));
     const glass = state.vessel === 'glass';
     const layeredGlass = glass && atlas.has('pour.glass.back');
-    const recessed = vessel === PAN || state.vessel === 'mug';
+    const recessed = vessel === PAN || vessel === RICE_BOWL || state.vessel === 'mug';
     const atRest = state.source === 'semolina' ? targetY + 1 : levelY;
     const impactX = centerX - 2;
     let impactY = atRest;
@@ -134,6 +135,7 @@ function finishContents(ctx, atlas, state, target) {
     if (state.vessel === 'mug' && atlas.has('dose.mug.front')) {
         atlas.draw(ctx, 'dose.mug.front', vessel.x, vessel.y);
     }
+    if (vessel === RICE_BOWL) atlas.draw(ctx, 'dose.rice_bowl.front', vessel.x, vessel.y);
     if (vessel === POT && depthFrame(atlas, 'station.pot.front') !== 'station.pot.front') {
         const moonFront = 'pot.moon_rice.front';
         const frame = state.rice && atlas.has(moonFront) ? moonFront : 'depth.station.pot.front';
@@ -194,13 +196,16 @@ function drawToppingDose(ctx, atlas, state, colors) {
     const { x, y, surfaceY, markX } = vessel;
     const heat = state.heat ?? 'golden';
     const mayonnaise = state.source === 'mayonnaise';
-    const frame = pancakes ? `plated.pancakes.${heat}` : mayonnaise ? 'dose.olivier.peas' : 'dose.olivier.diced';
+    const caesar = state.vessel === 'caesar';
+    let frame = mayonnaise ? 'dose.olivier.peas' : 'dose.olivier.diced';
+    if (pancakes) frame = `plated.pancakes.${heat}`;
+    if (caesar) frame = state.cherry ? 'dose.caesar.greens.cherry_tomato' : 'dose.caesar.greens';
     atlas.draw(ctx, frame, x, y);
     const levelY = Math.round(y + TOPPING_MARK * (1 - state.amount));
     drawDoseMark(ctx, state, markX, y - TOPPING_MARK, y + TOPPING_MARK, y, levelY);
     if (state.amount > 0) {
         if (pancakes) atlas.draw(ctx, 'dose.maple.ribbon', x, y);
-        else if (mayonnaise) drawRecessedSurface(ctx, x, surfaceY, 8 + Math.round(8 * state.amount), 3, colors);
+        else if (mayonnaise || caesar) drawRecessedSurface(ctx, x, surfaceY, 8 + Math.round(8 * state.amount), 3, colors);
         else drawGrainPile(ctx, x, surfaceY, state.amount, colors, state.flow > 0);
     }
     return { x, y: surfaceY, rippleRadius: 5 };
@@ -208,7 +213,7 @@ function drawToppingDose(ctx, atlas, state, colors) {
 
 export function drawDose(ctx, atlas, state, time, reduce) {
     const colors = doseMaterial(state.source);
-    if (state.vessel === 'olivier' || state.vessel === 'pancakes') {
+    if (['olivier', 'pancakes', 'caesar'].includes(state.vessel)) {
         drawPour(ctx, atlas, state, drawToppingDose(ctx, atlas, state, colors), time, reduce, colors);
         return;
     }
@@ -228,7 +233,7 @@ export function drawDose(ctx, atlas, state, time, reduce) {
         finishContents(ctx, atlas, second, secondTarget);
         return;
     }
-    const vessel = { pan: PAN, glass: state.source === 'syrup' ? SYRUP_GLASS : GLASS, pot: POT }[state.vessel];
+    const vessel = { pan: PAN, glass: state.source === 'syrup' ? SYRUP_GLASS : GLASS, pot: POT, rice_bowl: RICE_BOWL }[state.vessel];
     const landing = drawContents(ctx, atlas, state, vessel, colors);
     drawPour(ctx, atlas, state, landing, time, reduce, colors);
     finishContents(ctx, atlas, state, landing);

@@ -1,4 +1,5 @@
 export const ALBUM_THUMB_SOURCES = [
+    'dinner-thumbs',
     'popular-thumbs',
     'sweets-thumbs',
     'dumplings-thumbs',
@@ -10,6 +11,10 @@ export const ALBUM_THUMB_SOURCES = [
 
 // Порядок совпадает с приоритетом отрисовки при совпадении ключей.
 export const SOURCE_PRIORITY = [
+    'rolls',
+    'carbonara',
+    'caesar',
+    'fried-potatoes',
     'pizza',
     'burger',
     'olivier',
@@ -84,9 +89,15 @@ export const SOURCE_PRIORITY = [
     ...ALBUM_THUMB_SOURCES,
 ];
 
-export const MENU_SOURCES = ['kitchen', 'popular-thumbs'];
+export const MENU_SOURCES = ['kitchen', 'popular-thumbs', 'dinner-thumbs'];
+
+const DINNER_KITCHEN = ['atlas', 'bowls-depth', 'food', 'kitchen', 'kitchen-classic', 'kitchen2', 'station-heat', 'stations'];
 
 export const DISH_SOURCES = {
+    rolls: [...DINNER_KITCHEN, 'cut-cucumber', 'lemonade-table', 'rolls'],
+    carbonara: [...DINNER_KITCHEN, 'egg-and-cuts', 'lemonade-table', 'pantry', 'carbonara'],
+    caesar: [...DINNER_KITCHEN, 'cut-bread', 'broth', 'caesar'],
+    fried_potatoes: [...DINNER_KITCHEN, 'cut-mushroom', 'cut-onion', 'fries', 'pantry', 'fried-potatoes'],
     pizza: ['atlas', 'baking', 'bowls-depth', 'cut-mushroom', 'egg-and-cuts', 'food', 'kitchen',
         'kitchen-classic', 'kitchen2', 'station-heat', 'stations', 'pizza'],
     burger: ['atlas', 'cut-cucumber', 'cut-onion', 'egg-and-cuts', 'food', 'kitchen',

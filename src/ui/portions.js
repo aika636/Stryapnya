@@ -8,6 +8,13 @@ import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.11.0';
 import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
 
 const NAMES = {
+    'sushi_rice.measured': 'Отмеренный рис', 'sushi_rice.boiled': 'Варёный рис',
+    'roll.prepared': 'Нори с начинкой', 'sushi_roll.shaped': 'Целый ролл', 'sushi_roll.cut': 'Кусочки ролла',
+    'spaghetti.boiled': 'Варёные спагетти', 'bacon.fried': 'Жареный бекон',
+    'carbonara.sauce': 'Соус из желтков', 'carbonara.mixed': 'Карбонара', 'croutons.fried': 'Гренки',
+    'caesar_chicken.fried': 'Жареная курица', 'caesar_shrimp.fried': 'Жареные креветки',
+    'caesar.greens': 'Нарезка для цезаря', 'caesar.dressed': 'Ромэн с соусом', 'caesar.mixed': 'Цезарь',
+    'fried_potatoes.cut': 'Картофель, грибы и лук', 'fried_potatoes.fried': 'Жареная картошка',
     'pizza.mixed': 'Тесто для пиццы', 'pizza.shaped': 'Круг теста', 'pizza.prepared': 'Пицца на противне', 'pizza.baked': 'Пицца',
     'burger.vegetables': 'Овощи для бургера', 'burger.stacked': 'Бургер',
     'olivier_veg.boiled': 'Варёные овощи и яйца', 'olivier.diced': 'Овощи, яйца и колбаса кубиками',

@@ -9,7 +9,7 @@ export const doseTag = (source, outcome) => `dose_${source}_${outcome}`;
 export const doseWarning = state => state.amount >= rules.slowAt;
 
 const VESSEL_FRAMES = { pan: 'turn.pan', pot: 'station.pot', glass: 'dose.glass', mug: 'dose.mug', trifle: 'serve.trifle_glass',
-    olivier: 'serve.olivier_bowl', pancakes: 'serve.pancakes_plate' };
+    rice_bowl: 'dose.rice_bowl', caesar: 'serve.caesar_bowl', olivier: 'serve.olivier_bowl', pancakes: 'serve.pancakes_plate' };
 
 function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, seed, inputs = []) {
     if (!Object.hasOwn(rules.sources, source)) throw new Error('[dose] неизвестный продукт для дозирования');
@@ -20,8 +20,9 @@ function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, 
     const heat = ['punch', 'maple'].includes(source)
         ? ['burnt', 'overdone', 'golden', 'pale'].find(outcome => inputs[0]?.tags.includes(outcome)) : undefined;
     const rice = inputs.some(input => input.id === 'moon_rice');
+    const cherry = source === 'caesar_dressing' && inputs.some(input => input.id === 'cherry_tomato.cut');
     const stack = source === 'chocolate' ? trifleStackOutcome(inputs[0]?.tags) : undefined;
-    return { source, vessel, perSec, doses, heat, rice, stack, used: 0, phase: 'dry', amount: 0, fastAmount: 0,
+    return { source, vessel, perSec, doses, heat, rice, stack, cherry, used: 0, phase: 'dry', amount: 0, fastAmount: 0,
         fast: false, tilt: 0, flow: 0, drip: 0, events: [], result: null };
 }
 
@@ -106,6 +107,7 @@ export const dose = {
         if (state.vessel === 'pancakes') {
             for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) frames.push(`plated.pancakes.${outcome}`);
         }
+        if (state.vessel === 'caesar') frames.push('dose.caesar.greens', 'dose.caesar.greens.cherry_tomato');
         if (state.vessel === 'olivier') frames.push('dose.olivier.diced', 'dose.olivier.peas');
         if (state.vessel === 'trifle') {
             for (const outcome of TRIFLE_OUTCOMES) frames.push(`trifle.stack.${outcome}`, `cookie_trifle.poured.${outcome}`);

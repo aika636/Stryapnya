@@ -1,3 +1,4 @@
+import { cutPresentation } from '../data/cut-outcomes.js?v=0.11.0';
 import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.11.0';
@@ -22,7 +23,7 @@ function commentKey(result, step) {
 export function commentFor(result, seed, step, { stars = 0, served = false } = {}) {
     const product = step?.output?.split('.')[0];
     let pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
-    if (step?.verb === 'cut') pool = COMMENTS.cut[product] ?? COMMENTS.cut.default;
+    if (step?.verb === 'cut') pool = cutPresentation(step)?.comments ?? COMMENTS.cut[product] ?? COMMENTS.cut.default;
     if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
     if (step?.verb === 'mix') pool = mixPresentation(step).comments ?? pool;
     if (step?.verb === 'shape') pool = shapePresentation(step).comments;

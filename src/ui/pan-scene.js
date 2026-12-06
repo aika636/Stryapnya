@@ -238,7 +238,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     const lower = panSideResult(state).outcome;
     const upper = state.sides.at(-1)?.outcome ?? 'raw';
     let outcome = done ? state.result.outcome : state.held ? lower : upper;
-    const showTop = DISH_OUTCOMES.pan[state.product] && !['blini', 'syrniki', 'pancakes'].includes(state.product);
+    const showTop = DISH_OUTCOMES.pan[state.product] && !['blini', 'syrniki', 'pancakes', 'bacon', 'caesar_chicken', 'caesar_shrimp'].includes(state.product);
     if (showTop && !done) {
         const raw = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
         outcome = raw ? 'raw' : lower;
@@ -268,6 +268,10 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, 0, 0);
         ctx.restore();
     } else drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, foodX, foodY);
+    if (['bacon', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'fried_potatoes'].includes(state.product)) {
+        const rim = tilt ? 'turn.dinner_pan.front.tilt' : 'turn.dinner_pan.front';
+        atlas.draw(ctx, rim, PAN.panX + dx, PAN.panY + dy - lift);
+    }
     if (!reduce && !done && !state.held) drawOil(ctx, state, foodX, foodY);
     if (panHasSparks(state) && !done) drawSparks(ctx, atlas, state, foodX, foodY - 9, reduce);
     if (outcome !== 'burnt' && outcome !== 'puck' && !done && panWarning(state)) {

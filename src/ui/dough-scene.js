@@ -128,6 +128,10 @@ export function drawShape(ctx, atlas, state, inputs) {
     if (!finished) drawContour(ctx, rx, ry, depth);
     const flat = spread >= BALANCE.shape.underMax;
     let frame = flat ? 'dough.round' : 'dough.raw';
+    if (state.form === 'sushi_roll') {
+        const salmon = inputs.some(input => input.ingredients?.includes('salmon'));
+        frame = flat ? 'shape.sushi_roll' : salmon ? 'roll.prepared.salmon' : 'roll.prepared';
+    }
     if (state.form === 'pizza') frame = flat ? 'shape.pizza' : 'pizza.mixed';
     else if (finished && flat) frame = `shape.${state.form}`;
     const width = 32 + (rx * 2 - 32) * spread;

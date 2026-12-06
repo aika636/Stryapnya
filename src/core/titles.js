@@ -61,7 +61,7 @@ const MISSING_BASE_TITLE = 'Обед без главного';
 const HEATED_OUTCOMES = ['pale', 'golden', 'overdone', 'burnt'];
 const featuredTitle = step => ['porridge', 'moon_porridge', 'blini'].includes(step?.params.product) ||
     ['chocolate', 'maple'].includes(step?.params.source) ||
-    ['pizza.baked', 'burger.stacked', 'olivier.mixed', 'pancakes.fried'].includes(step?.output);
+    ['pizza.baked', 'burger.stacked', 'olivier.mixed', 'pancakes.fried', 'sushi_roll.cut', 'carbonara.mixed', 'caesar.mixed', 'fried_potatoes.fried'].includes(step?.output);
 const componentStep = (recipe, component) => recipe.steps.find(step => step.output === component?.result);
 
 function dishTitleOutcomes(step, titles) {

@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    rolls: 'готовы', carbonara: 'готова', caesar: 'готов', fried_potatoes: 'готова',
     pizza: 'готова', burger: 'готов', olivier: 'готов', pancakes: 'готовы',
     moon_porridge: 'готова', cookie_trifle: 'готов',
     chicken_broth: 'готов',
@@ -46,6 +47,10 @@ const PANCAKES = { pale: 'бледные', golden: 'золотистые и пы
 
 export const SUMMARY_OUTCOMES = {
     'patty.fried': { pale: 'котлета сочная', golden: 'котлета с корочкой', overdone: 'котлета суховата', burnt: 'котлета сгорела' },
+    'sushi_roll.cut': { fallen_apart: 'развалились', neat_roll: 'аккуратные', raw_rice: 'рис сырой', mushy_rice: 'рис разварился' },
+    'carbonara.mixed': { dry: 'суховата', creamy: 'кремовая', curdled: 'яйцо свернулось', burnt_bacon: 'бекон подгорел' },
+    'caesar.mixed': { dry_chicken: 'суховат', juicy: 'сочный', wilted: 'листья заветрились', burnt_croutons: 'гренки подгорели' },
+    'fried_potatoes.fried': { pale: 'бледная', golden: 'с золотой корочкой', overdone: 'разварилась в кашу', burnt: 'подгорела' },
     'pizza.baked': { pale: 'бледная', golden: 'золотистая, сыр запёкся пузырями', overdone: 'край подгорел', burnt: 'уголь' },
     'burger.stacked': { pale: 'с сочной котлетой', golden: 'котлета с корочкой', overdone: 'котлета суховата',
         burnt: 'котлета сгорела', scrambled: 'слои перепутаны' },
