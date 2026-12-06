@@ -1,7 +1,7 @@
-import { VERSION } from '../version.js?v=0.10.0';
-import { DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.10.0';
+import { VERSION } from '../version.js?v=0.11.0';
+import { DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.11.0';
 
-export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.10.0';
+export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.11.0';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {

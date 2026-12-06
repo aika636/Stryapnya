@@ -1,5 +1,5 @@
-import { CUT_ART_TIMING, cutStock, pieceProgress, restingCutPiece } from './cut-art-geometry.js?v=0.10.0';
-import { cutWidthClass } from './cut-geometry.js?v=0.10.0';
+import { CUT_ART_TIMING, cutStock, pieceProgress, restingCutPiece } from './cut-art-geometry.js?v=0.11.0';
+import { cutWidthClass } from './cut-geometry.js?v=0.11.0';
 
 const POTATO_FACE_PX = 2.5;
 const TOMATO_EDGE_END = 0.36;

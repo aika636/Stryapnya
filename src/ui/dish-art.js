@@ -1,8 +1,8 @@
-import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.10.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
-import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.10.0';
-import { depthFrame } from './atlas.js?v=0.10.0';
+import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
+import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.11.0';
+import { depthFrame } from './atlas.js?v=0.11.0';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const TOMATO = 'tomato';

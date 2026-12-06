@@ -1,6 +1,6 @@
-import { BALANCE } from './balance.js?v=0.10.0';
-import { heatQuality, heatWindow, zoneAt } from './heat-timing.js?v=0.10.0';
-import { mulberry32 } from './rng.js?v=0.10.0';
+import { BALANCE } from './balance.js?v=0.11.0';
+import { heatQuality, heatWindow, zoneAt } from './heat-timing.js?v=0.11.0';
+import { mulberry32 } from './rng.js?v=0.11.0';
 
 export const OVEN_TRAY = {
     rest: { x: 90, y: 207 },

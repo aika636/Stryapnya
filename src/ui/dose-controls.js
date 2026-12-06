@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { doseWarning } from '../core/verbs/dose.js?v=0.10.0';
-import { button, el, updateElement } from './dom.js?v=0.10.0';
+import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { doseWarning } from '../core/verbs/dose.js?v=0.11.0';
+import { button, el, updateElement } from './dom.js?v=0.11.0';
 
 const rules = BALANCE.dose;
 export const DOSE_GRIP = { x: 56, y: 117, width: 64, height: 48 };

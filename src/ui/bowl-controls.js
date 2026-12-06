@@ -1,10 +1,10 @@
-import { hitsMixBowl, startMixStroke, moveMixStroke, endMixStroke } from '../core/mix.js?v=0.10.0';
-import { mixClump } from '../core/verbs/mix.js?v=0.10.0';
-import { labelFor, titleFor } from '../core/titles.js?v=0.10.0';
-import { commentFor } from '../core/comments.js?v=0.10.0';
-import { button, el, updateElement } from './dom.js?v=0.10.0';
-import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.10.0';
-import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.10.0';
+import { hitsMixBowl, startMixStroke, moveMixStroke, endMixStroke } from '../core/mix.js?v=0.11.0';
+import { mixClump } from '../core/verbs/mix.js?v=0.11.0';
+import { labelFor, titleFor } from '../core/titles.js?v=0.11.0';
+import { commentFor } from '../core/comments.js?v=0.11.0';
+import { button, el, updateElement } from './dom.js?v=0.11.0';
+import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.11.0';
+import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.11.0';
 
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
 const COAST_SEC = 3;

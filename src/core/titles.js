@@ -1,10 +1,10 @@
-import { dosePresentation } from '../data/dose-outcomes.js?v=0.10.0';
-import { shapePresentation } from '../data/baking-outcomes.js?v=0.10.0';
-import { deriveSeed, pickIdx } from './rng.js?v=0.10.0';
-import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.10.0';
-import { cutPresentation } from '../data/cut-outcomes.js?v=0.10.0';
-import { mixPresentation } from '../data/mix-outcomes.js?v=0.10.0';
-import { RECIPES } from '../data/recipes.js?v=0.10.0';
+import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
+import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
+import { deriveSeed, pickIdx } from './rng.js?v=0.11.0';
+import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.11.0';
+import { cutPresentation } from '../data/cut-outcomes.js?v=0.11.0';
+import { mixPresentation } from '../data/mix-outcomes.js?v=0.11.0';
+import { RECIPES } from '../data/recipes.js?v=0.11.0';
 
 const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? dosePresentation(step) ?? heatPresentation(step);
 

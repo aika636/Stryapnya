@@ -1,8 +1,8 @@
-import { PAL } from './atlas.js?v=0.10.0';
-import { el } from './dom.js?v=0.10.0';
-import { drawFinale, FINAL_PLATE } from './finale.js?v=0.10.0';
-import { starsText } from '../core/score.js?v=0.10.0';
-import { SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
+import { PAL } from './atlas.js?v=0.11.0';
+import { el } from './dom.js?v=0.11.0';
+import { drawFinale, FINAL_PLATE } from './finale.js?v=0.11.0';
+import { starsText } from '../core/score.js?v=0.11.0';
+import { SCENE_SCALE } from './scene-canvas.js?v=0.11.0';
 
 const CARD_WIDTH = FINAL_PLATE.width * SCENE_SCALE;
 const MARGIN = 32;

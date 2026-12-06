@@ -1,11 +1,11 @@
-import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
-import { TOPPED_PORTIONS } from '../data/portion-frames.js?v=0.10.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
-import { isServingStep } from '../core/recipe.js?v=0.10.0';
-import { drawBreadFilling, drawDishLayers, hasBreadFilling, hasPlatedArt } from './dish-art.js?v=0.10.0';
-import { depthFrame, PAL } from './atlas.js?v=0.10.0';
-import { drawPortion, portionFrame } from './portions.js?v=0.10.0';
-import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.10.0';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.11.0';
+import { TOPPED_PORTIONS } from '../data/portion-frames.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
+import { isServingStep } from '../core/recipe.js?v=0.11.0';
+import { drawBreadFilling, drawDishLayers, hasBreadFilling, hasPlatedArt } from './dish-art.js?v=0.11.0';
+import { depthFrame, PAL } from './atlas.js?v=0.11.0';
+import { drawPortion, portionFrame } from './portions.js?v=0.11.0';
+import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.11.0';
 
 const TRIFLE_LAYER_BOTTOM = PLATE.y + 20;
 const TRIFLE_LAYER_PX = 10;

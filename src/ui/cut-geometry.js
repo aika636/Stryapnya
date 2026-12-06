@@ -1,4 +1,4 @@
-import { CUT_BOARD, cutSourcePosition } from '../data/cut-plans.js?v=0.10.0';
+import { CUT_BOARD, cutSourcePosition } from '../data/cut-plans.js?v=0.11.0';
 
 const THIN_LIMIT = 0.75;
 const THICK_LIMIT = 1.25;

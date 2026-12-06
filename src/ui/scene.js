@@ -1,6 +1,6 @@
-import { PAL } from './atlas.js?v=0.10.0';
-import { resetScene, snapToScenePixel } from './scene-canvas.js?v=0.10.0';
-import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.10.0';
+import { PAL } from './atlas.js?v=0.11.0';
+import { resetScene, snapToScenePixel } from './scene-canvas.js?v=0.11.0';
+import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.11.0';
 
 export const W = 180, H = 240;
 const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = 165;

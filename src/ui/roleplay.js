@@ -1,7 +1,7 @@
-import { selectedForm } from '../data/catalog-selection.js?v=0.10.0';
-import { isSafeSummary } from '../core/proposal.js?v=0.10.0';
-import { button, el } from './dom.js?v=0.10.0';
-import { portionName } from './portions.js?v=0.10.0';
+import { selectedForm } from '../data/catalog-selection.js?v=0.11.0';
+import { isSafeSummary } from '../core/proposal.js?v=0.11.0';
+import { button, el } from './dom.js?v=0.11.0';
+import { portionName } from './portions.js?v=0.11.0';
 
 const DRAFT_MESSAGES = {
     changed: 'Чат сменился — итог не вставлен',

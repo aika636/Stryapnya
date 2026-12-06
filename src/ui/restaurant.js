@@ -1,10 +1,10 @@
-import { acceptedOrder, MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.10.0';
-import { resolveOrderSelection } from '../core/recognize.js?v=0.10.0';
-import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
-import { recipeForSelection, selectedForm, selectForm, selectionFor } from '../data/catalog-selection.js?v=0.10.0';
-import { TEMPLATES } from '../data/templates.js?v=0.10.0';
-import { button, el } from './dom.js?v=0.10.0';
-import { portionName } from './portions.js?v=0.10.0';
+import { acceptedOrder, MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.11.0';
+import { resolveOrderSelection } from '../core/recognize.js?v=0.11.0';
+import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.11.0';
+import { recipeForSelection, selectedForm, selectForm, selectionFor } from '../data/catalog-selection.js?v=0.11.0';
+import { TEMPLATES } from '../data/templates.js?v=0.11.0';
+import { button, el } from './dom.js?v=0.11.0';
+import { portionName } from './portions.js?v=0.11.0';
 
 export const ORDER_MESSAGES = {
     changed: 'Открой чат, в котором сделан заказ.',

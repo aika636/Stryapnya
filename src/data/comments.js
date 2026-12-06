@@ -1,5 +1,5 @@
-import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.10.0';
-import { dishCommentPools } from './dish-outcomes.js?v=0.10.0';
+import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.11.0';
+import { dishCommentPools } from './dish-outcomes.js?v=0.11.0';
 
 /** Шаблонные реплики по посуде, продукту выхода и исходу основы. */
 const FRIES = {

@@ -1,4 +1,4 @@
-import { DISH_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
+import { DISH_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 const labels = { low: 'Мало', exact: 'Точно до метки', high: 'Многовато', overflow: 'Перелил' };
 const spills = { water: 'Водопад', syrup: 'Сиропный потоп', punch: 'Пунш ушёл через край', milk: 'Молочное озеро', semolina: 'Манный бархан', batter: 'Половник без дна', sugar: 'Сахарный сугроб' };

@@ -1,9 +1,9 @@
-import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { depthFrame, PAL } from './atlas.js?v=0.10.0';
-import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.10.0';
-import { drawDoseStream, drawPourImpact } from './pour-effects.js?v=0.10.0';
-import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.10.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
+import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { depthFrame, PAL } from './atlas.js?v=0.11.0';
+import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.11.0';
+import { drawDoseStream, drawPourImpact } from './pour-effects.js?v=0.11.0';
+import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.11.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
 
 const rules = BALANCE.dose;
 const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 6, radiusX: 18, radiusY: 7 };

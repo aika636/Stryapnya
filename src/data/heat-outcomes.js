@@ -1,5 +1,5 @@
-import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.10.0';
-import { DISH_OUTCOMES } from './dish-outcomes.js?v=0.10.0';
+import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.11.0';
+import { DISH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 /** Подписи и титулы нагрева: сначала посуда, затем продукт на выходе шага. */
 export const HEAT_OUTCOMES = {

@@ -1,6 +1,6 @@
-import { isCooked } from '../heat-timing.js?v=0.10.0';
-import { TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.10.0';
-import { BALANCE } from '../balance.js?v=0.10.0';
+import { isCooked } from '../heat-timing.js?v=0.11.0';
+import { TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.11.0';
+import { BALANCE } from '../balance.js?v=0.11.0';
 
 const rules = BALANCE.dose;
 const outcomes = ['low', 'exact', 'high', 'overflow'];

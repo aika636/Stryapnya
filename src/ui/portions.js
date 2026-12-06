@@ -1,10 +1,10 @@
-import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.10.0';
-import { INGREDIENTS } from '../data/ingredients.js?v=0.10.0';
-import { el } from './dom.js?v=0.10.0';
-import { depthFrame, PAL } from './atlas.js?v=0.10.0';
-import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.10.0';
+import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.11.0';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.11.0';
+import { el } from './dom.js?v=0.11.0';
+import { depthFrame, PAL } from './atlas.js?v=0.11.0';
+import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.11.0';
 
-import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.10.0';
+import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
 
 const NAMES = {
     'moon_rice.soaked': 'Лунный рис в молоке', 'moon_rice.boiled': 'Варёный лунный рис', 'moon_porridge.mixed': 'Лунная каша',

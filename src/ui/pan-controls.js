@@ -1,6 +1,6 @@
-import { lastPanSide, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.10.0';
-import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
-import { button, el, updateElement } from './dom.js?v=0.10.0';
+import { lastPanSide, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.11.0';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
+import { button, el, updateElement } from './dom.js?v=0.11.0';
 
 export const PAN_HINT = 'Держи — подсмотри низ · вверх — перевернуть · вниз — снять';
 const UNDERSIDE = { pale: 'бледный', golden: 'румяный', overdone: 'тёмный', burnt: 'подгорел' };

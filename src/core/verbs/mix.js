@@ -1,6 +1,6 @@
-import { BALANCE } from '../balance.js?v=0.10.0';
-import { measureMixPass, MIX_CLUMPS, mixTool } from '../mix.js?v=0.10.0';
-import { doseTag } from './dose.js?v=0.10.0';
+import { BALANCE } from '../balance.js?v=0.11.0';
+import { measureMixPass, MIX_CLUMPS, mixTool } from '../mix.js?v=0.11.0';
+import { doseTag } from './dose.js?v=0.11.0';
 
 const rules = BALANCE.mix;
 

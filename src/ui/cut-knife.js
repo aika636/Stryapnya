@@ -1,6 +1,6 @@
-import { cutGuides } from '../core/verbs/cut.js?v=0.10.0';
-import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { PAL } from './atlas.js?v=0.10.0';
+import { cutGuides } from '../core/verbs/cut.js?v=0.11.0';
+import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { PAL } from './atlas.js?v=0.11.0';
 
 const HANDLE_RADIUS_CSS_PX = 24;
 const HANDLE_Y = 204;

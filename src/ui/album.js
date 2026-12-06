@@ -1,12 +1,12 @@
-import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.10.0';
-import { starsText } from '../core/score.js?v=0.10.0';
-import { titlesForRecipe } from '../core/titles.js?v=0.10.0';
-import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
-import { selectionFor } from '../data/catalog-selection.js?v=0.10.0';
-import { button, el } from './dom.js?v=0.10.0';
-import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.10.0';
-import { drawFinale, finalePlate } from './finale.js?v=0.10.0';
-import { saveFinalePng } from './finale-export.js?v=0.10.0';
+import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.11.0';
+import { starsText } from '../core/score.js?v=0.11.0';
+import { titlesForRecipe } from '../core/titles.js?v=0.11.0';
+import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.11.0';
+import { selectionFor } from '../data/catalog-selection.js?v=0.11.0';
+import { button, el } from './dom.js?v=0.11.0';
+import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.11.0';
+import { drawFinale, finalePlate } from './finale.js?v=0.11.0';
+import { saveFinalePng } from './finale-export.js?v=0.11.0';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
 const FORM_NAMES = { cookie_round: 'Круг', cookie_star: 'Звезда', cookie_heart: 'Сердце' };

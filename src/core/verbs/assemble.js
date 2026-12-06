@@ -1,6 +1,6 @@
-import { BALANCE } from '../balance.js?v=0.10.0';
-import { PLATE, PLATE_LAYOUTS } from '../../data/plate-layouts.js?v=0.10.0';
-import { CHICKEN_BROTH_OUTCOMES, TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.10.0';
+import { BALANCE } from '../balance.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS } from '../../data/plate-layouts.js?v=0.11.0';
+import { CHICKEN_BROTH_OUTCOMES, TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.11.0';
 
 const rules = BALANCE.assemble;
 const inside = (point, { x, y, radiusX, radiusY }) =>

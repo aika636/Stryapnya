@@ -1,5 +1,5 @@
-import { DOSE_GRIP } from './dose-controls.js?v=0.10.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
+import { DOSE_GRIP } from './dose-controls.js?v=0.11.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
 
 const TILT_STEPS = 12;
 const HAND_Y = 137;

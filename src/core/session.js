@@ -1,6 +1,6 @@
-import { getVerb } from './verbs/index.js?v=0.10.0';
-import { isServingStep, stepParams } from './recipe.js?v=0.10.0';
-import { deriveSeed } from './rng.js?v=0.10.0';
+import { getVerb } from './verbs/index.js?v=0.11.0';
+import { isServingStep, stepParams } from './recipe.js?v=0.11.0';
+import { deriveSeed } from './rng.js?v=0.11.0';
 
 const fail = m => { throw new Error(`[session] ${m}`); };
 const stepOf = (s, id) => s.recipe.steps.find(x => x.id === id) ?? fail(`нет шага «${id}»`);

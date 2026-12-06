@@ -1,5 +1,5 @@
-import { CUT_ART } from '../data/cut-art.js?v=0.10.0';
-import { cutStockKey } from '../data/cut-plans.js?v=0.10.0';
+import { CUT_ART } from '../data/cut-art.js?v=0.11.0';
+import { cutStockKey } from '../data/cut-plans.js?v=0.11.0';
 
 export const CUT_ART_TIMING = { settleSec: 0.39, partySec: 0.65, transferSec: 0.48 };
 const POTATO_SLIDE_PX = 19;

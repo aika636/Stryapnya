@@ -1,4 +1,4 @@
-import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.10.0';
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.11.0';
 
 const CRUST = { pale: 'Бледные', golden: 'Золотистые', overdone: 'Подгорели снизу',
     burnt: 'Уголь', uneven_crust: 'Неровная корочка' };

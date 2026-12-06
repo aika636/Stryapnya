@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { isReplyGeneration, replyStatus } from '../core/quick.js?v=0.10.0';
-import { button, el } from '../ui/dom.js?v=0.10.0';
+import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { isReplyGeneration, replyStatus } from '../core/quick.js?v=0.11.0';
+import { button, el } from '../ui/dom.js?v=0.11.0';
 
 const REPLY_CHECK_MS = 500;
 const REPLY_IDLE_MS = 2 * REPLY_CHECK_MS;

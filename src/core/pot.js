@@ -1,7 +1,7 @@
-import { BALANCE } from './balance.js?v=0.10.0';
-import { heatWindow, heatQuality, zoneAt } from './heat-timing.js?v=0.10.0';
-import { mulberry32 } from './rng.js?v=0.10.0';
-import { SKIM } from './gesture.js?v=0.10.0';
+import { BALANCE } from './balance.js?v=0.11.0';
+import { heatWindow, heatQuality, zoneAt } from './heat-timing.js?v=0.11.0';
+import { mulberry32 } from './rng.js?v=0.11.0';
+import { SKIM } from './gesture.js?v=0.11.0';
 
 const skimRules = BALANCE.pot.skim;
 const islandSlots = SKIM.islands.map((_, slot) => slot);

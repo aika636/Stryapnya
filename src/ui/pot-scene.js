@@ -1,9 +1,9 @@
-import { POT, SKIM } from '../core/gesture.js?v=0.10.0';
-import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.10.0';
-import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
-import { drawGarnishes } from './portions.js?v=0.10.0';
-import { depthFrame, PAL } from './atlas.js?v=0.10.0';
-import { drawSoupGlow } from './soup-glow.js?v=0.10.0';
+import { POT, SKIM } from '../core/gesture.js?v=0.11.0';
+import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.11.0';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
+import { drawGarnishes } from './portions.js?v=0.11.0';
+import { depthFrame, PAL } from './atlas.js?v=0.11.0';
+import { drawSoupGlow } from './soup-glow.js?v=0.11.0';
 
 const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
 const BEET_BROTH_COLORS = { ...BROTH_COLORS, raw: PAL.pink, pale: PAL.pink, golden: PAL.red, overdone: PAL.wine };

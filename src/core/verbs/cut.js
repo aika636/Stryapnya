@@ -1,6 +1,6 @@
-import { BALANCE } from '../balance.js?v=0.10.0';
-import { CUT_ART } from '../../data/cut-art.js?v=0.10.0';
-import { CUT_BOARD, cutPlan, cutSourcePosition } from '../../data/cut-plans.js?v=0.10.0';
+import { BALANCE } from '../balance.js?v=0.11.0';
+import { CUT_ART } from '../../data/cut-art.js?v=0.11.0';
+import { CUT_BOARD, cutPlan, cutSourcePosition } from '../../data/cut-plans.js?v=0.11.0';
 
 const B = BALANCE.cut;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

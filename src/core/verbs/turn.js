@@ -1,7 +1,7 @@
-import { BALANCE } from '../balance.js?v=0.10.0';
-import { lerpRange, mulberry32 } from '../rng.js?v=0.10.0';
-import { isCooked } from '../heat-timing.js?v=0.10.0';
-import { doseTag } from './dose.js?v=0.10.0';
+import { BALANCE } from '../balance.js?v=0.11.0';
+import { lerpRange, mulberry32 } from '../rng.js?v=0.11.0';
+import { isCooked } from '../heat-timing.js?v=0.11.0';
+import { doseTag } from './dose.js?v=0.11.0';
 
 const rules = BALANCE.turn;
 const severity = ['golden', 'overdone', 'pale', 'burnt'];

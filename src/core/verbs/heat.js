@@ -1,10 +1,10 @@
-import { createFryer, stepFryer } from '../fryer.js?v=0.10.0';
-import { BALANCE } from '../balance.js?v=0.10.0';
-import { createPot, stepPot } from '../pot.js?v=0.10.0';
-import { createOven, stepOven } from '../oven.js?v=0.10.0';
-import { isCooked } from '../heat-timing.js?v=0.10.0';
-import { COOKIE_FORMS } from './shape.js?v=0.10.0';
-import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.10.0';
+import { createFryer, stepFryer } from '../fryer.js?v=0.11.0';
+import { BALANCE } from '../balance.js?v=0.11.0';
+import { createPot, stepPot } from '../pot.js?v=0.11.0';
+import { createOven, stepOven } from '../oven.js?v=0.11.0';
+import { isCooked } from '../heat-timing.js?v=0.11.0';
+import { COOKIE_FORMS } from './shape.js?v=0.11.0';
+import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.11.0';
 
 const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven };
 const POT_EVENTS = ['glow', 'float', 'flare', 'skim', 'moon'];

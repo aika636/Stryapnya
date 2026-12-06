@@ -1,4 +1,4 @@
-import { BALANCE } from '../balance.js?v=0.10.0';
+import { BALANCE } from '../balance.js?v=0.11.0';
 
 const rules = BALANCE.shape;
 

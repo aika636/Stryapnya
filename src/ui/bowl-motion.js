@@ -1,4 +1,4 @@
-import { MIX_BOWL, MIX_CLUMPS } from '../core/mix.js?v=0.10.0';
+import { MIX_BOWL, MIX_CLUMPS } from '../core/mix.js?v=0.11.0';
 
 export const WAKE_SEC = 0.44;
 export const BUTTON_STIR_SEC = 0.28;

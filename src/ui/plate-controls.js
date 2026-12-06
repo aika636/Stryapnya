@@ -1,6 +1,6 @@
-import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.10.0';
-import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.10.0';
-import { button, el, updateElement } from './dom.js?v=0.10.0';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.11.0';
+import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
+import { button, el, updateElement } from './dom.js?v=0.11.0';
 
 const TOUCH_RADIUS_CSS_PX = 24;
 const SOURCE_HALF_WIDTH = 24;

@@ -1,9 +1,9 @@
-import { dosePresentation } from '../data/dose-outcomes.js?v=0.10.0';
-import { shapePresentation } from '../data/baking-outcomes.js?v=0.10.0';
-import { mixPresentation } from '../data/mix-outcomes.js?v=0.10.0';
-import { pickIdx } from './rng.js?v=0.10.0';
-import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.10.0';
-import { RECIPES } from '../data/recipes.js?v=0.10.0';
+import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
+import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
+import { mixPresentation } from '../data/mix-outcomes.js?v=0.11.0';
+import { pickIdx } from './rng.js?v=0.11.0';
+import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.11.0';
+import { RECIPES } from '../data/recipes.js?v=0.11.0';
 
 export const COMMENT_CAPTION = 'Комментарий кухни';
 

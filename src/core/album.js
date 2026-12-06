@@ -1,10 +1,10 @@
-import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.10.0';
-import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.10.0';
-import { TEMPLATES } from '../data/templates.js?v=0.10.0';
-import { PLATE } from '../data/plate-layouts.js?v=0.10.0';
-import { BALANCE } from './balance.js?v=0.10.0';
-import { isServingStep } from './recipe.js?v=0.10.0';
-import { titleId, titlesForRecipe } from './titles.js?v=0.10.0';
+import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.11.0';
+import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.11.0';
+import { TEMPLATES } from '../data/templates.js?v=0.11.0';
+import { PLATE } from '../data/plate-layouts.js?v=0.11.0';
+import { BALANCE } from './balance.js?v=0.11.0';
+import { isServingStep } from './recipe.js?v=0.11.0';
+import { titleId, titlesForRecipe } from './titles.js?v=0.11.0';
 
 const VERSION = 1;
 const MAX_SEED = 0xffffffff;

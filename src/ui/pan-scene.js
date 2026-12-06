@@ -1,10 +1,10 @@
-import { BALANCE } from '../core/balance.js?v=0.10.0';
-import { bliniThickness, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.10.0';
-import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.10.0';
-import { drawGarnishes, friedEggToppedFrame } from './portions.js?v=0.10.0';
-import { depthFrame, PAL } from './atlas.js?v=0.10.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
-import { drawLiquidStream, drawPourImpact } from './pour-effects.js?v=0.10.0';
+import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { bliniThickness, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.11.0';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
+import { drawGarnishes, friedEggToppedFrame } from './portions.js?v=0.11.0';
+import { depthFrame, PAL } from './atlas.js?v=0.11.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
+import { drawLiquidStream, drawPourImpact } from './pour-effects.js?v=0.11.0';
 
 export const PAN = {
     x: 90, y: 168, hitWidth: 100, hitHeight: 48,
