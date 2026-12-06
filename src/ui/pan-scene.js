@@ -120,11 +120,13 @@ function drawLanding(ctx, x, y, progress) {
 }
 
 function drawPanFood(ctx, atlas, product, frame, outcome, ingredients, x, y) {
-    const garnish = outcome !== 'burnt';
     const original = depthFrame(atlas, frame);
-    const composed = garnish && product === 'fried_egg' ? friedEggToppedFrame(atlas, original, ingredients) : original;
-    atlas.draw(ctx, composed, x, y);
-    if (garnish && composed === original) drawGarnishes(ctx, atlas, `${product}.fried`, ingredients, x, y - 8, 2);
+    if (product === 'fried_egg') {
+        atlas.draw(ctx, friedEggToppedFrame(atlas, original, ingredients), x, y);
+        return;
+    }
+    atlas.draw(ctx, original, x, y);
+    if (outcome !== 'burnt') drawGarnishes(ctx, atlas, `${product}.fried`, ingredients, x, y - 8, 2);
 }
 
 function drawFlight(ctx, atlas, state, reduce, ingredients, x, y, floorY) {
