@@ -10,14 +10,19 @@ const EDGE_TO_HANDLE_PX = 23;
 const BLADE_SIDE_PX = 3.5;
 const GLINT_SEC = 0.15;
 
-export function parkedHandle(line) {
-    if (line.axis === 'x') return { x: line.at - PARK_CLEARANCE_PX, y: HANDLE_Y };
+export function parkedHandle(line, state) {
+    if (line.axis === 'x') {
+        const product = state?.p.products[state.productIndex].product;
+        const showCutFace = state?.cuts.length > 0 && (product === 'tomato' || product === 'cheese');
+        const clearance = showCutFace ? PARK_CLEARANCE_PX : -PARK_CLEARANCE_PX;
+        return { x: line.at + clearance, y: HANDLE_Y };
+    }
     return { x: HANDLE_X, y: line.at + PARK_CLEARANCE_PX };
 }
 
 export function knifeHandleOffset(state, point, scale) {
     const [line] = cutGuides(state);
-    const handle = parkedHandle(line);
+    const handle = parkedHandle(line, state);
     const radius = HANDLE_RADIUS_CSS_PX / scale;
     if (Math.abs(point.x - handle.x) > radius || Math.abs(point.y - handle.y) > radius) return null;
     // У нижнего конца пунктира можно начать рез вверх даже рядом с рукоятью.
@@ -41,7 +46,7 @@ export function drawCutKnife(ctx, atlas, state, knife, age) {
     const glint = !knife?.grabbed && impact?.type === 'cut' && impactAge < GLINT_SEC;
     const [line] = cutGuides(state);
     let axis = line?.axis;
-    let handle = line && parkedHandle(line);
+    let handle = line && parkedHandle(line, state);
     if (knife?.grabbed && line) handle = handleAtEdge(knife, axis);
     if (glint) {
         axis = state.cuts.at(-1).axis;

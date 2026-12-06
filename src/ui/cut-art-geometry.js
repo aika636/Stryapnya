@@ -16,7 +16,7 @@ export function resolveCutArt(plan, has) {
     const art = CUT_ART[cutStockKey(plan.product, plan.mode)];
     if (!art) return null;
     const slices = art.slices?.flatMap(slice => [slice.edge, slice.flat]) ?? [];
-    const frames = [art.stock, art.face, art.remainder, art.slice, art.party, ...(art.pieces ?? []), ...slices];
+    const frames = [art.stock, art.face, art.slice, art.party, ...(art.remainders ?? []), ...(art.pieces ?? []), ...slices];
     return frames.filter(Boolean).every(has) ? art : null;
 }
 

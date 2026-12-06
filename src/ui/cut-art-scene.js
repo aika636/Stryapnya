@@ -3,7 +3,6 @@ import { cutWidthClass } from './cut-geometry.js?v=0.10.0';
 
 const TOMATO_TAPER_RATIO = 0.19;
 const POTATO_FACE_PX = 2.5;
-const CHEESE_FACE_PX = 5;
 const TOMATO_EDGE_END = 0.36;
 const TOMATO_EDGE_HEIGHT = 35;
 const TOMATO_FLAT_WIDTH = 30;
@@ -47,7 +46,7 @@ function drawPreparedRest(ctx, atlas, art, board, rest) {
         rest.x + face + center, tip);
 }
 
-function drawStock(ctx, atlas, art, product, board, rest) {
+function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
     if (!rest) return;
     if (rest.x === board.x) {
         atlas.drawFrameBox(ctx, art.stock, board);
@@ -57,17 +56,20 @@ function drawStock(ctx, atlas, art, product, board, rest) {
         drawPreparedRest(ctx, atlas, art, board, rest);
         return;
     }
-    if (product === 'tomato') {
+    if (art.remainders) {
         const inset = (1 - rest.w / board.w) * board.h * TOMATO_TAPER_RATIO;
-        atlas.drawFrameBox(ctx, art.remainder, {
-            x: rest.x, y: board.y + inset, w: rest.w, h: board.h - 2 * inset,
+        atlas.drawFrameBox(ctx, art.remainders[cutCount - 1], {
+            x: rest.x, y: board.y + inset, w: rest.w, h: board.h - inset,
         });
         return;
     }
+    if (product === 'cheese') {
+        atlas.drawFrameBox(ctx, art.face, { ...board, ...rest });
+        return;
+    }
     atlas.drawRegion(ctx, art.stock, { x: rest.x - board.x, y: 0, w: rest.w, h: board.h }, rest.x, board.y);
-    const faceWidth = product === 'potato' ? POTATO_FACE_PX : CHEESE_FACE_PX;
     atlas.drawRegion(ctx, art.face, {
-        x: rest.x - board.x, y: 0, w: Math.min(faceWidth, rest.w), h: board.h,
+        x: rest.x - board.x, y: 0, w: Math.min(POTATO_FACE_PX, rest.w), h: board.h,
     }, rest.x, board.y);
 }
 
@@ -139,7 +141,7 @@ export function drawCutArt(ctx, atlas, art, state, age, reduce) {
         atlas.draw(ctx, art.party, PARTY_X, PARTY_Y);
         return;
     }
-    drawStock(ctx, atlas, art, product, board, rest);
+    drawStock(ctx, atlas, art, product, board, rest, state.cuts.length);
     const settled = !rest && (reduce || age >= CUT_ART_TIMING.settleSec);
     const settledSlice = settled && art.settledSlice && atlas.has(art.settledSlice.frame)
         ? art.settledSlice : null;

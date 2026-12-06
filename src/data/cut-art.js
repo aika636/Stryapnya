@@ -24,7 +24,7 @@ export const CUT_ART = {
     },
     tomato: {
         stock: 'cut.tomato.stock',
-        remainder: 'cut.tomato.remainder',
+        remainders: ['cut.tomato.remainder', 'cut.tomato.remainder.half'],
         slices: tomatoSlices,
     },
     cheese: {
