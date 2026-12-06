@@ -20,6 +20,15 @@ const SALAD_PIECES = [
     'cucumber', 'leaf', 'tomato', 'leaf', 'tomato', 'cucumber',
     'cucumber', 'tomato', 'leaf', 'tomato', 'cucumber',
 ];
+// Внутренняя кромка синей миски в пикселях атласа ×2, от левого верхнего угла кадра.
+const BOWL_OPENING = [
+    [9, 45], [13, 33], [28, 22], [54, 13], [78, 8], [112, 8], [139, 13],
+    [162, 23], [176, 34], [182, 45], [177, 57], [166, 67], [150, 74],
+    [128, 80], [111, 83], [81, 83], [60, 80], [43, 76], [24, 67], [14, 57],
+];
+const BOWL_PIVOT = { x: 48, y: 63 };
+const CONTAINED_MIXTURES = new Set(['egg', 'dough', 'blini_batter']);
+const CONTAINED_SPLASH_X_PX = 21;
 const DROPS = [
     [24, -7, 92, 111, 2.5], [29, -2, 111, 91, 2],
     [33, -9, 107, 76, 1.5], [26, 5, 80, 75, 2], [29, 4, 96, 62, 1],
@@ -50,9 +59,9 @@ function drawBowlSupplies(ctx, atlas, product) {
     }
 }
 
-function drawMixture(ctx, atlas, product, progress, animated, outcome) {
+function drawMixture(ctx, atlas, product, progress, outcome) {
     let texture = 'patches';
-    if (progress >= 1 || animated && product === 'egg') texture = 'smooth';
+    if (progress >= 1) texture = 'smooth';
     else if (progress >= TEXTURE_CHANGE) texture = 'ribbons';
     const frame = product === 'egg' ? EGG_TEXTURE[texture] : `mix.${product}.${outcome ?? texture}`;
     const recessed = depthFrame(atlas, frame);
@@ -67,6 +76,18 @@ function drawMixture(ctx, atlas, product, progress, animated, outcome) {
     ctx.fillStyle = PAL.sand;
     ctx.fillRect(MIX_BOWL.x - 34, MIX_BOWL.y - 10, 68, 20);
     ctx.fillRect(MIX_BOWL.x - 24, MIX_BOWL.y - 16, 48, 32);
+}
+
+function clipBowlOpening(ctx) {
+    ctx.beginPath();
+    for (const [index, [x, y]] of BOWL_OPENING.entries()) {
+        const sceneX = MIX_BOWL.x - BOWL_PIVOT.x + x / 2;
+        const sceneY = MIX_BOWL.bottom - BOWL_PIVOT.y + y / 2;
+        if (index === 0) ctx.moveTo(sceneX, sceneY);
+        else ctx.lineTo(sceneX, sceneY);
+    }
+    ctx.closePath();
+    ctx.clip();
 }
 
 function drawWake(ctx, motion) {
@@ -140,13 +161,14 @@ function drawSalad(ctx, atlas, motion) {
     }
 }
 
-function drawSplash(ctx, atlas, product, splash, age, reduce) {
+function drawSplash(ctx, atlas, product, splash, age, reduce, contained) {
     const life = BALANCE.mix.splashSec;
     if (age >= life) return;
     if (reduce) {
         const prefix = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         ctx.save();
-        ctx.translate(MIX_BOWL.x + splash.direction * 47, MIX_BOWL.y);
+        const offset = contained ? CONTAINED_SPLASH_X_PX : 47;
+        ctx.translate(MIX_BOWL.x + splash.direction * offset, MIX_BOWL.y);
         ctx.scale(splash.direction, 1);
         atlas.draw(ctx, `${prefix}.1`, 0, 5);
         ctx.restore();
@@ -195,6 +217,7 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
     const salad = state.product === 'salad';
     const clump = mixClump(state);
     const recessedBowl = depthFrame(atlas, 'mix.bowl') !== 'mix.bowl';
+    const contained = recessedBowl && CONTAINED_MIXTURES.has(state.product);
     drawBowlSupplies(ctx, atlas, state.product);
     ctx.save();
     if (rock) {
@@ -219,28 +242,31 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         if (depthFrame(atlas, 'mix.salad.base') !== 'mix.salad.base') {
             drawSalad(ctx, atlas, animated ? motion : RESTING_MIXTURE);
         } else {
-            drawMixture(ctx, atlas, state.product, progress, false);
+            drawMixture(ctx, atlas, state.product, progress);
         }
     } else if (!lemonade) {
-        drawMixture(ctx, atlas, state.product, progress, animated,
+        drawMixture(ctx, atlas, state.product, progress,
             state.product === 'porridge' ? state.result?.outcome : undefined);
         if (animated) {
+            ctx.save();
+            if (contained) clipBowlOpening(ctx);
             const blend = motion === RESTING_MIXTURE ? Math.min(progress, 1) : motion.progress;
-            ctx.globalAlpha = Math.sin(blend * Math.PI) * 0.38;
-            if (ctx.globalAlpha > 0) {
-                const ribbons = depthFrame(atlas, EGG_TEXTURE.ribbons);
-                const y = ribbons === EGG_TEXTURE.ribbons ? LIQUID_BOTTOM : MIX_BOWL.bottom;
-                atlas.draw(ctx, ribbons, MIX_BOWL.x, y);
-            }
-            ctx.globalAlpha = 1;
             drawWake(ctx, motion);
-            const size = 5 * (1 - blend);
-            if (state.clumps && size >= 0.65) {
+            const size = 3.5 * (1 - blend);
+            if (state.clumps && progress > 0 && size >= 0.65) {
                 for (const piece of motion.clumps) drawClump(ctx, piece.x, piece.y, size, piece.stretch);
             }
+            ctx.restore();
         }
     }
     if (salad) drawGarnishes(ctx, atlas, 'salad.mixed', ingredients, MIX_BOWL.x, MIX_BOWL.y + 8, 3);
+    const splashAge = state.splash?.age + (transition?.age ?? 0);
+    if (contained && state.splash) {
+        ctx.save();
+        clipBowlOpening(ctx);
+        drawSplash(ctx, atlas, state.product, state.splash, splashAge, reduce, contained);
+        ctx.restore();
+    }
     if (depthFrame(atlas, 'mix.bowl.front') !== 'mix.bowl.front' && !lemonade && !['moon_porridge', 'porridge'].includes(state.product)) {
         atlas.draw(ctx, 'depth.mix.bowl.front', MIX_BOWL.x, MIX_BOWL.bottom);
     }
@@ -261,5 +287,5 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
             : `mix.${mixTool(state.product)}.${tool.pose}`;
         atlas.draw(ctx, frame, tool.x, tool.y);
     }
-    if (state.splash) drawSplash(ctx, atlas, state.product, state.splash, state.splash.age + (transition?.age ?? 0), reduce);
+    if (!contained && state.splash) drawSplash(ctx, atlas, state.product, state.splash, splashAge, reduce, contained);
 }

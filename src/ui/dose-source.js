@@ -28,11 +28,16 @@ export function drawDoseSource(ctx, atlas, state, targetX) {
     const moonMilk = `pour.moon_milk.${pose}`;
     const frame = state.rice && atlas.has(moonMilk) ? moonMilk : `pour.${state.source}.${pose}`;
     const painted = atlas.has(frame);
+    const punchOutcome = state.source === 'punch' ? `dose.punch.${state.heat ?? 'golden'}` : null;
+    const punchPose = punchOutcome && (pose ? `${punchOutcome}.${pose}` : punchOutcome);
+    const paintedPunch = punchPose && atlas.has(punchPose);
     const [gripX, gripY] = source.oldGrip ?? [0, 0];
     const [lipX, lipY] = painted ? [source.lipX, source.lipY] : source.oldLip;
     const fromGripX = lipX - gripX;
     const fromGripY = lipY - gripY;
-    const angle = painted ? pose * source.angle / TILT_STEPS : state.tilt * LEGACY_ANGLE;
+    let angle = state.tilt * LEGACY_ANGLE;
+    if (painted) angle = pose * source.angle / TILT_STEPS;
+    if (paintedPunch) angle = pose * LEGACY_ANGLE / TILT_STEPS;
     const offsetX = fromGripX * Math.cos(angle) - fromGripY * Math.sin(angle);
     const offsetY = fromGripX * Math.sin(angle) + fromGripY * Math.cos(angle);
     const bend = 2 + 4 * state.tilt;
@@ -41,12 +46,16 @@ export function drawDoseSource(ctx, atlas, state, targetX) {
     const lift = painted ? MAX_LIFT_PX * state.tilt : 0;
     const y = snapToScenePixel(restY - lift);
     if (painted) atlas.draw(ctx, frame, x, y);
-    else {
+    else if (paintedPunch && pose > 0) {
+        atlas.draw(ctx, `dose.punch.shell.${pose}`, x, y);
+        atlas.draw(ctx, punchPose, x, y);
+    } else if (paintedPunch) {
+        atlas.draw(ctx, punchPose, x - gripX, y - gripY);
+    } else {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
-        const outcomeFrame = `dose.punch.${state.heat ?? 'golden'}`;
-        const frame = state.source === 'punch' && atlas.has(outcomeFrame) ? outcomeFrame : `dose.${state.source}`;
+        const frame = punchOutcome && atlas.has(punchOutcome) ? punchOutcome : `dose.${state.source}`;
         atlas.draw(ctx, frame, -gripX, -gripY);
         ctx.restore();
     }

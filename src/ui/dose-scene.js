@@ -7,7 +7,7 @@ import { snapToScenePixel } from './scene-canvas.js?v=0.10.0';
 
 const rules = BALANCE.dose;
 const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 6, radiusX: 18, radiusY: 7 };
-const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 175, rise: 3, radiusX: 25, radiusY: 7 };
+const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 177, rise: 5, radiusX: 28, radiusY: 10 };
 const GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 187, rise: 28, radiusX: 15, radiusY: 3, scale: 0.69 };
 const SYRUP_GLASS = { ...GLASS, emptyY: 159, rise: 6 };
 const TRIFLE = { x: 118, y: 170, surfaceY: 156, overflowY: 145, markX: 147 };
@@ -16,13 +16,14 @@ const FIRST_MUG = { frame: 'dose.mug', x: 96, y: 195, centerX: 91, emptyY: 172, 
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
 const GLASS_GARNISH = { x: 129, y: 155 };
 const MAX_VISIBLE_LEVEL = 1.22;
+const SURFACE_PIXEL = 0.5;
 const WATER_COLORS = { surface: '#B3DDD5', light: '#E7F5E4', body: 'rgba(125,194,197,.64)', shade: '#8AC0C1' };
 const SYRUP_COLORS = { surface: '#F3DA8D', light: '#FFF5CB', body: 'rgba(213,175,84,.63)', shade: '#CAAA61' };
 const PUNCH_COLORS = {
-    pale: { body: '#A93D4A', light: '#F88F69', edge: '#692A35' },
-    golden: { body: '#DE5C2D', light: '#FFB456', edge: '#93352A' },
-    overdone: { body: '#733C35', light: '#C46B43', edge: '#47242F' },
-    burnt: { body: '#542C35', light: '#AB5732', edge: '#311E28' },
+    pale: { body: '#A23A42', light: '#EC8E6C', edge: '#78323C' },
+    golden: { body: '#B84934', light: '#F19B64', edge: '#8C342C' },
+    overdone: { body: '#743238', light: '#AC6053', edge: '#502A33' },
+    burnt: { body: '#52303B', light: '#905545', edge: '#38242E' },
 };
 const GRAIN_FLECKS = [[-4, 1], [-3, -1], [-1, 0], [1, -2], [3, 0], [5, 1], [1, 2]];
 const MOON_POT = 'dose.moon_pot';
@@ -36,6 +37,24 @@ function drawSurface(ctx, centerX, levelY, radiusX, radiusY, body, light, edge) 
     }
     ctx.fillStyle = light;
     ctx.fillRect(snapToScenePixel(centerX - radiusX / 2), levelY - 2, Math.floor(radiusX / 2), 1);
+}
+
+function drawRecessedSurface(ctx, x, y, radiusX, radiusY, colors) {
+    ctx.fillStyle = colors.body;
+    for (let offset = -radiusY; offset < radiusY; offset += SURFACE_PIXEL) {
+        const depth = (offset + SURFACE_PIXEL / 2) / radiusY;
+        const halfWidth = snapToScenePixel(radiusX * Math.sqrt(1 - depth ** 2));
+        ctx.fillRect(x - halfWidth, y + offset, 2 * halfWidth, SURFACE_PIXEL);
+        if (depth > 0) continue;
+        const contact = depth < -0.8 ? 2 * halfWidth : SURFACE_PIXEL;
+        ctx.fillStyle = colors.edge;
+        ctx.fillRect(x - halfWidth, y + offset, contact, SURFACE_PIXEL);
+        ctx.fillRect(x + halfWidth - contact, y + offset, contact, SURFACE_PIXEL);
+        ctx.fillStyle = colors.body;
+    }
+    ctx.fillStyle = colors.light;
+    ctx.fillRect(snapToScenePixel(x - radiusX * 0.56), y - 1.5, snapToScenePixel(radiusX * 0.38), SURFACE_PIXEL);
+    ctx.fillRect(snapToScenePixel(x + radiusX * 0.33), y - SURFACE_PIXEL, 1.5, SURFACE_PIXEL);
 }
 
 function drawGrainPile(ctx, x, y, amount, colors, active) {
@@ -60,10 +79,11 @@ function drawContents(ctx, atlas, state, vessel, colors) {
     const levelY = Math.round(emptyY - rise * Math.min(state.amount, MAX_VISIBLE_LEVEL));
     const glass = state.vessel === 'glass';
     const layeredGlass = glass && atlas.has('pour.glass.back');
+    const recessed = vessel === PAN || state.vessel === 'mug';
     const atRest = state.source === 'semolina' ? targetY + 1 : levelY;
     const impactX = centerX - 2;
     let impactY = atRest;
-    if (state.amount >= rules.overFrom) {
+    if (!recessed && state.amount >= rules.overFrom) {
         drawSurface(ctx, centerX, vessel.y - 1, 29, 4, colors.body, colors.light, colors.edge);
     }
     if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'back');
@@ -91,7 +111,8 @@ function drawContents(ctx, atlas, state, vessel, colors) {
             atlas.drawFrameBox(ctx, MOON_MILK,
                 { x: centerX - width, y: levelY - height, w: 2 * width, h: 2 * height });
         } else if (state.amount > 0) {
-            drawSurface(ctx, centerX, levelY, width, height, colors.body, colors.light, colors.edge);
+            if (recessed) drawRecessedSurface(ctx, centerX, levelY, width, height, colors);
+            else drawSurface(ctx, centerX, levelY, width, height, colors.body, colors.light, colors.edge);
         }
         if (state.rice && (state.amount === 0 || !atlas.has(MOON_MILK))) {
             atlas.draw(ctx, depthFrame(atlas, 'dose.moon_rice'), centerX, levelY);
@@ -177,7 +198,7 @@ export function drawDose(ctx, atlas, state, time, reduce) {
         const second = { ...state, amount: Math.max(0, volume - 1) };
         const firstTarget = drawContents(ctx, atlas, first, FIRST_MUG, liquid);
         const secondTarget = drawContents(ctx, atlas, second, SECOND_MUG, liquid);
-        drawPour(ctx, atlas, state, volume < 1 ? firstTarget : secondTarget, time, reduce, colors);
+        drawPour(ctx, atlas, state, volume < 1 ? firstTarget : secondTarget, time, reduce, liquid);
         finishContents(ctx, atlas, first, firstTarget);
         finishContents(ctx, atlas, second, secondTarget);
         return;

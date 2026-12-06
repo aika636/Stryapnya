@@ -240,6 +240,9 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         const raw = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
         outcome = raw ? 'raw' : lower;
     }
+    if (state.product === 'egg' && state.held && state.side === 0
+        && state.elapsed < state.windows[0].start * TOP_RAW_FRACTION
+        && depthFrame(atlas, 'turn.egg.raw') !== 'turn.egg.raw') outcome = 'raw';
     if (!reduce && !done && state.product === 'dragon_egg' && state.elapsed < BALANCE.turn.shellFlashSec) outcome = 'crack';
     if (!done && lower === 'burnt') outcome = 'burnt';
     if (done && outcome === 'burnt' && state.product === 'meat') outcome = 'puck';
