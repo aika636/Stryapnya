@@ -1,10 +1,10 @@
 import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.11.0';
-import { DISH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 /** Подписи и титулы нагрева: сначала посуда, затем продукт на выходе шага. */
 export const HEAT_OUTCOMES = {
-    oven: OVEN_OUTCOMES,
-    fryer: { potato: {
+    oven: { ...OVEN_OUTCOMES, cupcakes: CUPCAKE_OUTCOMES },
+    fryer: { doughnuts: DOUGHNUT_OUTCOMES, potato: {
         labels: { golden: 'Золотистая', pale: 'Бледновата', overdone: 'Пережарена', burnt: 'Уголь', monolith: 'Монолит', clumped: 'Слиплась', escaped: 'Одна сбежала' },
         titles: {
             golden: ['Золотой запас', 'Подозрительно вкусно'], clumped: ['Почти без жертв'],

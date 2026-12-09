@@ -1,4 +1,4 @@
-import { DISH_OUTCOMES, PANCAKE_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES, PANCAKE_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 const labels = { low: 'Мало', exact: 'Точно до метки', high: 'Многовато', overflow: 'Перелил' };
 const spills = { water: 'Водопад', syrup: 'Сиропный потоп', punch: 'Пунш ушёл через край', milk: 'Молочное озеро', semolina: 'Манный бархан', batter: 'Половник без дна', sugar: 'Сахарный сугроб' };
@@ -22,6 +22,8 @@ export function dosePresentation(step) {
         comments: { low: ['Риса не хватило до метки.'], exact: ['Зёрна легли ровно по метке.'],
             high: ['Над меткой осталась лишняя горстка.'], overflow: ['С лишней горкой рис при варке слипнется.'] },
     };
+    if (source === 'buttercream') return { ...CUPCAKE_OUTCOMES, labels: { ...labels, ...CUPCAKE_OUTCOMES.labels } };
+    if (source === 'donut_glaze') return { ...DOUGHNUT_OUTCOMES, labels: { ...labels, ...DOUGHNUT_OUTCOMES.labels } };
     if (source === 'maple') return { ...PANCAKE_OUTCOMES, labels: { ...labels, ...PANCAKE_OUTCOMES.labels } };
     const punch = source === 'punch' ? DISH_OUTCOMES.pot.dragon_punch : null;
     return {

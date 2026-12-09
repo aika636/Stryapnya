@@ -88,7 +88,28 @@ function tableLayouts(prefix, sizes, frame, columns, rows, hint, ordered) {
 const carbonara = single('serve.carbonara_plate', null, 'Подать карбонару', 'Переложи гнездо спагетти на тарелку');
 const friedPotatoes = single('serve.fried_potatoes_pan', null, 'Подать картошку', 'Перенеси картошку на сковороду');
 
+const HOMESTYLE_HOME_X = [30, 70, 110, 150];
+const WIDE_PLATE_HOME_X = [22, 55, 89, 123, 154];
+
+function homestylePlates(family, sizes, hints) {
+    return Object.fromEntries(sizes.map(size => {
+        const slots = Array.from({ length: size }, (_, index) => index);
+        const homeX = size > HOMESTYLE_HOME_X.length ? WIDE_PLATE_HOME_X : HOMESTYLE_HOME_X;
+        return [family + '_' + size, {
+            frame: `serve.${family}_plate`, ordered: true,
+            zones: slots.map(index => ({ ...MAIN, id: `portion_${index}` })),
+            homes: slots.map(index => ({ x: homeX[index], y: HOME.y })),
+            tools: slots.map(() => null),
+            label: 'Перенести следующую порцию', hint: hints[0], hints: slots.map(index => hints[index] ?? 'Перенеси добавку на тарелку'),
+        }];
+    }));
+}
+
 export const PLATE_LAYOUTS = {
+    ...homestylePlates('mashed_potatoes', [2, 3, 4, 5], ['Выложи пюре на тарелку', 'Положи две котлеты рядом']),
+    ...homestylePlates('doughnuts', [1, 2, 3, 4], ['Переложи пончики на тарелку']),
+    ...homestylePlates('cupcakes', [1, 2, 3, 4], ['Переложи капкейки на тарелку']),
+    vareniki: homestylePlates('vareniki', [3], ['Выложи вареники', 'Добавь сметану', 'Добавь лук или сахар']).vareniki_3,
     rolls: single('serve.rolls_board', null, 'Подать роллы', 'Перенеси кусочки на доску к имбирю, васаби и соевому соусу'),
     carbonara_1: carbonara,
     carbonara_2: plateToppings(carbonara, 'Приправь пасту'),

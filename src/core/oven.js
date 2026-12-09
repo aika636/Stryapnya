@@ -33,9 +33,11 @@ function advanceCrust(state, time, rotated) {
 
 function finishOven(state, time, auto) {
     const zone = auto ? 'burnt' : zoneAt(state, time);
-    const outcome = zone === 'raw' ? 'pale' : zone;
+    let outcome = zone === 'raw' ? 'pale' : zone;
     const missed = Number(time >= state.rotateAt && !state.rotated);
-    const quality = Math.max(0, heatQuality(state, time, auto) - missed * state.p.unevenPenalty);
+    if (state.cupcakes && outcome === 'golden' && state.collapsedBatter) outcome = 'overdone';
+    const cap = state.cupcakes && outcome === 'overdone' ? BALANCE.cupcakes.collapsedQuality : 1;
+    const quality = Math.max(0, Math.min(cap, heatQuality(state, time, auto) - missed * state.p.unevenPenalty));
     const labels = missed ? [outcome, 'uneven_crust'] : [outcome];
     return { ...state, t: time, phase: 'done', zone: outcome, doneness: Math.min(1, time / state.p.tMax),
         events: [{ type: 'lifted', auto }],

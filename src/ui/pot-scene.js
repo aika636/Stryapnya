@@ -121,14 +121,15 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     const burnt = state.zone === 'burnt' || state.zone === 'monolith';
     const soup = product === 'chicken_broth' || product === 'soup';
     const drySoup = soup && burnt;
-    const frame = `pot.${product}.${drySoup ? 'burnt' : phase}`;
+    const stage = drySoup || ['mash_potato', 'vareniki_potato'].includes(product) && burnt ? 'burnt' : phase;
+    const frame = `pot.${product}.${stage}`;
     const cloudy = soup && !burnt ? cloudyPotFrame(atlas, product, phase, state) : null;
     const recessed = cloudy ?? potFrame(atlas, frame, phase, state);
     const contained = recessed !== frame;
     const punchFrame = `station.cauldron.${phase}`;
     const paintedPunch = state.flares && atlas.has(punchFrame);
     if (paintedPunch) vessel = punchFrame;
-    const separateFood = ['olivier_veg', 'sushi_rice', 'spaghetti'].includes(product);
+    const separateFood = ['olivier_veg', 'sushi_rice', 'spaghetti', 'mash_potato', 'vareniki_potato', 'vareniki'].includes(product);
     if (separateFood) vessel = depthFrame(atlas, vessel);
     const hasSoupArt = Boolean(DISH_OUTCOMES.pot[product] && atlas.has(frame));
     atlas.draw(ctx, contained ? recessed : vessel, x, y);
@@ -138,7 +139,8 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         ctx.fillRect(73, 153, 34, 6);
     }
     if (hasSoupArt && !contained && !paintedPunch) {
-        if (state.floats) drawPelmeni(ctx, atlas, state, frame, x);
+        const cherry = product === 'vareniki' && ingredients?.includes('sour_cherry');
+        if (state.floats) drawPelmeni(ctx, atlas, state, cherry ? `${frame}.cherry` : frame, x);
         else atlas.draw(ctx, frame, x, separateFood ? POT_FOOD_BOTTOM : 159);
     }
     if (state.moon && !reduce) drawMoonRipples(ctx, state, x);

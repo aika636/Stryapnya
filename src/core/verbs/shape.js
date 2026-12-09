@@ -5,6 +5,7 @@ const rules = BALANCE.shape;
 export const SHAPE_BOARD = { x: 90, y: 163, radiusX: 48, radiusY: 28 };
 export const COOKIE_FORMS = ['cookie_round', 'cookie_star', 'cookie_heart'];
 export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16], pelmeni: [31, 19], syrniki: [26, 19], pizza: [38, 21], sushi_roll: [45, 23],
+    cutlet: [30, 18], vareniki: [30, 18], doughnut: [26, 19],
     cookie_round: [22, 16], cookie_star: [23, 18], cookie_heart: [23, 17] };
 export const shapeInTarget = depth => depth >= rules.evenMin && depth <= rules.evenMax;
 
@@ -17,7 +18,7 @@ function finishPress(state) {
     const pressure = [...state.pressure, state.depth];
     const next = { ...state, pressure, depth: 0, events: [{ type: 'pressed' }] };
     if (pressure.length < state.presses) return next;
-    const pelmeni = state.form === 'pelmeni';
+    const pelmeni = ['pelmeni', 'vareniki'].includes(state.form);
     const over = pressure.some(depth => pelmeni ? pelmeniSeal(depth) === 'ear' : depth >= rules.overMin);
     const under = pressure.every(depth => pelmeni ? pelmeniSeal(depth) === 'open' : depth < rules.underMax);
     const even = pressure.every(shapeInTarget);
@@ -39,6 +40,9 @@ export const shape = {
     events: [],
     outcomes: ['even', 'crooked', 'overpressed', 'underpressed'],
     framesFor: ({ form }) => {
+        if (form === 'vareniki') return ['shape.vareniki.filled', 'shape.vareniki.cherry', 'shape.vareniki.sealed', 'shape.vareniki.open', 'shape.vareniki.ear'];
+        if (form === 'doughnut') return ['dough.round', 'shape.doughnut', 'cutter.doughnut'];
+        if (form === 'cutlet') return ['cutlet_mince.mixed', 'shape.cutlet'];
         if (form === 'pelmeni') return ['shape.pelmeni.filled', 'shape.pelmeni.sealed', 'shape.pelmeni.open', 'shape.pelmeni.ear'];
         if (COOKIE_FORMS.includes(form)) return ['shortcrust.sheet', `shape.${form}`, `cutter.${form}`];
         if (form === 'sushi_roll') return ['roll.prepared', 'shape.sushi_roll'];

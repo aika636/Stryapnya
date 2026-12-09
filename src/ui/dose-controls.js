@@ -5,6 +5,10 @@ import { button, el, updateElement } from './dom.js?v=0.11.0';
 const rules = BALANCE.dose;
 export const DOSE_GRIP = { x: 56, y: 117, width: 64, height: 48 };
 const SOURCE_HINT = {
+    mash_milk: 'Налей молоко к картофелю до риски',
+    donut_glaze: 'Наклони кувшин · полей пончики глазурью до риски',
+    cupcake_batter: 'Разлей тесто по трём формочкам до риски',
+    buttercream: 'Потяни мешок вниз · отпусти, когда спирали дойдут до риски',
     peas: 'Наклони ёмкость · всыпь горошек до риски',
     mayonnaise: 'Наклони баночку · добавь майонез до риски',
     pancake_batter: 'Налей тесто кругом · размер зависит от дозы',

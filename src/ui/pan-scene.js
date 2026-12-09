@@ -268,7 +268,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, 0, 0);
         ctx.restore();
     } else drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, foodX, foodY);
-    if (['bacon', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'fried_potatoes'].includes(state.product)) {
+    if (['bacon', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'fried_potatoes', 'cutlet'].includes(state.product)) {
         const rim = tilt ? 'turn.dinner_pan.front.tilt' : 'turn.dinner_pan.front';
         atlas.draw(ctx, rim, PAN.panX + dx, PAN.panY + dy - lift);
     }

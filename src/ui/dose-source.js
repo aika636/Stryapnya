@@ -8,6 +8,10 @@ const LEGACY_ANGLE = 0.94;
 const SAME_JUG = { lipX: 42, lipY: -33, angle: 1 };
 const SAME_PACKET = { lipX: 29, lipY: -31, angle: 1.08 };
 const SOURCES = {
+    mash_milk: { ...SAME_JUG, oldLip: [19, -13], body: '#F6E9CE', light: '#FFFDF0', edge: '#C8C9B9' },
+    cupcake_batter: { oldLip: [-19, -9], body: '#EFD19A', light: '#FFF3D2', edge: '#BB8F56' },
+    donut_glaze: { oldLip: [-18, -10], body: '#F2DFC1', light: '#FFFAE3', edge: '#D5B482' },
+    buttercream: { oldLip: [-13, -2], body: '#E9808D', light: '#FFC0B4', edge: '#A64A61' },
     sushi_rice: { oldLip: [11, -15], body: '#E8DBBB', light: '#FFF7E4', edge: '#BCAB83', grains: true },
     caesar_dressing: { oldLip: [-13, -7], body: '#E6D1A5', light: '#FFF0CD', edge: '#B49972' },
     peas: { oldLip: [12, -14], body: '#87A049', light: '#C6D56A', edge: '#526632', grains: true },
@@ -32,7 +36,8 @@ export function drawDoseSource(ctx, atlas, state, targetX) {
     const source = SOURCES[state.source];
     const pose = Math.round(state.tilt * TILT_STEPS);
     const moonMilk = `pour.moon_milk.${pose}`;
-    const frame = state.rice && atlas.has(moonMilk) ? moonMilk : `pour.${state.source}.${pose}`;
+    const paintedSource = state.source === 'mash_milk' ? 'milk' : state.source;
+    const frame = state.rice && atlas.has(moonMilk) ? moonMilk : `pour.${paintedSource}.${pose}`;
     const painted = Number.isFinite(source.angle) && atlas.has(frame);
     const punchOutcome = state.source === 'punch' ? `dose.punch.${state.heat ?? 'golden'}` : null;
     const punchPose = punchOutcome && (pose ? `${punchOutcome}.${pose}` : punchOutcome);
@@ -43,6 +48,7 @@ export function drawDoseSource(ctx, atlas, state, targetX) {
     const fromGripY = lipY - gripY;
     let angle = state.tilt * LEGACY_ANGLE;
     if (painted) angle = pose * source.angle / TILT_STEPS;
+    if (state.source === 'buttercream') angle = -state.tilt * LEGACY_ANGLE / 2;
     if (paintedPunch) angle = pose * LEGACY_ANGLE / TILT_STEPS;
     const offsetX = fromGripX * Math.cos(angle) - fromGripY * Math.sin(angle);
     const offsetY = fromGripX * Math.sin(angle) + fromGripY * Math.cos(angle);

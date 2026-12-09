@@ -28,7 +28,7 @@ const BOWL_OPENING = [
     [128, 80], [111, 83], [81, 83], [60, 80], [43, 76], [24, 67], [14, 57],
 ];
 const BOWL_PIVOT = { x: 48, y: 63 };
-const CONTAINED_MIXTURES = new Set(['egg', 'dough', 'blini_batter']);
+const CONTAINED_MIXTURES = new Set(['egg', 'dough', 'blini_batter', 'potato_mash', 'cutlet_mince', 'cupcake_batter']);
 const CONTAINED_SPLASH_X_PX = 21;
 const DROPS = [
     [24, -7, 92, 111, 2.5], [29, -2, 111, 91, 2],
@@ -266,7 +266,12 @@ export function drawBowl(ctx, atlas, state, tip, transition, reduce, ingredients
         const outcome = state.hotSec >= BALANCE.carbonara.curdleAtSec ? 'curdled' : state.result?.outcome ?? mixTexture(progress);
         atlas.draw(ctx, `mix.carbonara.${outcome}`, PAN.x, PAN.foodY);
     } else if (!lemonade) {
-        drawMixture(ctx, atlas, state.product, progress, state.product === 'porridge' ? state.result?.outcome : undefined);
+        let outcome = state.product === 'porridge' ? state.result?.outcome : undefined;
+        if (state.product === 'potato_mash') {
+            if (state.result?.outcome === 'lumpy_mash') outcome = 'patches';
+            if (state.work >= state.passes + BALANCE.mashedPotatoes.glueyPasses) outcome = 'gluey';
+        }
+        drawMixture(ctx, atlas, state.product, progress, outcome);
         if (animated) {
             ctx.save();
             if (contained) clipBowlOpening(ctx);

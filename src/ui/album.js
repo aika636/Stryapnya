@@ -9,7 +9,7 @@ import { drawFinale, finalePlate } from './finale.js?v=0.11.0';
 import { saveFinalePng } from './finale-export.js?v=0.11.0';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
-const FORM_NAMES = { cookie_round: 'Круг', cookie_star: 'Звезда', cookie_heart: 'Сердце' };
+const FORM_NAMES = { potato: 'С картошкой', sour_cherry: 'С вишней', cookie_round: 'Круг', cookie_star: 'Звезда', cookie_heart: 'Сердце' };
 const THUMB_BOX = { x: 0, y: 0, w: 180, h: 100 };
 
 function variantNote(variant) {

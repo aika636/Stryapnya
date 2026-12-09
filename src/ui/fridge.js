@@ -8,7 +8,8 @@ const DROP_HIGHLIGHT = { x: 3, y: 168, width: 174, height: 47 };
 const TABLE_PRODUCTS = new Set(['buckwheat', 'flour', 'butter', 'sugar', 'egg', 'icing',
     'lemon', 'water', 'syrup', 'ice', 'mint', 'fireberries', 'moon_rice', 'star_sugar',
     'biscuit', 'cream', 'chocolate_syrup', 'berries', 'yeast', 'pepperoni', 'patty',
-    'peas', 'mayonnaise', 'bologna', 'baking_powder', 'maple_syrup']);
+    'peas', 'mayonnaise', 'bologna', 'baking_powder', 'maple_syrup', 'gravy', 'pickle', 'sour_cherry', 'fried_onion',
+    'donut_glaze', 'powdered_sugar', 'dark_chocolate', 'sprinkles', 'buttercream', 'raspberry']);
 export const FRIDGE_SPRITE_HEIGHT = 16;
 
 function shelfSlot(index) {

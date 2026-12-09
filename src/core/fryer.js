@@ -15,8 +15,9 @@ export function createFryer(params = BALANCE.fryer, seed = 1) {
         clumpAt.push(prev === undefined ? v : clamp(v, prev + p.clump.ttl + 0.05, ws - p.clump.gap));
     }
     const splashAt = Array.from({ length: p.splashCount }, () => lerpRange(p.splashSpan, r())).sort((a, b) => a - b);
+    const flipAt = p.flip ? center * p.flip.atProgress : null;
     return {
-        phase: 'ready', t: 0, seed, p, center, ws, we,
+        flipAt, flipped: false, phase: 'ready', t: 0, seed, p, center, ws, we,
         clumpAt, nextClump: 0, clump: null, missed: 0, shaken: 0, escaped: false,
         splashAt, nextSplash: 0, doneness: 0, zone: 'raw', events: [], result: null,
     };
@@ -24,14 +25,18 @@ export function createFryer(params = BALANCE.fryer, seed = 1) {
 
 function finish(s, t, auto, extra = {}) {
     const zone = auto ? 'monolith' : zoneAt(s, t);
-    const outcome = zone === 'raw' ? 'pale' : zone;
+    let outcome = zone === 'raw' ? 'pale' : zone;
+    const doughnuts = s.p.product === 'doughnuts';
+    if (doughnuts && outcome === 'monolith') outcome = 'burnt';
+    if (doughnuts && outcome === 'golden' && !s.flipped) outcome = 'overdone';
     const missed = s.missed + (s.clump ? 1 : 0);
     const labels = [outcome];
     if (missed) labels.push('clumped');
     if (s.escaped) labels.push('escaped');
-    const q = clamp(heatQuality(s, t, auto) - s.p.clump.penalty * missed, 0, 1);
+    const cap = doughnuts && outcome === 'overdone' ? BALANCE.doughnuts.greasyQuality : 1;
+    const q = clamp(heatQuality(s, t, auto) - s.p.clump.penalty * missed, 0, cap);
     const result = {
-        outcome, quality: q, labels, critical: outcome === 'burnt' || outcome === 'monolith',
+        outcome, quality: q, labels, critical: outcome === 'burnt' || outcome === 'monolith' || doughnuts && outcome === 'pale',
         liftTime: t, auto, missed, escaped: s.escaped,
     };
     return {
@@ -39,6 +44,11 @@ function finish(s, t, auto, extra = {}) {
         doneness: clamp(t / s.p.tMax, 0, 1), result,
         events: [...(extra.events || []), { type: 'lifted', auto }],
     };
+}
+
+export function canFlipDoughnuts(state) {
+    return state?.phase === 'frying' && state.flipAt != null && !state.flipped &&
+        Math.abs(state.t - state.flipAt) <= BALANCE.doughnuts.flipHalfWindowSec;
 }
 
 /** Шаг симуляции. dt <= 0 — пауза: состояние не меняется. input: { lower, lift, shake }. */
@@ -50,7 +60,9 @@ export function stepFryer(s, dt, input = {}) {
     }
     const p = s.p, ev = [];
     let { clump, nextClump, missed, shaken, nextSplash, escaped } = s;
-    if (input.escaped && !escaped) { escaped = true; ev.push({ type: 'escaped' }); }
+    const flipped = input.shake && canFlipDoughnuts(s);
+    if (flipped) ev.push({ type: 'shaken' });
+    if (input.escaped && p.product !== 'doughnuts' && !escaped) { escaped = true; ev.push({ type: 'escaped' }); }
     if (input.shake && clump) { clump = null; shaken++; ev.push({ type: 'shaken' }); }
     if (input.lift) return finish({ ...s, clump, missed, shaken, escaped }, s.t, false, { events: ev });
 
@@ -62,7 +74,7 @@ export function stepFryer(s, dt, input = {}) {
     }
     while (nextSplash < s.splashAt.length && t >= s.splashAt[nextSplash]) { nextSplash++; ev.push({ type: 'splash' }); }
 
-    const next = { ...s, t, clump, nextClump, missed, shaken, nextSplash, escaped };
+    const next = { ...s, t, flipped: s.flipped || Boolean(flipped), clump, nextClump, missed, shaken, nextSplash, escaped };
     if (t >= s.we + p.autoLiftAfter) return finish(next, t, true, { events: ev });
     return { ...next, doneness: clamp(t / p.tMax, 0, 1), zone: zoneAt(s, t), events: ev };
 }

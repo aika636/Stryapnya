@@ -22,6 +22,7 @@ function validateTiming(params, rules) {
 }
 
 function estimateSec(state) {
+    if (state.p.flip) return state.p.center + state.p.centerJitter + 3 * BALANCE.recipe.actionSec;
     const actions = state.vessel === 'oven' && Number.isFinite(state.rotateAt) ? 3 : 2;
     return state.p.center + state.p.centerJitter + actions * BALANCE.recipe.actionSec;
 }
@@ -35,28 +36,32 @@ function toFryerParams(params = {}) {
     if (events.length > BALANCE.recipe.maxFryerEvents) throw new Error('[heat] слишком много событий фритюра');
     let previousProgress = 0;
     for (const event of events) {
-        if (event.type !== 'separate') throw new Error(`[heat] событие «${event.type}» не реализовано`);
+        if (!['separate', 'flip'].includes(event.type)) throw new Error(`[heat] событие «${event.type}» не реализовано`);
         if (!Number.isFinite(event.atProgress) || event.atProgress <= previousProgress || event.atProgress >= 1) {
             throw new Error('[heat] моменты событий должны возрастать в диапазоне (0, 1)');
         }
         previousProgress = event.atProgress;
     }
-    const clumpRanges = events.map(event => [event.atProgress * center, event.atProgress * center + B.clump.spread]);
-    return { ...B, center, window: params.windowSec ?? B.window, clumpRanges };
+    const flip = events.find(event => event.type === 'flip');
+    if (flip && (params.product !== 'doughnuts' || events.length !== 1)) {
+        throw new Error('[heat] во фритюре переворачивают только пончики');
+    }
+    const clumpRanges = events.filter(event => event.type === 'separate').map(event => [event.atProgress * center, event.atProgress * center + B.clump.spread]);
+    return { ...B, product: params.product, flip, center, window: params.windowSec ?? B.window, clumpRanges };
 }
 
 export const heat = {
-    params: ['vessel', 'targetSec', 'windowSec', 'events', 'autoOutcome', 'cloudyAsOutcome'],
+    params: ['vessel', 'targetSec', 'windowSec', 'events', 'autoOutcome', 'cloudyAsOutcome', 'product'],
     id: 'heat',
     zone: 'heat',
-    events: ['separate', 'rotate', ...POT_EVENTS],
+    events: ['separate', 'flip', 'rotate', ...POT_EVENTS],
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
     estimateSec,
     framesFor: (state, step) => {
         if (state.vessel === 'oven') {
             const dish = step.output.split('.')[0];
             const family = dish === 'home_bread' ? 'loaf' : 'pirozhok';
-            const stages = ['charlotte', 'pizza'].includes(dish) || COOKIE_FORMS.includes(dish)
+            const stages = ['charlotte', 'pizza', 'cupcakes'].includes(dish) || COOKIE_FORMS.includes(dish)
                 ? ['raw', 'pale', 'golden', 'overdone', 'burnt'].map(outcome => `oven.${dish}.${outcome}`)
                 : [`oven.${family}.raw`, `oven.${family}.golden`];
             return ['bg.oven', 'oven.tray', 'oven.door', 'oven.door.open',
@@ -75,10 +80,14 @@ export const heat = {
             }
             return frames;
         }
+        if (state.p.product === 'doughnuts') {
+            return ['fryer.body', 'basket.back', 'basket.front', ...['raw', 'pale', 'golden', 'overdone', 'burnt']
+                .map(stage => `fryer.doughnuts.${stage}`)];
+        }
         const stages = ['raw', 'pale', 'golden', 'overdone', 'burnt', 'clump', 'monolith'];
         return ['fryer.body', 'basket.back', 'basket.front', ...stages.map(stage => `fries.basket.${stage}`)];
     },
-    create(params = {}, seed = 1) {
+    create(params = {}, seed = 1, inputs = []) {
         const vessel = params.vessel ?? 'fryer';
         const events = params.events ?? [];
         if (params.autoOutcome !== undefined && (vessel !== 'pot' || params.autoOutcome !== 'burnt')) {
@@ -94,7 +103,10 @@ export const heat = {
                 throw new Error('[heat] кастрюля принимает одно событие glow, float, flare, moon или skim без atProgress');
             }
             validateTiming(params, BALANCE.heat);
-            return createPot(params, seed);
+            const state = createPot(params, seed);
+            if (params.product !== 'vareniki') return state;
+            const tags = inputs[0]?.tags ?? [];
+            return { ...state, vareniki: true, splitSeams: tags.some(tag => ['lumpy', 'crooked', 'underpressed', 'overpressed', 'pale'].includes(tag)) };
         }
         if (vessel === 'oven') {
             validateTiming(params, BALANCE.oven);
@@ -102,7 +114,11 @@ export const heat = {
                 !Number.isFinite(event.atProgress) || event.atProgress <= 0 || event.atProgress >= 1)) {
                 throw new Error('[heat] духовка принимает одно событие rotate в диапазоне (0, 1)');
             }
-            return createOven(params, seed);
+            const state = createOven(params, seed);
+            if (params.product !== 'cupcakes') return state;
+            const tags = inputs[0]?.tags ?? [];
+            return { ...state, cupcakes: true, collapsedBatter: tags.includes('lumpy') ||
+                ['low', 'high', 'overflow'].some(outcome => tags.includes(`dose_cupcake_batter_${outcome}`)) };
         }
         throw new Error(`[heat] неподдерживаемая посуда «${vessel}»`);
     },
@@ -112,8 +128,9 @@ export const heat = {
         const r = state.result;
         if (!r) throw new Error('[heat] результат недоступен до конца шага');
         const tags = [r.outcome];
+        if (state.vareniki) tags.push(`vareniki_${r.outcome}`);
         if (isCooked(r.outcome)) tags.push('cooked');
-        if (r.critical) tags.push(state.floats && r.outcome === 'pale' ? 'raw_center' : 'burnt');
+        if (r.critical) tags.push(r.outcome === 'pale' ? 'raw_center' : 'burnt');
         if (r.missed) tags.push(state.vessel === 'oven' ? 'uneven_crust' : 'clumped');
         for (const label of ['cloudy', 'foam_cap']) {
             if (label !== r.outcome && r.labels.includes(label)) tags.push(label);

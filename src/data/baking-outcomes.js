@@ -112,10 +112,33 @@ const ROLL_SHAPE = baking({
     overpressed: ['Из-под нори выступил рис.'], underpressed: ['Лист едва держит шов и может раскрыться под ножом.'],
 });
 
+const HOMESTYLE_SHAPES = {
+    vareniki: baking(
+        { even: 'Швы закрыты', crooked: 'Шов раскрылся', overpressed: 'Растянулись швы', underpressed: 'Швы открыты' },
+        { even: 'Три крепких защипа', crooked: 'Вареник с щелью', overpressed: 'Полумесяц растянулся', underpressed: 'Начинка выглянула' },
+        { even: ['Полумесяцы прочно держат начинку.'], crooked: ['Один шов разошёлся на изгибе.'],
+            overpressed: ['Края потянулись за пальцем.'], underpressed: ['Начинка видна сквозь открытые швы.'] },
+    ),
+    cutlet: baking(
+        { even: 'Две ровные котлеты', crooked: 'Разная толщина', overpressed: 'Котлеты расплющились', underpressed: 'Фарш не схватился' },
+        { even: 'Ровная пара', crooked: 'Котлеты разошлись в размерах', overpressed: 'Фарш стал тонким', underpressed: 'Две горки фарша' },
+        { even: ['Обе котлеты одинаковой толщины.'], crooked: ['У одной котлеты край толще.'],
+            overpressed: ['Вместо овала вышла тонкая лепёшка.'], underpressed: ['Фарш ещё рассыпается.'] },
+    ),
+    doughnut: baking(
+        { even: 'Ровные кольца', crooked: 'Кольца вытянулись', overpressed: 'Края расплющились', underpressed: 'Вырубка неглубокая' },
+        { even: 'Три ровных кольца', crooked: 'Пончики продолговатые', overpressed: 'Тонкие колечки', underpressed: 'Контур остался в тесте' },
+        { even: ['Вырубка оставила ровные кольца с отверстием.'], crooked: ['Тесто потянулось за вырубкой.'],
+            overpressed: ['Края колец стали слишком тонкими.'], underpressed: ['Кольца едва отделились от теста.'] },
+    ),
+};
+
 export function shapePresentation(step) {
     if (step?.verb !== 'shape') return;
     if (step.params.form === 'sushi_roll') return ROLL_SHAPE;
     if (step.params.form === 'pelmeni') return PELMENI_SHAPE;
+    const homestyle = HOMESTYLE_SHAPES[step.params.form];
+    if (homestyle) return homestyle;
     if (step.params.form === 'syrniki') return SYRNIKI_SHAPE;
     if (COOKIE_FORMS.includes(step.params.form)) return {
         labels: { even: 'Чистый контур', crooked: 'Неровные края', overpressed: 'Расплющилось', underpressed: 'Неглубокий след' },

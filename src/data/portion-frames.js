@@ -48,7 +48,7 @@ export function trifleOutcome(portion) {
 
 export function portionFrameFor(id, outcome, critical = false) {
     if (popularDish(id)) return `${id}.${popularOutcome(id, outcome, [], critical)}`;
-    if (['patty.fried', 'olivier_veg.boiled', 'sushi_rice.boiled', 'spaghetti.boiled', 'bacon.fried',
+    if (['patty.fried', 'cutlet.fried', 'mash_potato.boiled', 'vareniki_potato.boiled', 'cupcakes.baked', 'doughnuts.fried', 'olivier_veg.boiled', 'sushi_rice.boiled', 'spaghetti.boiled', 'bacon.fried',
         'croutons.fried', 'caesar_chicken.fried', 'caesar_shrimp.fried'].includes(id)) {
         const heat = ['pale', 'overdone', 'golden', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
         return `${id}.${heat}`;

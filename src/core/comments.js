@@ -3,6 +3,8 @@ import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.11.0';
 import { pickIdx } from './rng.js?v=0.11.0';
+import { MASH_PLATE_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
+import { mashPlateOutcome } from '../data/popular-frames.js?v=0.11.0';
 import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.11.0';
 import { RECIPES } from '../data/recipes.js?v=0.11.0';
 
@@ -41,6 +43,15 @@ export function commentForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId
     if (bases.some(c => c.required && !c.produced)) {
         const list = GENERIC_COMMENTS.missing;
         return list[pickIdx(seed, list.length, 7)];
+    }
+    if (recipe?.id === 'mashed_potatoes') {
+        const mash = dish.components.find(component => component.id === 'main');
+        const cutlets = dish.components.find(component => component.id === 'cutlets');
+        if (mash?.produced && cutlets?.produced) {
+            const outcome = mashPlateOutcome({ ...mash, id: 'potato_mash.mixed', outcome: mash.result.outcome }, cutlets.result);
+            const lines = MASH_PLATE_OUTCOMES.comments[outcome];
+            return lines[pickIdx(seed, lines.length, 7)];
+        }
     }
     const base = bases.find(c => c.produced && c.critical) ?? bases.find(c => c.produced);
     const component = recipe?.components.find(c => c.id === base?.id);

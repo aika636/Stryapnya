@@ -1,5 +1,6 @@
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.11.0';
+import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.11.0';
 import { DINNER_TEMPLATES } from './dinner-recipes.js?v=0.11.0';
 import { POPULAR_TEMPLATES } from './popular-recipes.js?v=0.11.0';
 
@@ -241,6 +242,7 @@ const drizzleTrifle = { id: 'drizzle_trifle', label: 'Полить шокола�
     inputs: [stackTrifle.output, 'chocolate_syrup'], output: 'cookie_trifle.poured', params: { source: 'chocolate' } };
 
 export const TEMPLATES = {
+    ...HOMESTYLE_TEMPLATES,
     ...DINNER_TEMPLATES,
     ...POPULAR_TEMPLATES,
     moon_porridge: {

@@ -64,6 +64,9 @@ export function createBowlControls(action, reduce) {
             if (step.params.product === 'cream') return 'Води венчиком, пока крем не встанет пиками';
             if (step.params.product === 'porridge') return 'Размешай комочки в кастрюле';
             if (step.params.product === 'blini_batter') return 'Води венчиком, пока тесто не станет гладким';
+            if (step.params.product === 'potato_mash') return 'Разомни комки толкушкой · остановись на зелёной отметке';
+            if (step.params.product === 'cutlet_mince') return 'Распредели лук по фаршу ложкой';
+            if (step.params.product === 'cupcake_batter') return 'Размешай венчиком до гладкости';
             if (step.params.product === 'mince') return 'Разомни фарш ложкой до однородности';
             if (step.params.product === 'curd') return 'Вмешай яйцо и муку в творог';
             if (step.params.product === 'dough') return 'Води по тесту туда-сюда · собери комочки';

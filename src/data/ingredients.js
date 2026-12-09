@@ -1,4 +1,13 @@
 export const INGREDIENTS = {
+    gravy: { id: 'gravy', name: 'Подлива', asset: 'gravy.raw', states: ['raw'] },
+    pickle: { id: 'pickle', name: 'Солёный огурчик', asset: 'pickle.raw', states: ['raw'] },
+    sour_cherry: { id: 'sour_cherry', name: 'Вишня', asset: 'sour_cherry.raw', states: ['raw'] },
+    fried_onion: { id: 'fried_onion', name: 'Жареный лук', asset: 'fried_onion.raw', states: ['raw'] },
+    donut_glaze: { id: 'donut_glaze', name: 'Ванильная глазурь', asset: 'donut_glaze.raw', states: ['raw'] },
+    dark_chocolate: { id: 'dark_chocolate', name: 'Шоколад', asset: 'dark_chocolate.raw', states: ['raw'] },
+    sprinkles: { id: 'sprinkles', name: 'Цветная посыпка', asset: 'sprinkles.raw', states: ['raw'] },
+    buttercream: { id: 'buttercream', name: 'Сливочный крем', asset: 'buttercream.raw', states: ['raw'] },
+    raspberry: { id: 'raspberry', name: 'Малина', asset: 'raspberry.raw', states: ['raw'] },
     sushi_rice: { id: 'sushi_rice', name: 'Рис для суши', asset: 'sushi_rice.raw', states: ['raw', 'measured', 'boiled'] },
     nori: { id: 'nori', name: 'Нори', asset: 'nori.raw', states: ['raw'] },
     cream_cheese: { id: 'cream_cheese', name: 'Сливочный сыр', asset: 'cream_cheese.raw', states: ['raw'] },

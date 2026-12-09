@@ -6,7 +6,9 @@ export function shapeHint(state) {
     const count = `${state.pressure.length + 1}/${state.presses}`;
     if (state.form === 'sushi_roll') return `Прижми коврик, отпусти на зелёном · ${count}`;
     if (state.form === 'pizza') return `Прижми и раскатай до зелёного контура · ${count}`;
-    if (state.form === 'pelmeni') return `Прижми шов, отпусти на зелёном · ${count}`;
+    if (state.form === 'cutlet') return `Прижми фарш до зелёного контура · ${count}`;
+    if (['pelmeni', 'vareniki'].includes(state.form)) return `Прижми шов, отпусти на зелёном · ${count}`;
+    if (state.form === 'doughnut') return `Прижми вырубку, отпусти на зелёном · ${count}`;
     if (COOKIE_FORMS.includes(state.form)) return `Прижми формочку, отпусти на зелёном · ${count}`;
     return `Нажми до контура и отпусти · ${count}`;
 }

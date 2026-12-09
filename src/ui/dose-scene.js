@@ -30,6 +30,12 @@ const PUNCH_COLORS = {
     burnt: { body: '#52303B', light: '#905545', edge: '#38242E' },
 };
 const GRAIN_FLECKS = [[-4, 1], [-3, -1], [-1, 0], [1, -2], [3, 0], [5, 1], [1, 2]];
+const MASH_BOWL = { x: 110, bottom: 192, impactY: 155, markX: 153 };
+const PASTRY_DOSE = { x: 111, y: 170, markX: 166, cupOffsets: [-26, 0, 26], cakeTopY: 168,
+    cupY: 178, ringY: 158, moldWidth: 24, moldHeight: 19, spiralWidth: 22, spiralHeight: 22 };
+const CUP_FILL_RADIUS = { x: 8, y: 2.5 };
+const cupFillY = (baseY, amount) => baseY - 8 - 4 * amount;
+
 const MOON_POT = 'dose.moon_pot';
 const MOON_MILK = 'depth.dose.moon_milk';
 
@@ -211,8 +217,72 @@ function drawToppingDose(ctx, atlas, state, colors) {
     return { x, y: surfaceY, rippleRadius: 5 };
 }
 
+function drawPastryMark(ctx, state, x, y) {
+    const levelY = Math.round(y + TOPPING_MARK * (1 - state.amount));
+    drawDoseMark(ctx, state, x, y - TOPPING_MARK, y + TOPPING_MARK, y, levelY);
+}
+
+function drawMashMilk(ctx, atlas, state, colors) {
+    const { x, bottom, impactY, markX } = MASH_BOWL;
+    atlas.draw(ctx, depthFrame(atlas, 'mix.bowl'), x, bottom);
+    if (state.amount > 0) drawRecessedSurface(ctx, x, bottom - 19, 20 + 6 * state.amount, 7, colors);
+    atlas.draw(ctx, 'dose.mash.potato', x, bottom);
+    atlas.draw(ctx, 'depth.mix.bowl.front', x, bottom);
+    drawPastryMark(ctx, state, markX, impactY);
+    return { x, y: impactY, rippleRadius: 5 };
+}
+
+function drawPastryDose(ctx, atlas, state, colors) {
+    const { x, y, markX, cupOffsets, cakeTopY, cupY, ringY, moldWidth, moldHeight, spiralWidth, spiralHeight } = PASTRY_DOSE;
+    const heat = state.heat ?? 'golden';
+    const target = Math.min(cupOffsets.length - 1, Math.floor(state.amount * cupOffsets.length));
+    const landingX = x + cupOffsets[target];
+    drawPastryMark(ctx, state, markX, y);
+    if (state.vessel === 'doughnuts') {
+        atlas.draw(ctx, `dose.doughnuts.${heat}`, x, y);
+        if (state.amount > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x - 49, y - 33, 98 * Math.min(1, state.amount), 63);
+            ctx.clip();
+            atlas.draw(ctx, `plated.doughnuts.${heat}`, x, y);
+            ctx.restore();
+        }
+        return { x: landingX, y: ringY, rippleRadius: 5 };
+    }
+    const tin = state.vessel === 'cupcake_tin';
+    atlas.draw(ctx, tin ? 'dose.cupcake_tin' : `dose.cupcakes.${heat}`, x, y);
+    for (const [index, offset] of cupOffsets.entries()) {
+        const amount = Math.max(0, Math.min(1, state.amount * cupOffsets.length - index));
+        if (tin) {
+            const box = { x: x + offset - moldWidth / 2, y: cupY - moldHeight, w: moldWidth, h: moldHeight };
+            atlas.drawFrameBox(ctx, 'dose.cupcake_cup', box);
+            if (amount > 0) {
+                const width = CUP_FILL_RADIUS.x * (0.55 + 0.45 * amount);
+                drawRecessedSurface(ctx, x + offset, cupFillY(cupY, amount), width, CUP_FILL_RADIUS.y, colors);
+            }
+            atlas.drawFrameBox(ctx, 'dose.cupcake_cup.front', box);
+        } else if (amount > 0) {
+            const height = Math.max(2, Math.round(spiralHeight * amount));
+            atlas.drawFrameBox(ctx, 'dose.cream_spiral', { x: x + offset - spiralWidth / 2,
+                y: cakeTopY - height, w: spiralWidth, h: height });
+        }
+    }
+    const currentAmount = Math.min(1, state.amount * cupOffsets.length - target);
+    const landingY = tin ? cupFillY(cupY, currentAmount) : cakeTopY - spiralHeight * currentAmount;
+    return { x: landingX, y: landingY, rippleRadius: 4 };
+}
+
 export function drawDose(ctx, atlas, state, time, reduce) {
     const colors = doseMaterial(state.source);
+    if (state.vessel === 'mash') {
+        drawPour(ctx, atlas, state, drawMashMilk(ctx, atlas, state, colors), time, reduce, colors);
+        return;
+    }
+    if (['doughnuts', 'cupcakes', 'cupcake_tin'].includes(state.vessel)) {
+        drawPour(ctx, atlas, state, drawPastryDose(ctx, atlas, state, colors), time, reduce, colors);
+        return;
+    }
     if (['olivier', 'pancakes', 'caesar'].includes(state.vessel)) {
         drawPour(ctx, atlas, state, drawToppingDose(ctx, atlas, state, colors), time, reduce, colors);
         return;

@@ -17,6 +17,13 @@ const CARRY_LIFT_PX = 12;
 const SOURCE_SCALE = 1.5;
 const SHADOW_Y = 11;
 const TABLE_GARNISH = {
+    gravy: { w: 42, h: 31 },
+    pickle: { w: 38, h: 27 },
+    powdered_sugar: { w: 35, h: 34 },
+    dark_chocolate: { w: 38, h: 29 },
+    sprinkles: { w: 36, h: 30 },
+    raspberry: { w: 37, h: 29 },
+    fried_onion: { w: 36, h: 30 },
     tomato_sauce: { w: 29, h: 23 },
     ham: { w: 29, h: 22 },
     olives: { w: 29, h: 22 },

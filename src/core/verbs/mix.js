@@ -71,6 +71,14 @@ function caesarOutcome(tags, smooth) {
     return 'juicy';
 }
 
+function mashOutcome(state, smooth) {
+    const tags = state.mashTags;
+    if (state.work >= state.passes + BALANCE.mashedPotatoes.glueyPasses) return 'gluey';
+    if (!smooth || tags.includes('pale') || tags.includes('monolith') || tags.includes('burnt') ||
+        tags.includes(doseTag('mash_milk', 'low')) || aboveMark(tags, 'mash_milk')) return 'lumpy_mash';
+    return 'tender';
+}
+
 function finish(state) {
     const smooth = state.uniformity >= state.targetUniformity;
     let outcome = smooth ? 'smooth' : 'lumpy';
@@ -79,11 +87,12 @@ function finish(state) {
     if (state.lemonadeTags) outcome = lemonadeOutcome(state.lemonadeTags, smooth);
     if (state.olivierTags) outcome = olivierOutcome(state.olivierTags, smooth);
     if (state.product === 'carbonara') outcome = carbonaraOutcome(state, smooth);
+    if (state.mashTags) outcome = mashOutcome(state, smooth);
     if (state.caesarTags) outcome = caesarOutcome(state.caesarTags, smooth);
     const labels = state.splashes ? [outcome, 'splashed'] : [outcome];
     const penalty = Math.min(rules.maxSplashPenalty, state.splashes * rules.splashPenalty);
     const caps = BALANCE[state.product]?.qualityCap ?? BALANCE.lemonade.qualityCap;
-    const qualityCap = caps[outcome] ?? 1;
+    const qualityCap = state.mashTags && outcome !== 'tender' ? BALANCE.mashedPotatoes.flawedQuality : caps[outcome] ?? 1;
     const quality = Math.max(0, Math.min(qualityCap, Math.min(1, state.uniformity / state.targetUniformity) - penalty));
     const tags = ['mix', ...labels];
     if (state.olivierTags) tags.push(`olivier_${outcome}`);
@@ -110,6 +119,7 @@ export const mix = {
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         const pot = ['porridge', 'moon_porridge'].includes(product);
         const textures = ['patches', 'ribbons', 'smooth'];
+        if (product === 'potato_mash') textures.push('gluey');
         if (product === 'carbonara') textures.push('dry', 'creamy', 'curdled', 'burnt_bacon');
         if (product === 'caesar') textures.push('dry_chicken', 'juicy', 'wilted', 'burnt_croutons');
         if (pot) textures.push('pale', 'golden', 'overdone', 'burnt');
@@ -133,6 +143,7 @@ export const mix = {
         const moonTags = product === 'moon_porridge' ? inputs.flatMap(input => input.tags) : null;
         const lemonadeTags = product === 'lemonade' ? inputs.flatMap(input => input.tags) : null;
         const olivierTags = product === 'olivier' ? inputs.flatMap(input => input.tags) : null;
+        const mashTags = product === 'potato_mash' ? inputs.flatMap(input => input.tags) : null;
         const caesarTags = product === 'caesar' ? inputs.flatMap(input => input.tags) : null;
         const carbonara = product === 'carbonara' ? {
             fire: false, hotSec: 0,
@@ -143,7 +154,7 @@ export const mix = {
         const extraPasses = porridgeTags?.includes(doseTag('semolina', 'fast')) ? BALANCE.porridge.extraPasses : 0;
         return {
             phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, moonTags, lemonadeTags, olivierTags, work: 0, uniformity: 0,
-            clumpIndex: 0, splashes: 0, splash: null, events: [], result: null, caesarTags, ...carbonara,
+            clumpIndex: 0, splashes: 0, splash: null, events: [], result: null, caesarTags, mashTags, ...carbonara,
         };
     },
     step(state, dt, input = {}) {

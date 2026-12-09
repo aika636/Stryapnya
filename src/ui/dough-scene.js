@@ -10,6 +10,7 @@ const EAR_SAMPLE_WIDTH = 36;
 const PELMENI_WRAPPER = { width: 49, height: 38 };
 const SYRNIKI_START = { width: 27, height: 25 };
 const TRAY_BOUNDS = { x: -48.5, y: -26, w: 97, h: 42 };
+const CUPCAKE_ROWS = [{ columns: [-26, 0, 26], bottom: 8, width: 23, height: 23 }];
 const PASTRY_ROWS = [
     { columns: [-17, 17], bottom: -10, width: 23, height: 13 },
     { columns: [-20, 20], bottom: 8, width: 26, height: 14 },
@@ -54,22 +55,32 @@ function drawContour(ctx, rx, ry, depth) {
     ctx.setLineDash([]);
 }
 
-function drawShapeSamples(ctx, atlas, state) {
+function drawShapeSamples(ctx, atlas, state, inputs) {
     const { x, y } = SHAPE_BOARD;
     const { form, pressure, depth } = state;
     const finished = state.phase === 'done';
     const [radiusX, radiusY] = SHAPE_SIZES[form];
     const pelmeni = form === 'pelmeni';
-    const sampleFrame = value => pelmeni ? `shape.pelmeni.${pelmeniSeal(value)}` : 'shape.syrniki';
+    const vareniki = form === 'vareniki';
+    const crescent = pelmeni || vareniki;
+    const cutlet = form === 'cutlet';
+    const cherry = vareniki && inputs.some(input => input.ingredients?.includes('sour_cherry'));
+    const sampleFrame = value => {
+        if (crescent) return `shape.${form}.${pelmeniSeal(value)}`;
+        return cutlet ? 'shape.cutlet' : 'shape.syrniki';
+    };
     const spread = Math.min(BALANCE.shape.pressLimit, depth);
-    const raw = pelmeni ? PELMENI_WRAPPER : SYRNIKI_START;
+    const raw = crescent ? PELMENI_WRAPPER : SYRNIKI_START;
     const width = raw.width + (radiusX * 2 - raw.width) * spread;
     const height = raw.height + (radiusY * 2 - raw.height) * spread;
     if (!finished) {
         ctx.save();
         ctx.translate(x, y);
         let frame = sampleFrame(depth);
-        if (depth < BALANCE.shape.underMax) frame = pelmeni ? 'shape.pelmeni.filled' : 'big.curd';
+        if (depth < BALANCE.shape.underMax) {
+            if (crescent) frame = `shape.${form}.${cherry ? 'cherry' : 'filled'}`;
+            else frame = cutlet ? 'cutlet_mince.mixed' : 'big.curd';
+        }
         box(ctx, atlas, frame, 0, 0, width, height);
         drawContour(ctx, radiusX, radiusY, depth);
         ctx.restore();
@@ -91,7 +102,8 @@ function drawCookieShape(ctx, atlas, { form, phase, depth, pressure, presses }) 
     const [radiusX, radiusY] = SHAPE_SIZES[form];
     const done = phase === 'done';
     if (!done) {
-        box(ctx, atlas, 'shortcrust.sheet', x, y, COOKIE_SHEET.width, COOKIE_SHEET.height);
+        const dough = form === 'doughnut' ? 'dough.round' : 'shortcrust.sheet';
+        box(ctx, atlas, dough, x, y, COOKIE_SHEET.width, COOKIE_SHEET.height);
         ctx.save();
         ctx.translate(x, y);
         drawContour(ctx, radiusX, radiusY, depth);
@@ -108,12 +120,12 @@ function drawCookieShape(ctx, atlas, { form, phase, depth, pressure, presses }) 
 
 export function drawShape(ctx, atlas, state, inputs) {
     atlas.draw(ctx, 'cut.board.wide', 24, 121);
-    if (COOKIE_FORMS.includes(state.form)) {
+    if (COOKIE_FORMS.includes(state.form) || state.form === 'doughnut') {
         drawCookieShape(ctx, atlas, state);
         return;
     }
-    if (state.form === 'pelmeni' || state.form === 'syrniki') {
-        drawShapeSamples(ctx, atlas, state);
+    if (['pelmeni', 'syrniki', 'vareniki', 'cutlet'].includes(state.form)) {
+        drawShapeSamples(ctx, atlas, state, inputs);
         return;
     }
     const finished = state.phase === 'done';
@@ -205,6 +217,8 @@ function drawTray(ctx, atlas, state, position, output, tilt, ingredients) {
     const stage = state.zone === 'pale' ? 'raw' : state.zone;
     if (COOKIE_FORMS.includes(family)) {
         drawTrayRows(ctx, atlas, `oven.${family}.single.${stage}`, COOKIE_ROWS, hotSide, shade);
+    } else if (family === 'cupcakes') {
+        drawTrayRows(ctx, atlas, `oven.cupcakes.${state.zone}`, CUPCAKE_ROWS, hotSide, shade);
     } else if (family === 'pizza') {
         drawLargeBake(ctx, atlas, `oven.pizza.${state.zone}`, CAKE_ON_TRAY, hotSide, shade);
         const toppingShade = PIZZA_TOPPING_SHADE[state.zone];

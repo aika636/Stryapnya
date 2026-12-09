@@ -111,13 +111,15 @@ function finishPot(state, time, auto, events) {
     const overflow = state.skim?.overflow ?? false;
     const cloudy = foam > 0 || overflow;
     let outcome = zone === 'raw' ? 'pale' : zone;
+    if (state.vareniki && state.splitSeams && outcome === 'golden') outcome = 'overdone';
     if (state.cloudyAsOutcome && (zone === 'overdone' || zone === 'golden' && cloudy)) outcome = 'cloudy';
     const labels = [outcome];
     if (overflow) labels.push('foam_cap');
     if (cloudy && outcome !== 'cloudy') labels.push('cloudy');
     const penalty = foam * skimRules.penalty + Number(overflow) * skimRules.overflowPenalty;
+    const cap = state.vareniki && outcome === 'overdone' ? BALANCE.vareniki.splitQuality : 1;
     const result = {
-        outcome, quality: Math.max(0, heatQuality(state, time, auto) - penalty), labels,
+        outcome, quality: Math.max(0, Math.min(cap, heatQuality(state, time, auto) - penalty)), labels,
         critical: outcome === 'burnt' || auto || (state.floats && outcome === 'pale'), liftTime: time, auto, missed: 0, escaped: false,
     };
     return {

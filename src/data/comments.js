@@ -1,5 +1,5 @@
 import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.11.0';
-import { BURGER_OUTCOMES, dishCommentPools } from './dish-outcomes.js?v=0.11.0';
+import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, BURGER_OUTCOMES, dishCommentPools } from './dish-outcomes.js?v=0.11.0';
 
 /** Шаблонные реплики по посуде, продукту выхода и исходу основы. */
 const FRIES = {
@@ -47,7 +47,10 @@ const FRIES = {
 
 export const COMMENTS = {
     assemble: { burger: BURGER_OUTCOMES.comments },
-    oven: Object.fromEntries(Object.entries(OVEN_OUTCOMES).map(([product, { comments }]) => [product, comments])),
+    oven: {
+        ...Object.fromEntries(Object.entries(OVEN_OUTCOMES).map(([product, { comments }]) => [product, comments])),
+        cupcakes: CUPCAKE_OUTCOMES.comments,
+    },
     mix: {
         smooth: ['Венчик и миска наконец-то договорились.'],
         lumpy: ['В миске острова. На каждом своё маленькое государство.'],
@@ -108,7 +111,7 @@ export const COMMENTS = {
             chaos: ['Мясная мозаика: один фрагмент размером с весь узор.'],
         },
     },
-    fryer: { potato: FRIES },
+    fryer: { potato: FRIES, doughnuts: DOUGHNUT_OUTCOMES.comments },
     pan: {
         ...dishCommentPools('pan'),
         toast: {

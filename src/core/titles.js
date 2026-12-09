@@ -1,4 +1,5 @@
-import { BURGER_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
+import { mashPlateOutcome } from '../data/popular-frames.js?v=0.11.0';
+import { BURGER_OUTCOMES, MASH_PLATE_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
 import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
 import { deriveSeed, pickIdx } from './rng.js?v=0.11.0';
@@ -61,7 +62,7 @@ const MISSING_BASE_TITLE = 'Обед без главного';
 const HEATED_OUTCOMES = ['pale', 'golden', 'overdone', 'burnt'];
 const featuredTitle = step => ['porridge', 'moon_porridge', 'blini'].includes(step?.params.product) ||
     ['chocolate', 'maple'].includes(step?.params.source) ||
-    ['pizza.baked', 'burger.stacked', 'olivier.mixed', 'pancakes.fried', 'sushi_roll.cut', 'carbonara.mixed', 'caesar.mixed', 'fried_potatoes.fried'].includes(step?.output);
+    ['pizza.baked', 'burger.stacked', 'olivier.mixed', 'pancakes.fried', 'sushi_roll.cut', 'carbonara.mixed', 'caesar.mixed', 'fried_potatoes.fried', 'vareniki.boiled', 'doughnuts.glazed', 'cupcakes.frosted'].includes(step?.output);
 const componentStep = (recipe, component) => recipe.steps.find(step => step.output === component?.result);
 
 function dishTitleOutcomes(step, titles) {
@@ -100,6 +101,9 @@ export function titlesForRecipe(recipe) {
         }
     }
     if (generic) for (const [, name] of GENERIC) names.add(name);
+    if (recipe.id === 'mashed_potatoes') {
+        for (const title of Object.values(MASH_PLATE_OUTCOMES.titles).flat()) names.add(title);
+    }
     return [...names].map(name => ({ id: titleId(name), name }));
 }
 
@@ -107,6 +111,14 @@ export function titlesForRecipe(recipe) {
 export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId]) {
     const bases = dish.components.filter(c => c.role === 'base');
     if (bases.some(c => c.required && !c.produced)) return MISSING_BASE_TITLE;
+    if (recipe?.id === 'mashed_potatoes') {
+        const mash = dish.components.find(component => component.id === 'main');
+        const cutlets = dish.components.find(component => component.id === 'cutlets');
+        if (mash?.produced && cutlets?.produced) {
+            const outcome = mashPlateOutcome({ ...mash, id: 'potato_mash.mixed', outcome: mash.result.outcome }, cutlets.result);
+            return MASH_PLATE_OUTCOMES.titles[outcome][0];
+        }
+    }
     const stepFor = c => recipe && componentStep(recipe, recipe.components.find(x => x.id === c.id));
     const known = c => c.produced && presentation(stepFor(c))?.titles?.[c.result?.outcome];
     const failed = bases.find(c => c.critical && known(c));

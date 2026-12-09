@@ -93,6 +93,10 @@ export const BALANCE = freeze({
             pancake_batter: { vessel: 'pan', doses: 1, perSec: 0.87 },
             sushi_rice: { vessel: 'rice_bowl', doses: 1, perSec: 0.84 },
             caesar_dressing: { vessel: 'caesar', doses: 1, perSec: 0.78 },
+            mash_milk: { vessel: 'mash', doses: 1, perSec: 0.78 },
+            donut_glaze: { vessel: 'doughnuts', doses: 1, perSec: 0.75 },
+            cupcake_batter: { vessel: 'cupcake_tin', doses: 1, perSec: 0.84 },
+            buttercream: { vessel: 'cupcakes', doses: 1, perSec: 0.75 },
             maple: { vessel: 'pancakes', doses: 1, perSec: 0.72 },
         },
         tiltTravelPx: 42,          // ход пальца для полного наклона
@@ -104,6 +108,10 @@ export const BALANCE = freeze({
     porridge: { extraPasses: 2, hotMilkSec: 7, hotMilkWindowSec: 3 },
     blini: { sideTargetSec: [6, 4.5], windowSec: 2.5 },
     cookies: { targetSec: 10 },
+    mashedPotatoes: { pot: { targetSec: 8, windowSec: 3 }, pan: { sideTargetSec: [7, 6], windowSec: 2.5 }, glueyPasses: 3, flawedQuality: 0.58 },
+    vareniki: { pot: { targetSec: 8, windowSec: 2.7 }, splitQuality: 0.55 },
+    doughnuts: { fryer: { targetSec: 9, windowSec: 2.5 }, flipAt: 0.5, flipHalfWindowSec: 1.4, greasyQuality: 0.55 },
+    cupcakes: { targetSec: 10, rotateAt: 0.52, collapsedQuality: 0.58 },
     rolls: { pot: { targetSec: 9, windowSec: 3 }, looseQuality: 0.6 },
     carbonara: {
         pot: { targetSec: 9, windowSec: 3 },

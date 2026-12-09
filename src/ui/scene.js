@@ -12,6 +12,7 @@ const TOSS_SEC = 0.32;
 const PILE_HOP_PX = 1;
 const FLIGHT_BASE_Y = -5;
 const FLIGHT_SCALE = 0.6;
+const DOUGHNUT_HOP_PX = 3;
 const FRY_FLIGHTS = [
     { x: -8, drift: -1, height: 2, angle: -0.4 },
     { x: -3, drift: -2, height: 4, angle: -0.25 },
@@ -92,6 +93,7 @@ export function drawMeter(ctx, st, viewTop = 0) {
 }
 
 export function createScene(atlas, { reduce = false } = {}) {
+    let flipAge = TOSS_SEC;
     let time = 0, bubbles = [], fx = [], acc = 0;
     let basketX = CX, basketY = UP_Y, tilt = 0;
     let toss = null;
@@ -133,6 +135,9 @@ export function createScene(atlas, { reduce = false } = {}) {
         },
         update(dt, st, view) {
             time += dt;
+            if (st.phase === 'ready') flipAge = TOSS_SEC;
+            if (!reduce && st.p.product === 'doughnuts' && st.events.some(event => event.type === 'shaken')) flipAge = 0;
+            flipAge = Math.min(TOSS_SEC, flipAge + dt);
             if (toss) {
                 toss.age += dt;
                 if (toss.age >= TOSS_SEC) toss = null;
@@ -203,8 +208,16 @@ export function createScene(atlas, { reduce = false } = {}) {
             ctx.save();
             clipRows(ctx, 0, BASIN_FRONT_Y);
             basketTransform(ctx, basketX, basketY, tilt);
-            drawBasketFood(ctx, atlas, clumped ? 'clump' : zone, 0, -hop);
-            if (toss) drawFryToss(ctx, atlas, toss, arc);
+            if (st.p.product === 'doughnuts') {
+                const flip = flipAge / TOSS_SEC;
+                const bounce = DOUGHNUT_HOP_PX * 4 * flip * (1 - flip);
+                ctx.translate(0, -bounce);
+                ctx.scale(1, 0.45 + 0.55 * Math.abs(2 * flip - 1));
+                atlas.draw(ctx, `fryer.doughnuts.${zone === 'monolith' ? 'burnt' : zone}`, 0, 0);
+            } else {
+                drawBasketFood(ctx, atlas, clumped ? 'clump' : zone, 0, -hop);
+                if (toss) drawFryToss(ctx, atlas, toss, arc);
+            }
             ctx.restore();
 
             ctx.save();

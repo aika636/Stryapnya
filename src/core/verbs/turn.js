@@ -91,9 +91,10 @@ function remove(state, sideResult, auto) {
     else if (state.batterTags) outcome = bliniOutcome(state, sides);
     else if (state.product === 'patty' && outcome === 'golden' &&
         sides.every((side, index) => side.elapsed <= state.windows[index].start + BALANCE.burger.juicyWindowSec)) outcome = 'pale';
+    if (state.product === 'cutlet' && auto) outcome = 'burnt';
     const qualityCap = pancakes && outcome === 'overdone' ? BALANCE.pancakes.rubberyQuality : 1;
     const quality = Math.min(qualityCap, ...sides.map(side => side.quality));
-    const rawCenter = state.product === 'meat' && sides.some(side => side.outcome === 'pale');
+    const rawCenter = ['meat', 'cutlet'].includes(state.product) && sides.some(side => side.outcome === 'pale');
     const labels = [outcome];
     if (auto) labels.push('auto_remove');
     if (state.tossed) labels.push('tossed');
@@ -143,7 +144,7 @@ export const turn = {
     estimateSec: (state, params) => params.sideTargetSec.reduce((sum, target) => sum + target + rules.targetJitterSec, 0)
         + (state.windows.length - 1) * rules.flightSec + (params.crack ? 2 : 1) * BALANCE.recipe.actionSec,
     framesFor: ({ product, windows, phase }) => {
-        const poses = windows.length > 1 && !['pancakes', 'patty', 'bacon', 'caesar_chicken', 'caesar_shrimp', 'fried_potatoes'].includes(product) ? ['edge.0', 'edge.1', 'bite'] : [];
+        const poses = windows.length > 1 && !['pancakes', 'patty', 'cutlet', 'bacon', 'caesar_chicken', 'caesar_shrimp', 'fried_potatoes'].includes(product) ? ['edge.0', 'edge.1', 'bite'] : [];
         if (product === 'meat') poses.push('puck');
         if (product === 'pancakes') poses.push('bubbles');
         if (product === 'blini') poses.push('thin.raw', 'thin.golden', 'thick.raw', 'thick.golden');

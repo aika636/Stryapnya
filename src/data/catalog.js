@@ -71,6 +71,14 @@ const cookieAliases = [
     { add: ['cookie_heart'], phrases: ['печенье-сердечки', 'печенье сердечки', ...followedBy(cookies, ['сердечками', 'в форме сердца'])] },
 ];
 
+const mashedPotatoes = ['картофельное пюре', 'картофельным пюре', 'пюре',
+    ...forms('пюрешк', ['а', 'у', 'и', 'ой', 'е']), ...forms('котлет', ['а', 'у', 'ы', 'ой', 'ами', 'ам', 'ок']),
+    ...forms('котлетк', ['а', 'у', 'и', 'ой', 'ами'])];
+const vareniki = forms('вареник', ['', 'и', 'а', 'у', 'ом', 'ов', 'ам', 'ами', 'ах']);
+const doughnuts = [...forms('пончик', ['', 'и', 'а', 'у', 'ов', 'ом', 'ами', 'ам']),
+    ...forms('пышк', ['а', 'и', 'у', 'ой', 'ами']), 'пышек'];
+const cupcakes = [...forms('капкейк', ['', 'и', 'а', 'у', 'ов', 'ами', 'ам']),
+    ...forms('кексик', ['', 'и', 'а', 'у', 'ов', 'ами', 'ам']), ...forms('кекс', ['', 'и', 'а', 'у', 'ов', 'ами'])];
 const rolls = [...forms('ролл', ['', 'ы', 'а', 'у', 'ом', 'е', 'ов', 'ам', 'ами', 'ах']), 'суши', 'маки'];
 const philadelphia = ['филадельфия', 'филадельфию', 'филадельфии', 'филадельфией'];
 const carbonara = [...forms('карбонар', ['а', 'у', 'ы', 'е', 'ой']), 'спагетти карбонара', 'паста карбонара',
@@ -93,6 +101,15 @@ function entry(id, family, data) {
 }
 
 export const CATALOG = [
+    entry('mashed_potatoes', 'mashed_potatoes', { templateId: 'mashed_potatoes',
+        accusative: 'картофельное пюре с котлетой', synonyms: [...mashedPotatoes,
+            ...followedBy(mashedPotatoes, ['с котлетой', 'с котлетами', 'с котлеткой'])] }),
+    entry('vareniki', 'vareniki', { templateId: 'vareniki', synonyms: vareniki, presetAliases: [
+        { phrases: followedBy(vareniki, ['с вишней', 'с вишнею']), add: ['sour_cherry'] },
+        { phrases: followedBy(vareniki, ['с картошкой', 'с картофелем']), add: ['potato'] },
+    ] }),
+    entry('doughnuts', 'doughnuts', { templateId: 'doughnuts', synonyms: doughnuts }),
+    entry('cupcakes', 'cupcakes', { templateId: 'cupcakes', synonyms: cupcakes }),
     entry('rolls', 'rolls', { templateId: 'rolls', synonyms: rolls, presetAliases: [
         { phrases: [...philadelphia, ...followedBy(rolls, philadelphia)], add: ['salmon'] },
         { phrases: followedBy(rolls, ['с огурцом']), add: ['cucumber'] },
@@ -257,6 +274,11 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'mashed_potatoes', name: 'Пюре с котлетой', variants: [{ recipeId: 'mashed_potatoes', label: 'С маслом и двумя котлетами' }] },
+    { id: 'vareniki', name: 'Вареники', variants: [{ recipeId: 'vareniki', label: 'С картошкой' },
+        { recipeId: 'vareniki', label: 'С вишней', add: ['sour_cherry'] }] },
+    { id: 'doughnuts', name: 'Пончики', variants: [{ recipeId: 'doughnuts', label: 'С ванильной глазурью' }] },
+    { id: 'cupcakes', name: 'Капкейки', variants: [{ recipeId: 'cupcakes', label: 'Со сливочным кремом' }] },
     { id: 'rolls', name: 'Роллы', variants: [{ recipeId: 'rolls', label: 'С огурцом или с лососем' }] },
     { id: 'carbonara', name: 'Карбонара', variants: [{ recipeId: 'carbonara', label: 'С беконом и соусом из желтков' }] },
     { id: 'caesar', name: 'Цезарь', variants: [{ recipeId: 'caesar', label: 'С курицей или креветками' }] },

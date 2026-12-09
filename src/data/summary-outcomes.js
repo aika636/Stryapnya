@@ -1,4 +1,5 @@
 export const READY_WORDS = {
+    mashed_potatoes: 'готово', vareniki: 'готовы', doughnuts: 'готовы', cupcakes: 'готовы',
     rolls: 'готовы', carbonara: 'готова', caesar: 'готов', fried_potatoes: 'готова',
     pizza: 'готова', burger: 'готов', olivier: 'готов', pancakes: 'готовы',
     moon_porridge: 'готова', cookie_trifle: 'готов',
@@ -46,6 +47,12 @@ const SOUP_FOAM = { cloudy: 'бульон мутный', foam_cap: 'пена п�
 const PANCAKES = { pale: 'бледные', golden: 'золотистые и пышные', overdone: 'резиновые', burnt: 'пригорели' };
 
 export const SUMMARY_OUTCOMES = {
+    'potato_mash.mixed': { lumpy_mash: 'пюре с комками', tender: 'пюре нежное, в ямке тает масло', gluey: 'пюре тянется как клейстер' },
+    'cutlet.fried': { pale: 'котлеты сырые внутри', golden: 'котлеты с румяной корочкой', overdone: 'котлеты суховаты', burnt: 'котлеты подгорели' },
+    'vareniki.boiled': { pale: 'тесто недоварено', golden: 'швы целые, начинка внутри', overdone: 'вареники разошлись по швам', burnt: 'вареники слиплись' },
+    'doughnuts.glazed': { pale: 'бледные и сырые', golden: 'золотистые и пышные', overdone: 'впитали масло', burnt: 'подгорели' },
+    'cupcakes.frosted': { pale: 'сырые в середине', golden: 'пышные, с кремом', overdone: 'серединки осели', burnt: 'подгорели',
+        crooked_cream: 'кремовые шапки съехали набок' },
     'patty.fried': { pale: 'котлета сочная', golden: 'котлета с корочкой', overdone: 'котлета суховата', burnt: 'котлета сгорела' },
     'sushi_roll.cut': { fallen_apart: 'развалились', neat_roll: 'аккуратные', raw_rice: 'рис сырой', mushy_rice: 'рис разварился' },
     'carbonara.mixed': { dry: 'суховата', creamy: 'кремовая', curdled: 'яйцо свернулось', burnt_bacon: 'бекон подгорел' },

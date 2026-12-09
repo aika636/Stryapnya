@@ -8,6 +8,12 @@ import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.11.0';
 import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
 
 const NAMES = {
+    'mash_potato.boiled': 'Варёный картофель', 'mash_potato.milk': 'Картофель с молоком', 'potato_mash.mixed': 'Пюре',
+    'cutlet_mince.mixed': 'Фарш с луком', 'cutlet.shaped': 'Две сырые котлеты', 'cutlet.fried': 'Две котлеты',
+    'vareniki_potato.boiled': 'Картофель для начинки', 'vareniki.dough': 'Тесто для вареников', 'vareniki.shaped': 'Слепленные вареники', 'vareniki.boiled': 'Вареники',
+    'doughnuts.dough': 'Дрожжевое тесто', 'doughnuts.shaped': 'Кольца из теста', 'doughnuts.fried': 'Жареные пончики',
+    'doughnuts.glazed': 'Пончики', 'cupcakes.batter': 'Тесто для капкейков', 'cupcakes.filled': 'Тесто в формочках',
+    'cupcakes.baked': 'Капкейки из духовки', 'cupcakes.frosted': 'Капкейки с кремом',
     'sushi_rice.measured': 'Отмеренный рис', 'sushi_rice.boiled': 'Варёный рис',
     'roll.prepared': 'Нори с начинкой', 'sushi_roll.shaped': 'Целый ролл', 'sushi_roll.cut': 'Кусочки ролла',
     'spaghetti.boiled': 'Варёные спагетти', 'bacon.fried': 'Жареный бекон',

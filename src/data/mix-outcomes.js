@@ -1,3 +1,4 @@
+import { MASH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 import { CAESAR_OUTCOMES, CARBONARA_OUTCOMES, OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
@@ -78,6 +79,7 @@ export function mixPresentation(step) {
     if (step.params.product === 'caesar') {
         return step.inputs.includes('caesar_shrimp.fried') ? SHRIMP_CAESAR : CAESAR_OUTCOMES;
     }
+    if (step.params.product === 'potato_mash') return MASH_OUTCOMES;
     if (step.params.product === 'carbonara') return CARBONARA_OUTCOMES;
     if (step.params.product === 'carbonara_yolks') return YOLKS;
     if (step.params.product === 'olivier') return OLIVIER;

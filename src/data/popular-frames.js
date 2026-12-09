@@ -3,6 +3,10 @@ const OLIVIER_STATES = ['dry', 'balanced', 'drowned', 'undercooked'];
 const BURGER_STATES = [...HEAT_STATES, 'scrambled'];
 
 const DISH_PORTIONS = {
+    'potato_mash.mixed': { family: 'mashed_potatoes', outcomes: ['lumpy_mash', 'tender', 'gluey'], ideal: 'tender' },
+    'vareniki.boiled': { family: 'vareniki', outcomes: HEAT_STATES, ideal: 'golden' },
+    'doughnuts.glazed': { family: 'doughnuts', outcomes: HEAT_STATES, ideal: 'golden' },
+    'cupcakes.frosted': { family: 'cupcakes', outcomes: [...HEAT_STATES, 'crooked_cream'], ideal: 'golden' },
     'sushi_roll.cut': { family: 'rolls', outcomes: ['fallen_apart', 'neat_roll', 'raw_rice', 'mushy_rice'], ideal: 'neat_roll' },
     'carbonara.mixed': { family: 'carbonara', outcomes: ['dry', 'creamy', 'curdled', 'burnt_bacon'], ideal: 'creamy' },
     'caesar.mixed': { family: 'caesar', outcomes: ['dry_chicken', 'juicy', 'wilted', 'burnt_croutons'], ideal: 'juicy' },
@@ -19,6 +23,10 @@ export const popularDish = id => DISH_PORTIONS[id];
 export function popularOutcome(id, outcome, tags = [], critical = false) {
     const { outcomes, ideal } = DISH_PORTIONS[id];
     if (outcomes.includes(outcome)) return outcome;
+    if (id === 'potato_mash.mixed' || id === 'cupcakes.frosted' && tags.includes('crooked_cream')) {
+        return outcomes.find(state => tags.includes(state)) ?? ideal;
+    }
+    if (id === 'vareniki.boiled') return outcomes.find(state => tags.includes(`vareniki_${state}`)) ?? ideal;
     if (['sushi_roll.cut', 'carbonara.mixed', 'caesar.mixed'].includes(id)) {
         return outcomes.find(state => tags.includes(state)) ?? ideal;
     }
@@ -27,7 +35,19 @@ export function popularOutcome(id, outcome, tags = [], critical = false) {
     return ['burnt', 'overdone', 'pale', 'golden'].find(state => tags.includes(state)) ?? (critical ? 'burnt' : ideal);
 }
 
+export function mashPlateOutcome(mash, cutlets) {
+    const meat = cutlets?.outcome ?? ['burnt', 'pale', 'overdone', 'golden'].find(state => cutlets?.tags?.includes(state));
+    if (meat === 'burnt') return 'burnt';
+    if (meat === 'pale') return 'pale';
+    const potato = popularOutcome(mash.id, mash.outcome, mash.tags, mash.critical);
+    if (potato === 'gluey') return 'overdone';
+    return potato === 'lumpy_mash' || meat === 'overdone' ? 'pale' : 'golden';
+}
+
 export const POPULAR_TOPPINGS = {
+    mashed_potatoes: ['gravy', 'pickle', 'dill'],
+    doughnuts: ['powdered_sugar', 'dark_chocolate', 'sprinkles'],
+    cupcakes: ['raspberry', 'sprinkles', 'dark_chocolate'],
     rolls: ['salmon', 'avocado', 'sesame'],
     carbonara: ['black_pepper', 'extra_parmesan'],
     caesar: ['shrimp', 'cherry_tomato', 'parmesan'],

@@ -13,6 +13,7 @@ import { nextHint, prepareIngredients, stepsForZone, ZONES } from '../core/flow.
 import { createGesture, createGestureQueue, gripDown, gripMove, gripUp, gripCancel, press, settle,
     createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel, panDown, panMove, panSlide, panUp,
     potDown, potMove, potUp, SKIM } from '../core/gesture.js?v=0.11.0';
+import { canFlipDoughnuts } from '../core/fryer.js?v=0.11.0';
 import { ovenCanRotate } from '../core/oven.js?v=0.11.0';
 import { COOKIE_FORMS, shape, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.11.0';
 import { hitsOvenTray, ovenHint, ovenIntent, shapeHint } from './dough-controls.js?v=0.11.0';
@@ -91,10 +92,11 @@ function potHint(state, step) {
         return 'Подожди, пока грибы засияют';
     }
     if (state.floats) {
-        if (state.zone === 'golden') return 'Пельмени всплыли · сними кастрюлю';
+        const name = step.output === 'vareniki.boiled' ? 'Вареники' : 'Пельмени';
+        if (state.zone === 'golden') return `${name} всплыли · сними кастрюлю`;
         if (state.zone === 'overdone') return 'Тесто расползается · пора снимать';
-        if (state.zone === 'burnt') return 'Пельмени слиплись';
-        return 'Дождись, пока пельмени всплывут';
+        if (state.zone === 'burnt') return `${name} слиплись`;
+        return 'Дождись, пока всплывут';
     }
     if (state.skim) {
         if (potHasFoamCap(state)) return 'Пенная шапка! Пена лезет через край';
@@ -114,6 +116,7 @@ function potHint(state, step) {
 }
 
 function fryerHint(state) {
+    if (canFlipDoughnuts(state)) return 'Встряхни корзину, чтобы перевернуть пончики';
     if (state?.clump) return 'Слиплось! Встряхни порцию';
     return state?.phase === 'frying' ? 'Тяни вверх в золотой зоне' : 'Потяни корзину вниз';
 }
@@ -1124,7 +1127,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         hint.classList.toggle('str-hint-serve', !!plateState);
         const cutComment = cutFeedback ? commentFor(transition.state.result, sess.seed, shownStep) : '';
         updateElement(cutResult, { hidden: !cutFeedback, textContent: cutComment });
-        updateElement(shakeBtn, { hidden: paused() || !step || step.verb !== 'heat' || !state?.clump });
+        const flipDoughnuts = canFlipDoughnuts(state);
+        updateElement(shakeBtn, { hidden: paused() || !step || step.verb !== 'heat' || !state?.clump && !flipDoughnuts,
+            textContent: flipDoughnuts ? 'Перевернуть' : 'Встряхнуть' });
         let hintText = '';
         let resultText = cutComment;
         let actionText = act.textContent;
@@ -1180,8 +1185,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
                 hintText = doseHint(doseState);
             } else if (shapeState) {
                 actionText = 'Давить';
-                if (shapeState.form === 'pelmeni') actionText = 'Защипнуть';
-                if (COOKIE_FORMS.includes(shapeState.form)) actionText = 'Прижать формочку';
+                if (['pelmeni', 'vareniki'].includes(shapeState.form)) actionText = 'Защипнуть';
+                if (COOKIE_FORMS.includes(shapeState.form) || shapeState.form === 'doughnut') actionText = 'Прижать формочку';
                 hintText = shapeHint(shapeState);
             } else if (plateState) {
                 const { hint: placementHint, hints } = PLATE_LAYOUTS[plateState.layout];
@@ -1261,7 +1266,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
     }
 
     function shake() {
-        if (screen !== 'kitchen' || paused() || !sess.active || !sess.active.state.clump) return;
+        if (screen !== 'kitchen' || paused() || !sess.active || !sess.active.state.clump && !canFlipDoughnuts(sess.active.state)) return;
         commands.add({ shake: true });
     }
 
@@ -1503,7 +1508,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
         if (before.phase !== after.phase) return true;
         if (step.verb === 'dose') return before.used !== after.used || doseHint(before) !== doseHint(after);
         if (step.verb === 'heat') {
-            if (step.params.vessel === 'fryer') return Boolean(before.clump) !== Boolean(after.clump);
+            if (step.params.vessel === 'fryer') return Boolean(before.clump) !== Boolean(after.clump) ||
+                canFlipDoughnuts(before) !== canFlipDoughnuts(after);
             if (step.params.vessel === 'oven') return ovenHint(before) !== ovenHint(after);
             return canSkimPot(before) !== canSkimPot(after) || potHint(before, step) !== potHint(after, step);
         }
@@ -1554,8 +1560,8 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions, quickRe
             const lowered = before.phase === 'ready' && state.phase === 'frying';
             if (input.lower) fryerGrip = press(fryerGrip, 'lower');
             if (state.phase === 'done') fryerGrip = press(fryerGrip, 'lift');
-            if (input.escaped) fryer.escape(state.zone);
-            if (input.shake) fryer.bump(state.zone);
+            if (input.escaped && state.p.product !== 'doughnuts') fryer.escape(state.zone);
+            if (input.shake && state.p.product !== 'doughnuts') fryer.bump(state.zone);
             fryer.events(state.events, { lowered, zone: state.zone });
             fryer.update(dt, state, fryerGrip);
         }
