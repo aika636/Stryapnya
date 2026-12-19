@@ -46,10 +46,68 @@ export function trifleOutcome(portion) {
     return portion?.outcome ?? tag?.slice('cookie_trifle_'.length) ?? 'layered';
 }
 
+const SPECIAL_PORTIONS = {
+    'fondant.melted': 'fondant.chocolate.melted', 'fondant.whipped': 'fondant.eggs.smooth',
+    'fondant.batter': 'fondant.batter.smooth', 'fondant.filled': 'oven.fondant.raw',
+    'latte.brewed': 'latte.cup.espresso', 'latte.warmed': 'latte.pitcher.milk', 'latte.foamed': 'latte.pitcher.foam',
+    'tacos.dough': 'shape.taco_shells.dough', 'tacos.shells': 'shape.taco_shells',
+    'tacos.tomato': 'tacos.tomato', 'tacos.minced': 'tacos.minced',
+    'steak.vegetables_cut': 'steak.vegetables_cut',
+    'tom_yum.mushroom': 'tom_yum.mushroom', 'tom_yum.base': 'tom_yum.base', 'tom_yum.loaded': 'tom_yum.loaded',
+    'roast_chicken.cut': 'roast_chicken.cut',
+    'roast_chicken.arranged': 'oven.roast_chicken.raw',
+    'lasagna.layered': 'lasagna.layer.5',
+    'khinkali.shaped': 'khinkali.shaped',
+    'ramen_noodles.boiled': 'ramen.noodles',
+    'ramen.poured': 'ramen.bowl',
+    'cocoa_milk.heated': 'milk.heated',
+    'milkshake.mixed': 'dose.milkshake', 'milkshake.poured': 'milkshake.thumb',
+    'cocoa.mixed': 'cocoa.thumb',
+    'savoiardi.soaked': 'savoiardi.soaked',
+    'sundae.scooped': 'sundae.thumb',
+    'tiramisu.layered': 'tiramisu.thumb',
+    'waffles.batter': 'cupcakes.batter', 'waffles.filled': 'iron.filled',
+    'khachapuri.mixed': 'pizza.mixed',
+    'khachapuri.shaped': 'boat.empty',
+    'khachapuri.prepared': 'boat.filled',
+    'khachapuri.baked': 'khachapuri.thumb',
+    'shawarma.wrapped': 'shawarma.thumb',
+    'shawarma.dressed': 'shawarma.dressed',
+    'shawarma.vegetables': 'shawarma.vegetables',
+    'shashlik.shaped': 'shashlik.shaped',
+    'shashlik.fried': 'shashlik.thumb',
+    'pilaf_zirvak.fried': 'pilaf_zirvak.fried',
+    'pilaf.boiled': 'pilaf.thumb',
+};
+
 export function portionFrameFor(id, outcome, critical = false) {
+    if (id === 'fondant.baked') {
+        const stage = ['pale', 'golden', 'overdone', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
+        return `oven.fondant.${stage}`;
+    }
+    if (id === 'latte.poured') return outcome === 'low' ? 'latte.cup.blended' : 'latte.cup.full';
+    if (id === 'ramen.poured' && !outcome && !critical) return 'ramen.thumb';
+    if (id === 'waffles.baked') {
+        if (critical || outcome === 'monolith') return 'waffles.burnt';
+        return outcome ? `waffles.${outcome}` : 'waffles.thumb';
+    }
+    if (id === 'tacos.toasted' || id === 'steak.vegetables_fried') {
+        const product = id === 'tacos.toasted' ? 'taco_shells' : 'steak_vegetables';
+        const stage = ['pale', 'golden', 'overdone', 'burnt'].includes(outcome) ? outcome : 'golden';
+        return `turn.${product}.${stage}`;
+    }
+    if (SPECIAL_PORTIONS[id]) return SPECIAL_PORTIONS[id];
+    if (id === 'gnome_pockets.shaped') return 'shape.gnome_pockets.sealed';
+    if (id === 'gnome_pockets.fried') return outcome ? `turn.gnome_pockets.${outcome}` : 'gnome_pockets.thumb';
+    if (id === 'chebureki.fried' && !outcome && !critical) return 'chebureki.thumb';
+    if (id === 'tacos.fried') return `turn.tacos.${['pale', 'overdone', 'golden', 'burnt'].includes(outcome) ? outcome : 'golden'}`;
     if (popularDish(id)) return `${id}.${popularOutcome(id, outcome, [], critical)}`;
-    if (['patty.fried', 'cutlet.fried', 'mash_potato.boiled', 'vareniki_potato.boiled', 'cupcakes.baked', 'doughnuts.fried', 'olivier_veg.boiled', 'sushi_rice.boiled', 'spaghetti.boiled', 'bacon.fried',
-        'croutons.fried', 'caesar_chicken.fried', 'caesar_shrimp.fried'].includes(id)) {
+    if (id === 'wok.dressed') {
+        if (!outcome && !critical) return 'wok.thumb';
+        return portionFrameFor('wok.fried', outcome, critical);
+    }
+    if (['wok.fried', 'chebureki.fried', 'patty.fried', 'cutlet.fried', 'mash_potato.boiled', 'vareniki_potato.boiled', 'cupcakes.baked', 'doughnuts.fried', 'olivier_veg.boiled', 'sushi_rice.boiled', 'spaghetti.boiled', 'bacon.fried',
+        'croutons.fried', 'shawarma_chicken.fried', 'caesar_chicken.fried', 'caesar_shrimp.fried'].includes(id)) {
         const heat = ['pale', 'overdone', 'golden', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
         return `${id}.${heat}`;
     }

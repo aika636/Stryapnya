@@ -1,8 +1,13 @@
+import { decorateDessert, FLAVORS, isArtworkLayout, isDessert, scoopPositions, scoopResult, toolsForArtwork, TOOLS } from '../desserts.js?v=0.11.0';
+import { doseTag } from './dose.js?v=0.11.0';
+import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../../data/world-kitchen-art.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS } from '../../data/plate-layouts.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS } from '../../data/plate-layouts.js?v=0.11.0';
 import { CHICKEN_BROTH_OUTCOMES, TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.11.0';
 
 const rules = BALANCE.assemble;
+const HEAT_SEVERITY = ['golden', 'overdone', 'pale', 'burnt'];
+
 const inside = (point, { x, y, radiusX, radiusY }) =>
     ((point.x - x) / radiusX) ** 2 + ((point.y - y) / radiusY) ** 2 <= 1;
 
@@ -12,6 +17,7 @@ const ready = placements => placements.every(Boolean);
 export function acceptsPortion(state, index) {
     if (index < 0 || state.placements[index]) return false;
     const { ordered, layers } = PLATE_LAYOUTS[state.layout];
+    if (layers && ordered) return index === state.placements.indexOf(null);
     if (layers) return index === state.portions.findIndex((portion, slot) =>
         portion === state.portions[index] && !state.placements[slot]);
     return !ordered || index === state.placements.indexOf(null);
@@ -23,7 +29,35 @@ function burgerResult(state, scrambled) {
     return state.pattyOutcome ?? 'golden';
 }
 
+function decorate(state, input) {
+    if (input.auto) return finish(state, state.placements);
+    if (state.artwork) return decorateDessert(state, input);
+    if (input.clear) return { ...state, decorations: {} };
+    const topping = SHAKE_TOPPINGS.find(item => item.id === input.garnish);
+    if (!topping) return state;
+    const { id, pair } = topping;
+    const decorations = { ...state.decorations };
+    if (decorations[id] && !input.side) {
+        delete decorations[id];
+    } else {
+        const side = [-1, 1].includes(input.side) ? input.side : topping.side;
+        if (pair && decorations[pair] === side) decorations[pair] = -side;
+        decorations[id] = side;
+    }
+    return { ...state, decorations };
+}
+
 function finish(state, placements) {
+    if (state.scoops) return { ...state, placements, phase: 'done', result: scoopResult(state, placements) };
+    if (isArtworkLayout(state.layout) && state.phase !== 'decorating') {
+        return { ...state, placements, phase: 'decorating', artwork: [], tool: toolsForArtwork(state.layout)[0] };
+    }
+    if (state.layout === 'fondant' && state.phase !== 'opening') {
+        return { ...state, placements, phase: 'opening' };
+    }
+    if (state.layout === 'milkshake' && state.phase !== 'decorating') {
+        return { ...state, placements, phase: 'decorating', decorations: {} };
+    }
     const { preplaced = 0 } = PLATE_LAYOUTS[state.layout];
     const moved = placements.slice(preplaced);
     const average = moved.reduce((sum, item) => sum + item.quality, 0) / moved.length;
@@ -33,17 +67,34 @@ function finish(state, placements) {
     const burger = burgerResult(state, scrambled);
     const wrongOrderQuality = burger ? BALANCE.burger.wrongOrderQuality : BALANCE.cookieTrifle.wrongOrderQuality;
     const quality = scrambled ? Math.min(average, wrongOrderQuality) : average;
-    const outcome = burger ?? (scrambled ? 'scrambled' : handling);
+    const tiramisu = state.layout === 'tiramisu_build' ? state.coffeeDose ?? 'exact' : null;
+    const shellWorse = HEAT_SEVERITY.indexOf(state.shellHeat) > HEAT_SEVERITY.indexOf(state.tacoHeat);
+    const tacoOutcome = shellWorse ? `taco_shells_${state.shellHeat}` : state.tacoHeat;
+    const outcome = tacoOutcome ?? burger ?? (scrambled ? 'scrambled' : tiramisu ?? handling);
     const labels = messy ? [handling] : [];
-    if (scrambled) labels.unshift(outcome);
+    if (scrambled || tiramisu) labels.unshift(outcome);
+    if (state.tacoHeat) {
+        labels.unshift(state.tacoHeat);
+        if (state.shellHeat !== 'golden') labels.unshift(`taco_shells_${state.shellHeat}`);
+    }
     const tags = ['assemble', outcome];
+    if (state.shellHeat) tags.push(`taco_shells_${state.shellHeat}`, `taco_filling_${state.tacoHeat}`);
     if (burger && !scrambled) {
         labels.unshift(outcome);
         tags.push('layered');
     }
+    const result = { outcome, quality, labels, tags, critical: false, layout: state.layout, placements };
+    if (state.artwork) result.artwork = state.artwork;
+    if (state.decorations) result.decorations = state.decorations;
+    if (burger) {
+        result.burgerLayers = state.layerOrder.map(index => {
+            const id = state.portions[index];
+            if (id === 'patty.fried') return { id, outcome: state.pattyOutcome ?? 'golden' };
+            return { id };
+        });
+    }
     return {
-        ...state, placements, phase: 'done',
-        result: { outcome, quality, labels, tags, critical: false, layout: state.layout, placements },
+        ...state, placements, phase: 'done', result,
     };
 }
 
@@ -66,6 +117,10 @@ function place(state, point) {
         portion: point.portion, x: Math.round(position.x), y: Math.round(position.y),
         zone, quality: neat ? 1 : rules.messyQuality,
     };
+    if (state.scoops) {
+        const stacked = { ...state, placements, scoops: [...state.scoops, index] };
+        return ready(placements) ? finish(stacked, placements) : stacked;
+    }
     const next = state.layerOrder ? { ...state, layerOrder: [...state.layerOrder, index] } : state;
     return ready(placements) ? finish(next, placements) : { ...next, placements };
 }
@@ -80,7 +135,53 @@ export const assemble = {
     },
     framesFor({ layout, portions }) {
         const { frame, tools } = PLATE_LAYOUTS[layout];
+        if (layout === 'sundae_build' || isDessert(layout)) {
+            const toppings = TOOLS.map(tool => `dessert.${tool}`);
+            if (layout === 'waffles') {
+                const stages = ['golden', 'pale', 'overdone', 'burnt', 'overflow'];
+                return [frame, ...toppings, ...stages.map(stage => `waffles.${stage}`)];
+            }
+            const flavors = FLAVORS.flatMap(flavor => [`sundae.${flavor}`, `sundae.melt.${flavor}`, `big.${flavor}_ice`]);
+            return ['sundae.bowl', 'sundae.front', ...flavors, ...toppings];
+        }
+        if (layout === 'fondant') {
+            return [frame, 'fondant.intact', ...['pale', 'golden', 'overdone', 'burnt'].map(stage => `fondant.open.${stage}`)];
+        }
+        if (layout === 'latte') return [frame, 'latte.pitcher.draw'];
+        if (layout === 'khachapuri_fill') return [frame, 'serve.pizza_board', 'boat.cheese', 'boat.filled', 'serve.shadow'];
+        if (layout === 'khachapuri') {
+            return [frame, 'serve.pizza_board', 'boat.egg', 'boat.shell', 'boat.yolk', 'boat.broken', 'serve.shadow'];
+        }
         if (layout.startsWith('rolls_build_')) return [frame, ...portions.map(portion => `rolls.layer.${portion}`), 'serve.shadow'];
+        if (layout === 'tacos_fill') {
+            return [frame, 'shelf.tomato', 'shelf.lettuce', 'tacos.fill.shell', ...KITCHEN_HEAT_STAGES.flatMap(stage =>
+                [`tacos.bowl.${stage}`, `tacos.fill.meat.${stage}`, `tacos.fill.tomato.${stage}`, `tacos.filled.${stage}`]), 'serve.shadow'];
+        }
+        if (layout === 'roast_chicken') {
+            return [frame, 'roast_chicken.arrange.empty', 'plated.roast_chicken.uneven', 'serve.shadow',
+                ...KITCHEN_HEAT_STAGES.map(stage => `roast_chicken.transfer.${stage}`)];
+        }
+        if (layout === 'tom_yum_load') {
+            return [frame, 'depth.station.pot.front', ...['base', 'mushroom', 'raw'].map(stage => `pot.tom_yum.${stage}`),
+                'tom_yum.base.jug', 'tom_yum.shrimp.transfer', 'tom_yum.shrimp.dish',
+                'serve.ladle', 'serve.shadow'];
+        }
+        if (layout === 'steak') {
+            return [frame, ...KITCHEN_HEAT_STAGES.flatMap(stage => [`plated.steak.base.${stage}`, `plated.steak.garnish.${stage}`]), 'serve.shadow'];
+        }
+        if (layout === 'tom_yum') return [frame, 'serve.ladle', 'serve.shadow'];
+        if (layout === 'roast_chicken_arrange') {
+            return [frame, 'roast_chicken.arrange.chicken', 'oven.roast_chicken.raw', 'serve.shadow'];
+        }
+        if (layout === 'lasagna_layers') {
+            return [frame, ...[1, 2, 3, 4, 5].map(layer => `lasagna.layer.${layer}`), 'serve.shadow'];
+        }
+        if (layout === 'nuggets_breading' || layout === 'wedges_seasoning') {
+            return [frame, `${layout}.coated`, 'serve.shadow'];
+        }
+        if (layout === 'tiramisu_build') {
+            return [frame, ...[1, 2, 3, 4, 5].map(layer => `tiramisu.layer.${layer}`), 'serve.shadow'];
+        }
         if (layout === 'trifle_layers') return [frame, 'trifle.layer.biscuit', 'trifle.layer.cream',
             'trifle.layer.runny', 'serve.shadow'];
         if (layout.startsWith('moon_porridge') || layout.startsWith('cookie_trifle')) {
@@ -114,6 +215,9 @@ export const assemble = {
                 if (layout === 'chicken_broth_herbs') plated.push(`plated.chicken_broth.${outcome}.herbs`);
             }
         }
+        if (layout === 'milkshake') {
+            plated.push('shake.cream', ...SHAKE_TOPPINGS.map(item => `shake.${item.id}`));
+        }
         const soup = { 'soup.boiled': 'soup', 'beet_soup.boiled': 'beet' }[portions[0]];
         if (soup) {
             for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) {
@@ -134,13 +238,39 @@ export const assemble = {
         }
         const slots = layers ? layers.map(index => portions[index]) : [...portions];
         const placements = slots.map((portion, index) => index < preplaced ? atTarget(portion, zones[index], 1) : null);
+        if (layout === 'latte' || layout === 'sundae' || layout === 'sundae_build') {
+            const state = { layout, snap, portions: slots, placements, phase: 'plating', events: [], result: null };
+            if (layout === 'sundae_build') return { ...state, scoops: [], elapsed: 0, melted: false };
+            if (layout === 'sundae') state.surface = scoopPositions(inputs[0]?.tags ?? []);
+            return finish(state, [atTarget(slots[0], zones[0], 1)]);
+        }
         const patty = layout.startsWith('burger_stack_') && inputs.find(input => input.id === 'patty.fried');
         const pattyOutcome = patty && ['burnt', 'overdone', 'golden', 'pale'].find(outcome => patty.tags.includes(outcome));
-        return { layout, snap, pattyOutcome, portions: slots, placements, phase: 'plating', events: [], result: null,
+        const coffee = layout === 'tiramisu_build' && inputs.find(input => input.id === 'savoiardi.soaked');
+        const coffeeDose = coffee && ['overflow', 'high', 'low', 'exact'].find(outcome =>
+            coffee.tags.includes(doseTag('coffee', outcome)));
+        let tacoHeat;
+        let shellHeat;
+        if (layout === 'tacos_fill') {
+            const filling = inputs.find(input => input.id === 'tacos.fried');
+            const shells = inputs.find(input => input.id === 'tacos.toasted');
+            tacoHeat = kitchenHeat(filling?.tags);
+            shellHeat = kitchenHeat(shells?.tags, 'taco_shells_');
+        }
+        return {
+            layout, snap, pattyOutcome, portions: slots, placements, phase: 'plating', events: [], result: null,
+            ...(tacoHeat && { tacoHeat, shellHeat }),
+            ...(layout === 'tiramisu_build' ? { coffeeDose } : {}),
             ...(layers ? { layerOrder: [] } : {}) };
     },
     step(state, dt, input = {}) {
         if (!(dt > 0) || !Number.isFinite(dt) || state.phase === 'done') return state;
+        if (state.scoops?.length && !state.melted) {
+            const elapsed = state.elapsed + dt;
+            state = { ...state, elapsed, melted: elapsed >= BALANCE.sundae.meltSec };
+        }
+        if (state.phase === 'decorating') return decorate(state, input);
+        if (state.phase === 'opening') return input.auto ? finish(state, state.placements) : state;
         if (input.place) return place(state, input.place);
         if (!input.auto) return state;
         const { zones, ordered } = PLATE_LAYOUTS[state.layout];

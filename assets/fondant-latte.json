@@ -1,0 +1,453 @@
+{
+  "size": [
+    1002,
+    938
+  ],
+  "scale": 2,
+  "frames": {
+    "fondant.form.empty": {
+      "rect": [
+        0,
+        0,
+        128,
+        131
+      ],
+      "pivot": [
+        64,
+        128
+      ]
+    },
+    "oven.fondant.raw": {
+      "rect": [
+        128,
+        0,
+        128,
+        131
+      ],
+      "pivot": [
+        64,
+        128
+      ]
+    },
+    "oven.fondant.golden": {
+      "rect": [
+        256,
+        0,
+        128,
+        130
+      ],
+      "pivot": [
+        64,
+        127
+      ]
+    },
+    "oven.fondant.overdone": {
+      "rect": [
+        384,
+        0,
+        128,
+        131
+      ],
+      "pivot": [
+        64,
+        128
+      ]
+    },
+    "fondant.intact": {
+      "rect": [
+        512,
+        0,
+        194,
+        153
+      ],
+      "pivot": [
+        97,
+        150
+      ]
+    },
+    "fondant.open.golden": {
+      "rect": [
+        706,
+        0,
+        194,
+        155
+      ],
+      "pivot": [
+        97,
+        152
+      ]
+    },
+    "fondant.open.pale": {
+      "rect": [
+        0,
+        155,
+        194,
+        137
+      ],
+      "pivot": [
+        97,
+        134
+      ]
+    },
+    "fondant.open.overdone": {
+      "rect": [
+        194,
+        155,
+        194,
+        148
+      ],
+      "pivot": [
+        97,
+        145
+      ]
+    },
+    "fondant.open.burnt": {
+      "rect": [
+        388,
+        155,
+        194,
+        154
+      ],
+      "pivot": [
+        97,
+        151
+      ]
+    },
+    "fondant.eggs.smooth": {
+      "rect": [
+        582,
+        155,
+        166,
+        161
+      ],
+      "pivot": [
+        83,
+        158
+      ]
+    },
+    "fondant.batter.ribbons": {
+      "rect": [
+        748,
+        155,
+        166,
+        161
+      ],
+      "pivot": [
+        83,
+        158
+      ]
+    },
+    "fondant.batter.smooth": {
+      "rect": [
+        0,
+        316,
+        166,
+        161
+      ],
+      "pivot": [
+        83,
+        158
+      ]
+    },
+    "fondant.chocolate.melted": {
+      "rect": [
+        166,
+        316,
+        154,
+        148
+      ],
+      "pivot": [
+        77,
+        145
+      ]
+    },
+    "dose.fondant_batter.tilt": {
+      "rect": [
+        320,
+        316,
+        142,
+        147
+      ],
+      "pivot": [
+        71,
+        144
+      ]
+    },
+    "latte.cup.empty": {
+      "rect": [
+        462,
+        316,
+        180,
+        160
+      ],
+      "pivot": [
+        90,
+        157
+      ]
+    },
+    "latte.cup.espresso": {
+      "rect": [
+        642,
+        316,
+        180,
+        160
+      ],
+      "pivot": [
+        90,
+        157
+      ]
+    },
+    "latte.cup.blended": {
+      "rect": [
+        822,
+        316,
+        180,
+        160
+      ],
+      "pivot": [
+        90,
+        157
+      ]
+    },
+    "latte.cup.full": {
+      "rect": [
+        0,
+        477,
+        180,
+        160
+      ],
+      "pivot": [
+        90,
+        157
+      ]
+    },
+    "latte.pitcher.milk": {
+      "rect": [
+        180,
+        477,
+        138,
+        129
+      ],
+      "pivot": [
+        69,
+        126
+      ]
+    },
+    "latte.pitcher.foam": {
+      "rect": [
+        318,
+        477,
+        138,
+        129
+      ],
+      "pivot": [
+        69,
+        126
+      ]
+    },
+    "dose.latte_milk.tilt": {
+      "rect": [
+        456,
+        477,
+        138,
+        129
+      ],
+      "pivot": [
+        69,
+        126
+      ]
+    },
+    "latte.pitcher.coarse": {
+      "rect": [
+        594,
+        477,
+        138,
+        130
+      ],
+      "pivot": [
+        69,
+        127
+      ]
+    },
+    "latte.moka": {
+      "rect": [
+        732,
+        477,
+        122,
+        124
+      ],
+      "pivot": [
+        61,
+        121
+      ]
+    },
+    "latte.moka.tilt": {
+      "rect": [
+        854,
+        477,
+        122,
+        126
+      ],
+      "pivot": [
+        61,
+        123
+      ]
+    },
+    "big.ground_coffee": {
+      "rect": [
+        0,
+        637,
+        94,
+        102
+      ],
+      "pivot": [
+        47,
+        99
+      ]
+    },
+    "latte.pitcher.draw": {
+      "rect": [
+        94,
+        637,
+        138,
+        132
+      ],
+      "pivot": [
+        69,
+        129
+      ]
+    },
+    "fondant.eggs.raw": {
+      "rect": [
+        232,
+        637,
+        166,
+        163
+      ],
+      "pivot": [
+        83,
+        160
+      ]
+    },
+    "fondant.eggs.ribbons": {
+      "rect": [
+        398,
+        637,
+        166,
+        163
+      ],
+      "pivot": [
+        83,
+        160
+      ]
+    },
+    "fondant.batter.raw": {
+      "rect": [
+        564,
+        637,
+        166,
+        163
+      ],
+      "pivot": [
+        83,
+        160
+      ]
+    },
+    "oven.fondant.pale": {
+      "rect": [
+        730,
+        637,
+        128,
+        134
+      ],
+      "pivot": [
+        64,
+        131
+      ]
+    },
+    "oven.fondant.burnt": {
+      "rect": [
+        858,
+        637,
+        128,
+        132
+      ],
+      "pivot": [
+        64,
+        129
+      ]
+    },
+    "fondant.form.low": {
+      "rect": [
+        0,
+        800,
+        128,
+        133
+      ],
+      "pivot": [
+        64,
+        130
+      ]
+    },
+    "dose.fondant_batter": {
+      "rect": [
+        128,
+        800,
+        142,
+        138
+      ],
+      "pivot": [
+        71,
+        135
+      ]
+    },
+    "dose.latte_milk": {
+      "rect": [
+        270,
+        800,
+        138,
+        129
+      ],
+      "pivot": [
+        69,
+        126
+      ]
+    },
+    "ground_coffee.raw": {
+      "rect": [
+        408,
+        800,
+        36,
+        39
+      ],
+      "pivot": [
+        18,
+        36
+      ]
+    },
+    "fondant.bath.raw": {
+      "rect": [
+        444,
+        800,
+        150,
+        129
+      ],
+      "pivot": [
+        75,
+        126
+      ]
+    },
+    "fondant.bath.melted": {
+      "rect": [
+        594,
+        800,
+        150,
+        129
+      ],
+      "pivot": [
+        75,
+        126
+      ]
+    }
+  }
+}

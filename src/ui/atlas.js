@@ -1,5 +1,6 @@
+import { servingFrame } from './serving-palette.js?v=0.11.0';
 import { VERSION } from '../version.js?v=0.11.0';
-import { DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.11.0';
+import { DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.11.0';
 
 export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.11.0';
 
@@ -39,10 +40,11 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 15;
+const ART_REVISION = 41;
 
 export function sourcesForRecipe(recipe) {
-    return DISH_SOURCES[recipe.id] ?? MENU_SOURCES;
+    const sources = DISH_SOURCES[recipe.id] ?? MENU_SOURCES;
+    return recipe.ingredients?.some(id => STORAGE_PRODUCTS.has(id)) ? [...sources, 'protein-storage'] : sources;
 }
 
 export function depthFrame(atlas, frame) {
@@ -161,7 +163,7 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
             const source = sources.get(name);
             const entry = source?.[field]?.[key];
             if (!entry) continue;
-            const found = field === 'frames' ? frameDrawing(source, entry) : entry;
+            const found = field === 'frames' ? servingFrame(name, key, frameDrawing(source, entry)) : entry;
             cache.set(key, found);
             return found;
         }
@@ -177,6 +179,11 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
             return names.filter((_, index) => !results[index]);
         },
         has: name => !!find('frames', name),
+        frameSize(name) {
+            const frame = find('frames', name);
+            if (!frame) return null;
+            return { width: frame.width / frame.scale, height: frame.height / frame.scale };
+        },
         /** Целый кадр в заданных границах сцены, без вырезки из исходника. */
         drawFrameBox(ctx, name, { x, y, w, h }) {
             const found = find('frames', name);

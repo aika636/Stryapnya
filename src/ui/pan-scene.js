@@ -1,7 +1,9 @@
+import { drawWok } from './wok.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { panBatterThickness, pancakeBubbles, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.11.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
 import { drawGarnishes, friedEggToppedFrame } from './portions.js?v=0.11.0';
+import { drawBreadOnPan } from './dish-art.js?v=0.11.0';
 import { depthFrame, PAL } from './atlas.js?v=0.11.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
 import { drawLiquidStream, drawPourImpact } from './pour-effects.js?v=0.11.0';
@@ -12,6 +14,8 @@ export const PAN = {
     holdLiftPx: 9, slideX: 34, slideY: 24,
 };
 
+const GRILL = { bottom: 190, skewerY: 145, hitWidth: 124, smokeRise: 16 };
+const ZIRVAK = { bottomInset: 6, stirDistance: 2 };
 const PANCAKE_SIZE = { thin: 0.78, thick: 1.14 };
 const FOLLOW_RATE = 24;
 const FLIGHT_HEIGHT_PX = 46;
@@ -25,10 +29,26 @@ const BOUNCE_HEIGHT_PX = 4;
 const PAN_KICK_FRACTION = 0.38;
 const PAN_KICK_PX = 12;
 const EDGE_SCALE = 0.23;
+const BLINI_CONTACT_PX = 3;
+const BLINI_FLIP_HEIGHT_PX = 14;
+const BLINI_FLIP_TRAVEL_PX = 5;
 const BITE_HEIGHT_PX = 61;
 const BITE_TRAVEL_PX = 32;
 const TOP_RAW_FRACTION = 0.2;
 const SYRNIKI_FLIP_CENTER = { start: 0.3, end: 0.7 };
+const MEAT_FLIP = { start: 0.22, middle: 0.5, end: 0.78, tilt: 0.16 };
+const WORLD_PAN_FOOD = {
+    taco_shells: { inset: 5, shadow: 19, edgeHeight: EDGE_SCALE },
+    steak: { inset: 5, shadow: 19, edgeHeight: 0.62 },
+    tacos: { inset: 5, shadow: 15 },
+    steak_vegetables: { inset: 5, shadow: 17 },
+};
+const PAN_ROLL_TRAVEL_PX = 4;
+const STEAK_CONTACT_EDGE = { start: 0.40, end: 0.60, scaleY: 0.67 };
+const SERVING_PAN = { scale: 0.72, bottom: 12 };
+const PAN_BREAD_SCALE = 0.78;
+const PAN_BREAD_LIFT_PX = 10;
+const POCKETS_ON_PAN = { scale: 0.81, offsetX: -13, offsetY: -13, flightTravelPx: 5 };
 const EMBERS = [[-21, 20], [7, 28], [23, 18], [-5, 35]];
 const STILL_SPARK_PROGRESS = 0.45;
 const OIL_SPOTS = [
@@ -40,11 +60,14 @@ const LANDING_STEAM = [[-22, -14, -29], [24, -12, 24], [17, -19, 17]];
 const RESTING_SLIDE = { y: PAN.slideY };
 const EGG_POUR_SEC = 0.62;
 const EGG_POUR_STAGES = 4;
-const EGG_CARTON_LIFT_PX = 25;
-const EGG_POUR = { bowlX: -22, bowlY: -41, nozzleX: -5, nozzleY: -33, surfaceY: -18, bend: 2 };
+const EGG_LIFT_PX = 23;
+const EGG_POUR = { bowlX: -31, bowlY: -41, nozzleX: -14, nozzleY: -33, surfaceY: -14, bend: 2 };
 const EGG_STREAM_COLORS = { edge: '#AE7334', body: '#E4AA4C', light: '#FFE5A1' };
 
-export function hitsPan(point) {
+export function hitsPan(point, product) {
+    if (product === 'shashlik') {
+        return Math.abs(point.x - PAN.x) <= GRILL.hitWidth / 2 && Math.abs(point.y - GRILL.skewerY) <= PAN.hitHeight / 2;
+    }
     return Math.abs(point.x - PAN.panX) <= PAN.hitWidth / 2 && Math.abs(point.y - PAN.y) <= PAN.hitHeight / 2;
 }
 
@@ -121,19 +144,104 @@ function drawLanding(ctx, x, y, progress) {
 }
 
 function drawPanFood(ctx, atlas, product, frame, outcome, ingredients, x, y) {
+    if (drawBreadOnPan(ctx, atlas, product, outcome, ingredients, x, y - PAN_BREAD_LIFT_PX, PAN_BREAD_SCALE)) return;
     const original = depthFrame(atlas, frame);
     if (product === 'fried_egg') {
         atlas.draw(ctx, friedEggToppedFrame(atlas, original, ingredients), x, y);
+        return;
+    }
+    if (product === 'gnome_pockets') {
+        drawPocketsOnPan(ctx, atlas, original, x, y);
         return;
     }
     atlas.draw(ctx, original, x, y);
     if (outcome !== 'burnt') drawGarnishes(ctx, atlas, `${product}.fried`, ingredients, x, y - 8, 2);
 }
 
+function drawPocketsOnPan(ctx, atlas, frame, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(POCKETS_ON_PAN.scale, POCKETS_ON_PAN.scale);
+    atlas.draw(ctx, frame, 0, 0);
+    ctx.restore();
+}
+
+function drawPanFront(ctx, atlas, tilt, x, y) {
+    const rim = tilt ? 'turn.dinner_pan.front.tilt' : 'turn.dinner_pan.front';
+    atlas.draw(ctx, rim, x, y);
+}
+
+function panFrameRoot(state) {
+    return `turn.${state.product}${state.splitSeam ? '.split' : ''}`;
+}
+
+function rollOnPan(state, reduce) {
+    if (!state.flight || reduce) return 1;
+    const progress = Math.min(1, state.flight.age / BALANCE.turn.flightSec);
+    return progress * progress * (3 - 2 * progress);
+}
+
+function drawSeatedFood(ctx, atlas, product, outcome, x, y, roll = 1, previous = outcome) {
+    const contact = WORLD_PAN_FOOD[product];
+    const arc = Math.sin(Math.PI * roll);
+    const face = roll < 0.5 ? previous : outcome;
+    const showSteakEdge = product === 'steak' && roll >= STEAK_CONTACT_EDGE.start && roll <= STEAK_CONTACT_EDGE.end
+        && (face === 'raw' || face === 'golden');
+    const edge = face === 'raw' ? 'edge.0' : 'edge.1';
+    ctx.save();
+    ctx.translate(snapToScenePixel(x + arc * (roll - 0.5) * PAN_ROLL_TRAVEL_PX), y);
+    ctx.fillStyle = '#17121b72';
+    ctx.beginPath();
+    ctx.ellipse(0, -4, contact.shadow * (1 - 0.35 * arc), 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (showSteakEdge) {
+        ctx.scale(1, STEAK_CONTACT_EDGE.scaleY);
+    } else if (contact.edgeHeight) {
+        // Нижняя кромка остаётся в одной точке при смене видимой стороны.
+        const height = contact.edgeHeight + (1 - contact.edgeHeight) * Math.abs(Math.cos(Math.PI * roll));
+        ctx.scale(1 - 0.10 * arc, height);
+    }
+    atlas.draw(ctx, `turn.${product}.${showSteakEdge ? edge : face}`, 0, 0);
+    ctx.restore();
+}
+
+export function drawPanSource(ctx, atlas, portion, { x, y }, empty = false) {
+    const stage = ['burnt', 'overdone', 'pale'].find(outcome =>
+        portion.outcome === outcome || portion.tags?.includes(outcome)) ?? 'golden';
+    ctx.save();
+    ctx.translate(x, y + SERVING_PAN.bottom);
+    ctx.scale(SERVING_PAN.scale, SERVING_PAN.scale);
+    const panX = PAN.panX - PAN.x;
+    atlas.draw(ctx, 'turn.pan', panX, 0);
+    const product = portion.id === 'steak.vegetables_fried' ? 'steak_vegetables' : portion.id.split('.')[0];
+    if (!empty && WORLD_PAN_FOOD[product]) {
+        drawSeatedFood(ctx, atlas, product, stage, 0, -WORLD_PAN_FOOD[product].inset);
+    } else if (!empty) {
+        drawPanFood(ctx, atlas, product, `turn.${product}.${stage}`, stage, portion.ingredients ?? [], 0, PAN.foodY - PAN.panY);
+    }
+    if (product === 'steak' || product === 'steak_vegetables') drawPanFront(ctx, atlas, false, panX, 0);
+    ctx.restore();
+}
+
+function drawMeatFlip(ctx, atlas, product, flight, face, flipped) {
+    // У кусочков есть объём даже в середине переворота.
+    let pose = face;
+    if (flight >= MEAT_FLIP.start && flight < MEAT_FLIP.middle) pose = 'edge.0';
+    if (flight >= MEAT_FLIP.middle && flight < MEAT_FLIP.end && flipped === 'golden') pose = 'edge.1';
+    ctx.rotate(Math.sin(flight * Math.PI * 2) * MEAT_FLIP.tilt);
+    atlas.draw(ctx, `turn.${product}.${pose}`, 0, FLIGHT_PIVOT_PX);
+}
+
 function drawFlight(ctx, atlas, state, reduce, ingredients, x, y, floorY) {
-    const root = `turn.${state.product}`;
+    const root = panFrameRoot(state);
     const flipped = state.sides.at(-1).outcome;
+    const pockets = state.product === 'gnome_pockets';
     if (reduce) {
+        if (pockets) {
+            drawPocketsOnPan(ctx, atlas, depthFrame(atlas, `${root}.${flipped}`), x, y);
+            return;
+        }
+        if (drawBreadOnPan(ctx, atlas, state.product, flipped, ingredients, x, floorY - PAN_BREAD_LIFT_PX, PAN_BREAD_SCALE)) return;
         atlas.draw(ctx, depthFrame(atlas, `${root}.${flipped}`), x, floorY);
         drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, x, floorY - 8, 2);
         return;
@@ -148,24 +256,65 @@ function drawFlight(ctx, atlas, state, reduce, ingredients, x, y, floorY) {
         ? Math.sin((landing - SQUASH_FRACTION) / (1 - SQUASH_FRACTION) * Math.PI) : 0;
     const face = flight < 0.5 ? state.sides.at(-2)?.outcome ?? 'raw' : flipped;
     const scaleY = EDGE_SCALE + (1 - EDGE_SCALE) * Math.abs(Math.cos(flight * Math.PI)) - squash * SQUASH_HEIGHT;
-    const centerX = snapToScenePixel(x + arc * FLIGHT_TRAVEL_PX * (flight - 0.75));
+    const travel = pockets ? POCKETS_ON_PAN.flightTravelPx : FLIGHT_TRAVEL_PX;
+    const centerX = snapToScenePixel(x + arc * travel * (flight - 0.75));
     const centerY = snapToScenePixel(y - arc * FLIGHT_HEIGHT_PX - bounce * BOUNCE_HEIGHT_PX);
     // В воздухе поворот идёт вокруг середины продукта, при ударе сжимается верх.
-    const pivot = landing > 0 ? 0 : -FLIGHT_PIVOT_PX;
+    const pivotDepth = pockets ? FLIGHT_PIVOT_PX * POCKETS_ON_PAN.scale : FLIGHT_PIVOT_PX;
+    const pivot = landing > 0 ? 0 : -pivotDepth;
     const syrnikiFlip = state.product === 'syrniki' && flipped === 'golden'
         && flight >= SYRNIKI_FLIP_CENTER.start && flight <= SYRNIKI_FLIP_CENTER.end
         && atlas.has(`${root}.flip`);
-    if (state.flight.tossed && landing === 0 && atlas.has(`${root}.bite`)) {
+    if (state.flight.tossed && landing === 0 && state.product !== 'gnome_pockets' && atlas.has(`${root}.bite`)) {
         atlas.draw(ctx, `${root}.bite`, x + arc * BITE_TRAVEL_PX, floorY - arc * BITE_HEIGHT_PX - FLIGHT_PIVOT_PX);
     }
     ctx.save();
     ctx.translate(centerX, centerY + pivot);
+    if (state.product === 'meat' && !landing) {
+        drawMeatFlip(ctx, atlas, state.product, flight, face, flipped);
+        ctx.restore();
+        return;
+    }
     ctx.scale(1 + squash * SQUASH_WIDTH, syrnikiFlip ? 1 : scaleY);
     const frame = syrnikiFlip ? `${root}.flip` : depthFrame(atlas, `${root}.${face}`);
-    atlas.draw(ctx, frame, 0, -pivot);
-    if (face !== 'burnt') drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, 0, -pivot - 8, 2);
+    if (pockets) {
+        drawPocketsOnPan(ctx, atlas, frame, 0, -pivot);
+    } else if (!drawBreadOnPan(ctx, atlas, state.product, face, ingredients, 0, -PAN_BREAD_LIFT_PX - pivot, PAN_BREAD_SCALE)) {
+        atlas.draw(ctx, frame, 0, -pivot);
+        if (face !== 'burnt') drawGarnishes(ctx, atlas, `${state.product}.fried`, ingredients, 0, -pivot - 8, 2);
+    }
     ctx.restore();
     if (landing > 0) drawLanding(ctx, x, y, landing);
+}
+
+function drawBliniOnPan(ctx, atlas, state, x, bottom, reduce) {
+    const root = panFrameRoot(state);
+    const thickness = panBatterThickness(state);
+    const upper = state.sides.at(-1)?.outcome ?? 'raw';
+    const lower = panSideResult(state).outcome;
+    let outcome = state.result?.outcome ?? (lower === 'burnt' ? lower : upper);
+    let progress = 1;
+    if (state.flight && !reduce) {
+        progress = Math.min(1, state.flight.age / (BALANCE.turn.flightSec * LAND_AT));
+        if (progress < 0.5) outcome = state.sides.at(-2)?.outcome ?? 'raw';
+    }
+    const arc = 4 * progress * (1 - progress);
+    const height = EDGE_SCALE + (1 - EDGE_SCALE) * Math.abs(Math.cos(progress * Math.PI));
+    const y = bottom + PAN.foodY - PAN.panY + BLINI_CONTACT_PX;
+    let frame = `${root}.${outcome}`;
+    if (thickness !== 'regular' && ['raw', 'golden'].includes(outcome) && !state.result) {
+        frame = `${root}.${thickness}.${outcome}`;
+    }
+    ctx.save();
+    ctx.fillStyle = '#2119238C';
+    ctx.beginPath();
+    ctx.ellipse(x, y - 3, 24 - 5 * arc, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(snapToScenePixel(x + BLINI_FLIP_TRAVEL_PX * arc * (progress - 0.5)),
+        snapToScenePixel(y - BLINI_FLIP_HEIGHT_PX * arc));
+    ctx.scale(0.94, height);
+    atlas.draw(ctx, depthFrame(atlas, frame), 0, 0);
+    ctx.restore();
 }
 
 function drawCurl(ctx, x, y) {
@@ -198,6 +347,38 @@ function drawEggPour(ctx, atlas, state, x, y) {
     drawLiquidStream(ctx, from, surfaceY, EGG_POUR.bend, strength, state.elapsed, EGG_STREAM_COLORS);
 }
 
+const STRETCH_ON_TURN = 0.24;
+const BROWNING = ['raw', 'pale', 'golden', 'overdone', 'burnt'];
+
+function brownedSurface(state, current) {
+    const previous = state.sides.at(-1)?.outcome ?? 'raw';
+    return BROWNING.indexOf(previous) > BROWNING.indexOf(current) ? previous : current;
+}
+
+function drawGrill(ctx, atlas, state, x, y, time, reduce) {
+    const done = state.phase === 'done';
+    const window = state.windows[state.side];
+    const current = done ? state.result.outcome : panSideResult(state).outcome;
+    let face = current;
+    if (!done && !state.held && state.elapsed < window.start * TOP_RAW_FRACTION) {
+        face = 'raw';
+    }
+    if (!done) face = brownedSurface(state, face);
+    const progress = state.flight && !reduce ? state.flight.age / BALANCE.turn.flightSec : 0;
+    const roll = Math.sin(progress * Math.PI);
+    atlas.draw(ctx, 'station.mangal', PAN.x, GRILL.bottom);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, 1 - roll * STRETCH_ON_TURN);
+    atlas.draw(ctx, `turn.shashlik.${face}`, 0, 0);
+    ctx.restore();
+    atlas.draw(ctx, 'station.mangal.front', PAN.x, GRILL.bottom);
+    if (!done && panHasSparks(state)) drawSparks(ctx, atlas, state, x, y, reduce);
+    if (current === 'burnt' || current === 'overdone' && !done) {
+        atlas.draw(ctx, 'smoke', x, y - GRILL.smokeRise, reduce ? 0 : time);
+    }
+}
+
 export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingredients, motion) {
     const done = state.phase === 'done';
     const ready = state.phase === 'ready';
@@ -209,24 +390,60 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     const dx = snapToScenePixel(motion?.x ?? targetX);
     const dy = snapToScenePixel(motion?.y ?? targetY);
     const lift = snapToScenePixel(motion?.lift ?? targetLift);
-    const kickPhase = state.flight && !reduce
+    const contact = WORLD_PAN_FOOD[state.product];
+    const kickPhase = state.flight && !reduce && !contact?.edgeHeight
         ? Math.min(1, state.flight.age / (BALANCE.turn.flightSec * PAN_KICK_FRACTION)) : 1;
-    const kick = snapToScenePixel(Math.sin(kickPhase * Math.PI) * PAN_KICK_PX);
-    const foodX = PAN.x + dx;
-    const foodY = PAN.foodY + dy - lift;
+    const blini = state.product === 'blini';
+    const kick = snapToScenePixel(Math.sin(kickPhase * Math.PI) * (blini ? PAN_KICK_PX / 3 : PAN_KICK_PX));
 
-    if (!done && !ready) atlas.draw(ctx, 'flame', PAN.x, PAN.flameY, reduce ? 0 : time);
-    const tilt = state.held || kickPhase < 1;
-    atlas.draw(ctx, tilt ? 'turn.pan.tilt' : 'turn.pan', PAN.panX + dx, PAN.panY + dy - Math.max(lift, kick));
-    if (ready) {
-        const dragon = state.product === 'dragon_egg';
-        const frame = dragon ? 'big.dragon_egg' : 'big.egg';
-        const cartonVisible = !dragon && atlas.hasSources?.(['egg-and-cuts']);
-        atlas.draw(ctx, frame, foodX, cartonVisible ? foodY - EGG_CARTON_LIFT_PX : foodY);
+    if (state.product === 'shashlik') {
+        drawGrill(ctx, atlas, state, PAN.x, GRILL.skewerY, time, reduce);
         return;
     }
-    if (state.flight) {
+    if (!done && !ready) atlas.draw(ctx, 'flame', PAN.x, PAN.flameY, reduce ? 0 : time);
+    const tilt = state.held || kickPhase < 1;
+    const panBottom = PAN.panY + dy - Math.max(lift, kick);
+    const panX = PAN.panX + dx;
+    if (state.product === 'wok') {
+        drawWok(ctx, atlas, state, PAN.x + dx, panBottom, time, reduce);
+        return;
+    }
+    atlas.draw(ctx, tilt ? 'turn.pan.tilt' : 'turn.pan', panX, panBottom);
+    const pockets = state.product === 'gnome_pockets';
+    const stirred = ['pilaf_zirvak', 'tacos', 'steak_vegetables'].includes(state.product);
+    const dryPan = state.product === 'taco_shells';
+    const stir = stirred && state.flight && !reduce
+        ? Math.sin(Math.PI * 2 * state.flight.age / BALANCE.turn.flightSec) * ZIRVAK.stirDistance : 0;
+    const foodX = pockets ? panX + POCKETS_ON_PAN.offsetX : PAN.x + dx + snapToScenePixel(stir);
+    let foodY = PAN.foodY + dy - lift;
+    if (stirred) foodY = panBottom - ZIRVAK.bottomInset;
+    if (pockets) foodY = panBottom + POCKETS_ON_PAN.offsetY;
+    if (contact) foodY = panBottom - contact.inset;
+    if (blini) {
+        if (!reduce && !done && !ready && !state.held) drawOil(ctx, state, foodX, foodY);
+        drawBliniOnPan(ctx, atlas, state, foodX, panBottom, reduce);
+        if (panWarning(state) || state.result?.outcome === 'burnt') {
+            atlas.draw(ctx, 'smoke', foodX + 23, foodY - 13, reduce ? 0 : time);
+        }
+        return;
+    }
+    if (ready) {
+        const dragon = state.product === 'dragon_egg';
+        if (dragon) atlas.draw(ctx, 'big.dragon_egg', foodX, foodY);
+        else atlas.draw(ctx, 'turn.fried_egg.shell', foodX, foodY - EGG_LIFT_PX);
+        return;
+    }
+    if (state.flight && contact?.edgeHeight) {
+        const flipped = state.sides.at(-1).outcome;
+        const previous = state.sides.at(-2)?.outcome ?? (dryPan ? flipped : 'raw');
+        drawSeatedFood(ctx, atlas, state.product, flipped, foodX, foodY,
+            rollOnPan(state, reduce), previous);
+        drawPanFront(ctx, atlas, tilt, panX, panBottom);
+        return;
+    }
+    if (state.flight && !stirred) {
         drawFlight(ctx, atlas, state, reduce, ingredients, foodX, foodY, PAN.foodY + dy);
+        if (pockets) drawPanFront(ctx, atlas, tilt, panX, panBottom);
         return;
     }
     if (state.product === 'egg' && state.side === 0 && !done && !reduce && !tilt
@@ -238,10 +455,12 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     const lower = panSideResult(state).outcome;
     const upper = state.sides.at(-1)?.outcome ?? 'raw';
     let outcome = done ? state.result.outcome : state.held ? lower : upper;
-    const showTop = DISH_OUTCOMES.pan[state.product] && !['blini', 'syrniki', 'pancakes', 'bacon', 'caesar_chicken', 'caesar_shrimp'].includes(state.product);
-    if (showTop && !done) {
+    const showTop = DISH_OUTCOMES.pan[state.product] && !['syrniki', 'pancakes', 'chebureki', 'bacon', 'shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'steak'].includes(state.product);
+    if (dryPan && !done && state.sides.length && !state.held) outcome = upper;
+    else if (showTop && !done) {
         const raw = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
         outcome = raw ? 'raw' : lower;
+        if (stirred) outcome = brownedSurface(state, outcome);
     }
     if (state.product === 'egg' && state.held && state.side === 0
         && state.elapsed < state.windows[0].start * TOP_RAW_FRACTION
@@ -249,11 +468,8 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     if (!reduce && !done && state.product === 'dragon_egg' && state.elapsed < BALANCE.turn.shellFlashSec) outcome = 'crack';
     if (!done && lower === 'burnt') outcome = 'burnt';
     if (done && outcome === 'burnt' && state.product === 'meat') outcome = 'puck';
-    let frame = `turn.${state.product}.${outcome}`;
+    let frame = `${panFrameRoot(state)}.${outcome}`;
     const thickness = panBatterThickness(state);
-    if (state.product === 'blini' && !done && thickness !== 'regular' && ['raw', 'golden'].includes(outcome)) {
-        frame = `turn.blini.${thickness}.${outcome}`;
-    }
     const pancakeSize = state.product === 'pancakes' ? PANCAKE_SIZE[thickness] ?? 1 : 1;
     if (!done && pancakeBubbles(state) && outcome !== 'burnt') frame = 'turn.pancakes.bubbles';
     const rawEgg = frame === 'turn.egg.raw' && depthFrame(atlas, frame) !== frame;
@@ -267,12 +483,13 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         ctx.scale(pancakeSize, pancakeSize);
         drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, 0, 0);
         ctx.restore();
+    } else if (contact) {
+        drawSeatedFood(ctx, atlas, state.product, outcome, foodX, foodY);
     } else drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, foodX, foodY);
-    if (['bacon', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'fried_potatoes', 'cutlet'].includes(state.product)) {
-        const rim = tilt ? 'turn.dinner_pan.front.tilt' : 'turn.dinner_pan.front';
-        atlas.draw(ctx, rim, PAN.panX + dx, PAN.panY + dy - lift);
+    if (['bacon', 'shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'fried_potatoes', 'cutlet', 'chebureki', 'gnome_pockets', 'pilaf_zirvak', 'tacos', 'steak', 'steak_vegetables', 'taco_shells'].includes(state.product)) {
+        drawPanFront(ctx, atlas, tilt, panX, panBottom);
     }
-    if (!reduce && !done && !state.held) drawOil(ctx, state, foodX, foodY);
+    if (!dryPan && !reduce && !done && !state.held) drawOil(ctx, state, foodX, foodY);
     if (panHasSparks(state) && !done) drawSparks(ctx, atlas, state, foodX, foodY - 9, reduce);
     if (outcome !== 'burnt' && outcome !== 'puck' && !done && panWarning(state)) {
         drawCurl(ctx, foodX + 19, foodY - 9);

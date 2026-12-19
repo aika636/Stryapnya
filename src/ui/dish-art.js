@@ -1,8 +1,9 @@
 import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { BAKED_PORTIONS, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
+import { BAKED_PORTIONS, LEMONADE_OUTCOMES, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes } from '../data/portion-frames.js?v=0.11.0';
 import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
 import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.11.0';
 import { depthFrame } from './atlas.js?v=0.11.0';
+import { drawTrifleGlass, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.11.0';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const TOMATO = 'tomato';
@@ -10,18 +11,29 @@ const OMELETTE = 'plated.omelette';
 const OMELETTE_TARGET_ALPHA = 0.48;
 // Центры слоёв относительно тарелки. Тени помидора и сыра двигаются вместе с начинкой.
 const OMELETTE_TOPPINGS = {
-    tomato: { x: 0, y: 5, dx: 4, dy: 2, scale: 1.16 },
+    tomato: { x: 0, y: 5, dx: 2, dy: -2, scale: 1.16 },
     cheese: { x: -26, y: 2, dx: -1, dy: 1, scale: 1.35 },
     mushroom: { x: 0, y: -11, dx: 0, dy: 1, scale: 1.08 },
 };
 const HERB_EDGE_PX = 0.5;
 const SALAD_WELL_SCALE = 0.88;
 const SALAD_WELL_DROP_PX = 2;
+const SALAD_SOURCE_SCALE = 0.82;
+const SALAD_SOURCE_Y_PX = 5;
 const TARGET_ALPHA = 0.58;
 const DRINKS = {
-    lemonade: { frame: 'serve.glass', ideal: 'balanced', y: -11 },
+    lemonade: { ideal: 'balanced', y: -11 },
     dragon_punch: { frame: 'serve.punch_mug', ideal: 'golden', y: -7 },
 };
+function lemonadeTaste(portion) {
+    if (LEMONADE_OUTCOMES.includes(portion.outcome)) return portion.outcome;
+    return portion.tags?.find(tag => LEMONADE_OUTCOMES.includes(tag)) ?? DRINKS.lemonade.ideal;
+}
+
+export function drawLemonadeSource(ctx, atlas, portion, x, y) {
+    atlas.draw(ctx, `plated.lemonade.${lemonadeTaste(portion)}`, x, y);
+}
+
 const DEEP_PLATE = 'serve.bowl.plated';
 const GLOWCAP_SURFACE = { x: PLATE.x, y: PLATE.y - 7, radiusX: 34, radiusY: 14 };
 // Центры и полуоси видимой жидкости в логических координатах цельных кадров супа.
@@ -103,8 +115,8 @@ function drawOmelette(ctx, draw, portion, ingredients, uneven, tomatoTarget) {
     const topping = (name, product, alpha) => drawOmeletteTopping(ctx, draw, name, OMELETTE_TOPPINGS[product], alpha);
     const tomato = ingredients.includes(TOMATO);
     const tomatoThickness = thickness(uneven, TOMATO);
+    draw('omelette.shadow');
     if (tomato) topping(`contact.tomato${tomatoThickness}`, TOMATO);
-    else draw('omelette.shadow');
     const cheese = ingredients.includes('cheese');
     const cheeseThickness = thickness(uneven, 'cheese');
     if (cheese) topping(`contact.cheese${cheeseThickness}`, 'cheese');
@@ -119,6 +131,11 @@ function drawOmelette(ctx, draw, portion, ingredients, uneven, tomatoTarget) {
     draw(`omelette.${heat}.front`);
     if (mushroom) topping(`mushroom.top${mushroomThickness}.${heat}`, 'mushroom');
     if (ingredients.includes('herbs')) drawOmeletteHerbs(ctx, draw, `omelette.herbs${thickness(uneven, 'herbs')}`);
+}
+
+function emptySoupBowl(atlas) {
+    const bowl = depthFrame(atlas, 'serve.soup.empty');
+    return atlas.has(bowl) ? bowl : depthFrame(atlas, DEEP_PLATE);
 }
 
 function drawSoup(ctx, atlas, draw, family, portion, ingredients, uneven, deepPlate) {
@@ -152,34 +169,59 @@ function drawSoup(ctx, atlas, draw, family, portion, ingredients, uneven, deepPl
     if (deepPlate && !recessed) ctx.restore();
 }
 
-function drawSalad(ctx, draw, ingredients, uneven, recessed) {
+function drawSalad(ctx, atlas, portion, ingredients, uneven, x, y) {
+    const draw = name => atlas.draw(ctx, `plated.salad.${name}`, x, y);
+    const lumpy = portion.outcome === 'lumpy' || portion.tags?.includes('lumpy');
+    draw(lumpy ? 'body.lumpy' : 'body');
+    if (ingredients.includes('onion')) draw('onion');
+    if (ingredients.includes('herbs')) draw(`herbs${thickness(uneven, 'herbs')}`);
+    for (const product of ['onion', TOMATO, 'cucumber']) {
+        if (ingredients.includes(product) && uneven.includes(product)) draw(`${product}.thick`);
+    }
+    draw('oil');
+}
+
+function drawSaladInWell(ctx, atlas, portion, ingredients, uneven, recessed) {
     ctx.save();
     if (recessed) {
         ctx.translate(PLATE.x, PLATE.y + SALAD_WELL_DROP_PX);
         ctx.scale(SALAD_WELL_SCALE, SALAD_WELL_SCALE);
         ctx.translate(-PLATE.x, -PLATE.y);
     }
-    draw('salad.body');
-    if (ingredients.includes('onion')) draw('salad.onion');
-    if (ingredients.includes('herbs')) draw(`salad.herbs${uneven.includes('herbs') ? '.thick' : ''}`);
-    for (const product of ['onion', TOMATO, 'cucumber']) {
-        if (ingredients.includes(product) && uneven.includes(product)) draw(`salad.${product}.thick`);
-    }
-    draw('salad.oil');
+    drawSalad(ctx, atlas, portion, ingredients, uneven, PLATE.x, PLATE.y);
+    ctx.restore();
+}
+
+export function drawSaladSource(ctx, atlas, portion, x, y) {
+    const bowl = depthFrame(atlas, DEEP_PLATE);
+    const front = depthFrame(atlas, 'serve.bowl.front');
+    ctx.save();
+    ctx.translate(x, y + SALAD_SOURCE_Y_PX);
+    ctx.scale(SALAD_SOURCE_SCALE, SALAD_SOURCE_SCALE);
+    atlas.draw(ctx, bowl, 0, 0);
+    ctx.save();
+    ctx.translate(0, SALAD_WELL_DROP_PX);
+    ctx.scale(SALAD_WELL_SCALE, SALAD_WELL_SCALE);
+    drawSalad(ctx, atlas, portion, portion.ingredients ?? [], portion.uneven ?? [], 0, 0);
+    ctx.restore();
+    if (atlas.has(front)) atlas.draw(ctx, front, 0, 0);
     ctx.restore();
 }
 
 function breadToppings(draw, family, heat, ingredients, uneven, preparing = false) {
     if (ingredients.includes('cheese')) {
         const toastThickness = family === 'toast' ? thickness(uneven, 'cheese') : '';
-        const cheese = preparing && family === 'sandwich' ? 'sandwich.cheese.source'
+        const cheese = preparing ? `${family}.cheese.source`
             : `${family}.cheese${toastThickness}.${heat}`;
         draw(cheese);
         if (!preparing && family === 'sandwich' && uneven.includes('cheese')) draw(`${family}.cheese.thick.${heat}`);
     }
-    const cooked = preparing ? '' : `.${heat}`;
-    if (ingredients.includes(TOMATO)) draw(`${family}.tomato${thickness(uneven, TOMATO)}${cooked}`);
-    if (ingredients.includes('mushroom')) draw(`${family}.mushroom${thickness(uneven, 'mushroom')}${cooked}`);
+    const tomatoSize = thickness(uneven, TOMATO);
+    const tomatoHeat = preparing && tomatoSize ? '' : `.${heat}`;
+    if (ingredients.includes(TOMATO)) draw(`${family}.tomato${tomatoSize}${tomatoHeat}`);
+    const mushroomSize = thickness(uneven, 'mushroom');
+    const mushroomHeat = preparing && mushroomSize ? '' : `.${heat}`;
+    if (ingredients.includes('mushroom')) draw(`${family}.mushroom${mushroomSize}${mushroomHeat}`);
     if (ingredients.includes('herbs')) draw(`${family}.herbs${thickness(uneven, 'herbs')}`);
 }
 
@@ -187,10 +229,37 @@ export function hasBreadFilling(portion) {
     return portion.ingredients?.some(product => ['cheese', 'mushroom', TOMATO, 'herbs'].includes(product));
 }
 
-export function drawBreadFilling(ctx, atlas, portion, x, y) {
+export function drawBreadSource(ctx, atlas, portion, x, y) {
     const family = DISH_FAMILY[portion.id];
     const draw = name => atlas.draw(ctx, `plated.${name}`, x, y);
-    breadToppings(draw, family, heatOf(portion), portion.ingredients, portion.uneven ?? [], true);
+    const heat = heatOf(portion);
+    const uneven = portion.uneven ?? [];
+    if (hasBreadFilling(portion)) {
+        breadToppings(draw, family, heat, portion.ingredients, uneven, true);
+        return;
+    }
+    drawBread(draw, family, portion, [], uneven, false);
+}
+
+const PAN_BREAD = {
+    plain_toast: { family: 'toast', filling: [] },
+    toast: { family: 'toast', filling: ['mushroom'] },
+    sandwich: { family: 'sandwich', filling: ['cheese'] },
+};
+
+export function drawBreadOnPan(ctx, atlas, product, outcome, ingredients, x, y, scale) {
+    const bread = PAN_BREAD[product];
+    if (!bread || !atlas.has(`plated.${bread.family}.pale.body`)) return false;
+    const { family, filling } = bread;
+    const heat = outcome === 'raw' ? 'pale' : outcome;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    const draw = name => atlas.draw(ctx, `plated.${name}`, 0, 0);
+    draw(`${family}.${heat}.body`);
+    breadToppings(draw, family, heat, ingredients ?? filling, [], outcome === 'raw');
+    ctx.restore();
+    return true;
 }
 
 function drawBread(draw, family, portion, ingredients, uneven, filling) {
@@ -201,10 +270,10 @@ function drawBread(draw, family, portion, ingredients, uneven, filling) {
     if (filling) breadToppings(draw, family, heat, ingredients, uneven);
 }
 
-function drawCompote(draw, portion, ingredients, uneven) {
+export function compoteFrame(portion, uneven) {
     const heat = heatOf(portion);
-    const appleThickness = ingredients.includes('apple') && heat !== 'burnt' ? thickness(uneven, 'apple') : '';
-    draw(`compote.${heat}${appleThickness}`);
+    const appleThickness = heat !== 'burnt' ? thickness(uneven, 'apple') : '';
+    return `compote.${heat}${appleThickness}`;
 }
 
 function drawWholeDish(draw, family, [main, side], placements, ingredients) {
@@ -235,6 +304,7 @@ export function hasPlatedArt(atlas, mainId) {
     if (topped) return atlas.has?.(depthFrame(atlas, `plated.${topped}.${DRINKS[topped]?.ideal ?? 'golden'}`));
     if (BAKED_PORTIONS.includes(mainId)) return atlas.has?.(`plated.${mainId.split('.')[0]}.golden`);
     const family = DISH_FAMILY[mainId];
+    if (family === 'toast' || family === 'sandwich') return atlas.has?.(`plated.${family}.pale.body`);
     if (family === 'soup' || family === 'beet') {
         const soup = `plated.${family}.bowl.plain.golden`;
         if (depthFrame(atlas, soup) !== soup) return true;
@@ -283,7 +353,7 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
             const frame = placements[1] ? outcome : `base.${outcome}`;
             draw(`chicken_broth.${frame}${placements[2] ? '.herbs' : ''}`);
             if (outcome === 'cloudy' && main.tags?.includes('foam_cap')) draw('chicken_broth.foam');
-        } else atlas.draw(ctx, depthFrame(atlas, DEEP_PLATE), PLATE.x, PLATE.y);
+        } else atlas.draw(ctx, emptySoupBowl(atlas), PLATE.x, PLATE.y);
         if (target) outlineTarget(ctx, PLATE_LAYOUTS[layout].zones[placements.indexOf(null)]);
         for (const placement of placements) {
             if (placement?.quality === BALANCE.assemble.messyQuality) atlas.draw(ctx, 'serve.spill', placement.x, placement.y);
@@ -297,33 +367,36 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
         return;
     }
     const topped = TOPPED_PORTIONS[mainId];
-    if (topped === 'moon_porridge' || topped === 'cookie_trifle') {
-        const moon = topped === 'moon_porridge';
+    if (topped === 'cookie_trifle') {
+        if (placements[0] && main) {
+            if (preparing) atlas.draw(ctx, 'serve.shadow', PLATE.x, PLATE.y + TRIFLE_GLASS_FOOT_PX);
+            drawTrifleGlass(ctx, atlas, main, PLATE.x, PLATE.y, placements[1]?.portion === 'berries');
+        }
+        if (target) outlineTarget(ctx, PLATE_LAYOUTS[layout].zones[placements.indexOf(null)]);
+        return;
+    }
+    if (topped === 'moon_porridge') {
         const { frame, zones } = PLATE_LAYOUTS[layout];
-        const outcome = moon ? main && heatOf(main) : trifleOutcome(main);
+        const outcome = main && heatOf(main);
         if (placements[0] && main) {
             const garnish = placements[1] ? `.${placements[1].portion}` : '';
             draw(`${topped}.${outcome}${garnish}`);
-            if (moon && outcome === 'golden') {
+            if (outcome === 'golden') {
                 if (animateSurface) animateSurface(MOON_GLINT_BOUNDS, drawMoonGlints);
                 else drawMoonGlints(ctx, glowTime);
             }
-        } else {
-            atlas.draw(ctx, frame, PLATE.x, PLATE.y);
-            const front = `${frame}.front`;
-            if (!moon && atlas.has(front)) atlas.draw(ctx, front, PLATE.x, PLATE.y);
-        }
+        } else atlas.draw(ctx, frame, PLATE.x, PLATE.y);
         if (target) outlineTarget(ctx, zones[placements.indexOf(null)]);
         return;
     }
     if (topped) {
         const toppings = placements.slice(1).filter(Boolean).map(item => item.portion).join('-');
         const drink = DRINKS[topped];
-        const taste = topped === 'lemonade' ? main?.outcome ?? main?.tags?.find(tag =>
-            ['sour', 'balanced', 'sweet', 'diluted'].includes(tag)) ?? drink.ideal : undefined;
-        if (placements[0] && main) draw(`${topped}.${taste ?? heatOf(main)}${toppings ? '.' + toppings : ''}`);
-        else if (drink) atlas.draw(ctx, drink.frame, PLATE.x, PLATE.y);
-        else if (topped === 'porridge') atlas.draw(ctx, depthFrame(atlas, DEEP_PLATE), PLATE.x, PLATE.y);
+        if (placements[0] && main) {
+            const outcome = topped === 'lemonade' ? lemonadeTaste(main) : heatOf(main);
+            draw(`${topped}.${outcome}${toppings ? '.' + toppings : ''}`);
+        } else if (drink?.frame) atlas.draw(ctx, drink.frame, PLATE.x, PLATE.y);
+        else if (topped === 'porridge') atlas.draw(ctx, emptySoupBowl(atlas), PLATE.x, PLATE.y);
         if (target) outlineTarget(ctx, drink ? { ...PLATE, y: PLATE.y + drink.y, radiusX: 24, radiusY: 13 } : PLATE);
         return;
     }
@@ -350,7 +423,7 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
 
     const plateFrame = depthFrame(atlas, DEEP_PLATE);
     if (deepPlate && (!soup || !mainPlaced || plateFrame === DEEP_PLATE)) {
-        atlas.draw(ctx, plateFrame, PLATE.x, PLATE.y);
+        atlas.draw(ctx, soup ? emptySoupBowl(atlas) : plateFrame, PLATE.x, PLATE.y);
     }
     else if (family === 'salad') draw('soup.bowl');
     else if (soup && !mainPlaced) draw(`${family}.empty`);
@@ -376,12 +449,12 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
             case 'soup':
             case 'beet': drawSoup(ctx, atlas, draw, family, main, ingredients, uneven, deepPlate); break;
             case 'salad':
-                drawSalad(ctx, draw, ingredients, uneven, plateFrame !== DEEP_PLATE);
+                drawSaladInWell(ctx, atlas, main, ingredients, uneven, plateFrame !== DEEP_PLATE);
                 if (depthFrame(atlas, 'serve.bowl.front') !== 'serve.bowl.front') atlas.draw(ctx, 'depth.serve.bowl.front', PLATE.x, PLATE.y);
                 break;
             case 'toast':
             case 'sandwich': drawBread(draw, family, main, ingredients, uneven, mainPlaced); break;
-            case 'compote': drawCompote(draw, main, ingredients, uneven); break;
+            case 'compote': draw(compoteFrame(main, ingredients.includes('apple') ? uneven : [])); break;
         }
     }
 

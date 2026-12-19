@@ -1,5 +1,6 @@
+import { TACOS_FILLED } from '../data/world-kitchen-outcomes.js?v=0.11.0';
 import { mashPlateOutcome } from '../data/popular-frames.js?v=0.11.0';
-import { BURGER_OUTCOMES, MASH_PLATE_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
+import { BURGER_OUTCOMES, MASH_PLATE_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
 import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
 import { deriveSeed, pickIdx } from './rng.js?v=0.11.0';
@@ -8,13 +9,16 @@ import { cutPresentation } from '../data/cut-outcomes.js?v=0.11.0';
 import { mixPresentation } from '../data/mix-outcomes.js?v=0.11.0';
 import { RECIPES } from '../data/recipes.js?v=0.11.0';
 
-const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ?? dosePresentation(step) ?? heatPresentation(step) ?? (step?.output === 'burger.stacked' ? BURGER_OUTCOMES : undefined);
+const ASSEMBLY_PRESENTATIONS = { 'tacos.filled': TACOS_FILLED, 'sundae.scooped': SUNDAE_OUTCOMES, 'burger.stacked': BURGER_OUTCOMES, 'tiramisu.layered': TIRAMISU_OUTCOMES };
+const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ??
+    dosePresentation(step) ?? heatPresentation(step) ?? ASSEMBLY_PRESENTATIONS[step?.output];
 
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 const ASSEMBLY_LABELS = { messy: 'Небрежно', scrambled: 'Слои перепутаны' };
 const SKIM_LABELS = { cloudy: 'Мутный', foam_cap: 'Пенная шапка' };
 export const LABELS_RU = { ...HEAT_OUTCOMES.fryer.potato.labels, ...SKIM_LABELS };
 export const labelFor = (label, step) => {
+    if (step?.params.layout === 'khachapuri' && label === 'messy') return 'Желток растёкся';
     if (step?.verb === 'assemble' && ASSEMBLY_LABELS[label]) return ASSEMBLY_LABELS[label];
     return presentation(step)?.labels[label] ?? LABELS_RU[label] ?? label;
 };
@@ -60,9 +64,9 @@ export function titleFor(result, seed, step) {
 const GENERIC = [[2, 'Съедобно, если очень постараться'], [4, 'Вполне прилично'], [5, 'Шедевр без свидетелей']];
 const MISSING_BASE_TITLE = 'Обед без главного';
 const HEATED_OUTCOMES = ['pale', 'golden', 'overdone', 'burnt'];
-const featuredTitle = step => ['porridge', 'moon_porridge', 'blini'].includes(step?.params.product) ||
-    ['chocolate', 'maple'].includes(step?.params.source) ||
-    ['pizza.baked', 'burger.stacked', 'olivier.mixed', 'pancakes.fried', 'sushi_roll.cut', 'carbonara.mixed', 'caesar.mixed', 'fried_potatoes.fried', 'vareniki.boiled', 'doughnuts.glazed', 'cupcakes.frosted'].includes(step?.output);
+const featuredTitle = step => ['porridge', 'moon_porridge', 'blini', 'cocoa', 'fondant'].includes(step?.params.product) ||
+    ['chocolate', 'maple', 'latte_milk'].includes(step?.params.source) ||
+    ['sundae.scooped', 'pizza.baked', 'burger.stacked', 'olivier.mixed', 'pancakes.fried', 'sushi_roll.cut', 'carbonara.mixed', 'caesar.mixed', 'fried_potatoes.fried', 'vareniki.boiled', 'doughnuts.glazed', 'cupcakes.frosted'].includes(step?.output);
 const componentStep = (recipe, component) => recipe.steps.find(step => step.output === component?.result);
 
 function dishTitleOutcomes(step, titles) {
@@ -75,6 +79,7 @@ function dishTitleOutcomes(step, titles) {
         return [...new Set([...outcomes, autoOutcome])];
     }
     if (step.params.source === 'punch') return HEATED_OUTCOMES;
+    if (step.params.product === 'cocoa') return ['smooth', 'lumpy', 'pale', 'overdone', 'burnt'];
     if (step.verb === 'mix' && Object.hasOwn(titles, 'lumpy')) return ['smooth', 'lumpy'];
     return Object.keys(titles);
 }

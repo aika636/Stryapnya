@@ -42,6 +42,10 @@ function finishStep(s, state) {
         tags: union([...a.inputs.map(i => i.tags), r.tags ?? []]),
         critical: a.inputs.some(i => i.critical) || !!r.critical,
     };
+    if (st.output === 'waffles.filled') item.batterAmount = r.amount;
+    if (st.output === 'shawarma.dressed') item.sauceAmount = r.amount;
+    if (st.output.startsWith('fondant.') || st.output.startsWith('latte.')) item.outcome = r.outcome;
+    if (r.burgerLayers) item.burgerLayers = r.burgerLayers;
     const rec = { verb: st.verb, quality: r.quality, outcome: r.outcome, labels: r.labels ?? [], tags: item.tags, own: r.tags ?? [], critical: item.critical, ingredients: item.ingredients, uneven: item.uneven, result: r };
     return { ...s, tray: [...s.tray, item], done: { ...s.done, [st.id]: rec }, active: null, last: { stepId: st.id, state } };
 }

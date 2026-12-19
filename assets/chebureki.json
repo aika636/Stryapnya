@@ -1,0 +1,453 @@
+{
+  "size": [
+    660,
+    1110
+  ],
+  "scale": 2,
+  "frames": {
+    "turn.chebureki.raw": {
+      "rect": [
+        0,
+        0,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.shaped": {
+      "rect": [
+        104,
+        0,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "turn.chebureki.pale": {
+      "rect": [
+        170,
+        0,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.pale": {
+      "rect": [
+        274,
+        0,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.pale": {
+      "rect": [
+        340,
+        0,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    },
+    "turn.chebureki.golden": {
+      "rect": [
+        552,
+        0,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.golden": {
+      "rect": [
+        0,
+        140,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.final": {
+      "rect": [
+        66,
+        140,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    },
+    "chebureki.thumb": {
+      "rect": [
+        278,
+        140,
+        72,
+        48
+      ],
+      "pivot": [
+        36,
+        46
+      ]
+    },
+    "turn.chebureki.overdone": {
+      "rect": [
+        350,
+        140,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.overdone": {
+      "rect": [
+        454,
+        140,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.overdone": {
+      "rect": [
+        0,
+        280,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    },
+    "turn.chebureki.burnt": {
+      "rect": [
+        212,
+        280,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.burnt": {
+      "rect": [
+        316,
+        280,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.burnt": {
+      "rect": [
+        382,
+        280,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    },
+    "shape.chebureki.disk": {
+      "rect": [
+        0,
+        420,
+        182,
+        110
+      ],
+      "pivot": [
+        91,
+        55
+      ]
+    },
+    "shape.chebureki.mince": {
+      "rect": [
+        182,
+        420,
+        142,
+        47
+      ],
+      "pivot": [
+        71,
+        23
+      ]
+    },
+    "shape.chebureki.roller": {
+      "rect": [
+        324,
+        420,
+        232,
+        44
+      ],
+      "pivot": [
+        116,
+        22
+      ]
+    },
+    "shape.chebureki.closed": {
+      "rect": [
+        0,
+        530,
+        174,
+        82
+      ],
+      "pivot": [
+        87,
+        41
+      ]
+    },
+    "shape.chebureki.sealed": {
+      "rect": [
+        174,
+        530,
+        174,
+        82
+      ],
+      "pivot": [
+        87,
+        41
+      ]
+    },
+    "shape.chebureki.split": {
+      "rect": [
+        348,
+        530,
+        174,
+        82
+      ],
+      "pivot": [
+        87,
+        41
+      ]
+    },
+    "turn.dinner_pan.front": {
+      "rect": [
+        0,
+        612,
+        176,
+        78
+      ],
+      "pivot": [
+        88,
+        74
+      ]
+    },
+    "turn.dinner_pan.front.tilt": {
+      "rect": [
+        176,
+        612,
+        176,
+        78
+      ],
+      "pivot": [
+        88,
+        74
+      ]
+    },
+    "turn.chebureki.split.raw": {
+      "rect": [
+        352,
+        612,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.shaped.split": {
+      "rect": [
+        456,
+        612,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "turn.chebureki.split.pale": {
+      "rect": [
+        522,
+        612,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.split.pale": {
+      "rect": [
+        0,
+        690,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.split.pale": {
+      "rect": [
+        66,
+        690,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    },
+    "turn.chebureki.split.golden": {
+      "rect": [
+        278,
+        690,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.split.golden": {
+      "rect": [
+        382,
+        690,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.split.final": {
+      "rect": [
+        448,
+        690,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    },
+    "turn.chebureki.split.overdone": {
+      "rect": [
+        0,
+        830,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.split.overdone": {
+      "rect": [
+        104,
+        830,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.split.overdone": {
+      "rect": [
+        170,
+        830,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    },
+    "turn.chebureki.split.burnt": {
+      "rect": [
+        382,
+        830,
+        104,
+        50
+      ],
+      "pivot": [
+        52,
+        38
+      ]
+    },
+    "chebureki.fried.split.burnt": {
+      "rect": [
+        486,
+        830,
+        66,
+        32
+      ],
+      "pivot": [
+        33,
+        30
+      ]
+    },
+    "chebureki.split.burnt": {
+      "rect": [
+        0,
+        970,
+        212,
+        140
+      ],
+      "pivot": [
+        106,
+        70
+      ]
+    }
+  }
+}

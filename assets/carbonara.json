@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    539
+    1101
   ],
   "scale": 2,
   "frames": {
@@ -235,14 +235,14 @@
     },
     "mix.carbonara.pan": {
       "rect": [
-        854,
-        282,
-        176,
-        76
+        0,
+        705,
+        180,
+        80
       ],
       "pivot": [
-        88,
-        74
+        90,
+        76
       ]
     },
     "turn.dinner_pan.front": {
@@ -271,62 +271,62 @@
     },
     "mix.carbonara.burnt_bacon": {
       "rect": [
-        1388,
-        282,
-        104,
-        53
+        0,
+        631,
+        140,
+        74
       ],
       "pivot": [
-        52,
-        53
+        66,
+        52
       ]
     },
     "mix.carbonara.creamy": {
       "rect": [
-        2,
-        422,
-        104,
-        53
+        1140,
+        539,
+        140,
+        74
       ],
       "pivot": [
-        52,
-        53
+        66,
+        52
       ]
     },
     "mix.carbonara.curdled": {
       "rect": [
-        108,
-        422,
-        104,
-        53
+        1280,
+        539,
+        140,
+        74
       ],
       "pivot": [
-        52,
-        53
+        66,
+        52
       ]
     },
     "mix.carbonara.dry": {
       "rect": [
-        214,
-        422,
-        104,
-        53
+        1000,
+        539,
+        140,
+        74
       ],
       "pivot": [
-        52,
-        53
+        66,
+        52
       ]
     },
     "mix.carbonara.patches": {
       "rect": [
-        320,
-        422,
-        104,
-        53
+        580,
+        539,
+        140,
+        74
       ],
       "pivot": [
-        52,
-        53
+        66,
+        52
       ]
     },
     "turn.bacon.burnt": {
@@ -631,14 +631,14 @@
     },
     "bacon.raw": {
       "rect": [
-        274,
-        477,
-        30,
-        23
+        140,
+        631,
+        34,
+        27
       ],
       "pivot": [
-        15,
-        23
+        17,
+        25
       ]
     },
     "black_pepper.raw": {
@@ -679,38 +679,146 @@
     },
     "mix.carbonara.pan.front": {
       "rect": [
-        1032,
-        282,
-        176,
-        76
+        180,
+        705,
+        180,
+        80
       ],
       "pivot": [
-        88,
-        74
+        90,
+        76
       ]
     },
     "mix.carbonara.ribbons": {
       "rect": [
-        2,
-        422,
-        104,
-        53
+        720,
+        539,
+        140,
+        74
       ],
       "pivot": [
-        52,
-        53
+        66,
+        52
       ]
     },
     "mix.carbonara.smooth": {
       "rect": [
-        2,
-        422,
-        104,
-        53
+        860,
+        539,
+        140,
+        74
       ],
       "pivot": [
-        52,
-        53
+        66,
+        52
+      ]
+    },
+    "depth.pot.spaghetti.raw": {
+      "rect": [
+        0,
+        785,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.spaghetti.pale": {
+      "rect": [
+        116,
+        785,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.spaghetti.golden": {
+      "rect": [
+        232,
+        785,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.spaghetti.overdone": {
+      "rect": [
+        348,
+        785,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.spaghetti.burnt": {
+      "rect": [
+        464,
+        785,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "big.spaghetti": {
+      "rect": [
+        0,
+        993,
+        141,
+        93
+      ],
+      "pivot": [
+        70,
+        91
+      ]
+    },
+    "big.parmesan": {
+      "rect": [
+        141,
+        885,
+        142,
+        108
+      ],
+      "pivot": [
+        71,
+        106
+      ]
+    },
+    "big.black_pepper": {
+      "rect": [
+        283,
+        885,
+        150,
+        103
+      ],
+      "pivot": [
+        75,
+        101
+      ]
+    },
+    "big.bacon": {
+      "rect": [
+        141,
+        993,
+        141,
+        108
+      ],
+      "pivot": [
+        70,
+        106
       ]
     }
   },

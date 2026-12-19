@@ -1,0 +1,105 @@
+{
+  "size": [
+    740,
+    106
+  ],
+  "scale": 2,
+  "frames": {
+    "tacos.thumb": {
+      "rect": [
+        3,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.tacos||": {
+      "rect": [
+        3,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "roast_chicken.thumb": {
+      "rect": [
+        186,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.roast_chicken||": {
+      "rect": [
+        186,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "steak.thumb": {
+      "rect": [
+        369,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.steak||": {
+      "rect": [
+        369,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "tom_yum.thumb": {
+      "rect": [
+        552,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.tom_yum||": {
+      "rect": [
+        552,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    }
+  }
+}

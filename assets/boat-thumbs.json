@@ -1,0 +1,33 @@
+{
+  "size": [
+    364,
+    100
+  ],
+  "scale": 2,
+  "frames": {
+    "depth.album.khachapuri||": {
+      "rect": [
+        0,
+        0,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    },
+    "khachapuri.thumb": {
+      "rect": [
+        182,
+        0,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        100
+      ]
+    }
+  }
+}

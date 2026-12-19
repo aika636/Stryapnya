@@ -12,7 +12,9 @@ const TOSS_SEC = 0.32;
 const PILE_HOP_PX = 1;
 const FLIGHT_BASE_Y = -5;
 const FLIGHT_SCALE = 0.6;
-const DOUGHNUT_HOP_PX = 3;
+const DOUGHNUT_OIL_LIFT_PX = 5;
+const DOUGHNUT_WATERLINE_PROFILE = 0.88;
+const DOUGHNUT_MIN_FLIP_SCALE = 0.65;
 const FRY_FLIGHTS = [
     { x: -8, drift: -1, height: 2, angle: -0.4 },
     { x: -3, drift: -2, height: 4, angle: -0.25 },
@@ -209,14 +211,19 @@ export function createScene(atlas, { reduce = false } = {}) {
             clipRows(ctx, 0, BASIN_FRONT_Y);
             basketTransform(ctx, basketX, basketY, tilt);
             if (st.p.product === 'doughnuts') {
+                // У дна корзины передний борт ванны перекрывает масло.
+                const immersion = (basketY - UP_Y) / (DOWN_Y - UP_Y);
                 const flip = flipAge / TOSS_SEC;
-                const bounce = DOUGHNUT_HOP_PX * 4 * flip * (1 - flip);
-                ctx.translate(0, -bounce);
-                ctx.scale(1, 0.45 + 0.55 * Math.abs(2 * flip - 1));
+                const profile = DOUGHNUT_MIN_FLIP_SCALE + (1 - DOUGHNUT_MIN_FLIP_SCALE) * Math.abs(2 * flip - 1);
+                const wetProfile = 1 - (1 - DOUGHNUT_WATERLINE_PROFILE) * immersion;
+                ctx.translate(0, -DOUGHNUT_OIL_LIFT_PX * immersion);
+                ctx.scale(1, profile * wetProfile);
                 atlas.draw(ctx, `fryer.doughnuts.${zone === 'monolith' ? 'burnt' : zone}`, 0, 0);
             } else {
-                drawBasketFood(ctx, atlas, clumped ? 'clump' : zone, 0, -hop);
-                if (toss) drawFryToss(ctx, atlas, toss, arc);
+                const nuggets = st.p.product === 'nuggets';
+                const stage = nuggets && zone === 'monolith' ? 'burnt' : zone;
+                drawBasketFood(ctx, atlas, clumped && !nuggets ? 'clump' : stage, 0, nuggets ? 0 : -hop, nuggets ? 'nuggets' : 'fries');
+                if (toss && !nuggets) drawFryToss(ctx, atlas, toss, arc);
             }
             ctx.restore();
 

@@ -94,13 +94,66 @@ const olivier = ['оливье', ...forms('оливьешк', ['а', 'у', 'и',
 const pancakes = [...forms('панкейк', ['', 'и', 'а', 'у', 'ом', 'е', 'ов', 'ам', 'ами', 'ах']),
     'американские блинчики', 'американских блинчиков', 'американские блины', 'американских блинов'];
 
+const shawarma = ['шаурм', 'шаверм'].flatMap(stem => forms(stem, ['а', 'у', 'ы', 'е', 'ой', 'ою']));
+const chebureki = forms('чебурек', ['', 'а', 'у', 'ом', 'е', 'и', 'ов', 'ам', 'ами', 'ах']);
+const shashlik = forms('шашлык', ['', 'а', 'у', 'ом', 'е', 'и', 'ов', 'ам', 'ами', 'ах']);
+const wok = forms('вок', ['', 'а', 'у', 'ом', 'е']);
+const pilaf = forms('плов', ['', 'а', 'у', 'ом', 'е']);
+const ramen = ['рамен', 'рамэн'].flatMap(stem => forms(stem, ['', 'а', 'у', 'ом', 'е']));
+
 function entry(id, family, data) {
     const recipe = RECIPES[id];
     return { id, recipeId: id, name: recipe.name, family, ingredients: recipe.ingredients,
         image: recipe.components[0].result, ...data };
 }
 
+const lasagna = forms('лазан', ['ья', 'ьи', 'ью', 'ье', 'ьей', 'ьею']);
+const nuggets = forms('наггетс', ['', 'ы', 'а', 'у', 'ом', 'ов', 'ам', 'ами', 'ах']);
+const singleG = forms('нагетс', ['', 'ы', 'а', 'у', 'ом', 'ов', 'ам', 'ами', 'ах']);
+
+const steak = forms('стейк', ['', 'а', 'у', 'ом', 'е']);
+const roastChicken = ['запечённая курица', 'запечённую курицу', 'запечённой курицы', 'запечённой курицей',
+    'печёная курица', 'курица', 'курицу', 'курицы', 'курицей'];
+const tomYum = ['том-ям', 'том ям', 'томям'].flatMap(stem => forms(stem, ['', 'а', 'у', 'ом', 'е']));
+
 export const CATALOG = [
+    entry('tacos', 'tacos', { synonyms: ['тако', 'тако с фаршем', 'тако с говядиной', 'tacos', 'taco'] }),
+    entry('roast_chicken', 'roast_chicken', { accusative: 'запечённую курицу с картошкой',
+        synonyms: [...followedBy(roastChicken, ['с картошкой', 'с картофелем', 'с картошкою']),
+            'куриные ножки с картошкой', 'куриные ножки с картофелем'] }),
+    entry('steak', 'steak', { synonyms: [...steak, ...followedBy(steak, ['с овощами', 'из говядины']), 'steak'] }),
+    entry('tom_yum', 'tom_yum', { synonyms: [...tomYum, ...followedBy(tomYum, ['с креветками']), 'tom yum', 'tom yum goong'] }),
+    entry('lasagna', 'lasagna', { accusative: 'лазанью', synonyms: [...lasagna, 'lasagna', 'lasagne'] }),
+    entry('khinkali', 'khinkali', { synonyms: ['хинкали', 'хинкаль', 'грузинские хинкали', 'khinkali'] }),
+    entry('nuggets', 'nuggets', { synonyms: [...nuggets, ...singleG, 'chicken nuggets',
+        ...followedBy([...nuggets, ...singleG], ['с соусами', 'с соусом'])] }),
+    entry('wedges', 'wedges', { accusative: 'картошку по-деревенски',
+        synonyms: [...followedBy(potato, ['по-деревенски', 'по деревенски', 'дольками']),
+            'деревенская картошка', 'картофельные дольки', 'potato wedges'] }),
+    entry('sundae', 'sundae', { synonyms: ['мороженое', 'мороженого', 'мороженым', 'мороженому', 'мороженое в креманке', 'пломбир', 'пломбира'] }),
+    entry('waffles', 'waffles', { synonyms: ['вафли', 'вафель', 'вафлями', 'вафлям', 'вафлю', 'вафля', 'вафлей',
+        'бельгийские вафли', 'бельгийских вафель', 'бельгийскими вафлями', 'бельгийскую вафлю'] }),
+    entry('khachapuri', 'khachapuri', { synonyms: ['хачапури', 'хачапури по-аджарски', 'хачапури по аджарски',
+        'аджарский хачапури', 'аджарское хачапури', 'хачапури с яйцом', 'хачапури с сыром'] }),
+    entry('milkshake', 'milkshake', { synonyms: ['клубничный молочный коктейль', 'клубничный коктейль',
+        'молочный коктейль с клубникой', 'молочный коктейль', 'клубничный милкшейк', 'милкшейк'] }),
+    entry('fondant', 'fondant', { synonyms: ['фондан', 'фондана', 'фонданом', 'шоколадный фондан', 'шоколадного фондана', 'fondant', 'лава-кейк', 'lava cake'] }),
+    entry('latte', 'latte', { synonyms: ['латте', 'кофе латте', 'кофе с латте-артом', 'латте с рисунком', 'caffè latte', 'latte'] }),
+    entry('cocoa', 'cocoa', { synonyms: ['какао', 'какао с маршмеллоу', 'какао с зефирками', 'какао с зефиром'] }),
+    entry('tiramisu', 'tiramisu', { synonyms: ['тирамису', 'тирамиссу'] }),
+    entry('shawarma', 'shawarma', { accusative: 'шаурму с курицей',
+        synonyms: [...shawarma, ...followedBy(shawarma, ['с курицей', 'с курицей в лаваше', 'в лаваше']), 'куриная шаурма', 'куриную шаурму'] }),
+    entry('gnome_pockets', 'gnome_pockets', { accusative: 'грибные кармашки гнома', synonyms: [
+        'грибные кармашки гнома', 'грибных кармашков гнома', 'грибными кармашками гнома', 'грибным кармашкам гнома',
+        'кармашки с грибами', 'кармашков с грибами', 'кармашками с грибами', 'грибные кармашки', 'грибной кармашек гнома',
+    ] }),
+    entry('chebureki', 'chebureki', { synonyms: [...chebureki, ...followedBy(chebureki, ['с мясом', 'с фаршем'])] }),
+    entry('shashlik', 'shashlik', { synonyms: [...shashlik, ...followedBy(shashlik, ['на шампуре', 'на углях']), 'мясо на шампуре'] }),
+    entry('wok', 'wok', { synonyms: [...wok, ...followedBy(wok, ['с курицей', 'с курицей и овощами']),
+        'лапша вок', 'лапша вок с курицей', 'куриный вок', 'вок с лапшой', 'wok', 'chicken lo mein'] }),
+    entry('pilaf', 'pilaf', { synonyms: [...pilaf, ...followedBy(pilaf, ['с мясом', 'в казане']), 'узбекский плов'] }),
+    entry('ramen', 'ramen', { synonyms: [...ramen, ...followedBy(ramen, ['с яйцом', 'со свининой', 'с тясю']),
+        'японский рамен', 'сёю рамен', 'суп рамен', 'рамен со свининой и яйцом'] }),
     entry('mashed_potatoes', 'mashed_potatoes', { templateId: 'mashed_potatoes',
         accusative: 'картофельное пюре с котлетой', synonyms: [...mashedPotatoes,
             ...followedBy(mashedPotatoes, ['с котлетой', 'с котлетами', 'с котлеткой'])] }),
@@ -236,15 +289,15 @@ export const CATALOG = [
         needsClarify: soup,
     }),
     entry('veg_salad', 'salad', {
-        templateId: 'salad', quickId: 'quick_salad',
+        templateId: 'salad',
         synonyms: ['овощной салат', 'овощного салата', 'овощному салату', 'овощным салатом', ...salad],
     }),
     entry('toast_plain', 'toast', {
         presetAliases: [{ phrases: ['грибные гренки', 'грибная гренка', 'грибную гренку'], add: ['mushroom'] }],
-        templateId: 'toast', quickId: 'mushroom_toast', synonyms: [...toast, 'гренок', 'простые гренки'],
+        templateId: 'toast', synonyms: [...toast, 'гренок', 'простые гренки'],
     }),
     entry('hot_sandwich', 'sandwich', {
-        templateId: 'sandwich', quickId: 'cheese_sandwich',
+        templateId: 'sandwich',
         synonyms: ['горячий бутерброд', 'горячего бутерброда', 'горячим бутербродом'], needsClarify: sandwich,
     }),
     entry('apple_compote', 'compote', {
@@ -274,6 +327,29 @@ export const CATALOG = [
 ];
 
 export const FAMILIES = [
+    { id: 'tacos', name: RECIPES.tacos.name, variants: [{ recipeId: 'tacos', label: 'С фаршем и овощами' }] },
+    { id: 'roast_chicken', name: RECIPES.roast_chicken.name, variants: [{ recipeId: 'roast_chicken', label: 'Ножки и картофельные дольки' }] },
+    { id: 'steak', name: RECIPES.steak.name, variants: [{ recipeId: 'steak', label: 'С перцем и спаржей' }] },
+    { id: 'tom_yum', name: RECIPES.tom_yum.name, variants: [{ recipeId: 'tom_yum', label: 'С креветками и грибами' }] },
+    { id: 'milkshake', name: 'Молочный коктейль', variants: [{ recipeId: 'milkshake', label: 'С клубникой и пломбиром' }] },
+    { id: 'fondant', name: 'Фондан', variants: [{ recipeId: 'fondant', label: 'Шоколадный с жидкой серединкой' }] },
+    { id: 'latte', name: 'Латте', variants: [{ recipeId: 'latte', label: 'С рисунком из молочной пены' }] },
+    { id: 'cocoa', name: 'Какао', variants: [{ recipeId: 'cocoa', label: 'На молоке с маршмеллоу' }] },
+    { id: 'tiramisu', name: 'Тирамису', variants: [{ recipeId: 'tiramisu', label: 'С савоярди, кофе и маскарпоне' }] },
+    { id: 'sundae', name: 'Мороженое', variants: [{ recipeId: 'sundae', label: 'Три вкуса в креманке' }] },
+    { id: 'waffles', name: 'Бельгийские вафли', variants: [{ recipeId: 'waffles', label: 'С украшениями на выбор' }] },
+    { id: 'lasagna', name: 'Лазанья', variants: [{ recipeId: 'lasagna', label: 'С мясным соусом и сыром' }] },
+    { id: 'khinkali', name: 'Хинкали', variants: [{ recipeId: 'khinkali', label: 'С мясом' }] },
+    { id: 'nuggets', name: 'Наггетсы с соусами', variants: [{ recipeId: 'nuggets', label: 'С кетчупом и горчичным соусом' }] },
+    { id: 'wedges', name: 'Картошка по-деревенски', variants: [{ recipeId: 'wedges', label: 'Дольки в кожуре с паприкой' }] },
+    { id: 'khachapuri', name: 'Хачапури', variants: [{ recipeId: 'khachapuri', label: 'По-аджарски с сыром и яйцом' }] },
+    { id: 'shawarma', name: 'Шаурма', variants: [{ recipeId: 'shawarma', label: 'С курицей и свежими овощами' }] },
+    { id: 'gnome_pockets', name: 'Грибные кармашки гнома', variants: [{ recipeId: 'gnome_pockets', label: 'С шампиньонами' }] },
+    { id: 'chebureki', name: 'Чебуреки', variants: [{ recipeId: 'chebureki', label: 'С мясом' }] },
+    { id: 'shashlik', name: 'Шашлык', variants: [{ recipeId: 'shashlik', label: 'Мясо с луком на шампуре' }] },
+    { id: 'wok', name: 'Вок с курицей', variants: [{ recipeId: 'wok', label: 'Яичная лапша с овощами и соевым соусом' }] },
+    { id: 'pilaf', name: 'Плов', variants: [{ recipeId: 'pilaf', label: 'С мясом, морковью и луком' }] },
+    { id: 'ramen', name: 'Рамен', variants: [{ recipeId: 'ramen', label: 'Со свининой тясю и яйцом' }] },
     { id: 'mashed_potatoes', name: 'Пюре с котлетой', variants: [{ recipeId: 'mashed_potatoes', label: 'С маслом и двумя котлетами' }] },
     { id: 'vareniki', name: 'Вареники', variants: [{ recipeId: 'vareniki', label: 'С картошкой' },
         { recipeId: 'vareniki', label: 'С вишней', add: ['sour_cherry'] }] },

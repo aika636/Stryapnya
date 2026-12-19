@@ -11,9 +11,9 @@ const SLICE_PILES = {
     cheese: { x: 43, y: 181, stepX: 18, stepY: 6, angle: -0.29, turn: 0.07 },
 };
 
-export function resolveCutArt(plan, has) {
+export function resolveCutArt(plan, has, stockKey = cutStockKey(plan.product, plan.mode)) {
     if (!plan.stages[0].sequential || !has) return null;
-    const art = CUT_ART[cutStockKey(plan.product, plan.mode)];
+    const art = CUT_ART[stockKey];
     if (!art) return null;
     const slices = art.slices?.flatMap(slice => [slice.edge, slice.flat]) ?? [];
     const frames = [art.stock, art.face, art.slice, art.party, ...(art.remainders ?? []), ...(art.pieces ?? []), ...slices];

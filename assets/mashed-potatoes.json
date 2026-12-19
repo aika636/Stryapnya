@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    772
+    1244
   ],
   "scale": 2,
   "frames": {
@@ -919,8 +919,8 @@
     },
     "potato_mash.mixed.lumpy_mash": {
       "rect": [
-        53,
-        731,
+        664,
+        904,
         49,
         39
       ],
@@ -975,6 +975,294 @@
       "pivot": [
         24,
         22
+      ]
+    },
+    "depth.pot.mash_potato.raw": {
+      "rect": [
+        0,
+        1036,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.mash_potato.pale": {
+      "rect": [
+        116,
+        1036,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.mash_potato.golden": {
+      "rect": [
+        232,
+        1036,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.mash_potato.overdone": {
+      "rect": [
+        348,
+        1036,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.mash_potato.burnt": {
+      "rect": [
+        464,
+        1036,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.mix.potato_mash.patches": {
+      "rect": [
+        580,
+        772,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "depth.mix.potato_mash.ribbons": {
+      "rect": [
+        776,
+        772,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "depth.mix.potato_mash.smooth": {
+      "rect": [
+        972,
+        772,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "depth.mix.potato_mash.gluey": {
+      "rect": [
+        1168,
+        772,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "depth.mix.cutlet_mince.patches": {
+      "rect": [
+        0,
+        904,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "depth.mix.cutlet_mince.ribbons": {
+      "rect": [
+        196,
+        904,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "depth.mix.cutlet_mince.smooth": {
+      "rect": [
+        392,
+        904,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "serve.source.potato_mash.mixed.tender": {
+      "rect": [
+        588,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "serve.source.potato_mash.mixed.lumpy_mash": {
+      "rect": [
+        713,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "serve.source.potato_mash.mixed.gluey": {
+      "rect": [
+        789,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "serve.source.cutlet.fried.pale": {
+      "rect": [
+        865,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "serve.source.cutlet.fried.golden": {
+      "rect": [
+        941,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "serve.source.cutlet.fried.overdone": {
+      "rect": [
+        1017,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "serve.source.cutlet.fried.burnt": {
+      "rect": [
+        1093,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "serve.source.pickle.raw": {
+      "rect": [
+        1169,
+        904,
+        76,
+        54
+      ],
+      "pivot": [
+        38,
+        42
+      ]
+    },
+    "depth.mix.potato_mash.chunks": {
+      "rect": [
+        580,
+        1036,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "depth.mix.potato_mash.lumpy": {
+      "rect": [
+        776,
+        1036,
+        196,
+        132
+      ],
+      "pivot": [
+        98,
+        128
+      ]
+    },
+    "shape.cutlet.raw": {
+      "rect": [
+        0,
+        1168,
+        104,
+        63
+      ],
+      "pivot": [
+        52,
+        61
+      ]
+    },
+    "big.butter": {
+      "rect": [
+        226,
+        1168,
+        98,
+        72
+      ],
+      "pivot": [
+        49,
+        70
       ]
     }
   },

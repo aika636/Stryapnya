@@ -1,0 +1,2397 @@
+{
+  "size": [
+    1024,
+    2568
+  ],
+  "scale": 2,
+  "frames": {
+    "corn_tortilla.raw": {
+      "rect": [
+        3,
+        3,
+        75,
+        51
+      ],
+      "pivot": [
+        37,
+        48
+      ]
+    },
+    "storage.chicken_drumsticks": {
+      "rect": [
+        81,
+        3,
+        87,
+        56
+      ],
+      "pivot": [
+        43,
+        53
+      ]
+    },
+    "chicken_drumsticks.raw": {
+      "rect": [
+        81,
+        3,
+        87,
+        56
+      ],
+      "pivot": [
+        43,
+        53
+      ]
+    },
+    "storage.beef_steak": {
+      "rect": [
+        171,
+        3,
+        84,
+        58
+      ],
+      "pivot": [
+        42,
+        55
+      ]
+    },
+    "beef_steak.raw": {
+      "rect": [
+        171,
+        3,
+        84,
+        58
+      ],
+      "pivot": [
+        42,
+        55
+      ]
+    },
+    "roast_chicken.cut": {
+      "rect": [
+        258,
+        3,
+        73,
+        46
+      ],
+      "pivot": [
+        36,
+        43
+      ]
+    },
+    "storage.shrimp.tom_yum": {
+      "rect": [
+        334,
+        3,
+        76,
+        60
+      ],
+      "pivot": [
+        38,
+        57
+      ]
+    },
+    "tom_yum_paste.raw": {
+      "rect": [
+        413,
+        3,
+        52,
+        48
+      ],
+      "pivot": [
+        26,
+        45
+      ]
+    },
+    "prawn_stock.raw": {
+      "rect": [
+        468,
+        3,
+        67,
+        62
+      ],
+      "pivot": [
+        33,
+        59
+      ]
+    },
+    "asparagus.raw": {
+      "rect": [
+        538,
+        3,
+        72,
+        34
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "world.tom_yum.bowl": {
+      "rect": [
+        613,
+        3,
+        131,
+        107
+      ],
+      "pivot": [
+        65,
+        53
+      ]
+    },
+    "roast_chicken.arrange.empty": {
+      "rect": [
+        747,
+        3,
+        148,
+        67
+      ],
+      "pivot": [
+        74,
+        64
+      ]
+    },
+    "roast_chicken.arrange.chicken": {
+      "rect": [
+        3,
+        113,
+        148,
+        67
+      ],
+      "pivot": [
+        74,
+        64
+      ]
+    },
+    "oven.roast_chicken.raw": {
+      "rect": [
+        154,
+        113,
+        130,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "world.plate": {
+      "rect": [
+        287,
+        113,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "world.tacos.board": {
+      "rect": [
+        467,
+        113,
+        154,
+        94
+      ],
+      "pivot": [
+        77,
+        47
+      ]
+    },
+    "tacos.fill.shell": {
+      "rect": [
+        624,
+        113,
+        131,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "turn.tacos.raw": {
+      "rect": [
+        758,
+        113,
+        79,
+        53
+      ],
+      "pivot": [
+        39,
+        50
+      ]
+    },
+    "turn.steak.raw": {
+      "rect": [
+        840,
+        113,
+        97,
+        57
+      ],
+      "pivot": [
+        48,
+        54
+      ]
+    },
+    "turn.steak.edge.0": {
+      "rect": [
+        940,
+        113,
+        76,
+        68
+      ],
+      "pivot": [
+        38,
+        65
+      ]
+    },
+    "turn.steak.edge.1": {
+      "rect": [
+        3,
+        228,
+        83,
+        68
+      ],
+      "pivot": [
+        41,
+        65
+      ]
+    },
+    "turn.tacos.pale": {
+      "rect": [
+        89,
+        228,
+        91,
+        55
+      ],
+      "pivot": [
+        45,
+        52
+      ]
+    },
+    "tacos.bowl.pale": {
+      "rect": [
+        183,
+        228,
+        78,
+        55
+      ],
+      "pivot": [
+        39,
+        52
+      ]
+    },
+    "tacos.fill.meat.pale": {
+      "rect": [
+        264,
+        228,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.fill.tomato.pale": {
+      "rect": [
+        397,
+        228,
+        127,
+        93
+      ],
+      "pivot": [
+        63,
+        90
+      ]
+    },
+    "tacos.filled.pale": {
+      "rect": [
+        527,
+        228,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.pale": {
+      "rect": [
+        665,
+        228,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "oven.roast_chicken.pale": {
+      "rect": [
+        845,
+        228,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "roast_chicken.baked.pale": {
+      "rect": [
+        845,
+        228,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "plated.roast_chicken.pale": {
+      "rect": [
+        3,
+        343,
+        198,
+        106
+      ],
+      "pivot": [
+        99,
+        53
+      ]
+    },
+    "roast_chicken.transfer.pale": {
+      "rect": [
+        204,
+        343,
+        108,
+        58
+      ],
+      "pivot": [
+        54,
+        55
+      ]
+    },
+    "turn.steak.pale": {
+      "rect": [
+        315,
+        343,
+        87,
+        58
+      ],
+      "pivot": [
+        43,
+        55
+      ]
+    },
+    "tom_yum.boiled.pale": {
+      "rect": [
+        405,
+        343,
+        78,
+        66
+      ],
+      "pivot": [
+        39,
+        63
+      ]
+    },
+    "plated.tom_yum.pale": {
+      "rect": [
+        486,
+        343,
+        134,
+        112
+      ],
+      "pivot": [
+        67,
+        56
+      ]
+    },
+    "pot.tom_yum.pale": {
+      "rect": [
+        623,
+        343,
+        82,
+        36
+      ],
+      "pivot": [
+        41,
+        33
+      ]
+    },
+    "turn.tacos.golden": {
+      "rect": [
+        708,
+        343,
+        91,
+        55
+      ],
+      "pivot": [
+        45,
+        52
+      ]
+    },
+    "tacos.bowl.golden": {
+      "rect": [
+        802,
+        343,
+        78,
+        55
+      ],
+      "pivot": [
+        39,
+        52
+      ]
+    },
+    "tacos.fill.meat.golden": {
+      "rect": [
+        883,
+        343,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.golden": {
+      "rect": [
+        3,
+        458,
+        128,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.golden": {
+      "rect": [
+        134,
+        458,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.golden": {
+      "rect": [
+        272,
+        458,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "depth.tacos.thumb": {
+      "rect": [
+        134,
+        458,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "oven.roast_chicken.golden": {
+      "rect": [
+        452,
+        458,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "roast_chicken.baked.golden": {
+      "rect": [
+        452,
+        458,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "plated.roast_chicken.golden": {
+      "rect": [
+        586,
+        458,
+        198,
+        106
+      ],
+      "pivot": [
+        99,
+        53
+      ]
+    },
+    "depth.roast_chicken.thumb": {
+      "rect": [
+        452,
+        458,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "roast_chicken.transfer.golden": {
+      "rect": [
+        787,
+        458,
+        108,
+        58
+      ],
+      "pivot": [
+        54,
+        55
+      ]
+    },
+    "turn.steak.golden": {
+      "rect": [
+        898,
+        458,
+        85,
+        58
+      ],
+      "pivot": [
+        42,
+        55
+      ]
+    },
+    "depth.steak.thumb": {
+      "rect": [
+        3,
+        573,
+        151,
+        112
+      ],
+      "pivot": [
+        75,
+        56
+      ]
+    },
+    "tom_yum.boiled.golden": {
+      "rect": [
+        157,
+        573,
+        78,
+        66
+      ],
+      "pivot": [
+        39,
+        63
+      ]
+    },
+    "plated.tom_yum.golden": {
+      "rect": [
+        238,
+        573,
+        133,
+        112
+      ],
+      "pivot": [
+        66,
+        56
+      ]
+    },
+    "depth.tom_yum.thumb": {
+      "rect": [
+        157,
+        573,
+        78,
+        66
+      ],
+      "pivot": [
+        39,
+        63
+      ]
+    },
+    "pot.tom_yum.golden": {
+      "rect": [
+        374,
+        573,
+        83,
+        36
+      ],
+      "pivot": [
+        41,
+        33
+      ]
+    },
+    "turn.tacos.overdone": {
+      "rect": [
+        460,
+        573,
+        90,
+        55
+      ],
+      "pivot": [
+        45,
+        52
+      ]
+    },
+    "tacos.bowl.overdone": {
+      "rect": [
+        553,
+        573,
+        78,
+        55
+      ],
+      "pivot": [
+        39,
+        52
+      ]
+    },
+    "tacos.fill.meat.overdone": {
+      "rect": [
+        634,
+        573,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.overdone": {
+      "rect": [
+        770,
+        573,
+        129,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.overdone": {
+      "rect": [
+        3,
+        688,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.overdone": {
+      "rect": [
+        141,
+        688,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "oven.roast_chicken.overdone": {
+      "rect": [
+        321,
+        688,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "roast_chicken.baked.overdone": {
+      "rect": [
+        321,
+        688,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "plated.roast_chicken.overdone": {
+      "rect": [
+        455,
+        688,
+        198,
+        106
+      ],
+      "pivot": [
+        99,
+        53
+      ]
+    },
+    "roast_chicken.transfer.overdone": {
+      "rect": [
+        656,
+        688,
+        108,
+        58
+      ],
+      "pivot": [
+        54,
+        55
+      ]
+    },
+    "turn.steak.overdone": {
+      "rect": [
+        767,
+        688,
+        88,
+        58
+      ],
+      "pivot": [
+        44,
+        55
+      ]
+    },
+    "tom_yum.boiled.overdone": {
+      "rect": [
+        858,
+        688,
+        78,
+        66
+      ],
+      "pivot": [
+        39,
+        63
+      ]
+    },
+    "plated.tom_yum.overdone": {
+      "rect": [
+        3,
+        803,
+        133,
+        112
+      ],
+      "pivot": [
+        66,
+        56
+      ]
+    },
+    "pot.tom_yum.overdone": {
+      "rect": [
+        139,
+        803,
+        71,
+        32
+      ],
+      "pivot": [
+        35,
+        29
+      ]
+    },
+    "turn.tacos.burnt": {
+      "rect": [
+        213,
+        803,
+        93,
+        55
+      ],
+      "pivot": [
+        46,
+        52
+      ]
+    },
+    "tacos.bowl.burnt": {
+      "rect": [
+        309,
+        803,
+        78,
+        55
+      ],
+      "pivot": [
+        39,
+        52
+      ]
+    },
+    "tacos.fill.meat.burnt": {
+      "rect": [
+        390,
+        803,
+        132,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.burnt": {
+      "rect": [
+        525,
+        803,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.filled.burnt": {
+      "rect": [
+        658,
+        803,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.burnt": {
+      "rect": [
+        796,
+        803,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "oven.roast_chicken.burnt": {
+      "rect": [
+        3,
+        918,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "roast_chicken.baked.burnt": {
+      "rect": [
+        3,
+        918,
+        131,
+        76
+      ],
+      "pivot": [
+        65,
+        73
+      ]
+    },
+    "plated.roast_chicken.burnt": {
+      "rect": [
+        137,
+        918,
+        198,
+        106
+      ],
+      "pivot": [
+        99,
+        53
+      ]
+    },
+    "roast_chicken.transfer.burnt": {
+      "rect": [
+        338,
+        918,
+        108,
+        58
+      ],
+      "pivot": [
+        54,
+        55
+      ]
+    },
+    "turn.steak.burnt": {
+      "rect": [
+        449,
+        918,
+        90,
+        58
+      ],
+      "pivot": [
+        45,
+        55
+      ]
+    },
+    "tom_yum.boiled.burnt": {
+      "rect": [
+        542,
+        918,
+        78,
+        66
+      ],
+      "pivot": [
+        39,
+        63
+      ]
+    },
+    "plated.tom_yum.burnt": {
+      "rect": [
+        623,
+        918,
+        133,
+        112
+      ],
+      "pivot": [
+        66,
+        56
+      ]
+    },
+    "pot.tom_yum.burnt": {
+      "rect": [
+        759,
+        918,
+        57,
+        30
+      ],
+      "pivot": [
+        28,
+        27
+      ]
+    },
+    "plated.roast_chicken.uneven": {
+      "rect": [
+        819,
+        918,
+        198,
+        106
+      ],
+      "pivot": [
+        99,
+        53
+      ]
+    },
+    "pot.tom_yum.raw": {
+      "rect": [
+        3,
+        1033,
+        82,
+        36
+      ],
+      "pivot": [
+        41,
+        33
+      ]
+    },
+    "corn_flour.raw": {
+      "rect": [
+        88,
+        1033,
+        66,
+        59
+      ],
+      "pivot": [
+        33,
+        56
+      ]
+    },
+    "mix.taco_dough.patches": {
+      "rect": [
+        157,
+        1033,
+        96,
+        66
+      ],
+      "pivot": [
+        48,
+        63
+      ]
+    },
+    "mix.taco_dough.ribbons": {
+      "rect": [
+        256,
+        1033,
+        121,
+        69
+      ],
+      "pivot": [
+        60,
+        66
+      ]
+    },
+    "mix.taco_dough.smooth": {
+      "rect": [
+        380,
+        1033,
+        85,
+        60
+      ],
+      "pivot": [
+        42,
+        57
+      ]
+    },
+    "shape.taco_shells.dough": {
+      "rect": [
+        468,
+        1033,
+        111,
+        78
+      ],
+      "pivot": [
+        55,
+        75
+      ]
+    },
+    "shape.taco_shells.first": {
+      "rect": [
+        582,
+        1033,
+        154,
+        94
+      ],
+      "pivot": [
+        77,
+        91
+      ]
+    },
+    "shape.taco_shells": {
+      "rect": [
+        739,
+        1033,
+        123,
+        78
+      ],
+      "pivot": [
+        61,
+        75
+      ]
+    },
+    "turn.taco_shells.raw": {
+      "rect": [
+        865,
+        1033,
+        92,
+        59
+      ],
+      "pivot": [
+        46,
+        56
+      ]
+    },
+    "turn.taco_shells.pale": {
+      "rect": [
+        3,
+        1130,
+        90,
+        59
+      ],
+      "pivot": [
+        45,
+        56
+      ]
+    },
+    "turn.taco_shells.golden": {
+      "rect": [
+        96,
+        1130,
+        91,
+        59
+      ],
+      "pivot": [
+        45,
+        56
+      ]
+    },
+    "turn.taco_shells.overdone": {
+      "rect": [
+        190,
+        1130,
+        91,
+        59
+      ],
+      "pivot": [
+        45,
+        56
+      ]
+    },
+    "turn.taco_shells.burnt": {
+      "rect": [
+        284,
+        1130,
+        92,
+        59
+      ],
+      "pivot": [
+        46,
+        56
+      ]
+    },
+    "tacos.tomato": {
+      "rect": [
+        379,
+        1130,
+        79,
+        53
+      ],
+      "pivot": [
+        39,
+        50
+      ]
+    },
+    "tacos.minced": {
+      "rect": [
+        758,
+        113,
+        79,
+        53
+      ],
+      "pivot": [
+        39,
+        50
+      ]
+    },
+    "storage.taco_beef": {
+      "rect": [
+        461,
+        1130,
+        70,
+        58
+      ],
+      "pivot": [
+        35,
+        55
+      ]
+    },
+    "taco_beef.raw": {
+      "rect": [
+        461,
+        1130,
+        70,
+        58
+      ],
+      "pivot": [
+        35,
+        55
+      ]
+    },
+    "big.taco_beef": {
+      "rect": [
+        534,
+        1130,
+        118,
+        84
+      ],
+      "pivot": [
+        59,
+        81
+      ]
+    },
+    "big.asparagus": {
+      "rect": [
+        538,
+        3,
+        72,
+        34
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "cut.tomato.dice.stock": {
+      "rect": [
+        655,
+        1130,
+        120,
+        86
+      ],
+      "pivot": [
+        60,
+        83
+      ]
+    },
+    "cut.tomato.dice.piece.0": {
+      "rect": [
+        778,
+        1130,
+        45,
+        27
+      ],
+      "pivot": [
+        22,
+        13
+      ]
+    },
+    "cut.tomato.dice.piece.1": {
+      "rect": [
+        826,
+        1130,
+        42,
+        35
+      ],
+      "pivot": [
+        21,
+        17
+      ]
+    },
+    "cut.tomato.dice.piece.2": {
+      "rect": [
+        871,
+        1130,
+        45,
+        35
+      ],
+      "pivot": [
+        22,
+        17
+      ]
+    },
+    "cut.tomato.dice.piece.3": {
+      "rect": [
+        919,
+        1130,
+        44,
+        35
+      ],
+      "pivot": [
+        22,
+        17
+      ]
+    },
+    "cut.taco_beef.stock": {
+      "rect": [
+        3,
+        1219,
+        144,
+        78
+      ],
+      "pivot": [
+        72,
+        75
+      ]
+    },
+    "cut.taco_beef.piece.0": {
+      "rect": [
+        150,
+        1219,
+        65,
+        39
+      ],
+      "pivot": [
+        32,
+        19
+      ]
+    },
+    "cut.taco_beef.piece.1": {
+      "rect": [
+        218,
+        1219,
+        65,
+        40
+      ],
+      "pivot": [
+        32,
+        20
+      ]
+    },
+    "cut.taco_beef.piece.2": {
+      "rect": [
+        286,
+        1219,
+        65,
+        43
+      ],
+      "pivot": [
+        32,
+        21
+      ]
+    },
+    "cut.taco_beef.piece.3": {
+      "rect": [
+        354,
+        1219,
+        65,
+        45
+      ],
+      "pivot": [
+        32,
+        22
+      ]
+    },
+    "cut.taco_beef.piece.4": {
+      "rect": [
+        422,
+        1219,
+        65,
+        40
+      ],
+      "pivot": [
+        32,
+        20
+      ]
+    },
+    "cut.taco_beef.piece.5": {
+      "rect": [
+        490,
+        1219,
+        59,
+        47
+      ],
+      "pivot": [
+        29,
+        23
+      ]
+    },
+    "cut.asparagus.stock": {
+      "rect": [
+        552,
+        1219,
+        148,
+        74
+      ],
+      "pivot": [
+        74,
+        71
+      ]
+    },
+    "cut.asparagus.piece.0": {
+      "rect": [
+        703,
+        1219,
+        37,
+        20
+      ],
+      "pivot": [
+        18,
+        10
+      ]
+    },
+    "cut.asparagus.piece.1": {
+      "rect": [
+        743,
+        1219,
+        37,
+        19
+      ],
+      "pivot": [
+        18,
+        9
+      ]
+    },
+    "cut.asparagus.piece.2": {
+      "rect": [
+        783,
+        1219,
+        37,
+        20
+      ],
+      "pivot": [
+        18,
+        10
+      ]
+    },
+    "cut.asparagus.piece.3": {
+      "rect": [
+        823,
+        1219,
+        37,
+        22
+      ],
+      "pivot": [
+        18,
+        11
+      ]
+    },
+    "cut.asparagus.party": {
+      "rect": [
+        863,
+        1219,
+        134,
+        46
+      ],
+      "pivot": [
+        67,
+        43
+      ]
+    },
+    "steak.vegetables_cut": {
+      "rect": [
+        3,
+        1300,
+        89,
+        57
+      ],
+      "pivot": [
+        44,
+        54
+      ]
+    },
+    "turn.steak_vegetables.raw": {
+      "rect": [
+        3,
+        1300,
+        89,
+        57
+      ],
+      "pivot": [
+        44,
+        54
+      ]
+    },
+    "steak.fried.pale": {
+      "rect": [
+        315,
+        343,
+        87,
+        58
+      ],
+      "pivot": [
+        43,
+        55
+      ]
+    },
+    "plated.steak.base.pale": {
+      "rect": [
+        95,
+        1300,
+        163,
+        112
+      ],
+      "pivot": [
+        81,
+        56
+      ]
+    },
+    "turn.steak_vegetables.pale": {
+      "rect": [
+        261,
+        1300,
+        84,
+        54
+      ],
+      "pivot": [
+        42,
+        51
+      ]
+    },
+    "plated.steak.garnish.pale": {
+      "rect": [
+        348,
+        1300,
+        45,
+        30
+      ],
+      "pivot": [
+        22,
+        15
+      ]
+    },
+    "steak.fried.golden": {
+      "rect": [
+        898,
+        458,
+        85,
+        58
+      ],
+      "pivot": [
+        42,
+        55
+      ]
+    },
+    "plated.steak.base.golden": {
+      "rect": [
+        396,
+        1300,
+        163,
+        112
+      ],
+      "pivot": [
+        81,
+        56
+      ]
+    },
+    "turn.steak_vegetables.golden": {
+      "rect": [
+        562,
+        1300,
+        84,
+        54
+      ],
+      "pivot": [
+        42,
+        51
+      ]
+    },
+    "plated.steak.garnish.golden": {
+      "rect": [
+        649,
+        1300,
+        45,
+        30
+      ],
+      "pivot": [
+        22,
+        15
+      ]
+    },
+    "steak.fried.overdone": {
+      "rect": [
+        767,
+        688,
+        88,
+        58
+      ],
+      "pivot": [
+        44,
+        55
+      ]
+    },
+    "plated.steak.base.overdone": {
+      "rect": [
+        697,
+        1300,
+        169,
+        112
+      ],
+      "pivot": [
+        84,
+        56
+      ]
+    },
+    "turn.steak_vegetables.overdone": {
+      "rect": [
+        869,
+        1300,
+        84,
+        54
+      ],
+      "pivot": [
+        42,
+        51
+      ]
+    },
+    "plated.steak.garnish.overdone": {
+      "rect": [
+        956,
+        1300,
+        45,
+        30
+      ],
+      "pivot": [
+        22,
+        15
+      ]
+    },
+    "steak.fried.burnt": {
+      "rect": [
+        449,
+        918,
+        90,
+        58
+      ],
+      "pivot": [
+        45,
+        55
+      ]
+    },
+    "plated.steak.base.burnt": {
+      "rect": [
+        3,
+        1415,
+        161,
+        112
+      ],
+      "pivot": [
+        80,
+        56
+      ]
+    },
+    "turn.steak_vegetables.burnt": {
+      "rect": [
+        167,
+        1415,
+        84,
+        54
+      ],
+      "pivot": [
+        42,
+        51
+      ]
+    },
+    "plated.steak.garnish.burnt": {
+      "rect": [
+        254,
+        1415,
+        45,
+        30
+      ],
+      "pivot": [
+        22,
+        15
+      ]
+    },
+    "mix.tom_yum_base.patches": {
+      "rect": [
+        302,
+        1415,
+        198,
+        134
+      ],
+      "pivot": [
+        99,
+        131
+      ]
+    },
+    "mix.tom_yum_base.ribbons": {
+      "rect": [
+        503,
+        1415,
+        198,
+        134
+      ],
+      "pivot": [
+        99,
+        131
+      ]
+    },
+    "mix.tom_yum_base.smooth": {
+      "rect": [
+        704,
+        1415,
+        198,
+        134
+      ],
+      "pivot": [
+        99,
+        131
+      ]
+    },
+    "pot.tom_yum.base": {
+      "rect": [
+        905,
+        1415,
+        82,
+        36
+      ],
+      "pivot": [
+        41,
+        33
+      ]
+    },
+    "pot.tom_yum.mushroom": {
+      "rect": [
+        3,
+        1552,
+        82,
+        36
+      ],
+      "pivot": [
+        41,
+        33
+      ]
+    },
+    "tom_yum.mushroom": {
+      "rect": [
+        88,
+        1552,
+        69,
+        53
+      ],
+      "pivot": [
+        34,
+        50
+      ]
+    },
+    "tom_yum.base": {
+      "rect": [
+        160,
+        1552,
+        67,
+        60
+      ],
+      "pivot": [
+        33,
+        57
+      ]
+    },
+    "tom_yum.base.jug": {
+      "rect": [
+        230,
+        1552,
+        67,
+        60
+      ],
+      "pivot": [
+        33,
+        57
+      ]
+    },
+    "tom_yum.shrimp.transfer": {
+      "rect": [
+        300,
+        1552,
+        63,
+        49
+      ],
+      "pivot": [
+        31,
+        46
+      ]
+    },
+    "tom_yum.shrimp.dish": {
+      "rect": [
+        366,
+        1552,
+        88,
+        50
+      ],
+      "pivot": [
+        44,
+        47
+      ]
+    },
+    "tom_yum.loaded": {
+      "rect": [
+        457,
+        1552,
+        109,
+        87
+      ],
+      "pivot": [
+        54,
+        84
+      ]
+    },
+    "tacos.fill.shell.pale": {
+      "rect": [
+        569,
+        1552,
+        131,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.fill.meat.pale.pale": {
+      "rect": [
+        703,
+        1552,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.fill.tomato.pale.pale": {
+      "rect": [
+        836,
+        1552,
+        127,
+        93
+      ],
+      "pivot": [
+        63,
+        90
+      ]
+    },
+    "tacos.filled.pale.pale": {
+      "rect": [
+        3,
+        1648,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.pale.pale": {
+      "rect": [
+        141,
+        1648,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.golden.pale": {
+      "rect": [
+        321,
+        1648,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.golden.pale": {
+      "rect": [
+        457,
+        1648,
+        128,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.golden.pale": {
+      "rect": [
+        588,
+        1648,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.golden.pale": {
+      "rect": [
+        726,
+        1648,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.overdone.pale": {
+      "rect": [
+        3,
+        1763,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.overdone.pale": {
+      "rect": [
+        139,
+        1763,
+        129,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.overdone.pale": {
+      "rect": [
+        271,
+        1763,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.overdone.pale": {
+      "rect": [
+        409,
+        1763,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.burnt.pale": {
+      "rect": [
+        589,
+        1763,
+        132,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.burnt.pale": {
+      "rect": [
+        724,
+        1763,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.filled.burnt.pale": {
+      "rect": [
+        857,
+        1763,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.burnt.pale": {
+      "rect": [
+        3,
+        1878,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.shell.overdone": {
+      "rect": [
+        183,
+        1878,
+        131,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.fill.meat.pale.overdone": {
+      "rect": [
+        317,
+        1878,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.fill.tomato.pale.overdone": {
+      "rect": [
+        450,
+        1878,
+        127,
+        93
+      ],
+      "pivot": [
+        63,
+        90
+      ]
+    },
+    "tacos.filled.pale.overdone": {
+      "rect": [
+        580,
+        1878,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.pale.overdone": {
+      "rect": [
+        718,
+        1878,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.golden.overdone": {
+      "rect": [
+        3,
+        1993,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.golden.overdone": {
+      "rect": [
+        139,
+        1993,
+        128,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.golden.overdone": {
+      "rect": [
+        270,
+        1993,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.golden.overdone": {
+      "rect": [
+        408,
+        1993,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.overdone.overdone": {
+      "rect": [
+        588,
+        1993,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.overdone.overdone": {
+      "rect": [
+        724,
+        1993,
+        129,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.overdone.overdone": {
+      "rect": [
+        856,
+        1993,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.overdone.overdone": {
+      "rect": [
+        3,
+        2108,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.burnt.overdone": {
+      "rect": [
+        183,
+        2108,
+        132,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.burnt.overdone": {
+      "rect": [
+        318,
+        2108,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.filled.burnt.overdone": {
+      "rect": [
+        451,
+        2108,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.burnt.overdone": {
+      "rect": [
+        589,
+        2108,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.shell.burnt": {
+      "rect": [
+        769,
+        2108,
+        131,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.fill.meat.pale.burnt": {
+      "rect": [
+        3,
+        2223,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.fill.tomato.pale.burnt": {
+      "rect": [
+        136,
+        2223,
+        127,
+        93
+      ],
+      "pivot": [
+        63,
+        90
+      ]
+    },
+    "tacos.filled.pale.burnt": {
+      "rect": [
+        266,
+        2223,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.pale.burnt": {
+      "rect": [
+        404,
+        2223,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.golden.burnt": {
+      "rect": [
+        584,
+        2223,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.golden.burnt": {
+      "rect": [
+        720,
+        2223,
+        128,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.golden.burnt": {
+      "rect": [
+        851,
+        2223,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.golden.burnt": {
+      "rect": [
+        3,
+        2338,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.overdone.burnt": {
+      "rect": [
+        183,
+        2338,
+        133,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.overdone.burnt": {
+      "rect": [
+        319,
+        2338,
+        129,
+        93
+      ],
+      "pivot": [
+        64,
+        90
+      ]
+    },
+    "tacos.filled.overdone.burnt": {
+      "rect": [
+        451,
+        2338,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.overdone.burnt": {
+      "rect": [
+        589,
+        2338,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    },
+    "tacos.fill.meat.burnt.burnt": {
+      "rect": [
+        769,
+        2338,
+        132,
+        93
+      ],
+      "pivot": [
+        66,
+        90
+      ]
+    },
+    "tacos.fill.tomato.burnt.burnt": {
+      "rect": [
+        3,
+        2453,
+        130,
+        93
+      ],
+      "pivot": [
+        65,
+        90
+      ]
+    },
+    "tacos.filled.burnt.burnt": {
+      "rect": [
+        136,
+        2453,
+        135,
+        93
+      ],
+      "pivot": [
+        67,
+        90
+      ]
+    },
+    "plated.tacos.burnt.burnt": {
+      "rect": [
+        274,
+        2453,
+        177,
+        112
+      ],
+      "pivot": [
+        88,
+        56
+      ]
+    }
+  }
+}

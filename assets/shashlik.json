@@ -1,0 +1,309 @@
+{
+  "size": [
+    768,
+    1001
+  ],
+  "scale": 2,
+  "frames": {
+    "shashlik.final": {
+      "rect": [
+        0,
+        0,
+        199,
+        146
+      ],
+      "pivot": [
+        99,
+        73
+      ]
+    },
+    "shashlik.pale": {
+      "rect": [
+        199,
+        0,
+        199,
+        146
+      ],
+      "pivot": [
+        99,
+        73
+      ]
+    },
+    "shashlik.overdone": {
+      "rect": [
+        398,
+        0,
+        198,
+        146
+      ],
+      "pivot": [
+        99,
+        73
+      ]
+    },
+    "shashlik.burnt": {
+      "rect": [
+        0,
+        146,
+        199,
+        146
+      ],
+      "pivot": [
+        99,
+        73
+      ]
+    },
+    "shashlik.thumb": {
+      "rect": [
+        199,
+        146,
+        67,
+        50
+      ],
+      "pivot": [
+        33,
+        48
+      ]
+    },
+    "bg.mangal": {
+      "rect": [
+        266,
+        146,
+        360,
+        480
+      ],
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "station.mangal": {
+      "rect": [
+        0,
+        626,
+        237,
+        121
+      ],
+      "pivot": [
+        118,
+        119
+      ]
+    },
+    "station.mangal.front": {
+      "rect": [
+        237,
+        626,
+        237,
+        121
+      ],
+      "pivot": [
+        118,
+        119
+      ]
+    },
+    "shashlik.cut": {
+      "rect": [
+        474,
+        626,
+        68,
+        46
+      ],
+      "pivot": [
+        34,
+        44
+      ]
+    },
+    "turn.shashlik.raw": {
+      "rect": [
+        0,
+        747,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "turn.shashlik.pale": {
+      "rect": [
+        248,
+        747,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "turn.shashlik.golden": {
+      "rect": [
+        496,
+        747,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "turn.shashlik.overdone": {
+      "rect": [
+        0,
+        797,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "turn.shashlik.burnt": {
+      "rect": [
+        248,
+        797,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "shape.shashlik.empty": {
+      "rect": [
+        496,
+        797,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "shape.shashlik.1": {
+      "rect": [
+        0,
+        847,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "shape.shashlik.2": {
+      "rect": [
+        248,
+        847,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "shape.shashlik": {
+      "rect": [
+        0,
+        747,
+        248,
+        50
+      ],
+      "pivot": [
+        124,
+        25
+      ]
+    },
+    "shashlik.shaped": {
+      "rect": [
+        496,
+        847,
+        60,
+        16
+      ],
+      "pivot": [
+        30,
+        14
+      ]
+    },
+    "shashlik.cut.onion.party": {
+      "rect": [
+        556,
+        847,
+        118,
+        66
+      ],
+      "pivot": [
+        59,
+        65
+      ]
+    },
+    "onion.raw": {
+      "rect": [
+        674,
+        847,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        31
+      ]
+    },
+    "shashlik.cut.onion.stock": {
+      "rect": [
+        0,
+        913,
+        132,
+        88
+      ],
+      "pivot": [
+        66,
+        87
+      ]
+    },
+    "shashlik.cut.onion.piece.plain.0": {
+      "rect": [
+        132,
+        913,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        33
+      ]
+    },
+    "shashlik.cut.onion.piece.plain.1": {
+      "rect": [
+        208,
+        913,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        33
+      ]
+    },
+    "shashlik.cut.onion.piece.thick": {
+      "rect": [
+        284,
+        913,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        33
+      ]
+    }
+  }
+}

@@ -3,7 +3,6 @@ import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.11.0';
 import { deriveSeed } from '../core/rng.js?v=0.11.0';
 import { matchLabel } from '../data/catalog-selection.js?v=0.11.0';
 import { button } from '../ui/dom.js?v=0.11.0';
-import { createQuickOrder } from './quick-order.js?v=0.11.0';
 import { createOrderStore, recipientOptions } from './restaurant.js?v=0.11.0';
 
 const RECENT_CHARACTER_MESSAGES = 3;
@@ -83,7 +82,7 @@ function sourceMessageVersion(context, sourceKey) {
     return message ? messageKey(index, message) : null;
 }
 
-export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, openRestaurant, onChatChanged }) {
+export function createChatAdapter({ suggestionsEnabled, openScene, openRestaurant, onChatChanged }) {
     const subscriptions = [];
     const draftListeners = new Set();
     const recognition = new Map();
@@ -98,7 +97,6 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     let disposed = false;
     let activeChatKey = null;
     let chatChanged = false;
-    const quickOrder = createQuickOrder(openQuick, getContext, chatKey);
     const orderStore = createOrderStore(getContext, chatKey, schedule);
 
     const draftStatus = (sourceKey, context = getContext()) => {
@@ -324,11 +322,6 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         schedule();
     }
 
-    function replyChanged(index) {
-        quickOrder.refresh();
-        messageChanged(index);
-    }
-
     const { eventSource: source, eventTypes, event_types: legacyEventTypes } = getContext() ?? {};
     const removeListener = source?.off ?? source?.removeListener;
     function subscribe(event, listener) {
@@ -375,41 +368,26 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
     for (const event of CHANGE_EVENTS) subscribe(event, messageChanged);
     subscribe('MESSAGE_DELETED', schedule);
     subscribe('MORE_MESSAGES_LOADED', refresh);
-    subscribe('MESSAGE_RECEIVED', replyChanged);
+    subscribe('MESSAGE_RECEIVED', messageChanged);
     subscribe('APP_READY', () => {
         observeChat();
-        quickOrder.refresh();
         void orderStore.recover();
         refresh();
     });
     subscribe('CHAT_CHANGED', () => {
         onChatChanged?.();
-        quickOrder.chatChanged();
         void orderStore.chatChanged();
         observeChat();
         chatChanged = true;
         onGenerationEnded();
     });
     subscribe('CHAT_RENAMED', renameOrders);
-    subscribe('CHARACTER_MESSAGE_RENDERED', replyChanged);
-    subscribe('GENERATION_STARTED', quickOrder.generationStarted);
+    subscribe('CHARACTER_MESSAGE_RENDERED', messageChanged);
     subscribe('GENERATION_AFTER_COMMANDS', (type, options, dryRun) => {
-        quickOrder.start(type, options, dryRun);
         onGenerationStarted(type, dryRun);
     });
-    subscribe('TOOL_CALLS_PERFORMED', quickOrder.toolsPerformed);
-    subscribe('TOOL_CALLS_RENDERED', quickOrder.refresh);
-    subscribe('GROUP_WRAPPER_STARTED', quickOrder.groupStarted);
-    subscribe('GROUP_MEMBER_DRAFTED', quickOrder.groupMemberDrafted);
-    subscribe('GROUP_WRAPPER_FINISHED', quickOrder.groupFinished);
-    subscribe('GENERATION_ENDED', () => {
-        quickOrder.refresh();
-        onGenerationEnded();
-    });
-    subscribe('GENERATION_STOPPED', () => {
-        quickOrder.stop();
-        onGenerationEnded();
-    });
+    subscribe('GENERATION_ENDED', onGenerationEnded);
+    subscribe('GENERATION_STOPPED', onGenerationEnded);
     observeChat();
     refresh();
 
@@ -421,11 +399,10 @@ export function createChatAdapter({ suggestionsEnabled, openScene, openQuick, op
         if (disposed) return;
         disposed = true;
         observer?.disconnect();
-        quickOrder.dispose();
         for (const [type, listener] of subscriptions) removeListener.call(source, type, listener);
         draftListeners.clear();
         removeControls();
     }
 
-    return { refresh, dispose, quickOrder, restaurant };
+    return { refresh, dispose, restaurant };
 }

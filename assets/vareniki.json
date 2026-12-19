@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    376
+    534
   ],
   "scale": 2,
   "frames": {
@@ -355,98 +355,98 @@
     },
     "pot.vareniki.burnt": {
       "rect": [
-        791,
-        270,
-        68,
-        28
+        946,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.burnt.cherry": {
       "rect": [
-        861,
-        270,
-        68,
-        28
+        1064,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.golden": {
       "rect": [
-        931,
-        270,
-        68,
-        28
+        356,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.golden.cherry": {
       "rect": [
-        1001,
-        270,
-        68,
-        28
+        592,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.overdone": {
       "rect": [
-        1071,
-        270,
-        68,
-        28
+        710,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.overdone.cherry": {
       "rect": [
-        1141,
-        270,
-        68,
-        28
+        828,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.raw": {
       "rect": [
-        1211,
-        270,
-        68,
-        28
+        2,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.raw.cherry": {
       "rect": [
-        1281,
-        270,
-        68,
-        28
+        120,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki_potato.raw": {
@@ -583,26 +583,26 @@
     },
     "pot.vareniki.pale": {
       "rect": [
-        1211,
-        270,
-        68,
-        28
+        238,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "pot.vareniki.pale.cherry": {
       "rect": [
-        1281,
-        270,
-        68,
-        28
+        474,
+        378,
+        116,
+        54
       ],
       "pivot": [
-        34,
-        28
+        58,
+        88
       ]
     },
     "plated.vareniki.overdone.cream": {
@@ -723,6 +723,90 @@
       "pivot": [
         97,
         62
+      ]
+    },
+    "pot.vareniki.pale.rising": {
+      "rect": [
+        356,
+        378,
+        116,
+        54
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "pot.vareniki.pale.cherry.rising": {
+      "rect": [
+        592,
+        378,
+        116,
+        54
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.vareniki_potato.raw": {
+      "rect": [
+        0,
+        434,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.vareniki_potato.pale": {
+      "rect": [
+        116,
+        434,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.vareniki_potato.golden": {
+      "rect": [
+        232,
+        434,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.vareniki_potato.overdone": {
+      "rect": [
+        348,
+        434,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.vareniki_potato.burnt": {
+      "rect": [
+        464,
+        434,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
       ]
     }
   },

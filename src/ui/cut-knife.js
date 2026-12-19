@@ -13,7 +13,7 @@ const GLINT_SEC = 0.15;
 export function parkedHandle(line, state) {
     if (line.axis === 'x') {
         const product = state?.p.products[state.productIndex].product;
-        const showCutFace = state?.cuts.length > 0 && (product === 'tomato' || product === 'cheese');
+        const showCutFace = product === 'cucumber' || (state?.cuts.length > 0 && ['tomato', 'cheese'].includes(product));
         const clearance = showCutFace ? PARK_CLEARANCE_PX : -PARK_CLEARANCE_PX;
         return { x: line.at + clearance, y: HANDLE_Y };
     }

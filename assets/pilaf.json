@@ -1,0 +1,321 @@
+{
+  "size": [
+    768,
+    527
+  ],
+  "scale": 2,
+  "frames": {
+    "pilaf.final": {
+      "rect": [
+        0,
+        0,
+        203,
+        144
+      ],
+      "pivot": [
+        101,
+        72
+      ]
+    },
+    "pilaf.pale": {
+      "rect": [
+        203,
+        0,
+        203,
+        139
+      ],
+      "pivot": [
+        101,
+        69
+      ]
+    },
+    "pilaf.overdone": {
+      "rect": [
+        406,
+        0,
+        203,
+        139
+      ],
+      "pivot": [
+        101,
+        69
+      ]
+    },
+    "pilaf.burnt": {
+      "rect": [
+        0,
+        144,
+        203,
+        139
+      ],
+      "pivot": [
+        101,
+        69
+      ]
+    },
+    "pilaf.thumb": {
+      "rect": [
+        203,
+        144,
+        69,
+        50
+      ],
+      "pivot": [
+        34,
+        48
+      ]
+    },
+    "long_grain_rice.raw": {
+      "rect": [
+        272,
+        144,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        31
+      ]
+    },
+    "big.long_grain_rice": {
+      "rect": [
+        304,
+        144,
+        104,
+        64
+      ],
+      "pivot": [
+        52,
+        62
+      ]
+    },
+    "pilaf.cut": {
+      "rect": [
+        408,
+        144,
+        70,
+        46
+      ],
+      "pivot": [
+        35,
+        44
+      ]
+    },
+    "turn.pilaf_zirvak.raw": {
+      "rect": [
+        478,
+        144,
+        122,
+        53
+      ],
+      "pivot": [
+        61,
+        51
+      ]
+    },
+    "turn.pilaf_zirvak.pale": {
+      "rect": [
+        600,
+        144,
+        122,
+        53
+      ],
+      "pivot": [
+        61,
+        51
+      ]
+    },
+    "turn.pilaf_zirvak.golden": {
+      "rect": [
+        0,
+        283,
+        122,
+        53
+      ],
+      "pivot": [
+        61,
+        51
+      ]
+    },
+    "turn.pilaf_zirvak.overdone": {
+      "rect": [
+        122,
+        283,
+        122,
+        53
+      ],
+      "pivot": [
+        61,
+        51
+      ]
+    },
+    "turn.pilaf_zirvak.burnt": {
+      "rect": [
+        244,
+        283,
+        122,
+        53
+      ],
+      "pivot": [
+        61,
+        51
+      ]
+    },
+    "pilaf_zirvak.fried": {
+      "rect": [
+        366,
+        283,
+        60,
+        36
+      ],
+      "pivot": [
+        30,
+        34
+      ]
+    },
+    "turn.dinner_pan.front": {
+      "rect": [
+        426,
+        283,
+        176,
+        78
+      ],
+      "pivot": [
+        88,
+        74
+      ]
+    },
+    "turn.dinner_pan.front.tilt": {
+      "rect": [
+        0,
+        361,
+        176,
+        78
+      ],
+      "pivot": [
+        88,
+        74
+      ]
+    },
+    "pot.pilaf.raw": {
+      "rect": [
+        176,
+        361,
+        88,
+        38
+      ],
+      "pivot": [
+        44,
+        35
+      ]
+    },
+    "pot.pilaf.pale": {
+      "rect": [
+        264,
+        361,
+        88,
+        38
+      ],
+      "pivot": [
+        44,
+        35
+      ]
+    },
+    "pot.pilaf.golden": {
+      "rect": [
+        352,
+        361,
+        88,
+        38
+      ],
+      "pivot": [
+        44,
+        35
+      ]
+    },
+    "pot.pilaf.overdone": {
+      "rect": [
+        440,
+        361,
+        88,
+        38
+      ],
+      "pivot": [
+        44,
+        35
+      ]
+    },
+    "pot.pilaf.burnt": {
+      "rect": [
+        528,
+        361,
+        88,
+        38
+      ],
+      "pivot": [
+        44,
+        35
+      ]
+    },
+    "pilaf.cut.carrot.party": {
+      "rect": [
+        616,
+        361,
+        118,
+        66
+      ],
+      "pivot": [
+        59,
+        65
+      ]
+    },
+    "pilaf.cut.carrot.piece.plain.0": {
+      "rect": [
+        0,
+        439,
+        72,
+        32
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "pilaf.cut.carrot.piece.plain.1": {
+      "rect": [
+        72,
+        439,
+        72,
+        32
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "pilaf.cut.carrot.piece.thick": {
+      "rect": [
+        144,
+        439,
+        72,
+        32
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "pilaf.cut.carrot.stock": {
+      "rect": [
+        216,
+        439,
+        144,
+        88
+      ],
+      "pivot": [
+        72,
+        87
+      ]
+    }
+  }
+}

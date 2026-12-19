@@ -57,6 +57,13 @@ export function createBowlControls(action, reduce) {
     return {
         row, status, move, release,
         hint(step) {
+            if (step.params.product === 'taco_dough') return 'Смешай ложкой муку с водой до однородности';
+            if (step.params.product === 'tom_yum_base') return 'Размешай пасту ложкой до ровного цвета';
+            if (step.params.product === 'milkshake') return 'Разотри ягоды с пломбиром до однородности';
+            if (step.params.product === 'fondant_eggs') return 'Взбивай яйца с сахаром до светлой пены';
+            if (step.params.product === 'fondant_batter') return 'Вмешай шоколад и муку до однородности';
+            if (step.params.product === 'latte_foam') return 'Вспень молоко короткими движениями';
+            if (step.params.product === 'cocoa') return 'Размешай какао ложкой до однородности';
             if (step.params.product === 'carbonara') return 'Вмешай соус на сковороде с выключенным огнём';
             if (step.params.product === 'shortcrust') return 'Собери масло, сахар и муку в тесто';
             if (step.params.product === 'lemonade') return 'Води ложкой по льду · размешай лимонад';
@@ -69,6 +76,7 @@ export function createBowlControls(action, reduce) {
             if (step.params.product === 'cupcake_batter') return 'Размешай венчиком до гладкости';
             if (step.params.product === 'mince') return 'Разомни фарш ложкой до однородности';
             if (step.params.product === 'curd') return 'Вмешай яйцо и муку в творог';
+            if (step.params.product === 'pizza_dough') return 'Води ложкой туда-сюда · разбей комки';
             if (step.params.product === 'dough') return 'Води по тесту туда-сюда · собери комочки';
             if (step.params.product === 'sponge_foam') return 'Взбей яйца с сахаром до светлой пены';
             if (step.params.product === 'sponge_batter') return 'Мягко вмешай муку в пену';

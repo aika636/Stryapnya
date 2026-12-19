@@ -1,0 +1,105 @@
+{
+  "size": [
+    1024,
+    106
+  ],
+  "scale": 2,
+  "frames": {
+    "lasagna.thumb": {
+      "rect": [
+        3,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.lasagna||": {
+      "rect": [
+        3,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "khinkali.thumb": {
+      "rect": [
+        187,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.khinkali||": {
+      "rect": [
+        187,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "nuggets.thumb": {
+      "rect": [
+        371,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.nuggets||": {
+      "rect": [
+        371,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "wedges.thumb": {
+      "rect": [
+        555,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    },
+    "depth.album.wedges||": {
+      "rect": [
+        555,
+        3,
+        180,
+        100
+      ],
+      "pivot": [
+        90,
+        98
+      ]
+    }
+  }
+}

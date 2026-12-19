@@ -1,10 +1,18 @@
+import { KHINKALI_HEAT, NUGGETS_HEAT } from './oven-and-snack-outcomes.js?v=0.11.0';
 import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.11.0';
 import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 /** Подписи и титулы нагрева: сначала посуда, затем продукт на выходе шага. */
 export const HEAT_OUTCOMES = {
+    waffle_iron: { waffles: {
+        labels: { pale: 'Бледные', golden: 'Золотистые', overdone: 'Пересушены', burnt: 'Вафли пригорели', waffles_overflow: 'Тесто вытекло' },
+        titles: {
+            pale: ['Ещё минутку под крышкой'], golden: ['Хрустящие соты'],
+            overdone: ['Хруст на всю кухню'], burnt: ['Уголь в клеточку'],
+        },
+    } },
     oven: { ...OVEN_OUTCOMES, cupcakes: CUPCAKE_OUTCOMES },
-    fryer: { doughnuts: DOUGHNUT_OUTCOMES, potato: {
+    fryer: { nuggets: NUGGETS_HEAT, doughnuts: DOUGHNUT_OUTCOMES, potato: {
         labels: { golden: 'Золотистая', pale: 'Бледновата', overdone: 'Пережарена', burnt: 'Уголь', monolith: 'Монолит', clumped: 'Слиплась', escaped: 'Одна сбежала' },
         titles: {
             golden: ['Золотой запас', 'Подозрительно вкусно'], clumped: ['Почти без жертв'],
@@ -38,6 +46,7 @@ export const HEAT_OUTCOMES = {
         },
     },
     pot: {
+        khinkali: KHINKALI_HEAT,
         ...DISH_OUTCOMES.pot,
         compote: {
             labels: { pale: 'Недоварен', golden: 'Фруктовый', overdone: 'Яблоки разварились', burnt: 'Выкипел', monolith: 'Выкипел' },
@@ -53,7 +62,12 @@ export const HEAT_OUTCOMES = {
     } },
 };
 
+export function heatProduct(step) {
+    const stationProduct = step?.params?.product;
+    return ['taco_shells', 'steak_vegetables'].includes(stationProduct)
+        ? stationProduct : step?.output?.split('.')[0];
+}
+
 export function heatPresentation(step) {
-    const product = step?.output?.split('.')[0];
-    return HEAT_OUTCOMES[step?.params?.vessel]?.[product];
+    return HEAT_OUTCOMES[step?.params?.vessel]?.[heatProduct(step)];
 }

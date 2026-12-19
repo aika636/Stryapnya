@@ -4,7 +4,9 @@ import { drawMeter } from './scene.js?v=0.11.0';
 import { cut, cutPieces, cutGuides, cutLines } from '../core/verbs/cut.js?v=0.11.0';
 import { CUT_BOARD } from '../data/cut-plans.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { drawFondantLatteHeat, drawFondantLatteMix } from './fondant-latte-scene.js?v=0.11.0';
 import { drawOven, drawShape } from './dough-scene.js?v=0.11.0';
+import { drawWaffleIron } from './waffles.js?v=0.11.0';
 import { drawDose } from './dose-scene.js?v=0.11.0';
 import { drawPan } from './pan-scene.js?v=0.11.0';
 import { drawBowl } from './bowl-scene.js?v=0.11.0';
@@ -28,6 +30,18 @@ const CUT_ART_BOARD_EXTENSION_PX = 20;
 const CUT_ART_BOARD_DEPTH_PX = 6;
 const TRANSFER_TRAVEL_PX = 42;
 const COMPLETED_PORTION = { x: 49, y: 170 };
+const COMPLETED_MEAT = { x: 28, y: 141, w: 55, h: 31 };
+const COMPLETED_PEPPER = [
+    { x: 29, y: 133, w: 42, h: 26 },
+    { x: 35, y: 151, w: 39, h: 24 },
+];
+const COMPLETED_MUSHROOM = { x: 30, y: 145, w: 38, h: 25 };
+const COMPLETED_TOMATO = [
+    { slice: 0, x: 32, y: 142, w: 28, h: 18 },
+    { slice: 1, x: 42, y: 145, w: 33, h: 23 },
+    { slice: 1, x: 31, y: 153, w: 33, h: 23 },
+    { slice: 2, x: 47, y: 160, w: 26, h: 20 },
+];
 const GUIDE_DASH_PX = 3;
 const GUIDE_PERIOD_PX = 6;
 const GUIDE_OUTLINE_PX = 3;
@@ -140,16 +154,32 @@ function cutPortionId({ product, mode }) {
     return product === 'potato' && mode === 'dice' ? 'potato.diced' : `${product}.cut`;
 }
 
+function drawPreviousProduct(ctx, atlas, state) {
+    if (state.cuts.length || !state.productIndex) return;
+    const previous = state.p.products[state.productIndex - 1];
+    const current = state.p.products[state.productIndex];
+    const tomato = previous.product === 'tomato' && current.product === 'cucumber'
+        && resolveCutArt(previous, atlas.has);
+    if (tomato) {
+        for (const box of COMPLETED_TOMATO) atlas.drawFrameBox(ctx, tomato.slices[box.slice].flat, box);
+    } else if (previous.product === 'bell_pepper' && atlas.has('wok.cut.bell_pepper.party')) {
+        for (const box of COMPLETED_PEPPER) atlas.drawFrameBox(ctx, 'wok.cut.bell_pepper.party', box);
+    } else if (previous.product === 'mushroom') {
+        atlas.drawFrameBox(ctx, 'cut.mushroom.party', COMPLETED_MUSHROOM);
+    } else if (previous.product === 'meat' && atlas.has('classic.cut.meat.party')) {
+        atlas.drawFrameBox(ctx, 'classic.cut.meat.party', COMPLETED_MEAT);
+    } else {
+        drawPortion(ctx, atlas, { id: cutPortionId(previous) }, COMPLETED_PORTION.x, COMPLETED_PORTION.y);
+    }
+}
+
 function drawEdgeCut(ctx, atlas, art, state, knife, transition, reduce) {
     const age = transition?.age ?? 0;
     const duration = transition?.duration ?? BALANCE.ui.cutResultSec;
     const transferStart = duration - CUT_ART_TIMING.transferSec;
     if (state.phase !== 'done' || transition?.toHeat || age < transferStart || reduce) {
         drawCutArt(ctx, atlas, art, state, age, reduce);
-        const previous = state.p.products[state.productIndex - 1];
-        if (previous && state.cuts.length === 0) {
-            drawPortion(ctx, atlas, { id: cutPortionId(previous) }, COMPLETED_PORTION.x, COMPLETED_PORTION.y);
-        }
+        drawPreviousProduct(ctx, atlas, state);
         drawCutGuides(ctx, state);
         drawCutKnife(ctx, atlas, state, knife, age);
         return;
@@ -159,10 +189,22 @@ function drawEdgeCut(ctx, atlas, art, state, knife, transition, reduce) {
         GATHER_POINT.x, PACKED_Y + Math.round(TRANSFER_TRAVEL_PX * travel));
 }
 
-function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
+function dishCutVariant(recipe, product) {
+    if (product === 'meat' && ['shashlik', 'pilaf'].includes(recipe?.id)) return 'classic.meat';
+    if (recipe?.id === 'shashlik' && product === 'onion') return 'shashlik.onion';
+    if (recipe?.id === 'pilaf' && product === 'carrot') return 'pilaf.carrot';
+    if (recipe?.id !== 'rolls') return undefined;
+    if (product === 'cucumber') return 'rolls_cucumber';
+    if (product === 'sushi_roll' && recipe.ingredients.includes('salmon')) return 'sushi_roll.salmon';
+    return undefined;
+}
+
+function drawCut(ctx, atlas, step, state, knife, transition, reduce, recipe) {
     const plan = state.p.products[state.productIndex];
     const { product } = plan;
-    const art = resolveCutArt(plan, atlas.has);
+    const burgerOnion = step.output === 'burger.vegetables' && product === 'onion';
+    const variant = burgerOnion ? 'burger.onion' : dishCutVariant(recipe, product);
+    const art = resolveCutArt(plan, atlas.has, variant) ?? (variant && resolveCutArt(plan, atlas.has));
     drawBoard(ctx, atlas, Boolean(art));
     if (plan.mode === 'score') {
         atlas.draw(ctx, 'big.loaf', CUT_BOARD.x, CUT_BOARD.y);
@@ -206,6 +248,9 @@ function drawCut(ctx, atlas, step, state, knife, transition, reduce) {
 }
 
 export function stationBackdrop(zone, step, state) {
+    if (step?.id === 'latte.brew' && state?.phase === 'done') return 'bg.table';
+    if (step?.params.product === 'shashlik') return 'bg.mangal';
+    if (step?.params.vessel === 'waffle_iron') return 'bg.table';
     if (step?.params.vessel === 'oven' && state) return 'bg.oven';
     return zone === 'heat' ? 'bg.stove' : `bg.${zone}`;
 }
@@ -218,8 +263,13 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
     const shown = transition?.step ?? step;
     const shownState = transition?.state ?? state;
     if (background) atlas.draw(ctx, stationBackdrop(zone, shown, shownState), 0, 0);
+    if (shown?.params.vessel === 'waffle_iron' && shownState) {
+        drawWaffleIron(ctx, atlas, shownState, time, reduce, transition?.age);
+        if (shownState.phase !== 'ready') drawMeter(ctx, shownState, viewTop);
+        return;
+    }
     if (shown?.params.vessel === 'oven' && shownState) {
-        drawOven(ctx, atlas, shown, shownState, ovenGrip, reduce, composition);
+        drawOven(ctx, atlas, shown, shownState, ovenGrip, reduce, composition, transition?.age);
         if (shownState.phase !== 'ready') drawMeter(ctx, shownState, viewTop);
         return;
     }
@@ -232,29 +282,37 @@ export function drawStation(ctx, atlas, { zone, step, inputs = [], state, knife,
         return;
     }
     if (shown?.verb === 'assemble' && shownState) {
-        drawAssembly(ctx, atlas, shownState, transition?.inputs ?? inputs, recipe, plateControls);
+        const progress = transition && !reduce ? transition.age / transition.duration : 1;
+        drawAssembly(ctx, atlas, shownState, transition?.inputs ?? inputs, recipe, plateControls, progress);
         return;
     }
     if (transition?.step.verb === 'turn' || step?.verb === 'turn' && state) {
         drawPan(ctx, atlas, transition?.state ?? state, panSlide, transition, time, reduce, composition, panMotion);
         return;
     }
-    if (transition?.step.verb === 'mix' || step?.verb === 'mix') {
-        drawBowl(ctx, atlas, transition?.state ?? state ?? mix.create(step.params), whisk, transition, reduce,
+    const moonMix = step?.params.product === 'moon_porridge';
+    if (shown?.verb === 'mix' || step?.verb === 'mix' && !moonMix) {
+        const mixture = shownState ?? mix.create(step.params, undefined, moonMix ? inputs : []);
+        if (drawFondantLatteMix(ctx, atlas, mixture, whisk)) return;
+        drawBowl(ctx, atlas, mixture, whisk, transition, reduce,
             composition, bowlMotion, time);
         return;
     }
     const cutStep = transition?.step.verb === 'cut' ? transition.step : step?.verb === 'cut' ? step : null;
     if (cutStep) {
-        drawCut(ctx, atlas, cutStep, state ?? transition?.state ?? cut.create(cutStep.params), knife, transition, reduce);
+        drawCut(ctx, atlas, cutStep, state ?? transition?.state ?? cut.create(cutStep.params), knife, transition, reduce, recipe);
         return;
     }
     if (!step && !transition) return;
     if ((transition?.step ?? step).params?.vessel === 'pot' && (transition || state)) {
         const soup = transition?.state ?? state;
-        const position = transition ? transition.potPosition ?? POT.rest : potPosition(potGrip, soup.phase);
-        drawPot(ctx, atlas, soup, position, time, reduce, (transition?.step ?? step).output, composition, potGrip);
-        drawMeter(ctx, soup, viewTop);
+        const stoppedOverHeat = soup.moon && soup.zone === 'burnt';
+        const position = transition ? transition.potPosition ?? (stoppedOverHeat ? POT.burner : POT.rest)
+            : potPosition(potGrip, soup.phase);
+        if (!drawFondantLatteHeat(ctx, atlas, shown.params.product, soup, position, time, transition, reduce)) {
+            drawPot(ctx, atlas, soup, position, time, reduce, shown.output, composition, potGrip);
+        }
+        if (!(transition && shown.id === 'latte.brew')) drawMeter(ctx, soup, viewTop);
         return;
     }
     atlas.draw(ctx, 'station.board', 90, 190, time);

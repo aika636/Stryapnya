@@ -1,10 +1,20 @@
-import { MASH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+import { COCOA_OUTCOMES, MASH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 import { CAESAR_OUTCOMES, CARBONARA_OUTCOMES, OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 const MIX_OUTCOMES = {
     labels: { smooth: 'Однородно', lumpy: 'Комочки', splashed: 'Брызги' },
     titles: { lumpy: ['Архипелаг комочков'] },
+};
+
+const SHAKE_MIX = {
+    labels: { smooth: 'Воздушная пенка', lumpy: 'Кусочки пломбира', splashed: 'Брызги' },
+    titles: { lumpy: ['Айсберг в стакане'] },
+    comments: {
+        smooth: ['Клубника окрасила молоко в розовый, пломбир растаял без следа.'],
+        lumpy: ['Пломбир ещё можно выловить ложкой.'],
+        splashed: ['Розовые веснушки теперь и на столе.'],
+    },
 };
 
 const SALAD_OUTCOMES = {
@@ -76,13 +86,29 @@ const OLIVIER = { ...OLIVIER_OUTCOMES, labels: { ...OLIVIER_OUTCOMES.labels, smo
 
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
+    if (step.params.product === 'latte_foam') return {
+        labels: { ...MIX_OUTCOMES.labels, lumpy: 'Мало пены', smooth: 'Шёлковистая пена', coarse_foam: 'Крупные пузыри' },
+        comments: { lumpy: ['Молоко ещё почти жидкое.'], smooth: ['Пена льётся тонкой лентой.'],
+            coarse_foam: ['Пена стала слишком крупной.'] },
+    };
     if (step.params.product === 'caesar') {
         return step.inputs.includes('caesar_shrimp.fried') ? SHRIMP_CAESAR : CAESAR_OUTCOMES;
     }
+    if (step.params.product === 'milkshake') return SHAKE_MIX;
+    if (step.params.product === 'cocoa') return COCOA_OUTCOMES;
     if (step.params.product === 'potato_mash') return MASH_OUTCOMES;
     if (step.params.product === 'carbonara') return CARBONARA_OUTCOMES;
     if (step.params.product === 'carbonara_yolks') return YOLKS;
     if (step.params.product === 'olivier') return OLIVIER;
+    if (step.params.product === 'tom_yum_base') return {
+        comments: {
+            smooth: ['Бульон стал ярким, паста полностью растворилась.'],
+            lumpy: ['На дне миски остались сгустки пасты.'],
+            splashed: ['Несколько капель бульона попали на стол.'],
+        },
+        ...MIX_OUTCOMES, labels: { ...MIX_OUTCOMES.labels, smooth: 'Паста растворилась', lumpy: 'Остались комочки пасты' },
+    };
+    if (step.params.product === 'taco_dough') return DOUGH_OUTCOMES;
     if (step.params.product === 'pizza_dough') return DOUGH_OUTCOMES;
     if (step.params.product === 'cream') return CREAM;
     if (step.params.product === 'moon_porridge') return MOON_PORRIDGE;

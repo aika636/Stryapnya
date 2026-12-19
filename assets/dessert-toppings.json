@@ -1,0 +1,69 @@
+{
+  "size": [
+    170,
+    34
+  ],
+  "scale": 2,
+  "frames": {
+    "dessert.berry": {
+      "rect": [
+        0,
+        0,
+        34,
+        34
+      ],
+      "pivot": [
+        17,
+        17
+      ]
+    },
+    "dessert.cream": {
+      "rect": [
+        34,
+        0,
+        34,
+        34
+      ],
+      "pivot": [
+        17,
+        17
+      ]
+    },
+    "dessert.nuts": {
+      "rect": [
+        68,
+        0,
+        34,
+        34
+      ],
+      "pivot": [
+        17,
+        17
+      ]
+    },
+    "dessert.sprinkles": {
+      "rect": [
+        102,
+        0,
+        34,
+        34
+      ],
+      "pivot": [
+        17,
+        17
+      ]
+    },
+    "dessert.syrup": {
+      "rect": [
+        136,
+        0,
+        34,
+        34
+      ],
+      "pivot": [
+        17,
+        17
+      ]
+    }
+  }
+}

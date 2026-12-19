@@ -39,7 +39,7 @@ function servedPortions(step, recipe, dish) {
         const component = dish.components.find(item => item.id === key && item.produced);
         if (!component) return null;
         return { id, ingredients: component.ingredients, tags: component.tags, critical: component.critical,
-            outcome: component.result?.outcome };
+            outcome: component.result?.outcome, burgerLayers: component.result?.burgerLayers };
     });
 }
 

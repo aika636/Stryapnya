@@ -3,6 +3,14 @@ const OLIVIER_STATES = ['dry', 'balanced', 'drowned', 'undercooked'];
 const BURGER_STATES = [...HEAT_STATES, 'scrambled'];
 
 const DISH_PORTIONS = {
+    'tacos.filled': { family: 'tacos', outcomes: HEAT_STATES, ideal: 'golden' },
+    'roast_chicken.baked': { family: 'roast_chicken', outcomes: HEAT_STATES, ideal: 'golden' },
+    'steak.fried': { family: 'steak', outcomes: HEAT_STATES, ideal: 'golden' },
+    'tom_yum.boiled': { family: 'tom_yum', outcomes: HEAT_STATES, ideal: 'golden' },
+    'lasagna.baked': { family: 'lasagna', outcomes: HEAT_STATES, ideal: 'golden' },
+    'khinkali.boiled': { family: 'khinkali', outcomes: HEAT_STATES, ideal: 'golden' },
+    'nuggets.fried': { family: 'nuggets', outcomes: HEAT_STATES, ideal: 'golden' },
+    'wedges.baked': { family: 'wedges', outcomes: HEAT_STATES, ideal: 'golden' },
     'potato_mash.mixed': { family: 'mashed_potatoes', outcomes: ['lumpy_mash', 'tender', 'gluey'], ideal: 'tender' },
     'vareniki.boiled': { family: 'vareniki', outcomes: HEAT_STATES, ideal: 'golden' },
     'doughnuts.glazed': { family: 'doughnuts', outcomes: HEAT_STATES, ideal: 'golden' },

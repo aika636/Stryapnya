@@ -1,5 +1,7 @@
+import { TACOS_FILLED } from './world-kitchen-outcomes.js?v=0.11.0';
+import { KHINKALI_HEAT, NUGGETS_HEAT } from './oven-and-snack-outcomes.js?v=0.11.0';
 import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.11.0';
-import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, BURGER_OUTCOMES, dishCommentPools } from './dish-outcomes.js?v=0.11.0';
+import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, BURGER_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES, dishCommentPools } from './dish-outcomes.js?v=0.11.0';
 
 /** Шаблонные реплики по посуде, продукту выхода и исходу основы. */
 const FRIES = {
@@ -46,7 +48,34 @@ const FRIES = {
 };
 
 export const COMMENTS = {
-    assemble: { burger: BURGER_OUTCOMES.comments },
+    assemble: { tacos: TACOS_FILLED.comments, sundae: SUNDAE_OUTCOMES.comments, burger: BURGER_OUTCOMES.comments, tiramisu: TIRAMISU_OUTCOMES.comments },
+    waffle_iron: { waffles: {
+        pale: [
+            'Крышку открыли рано, корочка едва схватилась.',
+            'Рельеф уже есть, а румянца ещё нет.',
+            'Серединка осталась бледной. В следующий раз подержим подольше.',
+        ],
+        golden: [
+            'В каждую ячейку так и просится капля шоколада.',
+            'Хрустящие края, а внутри мягко и тепло.',
+            'Под крышкой нашлись два золотистых квадратика.',
+        ],
+        overdone: [
+            'Сухие края хрустят громче будильника.',
+            'Края потемнели. Пожалуй, добавлю сливок.',
+            'Вафли подсохли. Хорошо бы подать их с чаем.',
+        ],
+        burnt: [
+            'Крышка открылась, и кухня запахла дымом.',
+            'Чёрную корочку за шоколад не выдашь.',
+            'Вафельница успела напечатать два квадрата угля.',
+        ],
+        waffles_overflow: [
+            'Лишнее тесто вытекло за край формы.',
+            'По краям запеклась кружевная бахрома.',
+            'Теста хватило и на вафли, и на ручку вафельницы.',
+        ],
+    } },
     oven: {
         ...Object.fromEntries(Object.entries(OVEN_OUTCOMES).map(([product, { comments }]) => [product, comments])),
         cupcakes: CUPCAKE_OUTCOMES.comments,
@@ -111,7 +140,7 @@ export const COMMENTS = {
             chaos: ['Мясная мозаика: один фрагмент размером с весь узор.'],
         },
     },
-    fryer: { potato: FRIES, doughnuts: DOUGHNUT_OUTCOMES.comments },
+    fryer: { nuggets: NUGGETS_HEAT.comments, potato: FRIES, doughnuts: DOUGHNUT_OUTCOMES.comments },
     pan: {
         ...dishCommentPools('pan'),
         toast: {
@@ -212,6 +241,7 @@ export const COMMENTS = {
         },
     },
     pot: {
+        khinkali: KHINKALI_HEAT.comments,
         ...dishCommentPools('pot'),
         beet_soup: {
             golden: ['Свёкла окрасила весь бульон.', 'Свекольному супу пора на стол.', 'Ложка сразу выдаёт, кто здесь главный.'],

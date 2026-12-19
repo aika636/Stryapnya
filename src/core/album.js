@@ -1,7 +1,8 @@
-import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.11.0';
+import { FAMILIES } from '../data/catalog.js?v=0.11.0';
 import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.11.0';
+import { cleanArtwork, isArtworkLayout } from './desserts.js?v=0.11.0';
 import { TEMPLATES } from '../data/templates.js?v=0.11.0';
-import { PLATE } from '../data/plate-layouts.js?v=0.11.0';
+import { PLATE, SHAKE_TOPPINGS } from '../data/plate-layouts.js?v=0.11.0';
 import { BALANCE } from './balance.js?v=0.11.0';
 import { isServingStep } from './recipe.js?v=0.11.0';
 import { titleId, titlesForRecipe } from './titles.js?v=0.11.0';
@@ -19,8 +20,27 @@ const record = value => Boolean(value && typeof value === 'object' && !Array.isA
 const fraction = value => Number.isFinite(value) && value >= 0 && value <= 1;
 const ordered = items => [...new Set(items)].sort();
 const familyByRecipe = new Map(FAMILIES.flatMap(family => family.variants.map(({ recipeId }) => [recipeId, family.id])));
-for (const { family, quickId } of CATALOG) {
-    if (quickId) familyByRecipe.set(quickId, family);
+
+// Старые результаты хранятся отдельно, чтобы не вытеснять избранное обычного рецепта.
+const archivedSelections = new Map([
+    ['quick_salad||', selectionFor('veg_salad', { remove: ['onion'] })],
+    ['mushroom_toast||', selectionFor('toast_plain', { add: ['mushroom'] })],
+    ['cheese_sandwich||', selectionFor('hot_sandwich')],
+]);
+
+function archivedVariant(id, selection) {
+    const variant = albumVariant(selection.recipeId, selection);
+    const recipe = { ...variant.recipe, id: id.split('|')[0] };
+    // У старой гренки свой набор титулов и одна готовая порция вместе с грибами.
+    if (recipe.id === 'mushroom_toast') {
+        recipe.name = 'Грибная гренка';
+        recipe.components = [{ id: 'main', role: 'base', required: true, result: 'toast.fried', technique: { fry_toast: 1 } }];
+        recipe.steps = [
+            { id: 'fry_toast', verb: 'turn', output: 'toast.fried', params: { product: 'toast', vessel: 'pan' } },
+            { ...recipe.steps.find(isServingStep), inputs: ['toast.fried'] },
+        ];
+    }
+    return { ...variant, id, recipe, archived: true };
 }
 
 export function albumVariant(recipeId, selection = selectionFor(recipeId)) {
@@ -48,6 +68,8 @@ export function albumVariant(recipeId, selection = selectionFor(recipeId)) {
 
 export function albumVariantFromId(id) {
     if (typeof id !== 'string' || id.length > MAX_VARIANT_CHARS) return null;
+    const archived = archivedSelections.get(id);
+    if (archived) return archivedVariant(id, archived);
     const [recipeId, additions, exclusions, extra] = id.split('|');
     if (exclusions === undefined || extra !== undefined) return null;
     const split = value => value ? value.split('+') : [];
@@ -87,7 +109,43 @@ function cleanPlate(plate, recipe) {
         plate.placements.length !== serving.inputs.length) return null;
     const placements = serving.inputs.map((portion, index) => cleanPlacement(plate.placements[index], portion));
     if (placements.some(placement => !placement)) return null;
-    return { layout: plate.layout, placements };
+    const clean = { layout: plate.layout, placements };
+    if (isArtworkLayout(plate.layout)) {
+        clean.artwork = cleanArtwork(plate.layout, plate.artwork);
+        if (!clean.artwork) return null;
+    }
+    if (plate.layout === 'milkshake' && record(plate.decorations)) {
+        clean.decorations = {};
+        for (const { id } of SHAKE_TOPPINGS) {
+            const side = plate.decorations[id];
+            if (side === -1 || side === 1) clean.decorations[id] = side;
+        }
+    }
+    return clean;
+}
+
+function expandPreparedIngredients(picture, recipe) {
+    if (!Array.isArray(picture?.components) || picture.components.length !== 1) return picture;
+    const [main] = picture.components;
+    if (main?.id !== 'main' || !Array.isArray(main.ingredients) || !Array.isArray(picture.ingredients)) return picture;
+    if (recipe.id === 'tacos') {
+        const prepared = ['corn_tortilla', 'mince', 'tomato', 'lettuce'];
+        const matches = values => values.length === prepared.length && prepared.every(id => values.includes(id));
+        if (!matches(main.ingredients) || !matches(picture.ingredients)) return picture;
+        const ingredients = [...recipe.ingredients];
+        return { ...picture, ingredients, components: [{ ...main, ingredients }] };
+    }
+    if (recipe.id !== 'steak' || main.ingredients.length !== recipe.ingredients.length) return picture;
+    if (!recipe.ingredients.every(id => main.ingredients.includes(id))) return picture;
+    // В общей порции гарнир всегда был румяным, даже если стейк подгорел.
+    const vegetables = { id: 'vegetables', ingredients: ['bell_pepper', 'asparagus'],
+        outcome: 'golden', tags: ['golden', 'cooked'], critical: false };
+    const components = [{ ...main, ingredients: ['beef_steak'] }, vegetables];
+    if (picture.plate === null) return { ...picture, components };
+    const placements = picture.plate?.placements;
+    if (!Array.isArray(placements) || placements.length !== 1) return picture;
+    const garnish = { portion: 'steak.vegetables_fried', x: PLATE.x, y: PLATE.y, quality: placements[0]?.quality };
+    return { ...picture, components, plate: { ...picture.plate, placements: [...placements, garnish] } };
 }
 
 function cleanPicture(picture, recipe) {
@@ -107,7 +165,7 @@ function cleanCard(card, recipe, titleIds) {
         !Number.isSafeInteger(date) || date < 0 || date > MAX_DATE_MS || !Number.isInteger(seed) || seed < 0 || seed > MAX_SEED ||
         !titleIds.has(title) || !validTag(outcome) || !Array.isArray(labels) || labels.length > MAX_LABELS ||
         !labels.every(label => typeof label === 'string' && label.length > 0 && label.length <= LIMITS.labelChars)) return null;
-    const picture = cleanPicture(card.picture, recipe);
+    const picture = cleanPicture(expandPreparedIngredients(card.picture, recipe), recipe);
     if (!picture || outcome !== cardOutcome(picture, recipe)) return null;
     const clean = { stars, technique, title, outcome, labels: [...labels], date, seed, picture };
     return ENCODER.encode(JSON.stringify(clean)).length <= LIMITS.cardBytes ? clean : null;

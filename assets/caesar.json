@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    991
+    1720
   ],
   "scale": 2,
   "frames": {
@@ -439,8 +439,8 @@
     },
     "mix.caesar.wilted": {
       "rect": [
-        2,
-        662,
+        1370,
+        1107,
         144,
         110
       ],
@@ -451,8 +451,8 @@
     },
     "mix.caesar.burnt_croutons": {
       "rect": [
-        148,
-        662,
+        143,
+        1219,
         140,
         110
       ],
@@ -463,8 +463,8 @@
     },
     "mix.caesar.ribbons": {
       "rect": [
-        290,
-        662,
+        810,
+        1107,
         139,
         110
       ],
@@ -475,8 +475,8 @@
     },
     "mix.caesar.ribbons.shrimp": {
       "rect": [
-        431,
-        662,
+        1257,
+        1496,
         139,
         110
       ],
@@ -487,8 +487,8 @@
     },
     "mix.caesar.wilted.shrimp": {
       "rect": [
-        572,
-        662,
+        141,
+        1608,
         139,
         110
       ],
@@ -499,8 +499,8 @@
     },
     "mix.caesar.burnt_croutons.shrimp": {
       "rect": [
-        713,
-        662,
+        282,
+        1608,
         137,
         110
       ],
@@ -511,8 +511,8 @@
     },
     "mix.caesar.smooth": {
       "rect": [
-        852,
-        662,
+        1092,
+        1107,
         137,
         110
       ],
@@ -523,8 +523,8 @@
     },
     "mix.caesar.smooth.shrimp": {
       "rect": [
-        991,
-        662,
+        2,
+        1608,
         137,
         110
       ],
@@ -535,8 +535,8 @@
     },
     "mix.caesar.patches": {
       "rect": [
-        1130,
-        662,
+        504,
+        1107,
         151,
         105
       ],
@@ -547,8 +547,8 @@
     },
     "dose.caesar.greens": {
       "rect": [
-        1283,
-        662,
+        75,
+        1107,
         141,
         98
       ],
@@ -559,8 +559,8 @@
     },
     "dose.caesar.greens.cherry_tomato": {
       "rect": [
-        2,
-        774,
+        218,
+        1107,
         141,
         98
       ],
@@ -667,14 +667,14 @@
     },
     "dose.caesar_dressing": {
       "rect": [
-        1388,
-        774,
-        67,
-        51
+        2,
+        1107,
+        71,
+        55
       ],
       "pivot": [
-        33,
-        51
+        36,
+        53
       ]
     },
     "turn.caesar_chicken.burnt": {
@@ -799,62 +799,62 @@
     },
     "turn.caesar_shrimp.burnt": {
       "rect": [
-        590,
-        874,
-        58,
-        45
+        910,
+        1496,
+        109,
+        66
       ],
       "pivot": [
-        29,
-        45
+        55,
+        55
       ]
     },
     "turn.caesar_shrimp.golden": {
       "rect": [
-        650,
-        874,
-        58,
-        45
+        522,
+        1496,
+        109,
+        66
       ],
       "pivot": [
-        29,
-        45
+        55,
+        55
       ]
     },
     "turn.caesar_shrimp.overdone": {
       "rect": [
-        710,
-        874,
-        58,
-        45
+        716,
+        1496,
+        109,
+        66
       ],
       "pivot": [
-        29,
-        45
+        55,
+        55
       ]
     },
     "turn.caesar_shrimp.pale": {
       "rect": [
-        770,
-        874,
-        58,
-        45
+        328,
+        1496,
+        109,
+        66
       ],
       "pivot": [
-        29,
-        45
+        55,
+        55
       ]
     },
     "turn.caesar_shrimp.raw": {
       "rect": [
-        830,
-        874,
-        58,
-        45
+        217,
+        1496,
+        109,
+        66
       ],
       "pivot": [
-        29,
-        45
+        55,
+        55
       ]
     },
     "cherry_tomato.cut": {
@@ -871,50 +871,50 @@
     },
     "caesar_shrimp.fried.burnt": {
       "rect": [
-        936,
-        874,
-        49,
-        38
+        1021,
+        1496,
+        81,
+        57
       ],
       "pivot": [
-        24,
-        38
+        40,
+        53
       ]
     },
     "caesar_shrimp.fried.golden": {
       "rect": [
-        987,
-        874,
-        49,
-        38
+        633,
+        1496,
+        81,
+        57
       ],
       "pivot": [
-        24,
-        38
+        40,
+        53
       ]
     },
     "caesar_shrimp.fried.overdone": {
       "rect": [
-        1038,
-        874,
-        49,
-        38
+        827,
+        1496,
+        81,
+        57
       ],
       "pivot": [
-        24,
-        38
+        40,
+        53
       ]
     },
     "caesar_shrimp.fried.pale": {
       "rect": [
-        1089,
-        874,
-        49,
-        38
+        439,
+        1496,
+        81,
+        57
       ],
       "pivot": [
-        24,
-        38
+        40,
+        53
       ]
     },
     "caesar.greens": {
@@ -1171,26 +1171,26 @@
     },
     "shrimp.raw": {
       "rect": [
-        2,
-        957,
-        36,
-        32
+        122,
+        1496,
+        43,
+        36
       ],
       "pivot": [
-        18,
-        32
+        21,
+        36
       ]
     },
     "turn.caesar_shrimp.bite": {
       "rect": [
-        614,
-        921,
-        26,
-        18
+        167,
+        1496,
+        48,
+        42
       ],
       "pivot": [
-        13,
-        18
+        24,
+        42
       ]
     },
     "turn.caesar_chicken.bite": {
@@ -1231,8 +1231,8 @@
     },
     "cut.romaine.piece.plain.1": {
       "rect": [
-        206,
-        921,
+        2,
+        993,
         45,
         32
       ],
@@ -1243,8 +1243,8 @@
     },
     "cut.romaine.piece.thick": {
       "rect": [
-        206,
-        921,
+        49,
+        993,
         45,
         32
       ],
@@ -1255,8 +1255,8 @@
     },
     "cut.cherry_tomato.piece.plain.1": {
       "rect": [
-        1236,
-        874,
+        96,
+        993,
         43,
         37
       ],
@@ -1267,8 +1267,8 @@
     },
     "cut.cherry_tomato.piece.thick": {
       "rect": [
-        1236,
-        874,
+        141,
+        993,
         43,
         37
       ],
@@ -1277,34 +1277,34 @@
         37
       ]
     },
-    "mix.caesar.dry_chicken": {
+    "dose.caesar.dressing_on_leaves": {
       "rect": [
-        290,
-        662,
-        139,
-        110
+        361,
+        1107,
+        141,
+        98
       ],
       "pivot": [
-        69,
-        110
+        70,
+        49
       ]
     },
-    "mix.caesar.juicy": {
+    "mix.caesar.cherry_tomato": {
       "rect": [
-        852,
-        662,
-        137,
+        329,
+        993,
+        141,
         110
       ],
       "pivot": [
-        68,
+        70,
         110
       ]
     },
     "mix.caesar.patches.shrimp": {
       "rect": [
-        1130,
-        662,
+        1104,
+        1496,
         151,
         105
       ],
@@ -1313,10 +1313,34 @@
         105
       ]
     },
-    "mix.caesar.dry_chicken.shrimp": {
+    "mix.caesar.juicy": {
       "rect": [
-        431,
-        662,
+        424,
+        1219,
+        137,
+        110
+      ],
+      "pivot": [
+        68,
+        110
+      ]
+    },
+    "mix.caesar.juicy.shrimp": {
+      "rect": [
+        421,
+        1608,
+        137,
+        110
+      ],
+      "pivot": [
+        68,
+        110
+      ]
+    },
+    "mix.caesar.dry_chicken": {
+      "rect": [
+        702,
+        1219,
         139,
         110
       ],
@@ -1325,16 +1349,40 @@
         110
       ]
     },
-    "mix.caesar.juicy.shrimp": {
+    "mix.caesar.dry_chicken.shrimp": {
       "rect": [
-        991,
-        662,
-        137,
+        560,
+        1608,
+        139,
         110
       ],
       "pivot": [
-        68,
+        69,
         110
+      ]
+    },
+    "big.parmesan": {
+      "rect": [
+        0,
+        1386,
+        142,
+        108
+      ],
+      "pivot": [
+        71,
+        106
+      ]
+    },
+    "big.shrimp": {
+      "rect": [
+        2,
+        1496,
+        118,
+        94
+      ],
+      "pivot": [
+        59,
+        92
       ]
     }
   },

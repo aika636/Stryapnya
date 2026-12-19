@@ -2,6 +2,7 @@ import { BALANCE } from '../balance.js?v=0.11.0';
 import { lerpRange, mulberry32 } from '../rng.js?v=0.11.0';
 import { isCooked } from '../heat-timing.js?v=0.11.0';
 import { doseTag } from './dose.js?v=0.11.0';
+import { pocketSeamOpen } from './shape.js?v=0.11.0';
 
 const rules = BALANCE.turn;
 const severity = ['golden', 'overdone', 'pale', 'burnt'];
@@ -30,6 +31,8 @@ function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec, crac
     const sparkAt = events.length ? events[0].atProgress * windows[0].center : null;
     return { product, windows, side: 0, elapsed: 0, held: false, sides: [], flight: null, tossed: false,
         phase: crack ? 'ready' : 'frying', events: [], result: null, sparkAt, sparkAge: null,
+        splitSeam: product === 'gnome_pockets' ? inputs.some(input => pocketSeamOpen(input.tags))
+            : product === 'chebureki' && inputs.some(input => input.tags.includes('overpressed')),
         batterTags: ['blini', 'pancakes'].includes(product) ? inputs.flatMap(input => input.tags) : null };
 }
 
@@ -94,14 +97,14 @@ function remove(state, sideResult, auto) {
     if (state.product === 'cutlet' && auto) outcome = 'burnt';
     const qualityCap = pancakes && outcome === 'overdone' ? BALANCE.pancakes.rubberyQuality : 1;
     const quality = Math.min(qualityCap, ...sides.map(side => side.quality));
-    const rawCenter = ['meat', 'cutlet'].includes(state.product) && sides.some(side => side.outcome === 'pale');
+    const rawCenter = ['meat', 'cutlet', 'chebureki', 'shashlik', 'tacos', 'steak'].includes(state.product) && sides.some(side => side.outcome === 'pale');
     const labels = [outcome];
     if (auto) labels.push('auto_remove');
     if (state.tossed) labels.push('tossed');
     if (Number.isFinite(state.sparkAge)) labels.push('sparks');
     const tags = [...labels];
     if (rawCenter) tags.push('raw_center');
-    if (['caesar_chicken', 'caesar_shrimp', 'croutons'].includes(state.product)) tags.push(`${state.product}_${outcome}`);
+    if (['shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'pilaf_zirvak', 'taco_shells'].includes(state.product)) tags.push(`${state.product}_${outcome}`);
     if (state.batterTags) tags.push(`${state.product}_${outcome}`);
     if (outcome !== 'burnt' && (isCooked(worst.outcome) || state.product === 'patty' && outcome === 'pale')) tags.push('cooked');
     return { ...state, phase: 'done', held: false, sides, events: [{ type: 'remove' }],
@@ -144,11 +147,18 @@ export const turn = {
     estimateSec: (state, params) => params.sideTargetSec.reduce((sum, target) => sum + target + rules.targetJitterSec, 0)
         + (state.windows.length - 1) * rules.flightSec + (params.crack ? 2 : 1) * BALANCE.recipe.actionSec,
     framesFor: ({ product, windows, phase }) => {
-        const poses = windows.length > 1 && !['pancakes', 'patty', 'cutlet', 'bacon', 'caesar_chicken', 'caesar_shrimp', 'fried_potatoes'].includes(product) ? ['edge.0', 'edge.1', 'bite'] : [];
+        if (product === 'wok') return ['wok.pan', ...severity.map(stage => `turn.wok.${stage}`)];
+        const special = ['pancakes', 'patty', 'cutlet', 'bacon', 'shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'tacos', 'steak', 'taco_shells', 'steak_vegetables',
+            'fried_potatoes', 'chebureki', 'gnome_pockets', 'shashlik', 'pilaf_zirvak'];
+        const poses = windows.length > 1 && !special.includes(product) ? ['edge.0', 'edge.1', 'bite'] : [];
+        if (product === 'steak') poses.push('edge.0', 'edge.1');
         if (product === 'meat') poses.push('puck');
+        if (['chebureki', 'gnome_pockets'].includes(product)) poses.push(...['raw', ...severity].map(stage => `split.${stage}`));
         if (product === 'pancakes') poses.push('bubbles');
         if (product === 'blini') poses.push('thin.raw', 'thin.golden', 'thick.raw', 'thick.golden');
-        const frames = ['turn.pan', 'turn.pan.tilt', ...['raw', ...severity, ...poses].map(pose => `turn.${product}.${pose}`)];
+        const vessel = product === 'shashlik' ? ['station.mangal', 'station.mangal.front'] : ['turn.pan', 'turn.pan.tilt'];
+        const frames = [...vessel, ...['raw', ...severity, ...poses].map(pose => `turn.${product}.${pose}`)];
+        if (['steak', 'tacos', 'taco_shells', 'steak_vegetables'].includes(product)) frames.push('turn.dinner_pan.front', 'turn.dinner_pan.front.tilt');
         if (phase === 'ready' && product === 'dragon_egg') frames.push('big.dragon_egg', 'turn.dragon_egg.crack');
         else if (phase === 'ready') frames.push('big.egg');
         return frames;

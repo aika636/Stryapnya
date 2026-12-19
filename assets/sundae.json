@@ -1,0 +1,177 @@
+{
+  "size": [
+    320,
+    298
+  ],
+  "scale": 2,
+  "frames": {
+    "sundae.bowl": {
+      "rect": [
+        0,
+        0,
+        160,
+        88
+      ],
+      "pivot": [
+        80,
+        16
+      ]
+    },
+    "sundae.front": {
+      "rect": [
+        160,
+        0,
+        160,
+        88
+      ],
+      "pivot": [
+        80,
+        16
+      ]
+    },
+    "sundae.vanilla": {
+      "rect": [
+        0,
+        88,
+        72,
+        64
+      ],
+      "pivot": [
+        36,
+        32
+      ]
+    },
+    "sundae.melt.vanilla": {
+      "rect": [
+        0,
+        152,
+        72,
+        64
+      ],
+      "pivot": [
+        36,
+        32
+      ]
+    },
+    "big.vanilla_ice": {
+      "rect": [
+        230,
+        88,
+        80,
+        70
+      ],
+      "pivot": [
+        40,
+        66
+      ]
+    },
+    "vanilla_ice.raw": {
+      "rect": [
+        0,
+        220,
+        32,
+        28
+      ],
+      "pivot": [
+        16,
+        26
+      ]
+    },
+    "sundae.chocolate": {
+      "rect": [
+        72,
+        88,
+        72,
+        64
+      ],
+      "pivot": [
+        36,
+        32
+      ]
+    },
+    "sundae.melt.chocolate": {
+      "rect": [
+        72,
+        152,
+        72,
+        64
+      ],
+      "pivot": [
+        36,
+        32
+      ]
+    },
+    "big.chocolate_ice": {
+      "rect": [
+        230,
+        158,
+        80,
+        70
+      ],
+      "pivot": [
+        40,
+        66
+      ]
+    },
+    "chocolate_ice.raw": {
+      "rect": [
+        32,
+        220,
+        32,
+        28
+      ],
+      "pivot": [
+        16,
+        26
+      ]
+    },
+    "sundae.strawberry": {
+      "rect": [
+        144,
+        88,
+        72,
+        64
+      ],
+      "pivot": [
+        36,
+        32
+      ]
+    },
+    "sundae.melt.strawberry": {
+      "rect": [
+        144,
+        152,
+        72,
+        64
+      ],
+      "pivot": [
+        36,
+        32
+      ]
+    },
+    "big.strawberry_ice": {
+      "rect": [
+        230,
+        228,
+        80,
+        70
+      ],
+      "pivot": [
+        40,
+        66
+      ]
+    },
+    "strawberry_ice.raw": {
+      "rect": [
+        64,
+        220,
+        32,
+        28
+      ],
+      "pivot": [
+        16,
+        26
+      ]
+    }
+  }
+}

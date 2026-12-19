@@ -1,410 +1,398 @@
 {
   "size": [
     1536,
-    762
+    789
   ],
   "scale": 2,
   "frames": {
     "plated.pancakes.pale": {
       "rect": [
-        2,
-        2,
-        177,
-        143
+        1071,
+        163,
+        181,
+        150
       ],
       "pivot": [
-        88,
-        71
+        91,
+        78
       ]
     },
     "plated.pancakes.pale.berries": {
       "rect": [
-        181,
+        185,
         2,
-        177,
-        143
+        181,
+        158
       ],
       "pivot": [
-        88,
-        71
+        90,
+        86
       ]
     },
     "plated.pancakes.pale.berries.butter": {
       "rect": [
-        360,
+        551,
         2,
-        177,
-        143
+        181,
+        156
       ],
       "pivot": [
-        88,
-        71
+        90,
+        83
       ]
     },
     "plated.pancakes.pale.butter": {
       "rect": [
-        539,
-        2,
-        177,
-        143
+        713,
+        163,
+        181,
+        151
       ],
       "pivot": [
-        88,
-        71
+        91,
+        78
       ]
     },
     "plated.pancakes.pale.maple_syrup": {
       "rect": [
-        718,
+        1268,
         2,
-        177,
-        143
+        180,
+        152
       ],
       "pivot": [
-        88,
-        71
+        90,
+        79
       ]
     },
     "plated.pancakes.pale.maple_syrup.berries": {
       "rect": [
-        897,
         2,
-        177,
-        143
+        2,
+        181,
+        159
       ],
       "pivot": [
-        88,
-        71
+        91,
+        86
       ]
     },
     "plated.pancakes.pale.maple_syrup.berries.butter": {
       "rect": [
-        1076,
+        368,
         2,
-        177,
-        143
+        181,
+        157
       ],
       "pivot": [
-        88,
-        71
+        91,
+        84
       ]
     },
     "plated.pancakes.pale.maple_syrup.butter": {
       "rect": [
-        1255,
         2,
-        177,
-        143
+        163,
+        180,
+        152
       ],
       "pivot": [
-        88,
-        71
-      ]
-    },
-    "dose.maple.ribbon": {
-      "rect": [
-        2,
-        147,
-        172,
-        143
-      ],
-      "pivot": [
-        86,
-        71
+        90,
+        79
       ]
     },
     "plated.pancakes.golden": {
       "rect": [
+        179,
+        317,
         176,
-        147,
-        172,
-        143
+        147
       ],
       "pivot": [
-        86,
-        71
+        88,
+        74
       ]
     },
     "plated.pancakes.golden.berries": {
       "rect": [
-        350,
-        147,
-        172,
-        143
+        734,
+        2,
+        176,
+        154
       ],
       "pivot": [
-        86,
-        71
+        88,
+        81
       ]
     },
     "plated.pancakes.golden.berries.butter": {
       "rect": [
-        524,
-        147,
-        172,
-        143
+        184,
+        163,
+        176,
+        152
       ],
       "pivot": [
-        86,
-        71
+        88,
+        78
       ]
     },
     "plated.pancakes.golden.butter": {
       "rect": [
-        698,
-        147,
-        172,
-        143
+        709,
+        317,
+        176,
+        146
       ],
       "pivot": [
-        86,
-        71
+        88,
+        73
       ]
     },
     "plated.pancakes.golden.maple_syrup": {
       "rect": [
-        872,
-        147,
-        172,
-        143
+        357,
+        317,
+        175,
+        147
       ],
       "pivot": [
-        86,
-        71
+        88,
+        74
       ]
     },
     "plated.pancakes.golden.maple_syrup.berries": {
       "rect": [
-        1046,
-        147,
-        172,
-        143
+        912,
+        2,
+        176,
+        154
       ],
       "pivot": [
-        86,
-        71
+        88,
+        81
       ]
     },
     "plated.pancakes.golden.maple_syrup.berries.butter": {
       "rect": [
-        1220,
-        147,
-        172,
-        143
+        1090,
+        2,
+        176,
+        153
       ],
       "pivot": [
-        86,
-        71
+        88,
+        80
       ]
     },
     "plated.pancakes.golden.maple_syrup.butter": {
       "rect": [
         2,
-        292,
-        172,
-        143
+        317,
+        175,
+        148
       ],
       "pivot": [
-        86,
-        71
+        88,
+        75
       ]
     },
     "plated.pancakes.burnt": {
       "rect": [
-        176,
-        292,
-        170,
-        143
+        1062,
+        317,
+        174,
+        145
       ],
       "pivot": [
-        85,
-        71
+        87,
+        72
       ]
     },
     "plated.pancakes.burnt.berries": {
       "rect": [
-        348,
-        292,
-        170,
-        143
+        362,
+        163,
+        174,
+        152
       ],
       "pivot": [
-        85,
-        71
+        87,
+        79
       ]
     },
     "plated.pancakes.burnt.berries.butter": {
       "rect": [
-        520,
-        292,
-        170,
-        143
+        1254,
+        163,
+        173,
+        150
       ],
       "pivot": [
-        85,
-        71
+        86,
+        78
       ]
     },
     "plated.pancakes.burnt.butter": {
       "rect": [
-        692,
-        292,
-        170,
-        143
+        1238,
+        317,
+        174,
+        145
       ],
       "pivot": [
-        85,
-        71
+        87,
+        73
       ]
     },
     "plated.pancakes.burnt.maple_syrup": {
       "rect": [
-        864,
-        292,
-        170,
-        143
+        534,
+        317,
+        173,
+        147
       ],
       "pivot": [
-        85,
-        71
+        86,
+        74
       ]
     },
     "plated.pancakes.burnt.maple_syrup.berries": {
       "rect": [
-        1036,
-        292,
-        170,
-        143
+        538,
+        163,
+        173,
+        152
       ],
       "pivot": [
-        85,
-        71
+        87,
+        80
       ]
     },
     "plated.pancakes.burnt.maple_syrup.berries.butter": {
       "rect": [
-        1208,
-        292,
-        170,
-        143
+        896,
+        163,
+        173,
+        151
       ],
       "pivot": [
-        85,
-        71
+        87,
+        78
       ]
     },
     "plated.pancakes.burnt.maple_syrup.butter": {
       "rect": [
-        2,
-        437,
-        170,
-        143
+        887,
+        317,
+        173,
+        146
       ],
       "pivot": [
-        85,
-        71
+        86,
+        73
       ]
     },
     "plated.pancakes.overdone": {
       "rect": [
-        174,
-        437,
-        188,
-        128
+        1164,
+        467,
+        193,
+        131
       ],
       "pivot": [
-        94,
-        64
+        96,
+        58
       ]
     },
     "plated.pancakes.overdone.berries": {
       "rect": [
-        364,
-        437,
-        188,
-        128
+        2,
+        467,
+        192,
+        137
       ],
       "pivot": [
-        94,
+        96,
         64
       ]
     },
     "plated.pancakes.overdone.berries.butter": {
       "rect": [
-        554,
-        437,
-        188,
-        128
+        389,
+        467,
+        192,
+        135
       ],
       "pivot": [
-        94,
-        64
+        96,
+        63
       ]
     },
     "plated.pancakes.overdone.butter": {
       "rect": [
-        744,
-        437,
-        188,
-        128
+        2,
+        606,
+        193,
+        131
       ],
       "pivot": [
-        94,
-        64
+        96,
+        59
       ]
     },
     "plated.pancakes.overdone.maple_syrup": {
       "rect": [
-        934,
-        437,
-        188,
-        128
+        776,
+        467,
+        192,
+        132
       ],
       "pivot": [
-        94,
-        64
+        96,
+        59
       ]
     },
     "plated.pancakes.overdone.maple_syrup.berries": {
       "rect": [
-        1124,
-        437,
-        188,
-        128
+        196,
+        467,
+        191,
+        137
       ],
       "pivot": [
-        94,
+        96,
         64
       ]
     },
     "plated.pancakes.overdone.maple_syrup.berries.butter": {
       "rect": [
-        1314,
-        437,
-        188,
-        128
+        583,
+        467,
+        191,
+        135
       ],
       "pivot": [
-        94,
-        64
+        96,
+        62
       ]
     },
     "plated.pancakes.overdone.maple_syrup.butter": {
       "rect": [
-        2,
-        582,
-        188,
-        128
+        970,
+        467,
+        192,
+        132
       ],
       "pivot": [
-        94,
-        64
+        96,
+        59
       ]
     },
     "serve.pancakes_plate": {
       "rect": [
-        192,
-        582,
+        197,
+        606,
         137,
         85
       ],
@@ -415,8 +403,8 @@
     },
     "big.baking_powder": {
       "rect": [
-        331,
-        582,
+        336,
+        606,
         79,
         76
       ],
@@ -427,8 +415,8 @@
     },
     "big.maple_syrup": {
       "rect": [
-        412,
-        582,
+        417,
+        606,
         67,
         76
       ],
@@ -439,8 +427,8 @@
     },
     "big.berries": {
       "rect": [
-        481,
-        582,
+        486,
+        606,
         93,
         74
       ],
@@ -451,8 +439,8 @@
     },
     "mix.pancake_batter.patches": {
       "rect": [
-        576,
-        582,
+        581,
+        606,
         141,
         56
       ],
@@ -463,8 +451,8 @@
     },
     "mix.pancake_batter.ribbons": {
       "rect": [
-        719,
-        582,
+        724,
+        606,
         141,
         56
       ],
@@ -475,8 +463,8 @@
     },
     "mix.pancake_batter.smooth": {
       "rect": [
-        862,
-        582,
+        867,
+        606,
         141,
         56
       ],
@@ -487,8 +475,8 @@
     },
     "dose.maple": {
       "rect": [
-        1005,
-        582,
+        1010,
+        606,
         48,
         54
       ],
@@ -499,8 +487,8 @@
     },
     "table.berries.raw": {
       "rect": [
-        1055,
-        582,
+        1060,
+        606,
         67,
         53
       ],
@@ -511,8 +499,8 @@
     },
     "big.sugar": {
       "rect": [
-        1124,
-        582,
+        1129,
+        606,
         90,
         51
       ],
@@ -523,8 +511,8 @@
     },
     "turn.pancakes.raw": {
       "rect": [
-        1216,
-        582,
+        1221,
+        606,
         72,
         48
       ],
@@ -535,8 +523,8 @@
     },
     "turn.pancakes.bubbles": {
       "rect": [
-        1290,
-        582,
+        1295,
+        606,
         69,
         48
       ],
@@ -547,8 +535,8 @@
     },
     "turn.pancakes.golden": {
       "rect": [
-        1361,
-        582,
+        1366,
+        606,
         65,
         48
       ],
@@ -559,8 +547,8 @@
     },
     "turn.pancakes.overdone": {
       "rect": [
-        1428,
-        582,
+        1433,
+        606,
         65,
         48
       ],
@@ -572,7 +560,7 @@
     "turn.pancakes.burnt": {
       "rect": [
         2,
-        712,
+        739,
         64,
         48
       ],
@@ -584,7 +572,7 @@
     "dose.pancake_batter": {
       "rect": [
         68,
-        712,
+        739,
         59,
         47
       ],
@@ -596,7 +584,7 @@
     "table.butter.raw": {
       "rect": [
         129,
-        712,
+        739,
         51,
         42
       ],
@@ -608,7 +596,7 @@
     "pancakes.batter": {
       "rect": [
         182,
-        712,
+        739,
         49,
         39
       ],
@@ -620,7 +608,7 @@
     "pancakes.fried.pale": {
       "rect": [
         233,
-        712,
+        739,
         48,
         39
       ],
@@ -632,7 +620,7 @@
     "pancakes.fried.golden": {
       "rect": [
         283,
-        712,
+        739,
         47,
         39
       ],
@@ -644,7 +632,7 @@
     "pancakes.fried.burnt": {
       "rect": [
         332,
-        712,
+        739,
         46,
         39
       ],
@@ -656,7 +644,7 @@
     "pancakes.fried.overdone": {
       "rect": [
         380,
-        712,
+        739,
         49,
         33
       ],
@@ -668,7 +656,7 @@
     "pancakes.poured": {
       "rect": [
         431,
-        712,
+        739,
         49,
         33
       ],
@@ -680,7 +668,7 @@
     "milk.raw": {
       "rect": [
         482,
-        712,
+        739,
         42,
         32
       ],
@@ -692,7 +680,7 @@
     "sugar.raw": {
       "rect": [
         526,
-        712,
+        739,
         32,
         32
       ],
@@ -704,7 +692,7 @@
     "baking_powder.raw": {
       "rect": [
         560,
-        712,
+        739,
         29,
         28
       ],
@@ -716,7 +704,7 @@
     "maple_syrup.raw": {
       "rect": [
         591,
-        712,
+        739,
         25,
         28
       ],
@@ -728,7 +716,7 @@
     "butter.raw": {
       "rect": [
         618,
-        712,
+        739,
         30,
         25
       ],
@@ -740,7 +728,7 @@
     "berries.raw": {
       "rect": [
         650,
-        712,
+        739,
         30,
         24
       ],
@@ -752,7 +740,7 @@
     "turn.pancakes.bite": {
       "rect": [
         682,
-        712,
+        739,
         22,
         16
       ],
@@ -763,8 +751,8 @@
     },
     "turn.pancakes.pale": {
       "rect": [
-        1216,
-        582,
+        1221,
+        606,
         72,
         48
       ],
@@ -776,7 +764,7 @@
     "pancakes.syrup.pale": {
       "rect": [
         233,
-        712,
+        739,
         48,
         39
       ],
@@ -788,7 +776,7 @@
     "pancakes.syrup.golden": {
       "rect": [
         283,
-        712,
+        739,
         47,
         39
       ],
@@ -800,7 +788,7 @@
     "pancakes.syrup.overdone": {
       "rect": [
         380,
-        712,
+        739,
         49,
         33
       ],
@@ -812,7 +800,7 @@
     "pancakes.syrup.burnt": {
       "rect": [
         332,
-        712,
+        739,
         46,
         39
       ],

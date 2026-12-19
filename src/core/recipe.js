@@ -156,7 +156,7 @@ export function validateRecipe(recipe, { verbs, ingredients, frames }) {
     }
     checkComponents(recipe, producers, error);
 
-    const limit = recipe.quick ? BALANCE.quick.orderSec : BALANCE.recipe.ordinarySec;
+    const limit = BALANCE.recipe.ordinarySec;
     if (seconds > limit) error(`ориентир длительности ${seconds.toFixed(1)} с превышает ${limit} с`);
     return errors;
 }

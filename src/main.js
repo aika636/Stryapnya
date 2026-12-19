@@ -135,7 +135,7 @@ function addSettingsPanel() {
     container.append(panel);
 }
 
-async function openGame({ scene, quickReply, restaurant, orderRequest } = {}) {
+async function openGame({ scene, restaurant, orderRequest } = {}) {
     try {
         const adapter = chatAdapter;
         const game = await import('./ui/window.js?v=0.11.0');
@@ -144,21 +144,18 @@ async function openGame({ scene, quickReply, restaurant, orderRequest } = {}) {
         game.openGame({
             reduceMotion: settings.reduceMotion,
             scene,
-            quickReply,
             restaurant,
             orderRequest,
             openRestaurant: () => {
                 const orders = adapter.restaurant();
                 if (orders) openGame({ restaurant: orders });
             },
-            quickOrder: adapter.quickOrder,
             chatSuggestions: { enabled: settings.chatSuggestions, setEnabled: setChatSuggestions },
             album,
             characterComments,
         });
         closeWindow = game.closeGame;
     } catch (e) {
-        if (quickReply) chatAdapter?.quickOrder.release(quickReply);
         console.error('[Stryapnya] не удалось открыть окно', e);
         globalThis.toastr?.error(String(e?.message || e).slice(0, 300), 'Стряпня: окно не открылось');
     }
@@ -200,7 +197,6 @@ export function enable() {
         chatAdapter = createChatAdapter({
             suggestionsEnabled: () => getSettings().chatSuggestions,
             openScene: scene => openGame({ scene }),
-            openQuick: quickReply => openGame({ quickReply }),
             openRestaurant: (restaurant, orderRequest) => openGame({ restaurant, orderRequest }),
             onChatChanged: () => {
                 characterComments.cancelPending();

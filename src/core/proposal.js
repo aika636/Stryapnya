@@ -79,7 +79,7 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     const heading = ready ? `${safeName} ${ready}` : safeName;
 
     const properties = componentFacts(components, recipe);
-    const plate = result.assemblies.flatMap(({ result: assembly }) => stepFacts('dish', assembly));
+    const plate = result.assemblies.flatMap(({ result: assembly }) => stepFacts(assembly.layout === 'khachapuri' ? 'khachapuri' : 'dish', assembly));
     const status = [];
     const missingAddition = MISSING_ADDITIONS[recipe.id];
     if (missingAddition && missing.some(component => component.role === 'addition')) status.push(missingAddition);

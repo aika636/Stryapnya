@@ -1,0 +1,273 @@
+{
+  "size": [
+    512,
+    512
+  ],
+  "scale": 2,
+  "frames": {
+    "milkshake.mix.patches": {
+      "rect": [
+        0,
+        0,
+        154,
+        128
+      ],
+      "pivot": [
+        88,
+        126
+      ]
+    },
+    "milkshake.mix.ribbons": {
+      "rect": [
+        154,
+        0,
+        154,
+        128
+      ],
+      "pivot": [
+        88,
+        126
+      ]
+    },
+    "milkshake.mix.smooth": {
+      "rect": [
+        308,
+        0,
+        154,
+        128
+      ],
+      "pivot": [
+        88,
+        126
+      ]
+    },
+    "dose.milkshake": {
+      "rect": [
+        0,
+        128,
+        116,
+        96
+      ],
+      "pivot": [
+        64,
+        80
+      ]
+    },
+    "milkshake.plain": {
+      "rect": [
+        116,
+        128,
+        74,
+        140
+      ],
+      "pivot": [
+        37,
+        62
+      ]
+    },
+    "milkshake.final": {
+      "rect": [
+        190,
+        128,
+        82,
+        160
+      ],
+      "pivot": [
+        41,
+        82
+      ]
+    },
+    "milkshake.bad": {
+      "rect": [
+        272,
+        128,
+        82,
+        160
+      ],
+      "pivot": [
+        41,
+        82
+      ]
+    },
+    "milkshake.empty": {
+      "rect": [
+        354,
+        128,
+        74,
+        140
+      ],
+      "pivot": [
+        37,
+        62
+      ]
+    },
+    "milkshake.serving": {
+      "rect": [
+        428,
+        128,
+        26,
+        48
+      ],
+      "pivot": [
+        13,
+        46
+      ]
+    },
+    "milkshake.thumb": {
+      "rect": [
+        454,
+        128,
+        26,
+        48
+      ],
+      "pivot": [
+        13,
+        46
+      ]
+    },
+    "strawberry.raw": {
+      "rect": [
+        480,
+        128,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ]
+    },
+    "big.strawberry": {
+      "rect": [
+        0,
+        288,
+        84,
+        82
+      ],
+      "pivot": [
+        42,
+        80
+      ]
+    },
+    "ice_cream.raw": {
+      "rect": [
+        84,
+        288,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ]
+    },
+    "big.ice_cream": {
+      "rect": [
+        116,
+        288,
+        84,
+        82
+      ],
+      "pivot": [
+        42,
+        80
+      ]
+    },
+    "whipped_cream.raw": {
+      "rect": [
+        200,
+        288,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ]
+    },
+    "big.whipped_cream": {
+      "rect": [
+        232,
+        288,
+        84,
+        82
+      ],
+      "pivot": [
+        42,
+        80
+      ]
+    },
+    "shake.cream": {
+      "rect": [
+        0,
+        404,
+        66,
+        40
+      ],
+      "pivot": [
+        33,
+        38
+      ]
+    },
+    "shake.berry": {
+      "rect": [
+        66,
+        404,
+        30,
+        32
+      ],
+      "pivot": [
+        15,
+        30
+      ]
+    },
+    "shake.mint": {
+      "rect": [
+        96,
+        404,
+        36,
+        28
+      ],
+      "pivot": [
+        18,
+        26
+      ]
+    },
+    "shake.straw": {
+      "rect": [
+        132,
+        404,
+        16,
+        50
+      ],
+      "pivot": [
+        8,
+        48
+      ]
+    },
+    "shake.chips": {
+      "rect": [
+        148,
+        404,
+        30,
+        24
+      ],
+      "pivot": [
+        15,
+        22
+      ]
+    },
+    "shake.wafer": {
+      "rect": [
+        178,
+        404,
+        18,
+        48
+      ],
+      "pivot": [
+        9,
+        46
+      ]
+    }
+  }
+}

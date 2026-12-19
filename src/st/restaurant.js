@@ -32,7 +32,7 @@ function isReadableOrder(order) {
         !Array.isArray(order.notes) || !order.notes.every(isReadableNote) ||
         (order.result?.summary != null && typeof order.result.summary !== 'string')) return false;
     const variant = order.variant;
-    if (typeof variant?.recipeId !== 'string' || !Object.hasOwn(RECIPES, variant.recipeId) || RECIPES[variant.recipeId].quick ||
+    if (typeof variant?.recipeId !== 'string' || !Object.hasOwn(RECIPES, variant.recipeId) ||
         !Array.isArray(variant.add) || !Array.isArray(variant.remove) ||
         (variant.templateId && (typeof variant.templateId !== 'string' || !Object.hasOwn(TEMPLATES, variant.templateId)))) return false;
     try {

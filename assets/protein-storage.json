@@ -1,0 +1,189 @@
+{
+  "size": [
+    312,
+    204
+  ],
+  "scale": 2,
+  "frames": {
+    "storage.meat": {
+      "rect": [
+        0,
+        0,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.mince": {
+      "rect": [
+        78,
+        0,
+        70,
+        45
+      ],
+      "pivot": [
+        35,
+        40
+      ]
+    },
+    "storage.chicken": {
+      "rect": [
+        156,
+        0,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.chicken.broth": {
+      "rect": [
+        234,
+        0,
+        70,
+        45
+      ],
+      "pivot": [
+        35,
+        40
+      ]
+    },
+    "storage.chicken_strips": {
+      "rect": [
+        0,
+        51,
+        70,
+        45
+      ],
+      "pivot": [
+        35,
+        40
+      ]
+    },
+    "storage.salmon": {
+      "rect": [
+        78,
+        51,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.shrimp": {
+      "rect": [
+        156,
+        51,
+        70,
+        45
+      ],
+      "pivot": [
+        35,
+        40
+      ]
+    },
+    "storage.patty": {
+      "rect": [
+        234,
+        51,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.bacon": {
+      "rect": [
+        0,
+        102,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.bacon.carbonara": {
+      "rect": [
+        78,
+        102,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.ham": {
+      "rect": [
+        156,
+        102,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.pepperoni": {
+      "rect": [
+        234,
+        102,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.bologna": {
+      "rect": [
+        0,
+        153,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.chashu": {
+      "rect": [
+        78,
+        153,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    },
+    "storage.ajitama": {
+      "rect": [
+        156,
+        153,
+        78,
+        51
+      ],
+      "pivot": [
+        39,
+        46
+      ]
+    }
+  }
+}

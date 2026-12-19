@@ -2,15 +2,21 @@ import { BALANCE } from '../core/balance.js?v=0.11.0';
 
 import { fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.11.0';
 import { COMPOTE, instantiate, TEMPLATES } from './templates.js?v=0.11.0';
+import { OVEN_AND_SNACK_RECIPES } from './oven-and-snack-recipes.js?v=0.11.0';
+import { WORLD_KITCHEN_RECIPES } from './world-kitchen-recipes.js?v=0.11.0';
+import { FONDANT_LATTE_RECIPES } from './fondant-latte-recipes.js?v=0.11.0';
+import { CLASSIC_RECIPES } from './classic-recipes.js?v=0.11.0';
 import { OLIVIER } from './popular-recipes.js?v=0.11.0';
 
 const fryerHeat = {
     vessel: 'fryer', targetSec: 9, windowSec: 2.5,
     events: [{ type: 'separate', atProgress: 0.34 }, { type: 'separate', atProgress: 0.69 }],
 };
-const quick = BALANCE.quick;
-const quickCuts = (...products) => ({ products: products.map(product => ({ product, mode: 'quick' })) });
 export const RECIPES = {
+    ...OVEN_AND_SNACK_RECIPES,
+    ...WORLD_KITCHEN_RECIPES,
+    ...CLASSIC_RECIPES,
+    ...FONDANT_LATTE_RECIPES,
     mashed_potatoes: instantiate(TEMPLATES.mashed_potatoes),
     vareniki: instantiate(TEMPLATES.vareniki),
     doughnuts: instantiate(TEMPLATES.doughnuts),
@@ -97,51 +103,6 @@ export const RECIPES = {
     syrniki: instantiate(TEMPLATES.syrniki),
     charlotte: instantiate(TEMPLATES.charlotte),
     glowcap_soup: instantiate(TEMPLATES.glowcap_soup),
-    mushroom_toast: {
-        id: 'mushroom_toast', name: 'Грибная гренка', quick: true,
-        ingredients: ['bread', 'mushroom'],
-        components: [
-            { id: 'main', role: 'base', required: true, result: 'toast.fried', qualityWeight: 1, technique: { cut_toast: 0.4, fry_toast: 0.6 } },
-        ],
-        steps: [
-            { id: 'cut_toast', label: 'Нарезать хлеб и грибы', verb: 'cut', zone: 'table', inputs: ['bread', 'mushroom'], output: 'toast.cut', params: quickCuts('bread', 'mushroom') },
-            { id: 'fry_toast', label: 'Подрумянить гренку', verb: 'turn', zone: 'heat', inputs: ['toast.cut'], output: 'toast.fried',
-                params: { vessel: 'pan', product: 'toast', sideTargetSec: [quick.sideSec], windowSec: quick.panWindowSec, turns: 0 } },
-            plate('toast.fried'),
-        ],
-        requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
-        scoring: scoring(),
-    },
-    quick_salad: {
-        id: 'quick_salad', name: 'Овощной салат', quick: true,
-        ingredients: ['cucumber', 'tomato'],
-        components: [
-            { id: 'main', role: 'base', required: true, result: 'salad.mixed', qualityWeight: 1, technique: { cut_salad: 0.5, mix_salad: 0.5 } },
-        ],
-        steps: [
-            { id: 'cut_salad', label: 'Нарезать огурец и помидор', verb: 'cut', zone: 'table', inputs: ['cucumber', 'tomato'], output: 'salad.cut', params: quickCuts('cucumber', 'tomato') },
-            { id: 'mix_salad', label: 'Перемешать овощи', verb: 'mix', zone: 'table', inputs: ['salad.cut'], output: 'salad.mixed',
-                params: { product: 'salad', passes: quick.saladPasses, targetUniformity: 1, clumps: false } },
-            plate('salad.mixed'),
-        ],
-        requirements: [{ component: 'main', state: 'smooth', weight: 1 }],
-        scoring: scoring(),
-    },
-    cheese_sandwich: {
-        id: 'cheese_sandwich', name: 'Горячий бутерброд', quick: true,
-        ingredients: ['bread', 'cheese'],
-        components: [
-            { id: 'main', role: 'base', required: true, result: 'sandwich.fried', qualityWeight: 1, technique: { cut_sandwich: 0.3, fry_sandwich: 0.7 } },
-        ],
-        steps: [
-            { id: 'cut_sandwich', label: 'Нарезать хлеб и сыр', verb: 'cut', zone: 'table', inputs: ['bread', 'cheese'], output: 'sandwich.cut', params: quickCuts('bread', 'cheese') },
-            { id: 'fry_sandwich', label: 'Поджарить бутерброд', verb: 'turn', zone: 'heat', inputs: ['sandwich.cut'], output: 'sandwich.fried',
-                params: { vessel: 'pan', product: 'sandwich', sideTargetSec: [quick.sideSec, quick.sideSec], windowSec: quick.panWindowSec, turns: 1 } },
-            plate('sandwich.fried'),
-        ],
-        requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
-        scoring: scoring(),
-    },
 };
 const { meat_with_fries: meatWithFries } = RECIPES;
 RECIPES.meat_bites = {
@@ -150,5 +111,3 @@ RECIPES.meat_bites = {
     steps: [...meatWithFries.steps.slice(0, 2), plate('meat.fried')],
     requirements: [{ component: 'main', state: 'cooked', weight: 1 }],
 };
-
-export const QUICK_RECIPES = Object.values(RECIPES).filter(recipe => recipe.quick);

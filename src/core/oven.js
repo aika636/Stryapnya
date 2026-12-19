@@ -3,9 +3,9 @@ import { heatQuality, heatWindow, zoneAt } from './heat-timing.js?v=0.11.0';
 import { mulberry32 } from './rng.js?v=0.11.0';
 
 export const OVEN_TRAY = {
-    rest: { x: 90, y: 207 },
-    inside: { x: 90, y: 150 },
-    hitX: 51,
+    rest: { x: 90, y: 168 },
+    inside: { x: 90, y: 137 },
+    hitX: 58,
     hitY: 23,
 };
 
@@ -31,7 +31,7 @@ function advanceCrust(state, time, rotated) {
     return [left + elapsed + (rotated ? 0 : extra), right + elapsed + (rotated ? extra : 0)];
 }
 
-function finishOven(state, time, auto) {
+function finishOven(state, time, auto, trayMoved = false) {
     const zone = auto ? 'burnt' : zoneAt(state, time);
     let outcome = zone === 'raw' ? 'pale' : zone;
     const missed = Number(time >= state.rotateAt && !state.rotated);
@@ -39,15 +39,19 @@ function finishOven(state, time, auto) {
     const cap = state.cupcakes && outcome === 'overdone' ? BALANCE.cupcakes.collapsedQuality : 1;
     const quality = Math.max(0, Math.min(cap, heatQuality(state, time, auto) - missed * state.p.unevenPenalty));
     const labels = missed ? [outcome, 'uneven_crust'] : [outcome];
-    return { ...state, t: time, phase: 'done', zone: outcome, doneness: Math.min(1, time / state.p.tMax),
+    if (state.overflow) labels.push('waffles_overflow');
+    return { ...state, t: time, phase: 'done', trayMoved, zone: outcome, doneness: Math.min(1, time / state.p.tMax),
         events: [{ type: 'lifted', auto }],
         result: { outcome, labels, quality, critical: outcome === 'burnt', liftTime: time, auto, missed } };
 }
 
 export function stepOven(state, dt, input = {}) {
     if (!(dt > 0) || !Number.isFinite(dt) || state.phase === 'done') return state;
-    if (state.phase === 'ready') return input.lower ? { ...state, phase: 'frying' } : state;
-    if (input.lift) return finishOven(state, state.t, false);
+    if (state.phase === 'ready') {
+        if (!input.lower) return state;
+        return { ...state, phase: 'frying', trayMoved: Boolean(input.trayMoved) };
+    }
+    if (input.lift) return finishOven(state, state.t, false, input.trayMoved);
 
     const rotated = input.rotate && ovenCanRotate(state);
     const t = Math.min(state.t + dt, state.we + state.p.autoLiftAfter);

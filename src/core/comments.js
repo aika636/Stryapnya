@@ -1,3 +1,4 @@
+import { heatProduct } from '../data/heat-outcomes.js?v=0.11.0';
 import { cutPresentation } from '../data/cut-outcomes.js?v=0.11.0';
 import { dosePresentation } from '../data/dose-outcomes.js?v=0.11.0';
 import { shapePresentation } from '../data/baking-outcomes.js?v=0.11.0';
@@ -23,7 +24,7 @@ function commentKey(result, step) {
 
 /** Реплика по посуде, продукту и исходу; звёзды нужны только для запасной реплики. */
 export function commentFor(result, seed, step, { stars = 0, served = false } = {}) {
-    const product = step?.output?.split('.')[0];
+    const product = heatProduct(step);
     let pool = step ? COMMENTS[step.params?.vessel]?.[product] : COMMENTS.fryer.potato;
     if (step?.verb === 'cut') pool = cutPresentation(step)?.comments ?? COMMENTS.cut[product] ?? COMMENTS.cut.default;
     if (step?.verb === 'mix') pool = step.params?.product === 'salad' ? COMMENTS.saladMix : COMMENTS.mix;
@@ -53,7 +54,9 @@ export function commentForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId
             return lines[pickIdx(seed, lines.length, 7)];
         }
     }
-    const base = bases.find(c => c.produced && c.critical) ?? bases.find(c => c.produced);
+    const burntGarnish = recipe?.id === 'steak'
+        ? dish.components.find(c => c.id === 'vegetables' && c.produced && c.critical) : null;
+    const base = bases.find(c => c.produced && c.critical) ?? burntGarnish ?? bases.find(c => c.produced);
     const component = recipe?.components.find(c => c.id === base?.id);
     const step = recipe?.steps.find(s => s.output === component?.result);
     return commentFor(base?.result, seed, step ?? {}, { stars, served: true });

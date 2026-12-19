@@ -1,6 +1,25 @@
 import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
 
 const PIXEL = 0.5;
+
+export function drawRecessedSurface(ctx, x, y, radiusX, radiusY, colors) {
+    ctx.fillStyle = colors.body;
+    for (let offset = -radiusY; offset < radiusY; offset += PIXEL) {
+        const depth = (offset + PIXEL / 2) / radiusY;
+        const halfWidth = snapToScenePixel(radiusX * Math.sqrt(1 - depth ** 2));
+        ctx.fillRect(x - halfWidth, y + offset, 2 * halfWidth, PIXEL);
+        if (depth > 0) continue;
+        const contact = depth < -0.8 ? 2 * halfWidth : PIXEL;
+        ctx.fillStyle = colors.edge;
+        ctx.fillRect(x - halfWidth, y + offset, contact, PIXEL);
+        ctx.fillRect(x + halfWidth - contact, y + offset, contact, PIXEL);
+        ctx.fillStyle = colors.body;
+    }
+    ctx.fillStyle = colors.light;
+    ctx.fillRect(snapToScenePixel(x - radiusX * 0.56), y - 1.5, snapToScenePixel(radiusX * 0.38), PIXEL);
+    ctx.fillRect(snapToScenePixel(x + radiusX * 0.33), y - PIXEL, 1.5, PIXEL);
+}
+
 const MIN_STREAM_WIDTH_PX = 1;
 const MAX_STREAM_WIDTH_PX = 5;
 const EXIT_DEPTH_PX = 7;
@@ -9,6 +28,12 @@ const GRAIN_SAMPLES = 65;
 const RIPPLE_RATE_HZ = 4;
 const LAST_DROP_COUNT = 3;
 const DROP_SPACING = 0.22;
+const RELEASE_COLUMN_FADE = { start: 0.82, end: 0.58 };
+const RELEASE_DROPS = [
+    { start: 0.28, end: 0.77, size: 2 },
+    { start: 0.40, end: 0.88, size: 1.5 },
+    { start: 0.52, end: 0.98, size: 1 },
+];
 
 function exitOffset(depth, bend) {
     const fall = Math.min(1, depth / EXIT_DEPTH_PX);
@@ -79,6 +104,35 @@ export function drawDoseStream(ctx, from, surfaceY, bend, strength, time, colors
     if (grains) drawGrains(ctx, from, surfaceY, bend, strength, time, colors, tail);
     else if (remaining < 0.64) drawLastDrops(ctx, from, surfaceY, bend, remaining, colors);
     else drawLiquidStream(ctx, from, surfaceY, bend, strength, time, colors, tail);
+}
+
+export function drawReleasingStream(ctx, from, surfaceY, strength, time, colors, remaining) {
+    const { start, end } = RELEASE_COLUMN_FADE;
+    if (remaining > end) {
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1, (remaining - end) / (start - end));
+        drawLiquidStream(ctx, from, surfaceY, from.bend, strength, time, colors);
+        ctx.restore();
+    }
+
+    const origin = from.released;
+    const length = surfaceY - origin.y;
+    if (length <= 0) return;
+    const elapsed = 1 - remaining;
+    for (const drop of RELEASE_DROPS) {
+        const progress = (elapsed - drop.start) / (drop.end - drop.start);
+        if (progress < 0 || progress >= 1) continue;
+        const depth = length * progress ** 1.8;
+        const x = snapToScenePixel(origin.x + exitOffset(depth, origin.bend) - drop.size / 2);
+        const y = Math.min(surfaceY - drop.size, snapToScenePixel(origin.y + depth));
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1, progress * 10, (1 - progress) * 10);
+        ctx.fillStyle = colors.body;
+        ctx.fillRect(x, y, drop.size, drop.size);
+        ctx.fillStyle = colors.light;
+        ctx.fillRect(x, y, PIXEL, drop.size - PIXEL);
+        ctx.restore();
+    }
 }
 
 export function drawPourRipple(ctx, x, y, progress, radius, colors) {

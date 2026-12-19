@@ -1,0 +1,69 @@
+{
+  "size": [
+    320,
+    122
+  ],
+  "scale": 2,
+  "frames": {
+    "classic.cut.meat.stock": {
+      "rect": [
+        0,
+        0,
+        152,
+        76
+      ],
+      "pivot": [
+        76,
+        75
+      ]
+    },
+    "classic.cut.meat.party": {
+      "rect": [
+        152,
+        0,
+        118,
+        66
+      ],
+      "pivot": [
+        59,
+        65
+      ]
+    },
+    "classic.cut.meat.piece.plain.0": {
+      "rect": [
+        270,
+        0,
+        48,
+        46
+      ],
+      "pivot": [
+        24,
+        45
+      ]
+    },
+    "classic.cut.meat.piece.plain.1": {
+      "rect": [
+        0,
+        76,
+        48,
+        46
+      ],
+      "pivot": [
+        24,
+        45
+      ]
+    },
+    "classic.cut.meat.piece.thick": {
+      "rect": [
+        48,
+        76,
+        48,
+        46
+      ],
+      "pivot": [
+        24,
+        45
+      ]
+    }
+  }
+}

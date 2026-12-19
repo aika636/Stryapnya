@@ -1,4 +1,14 @@
 export const ALBUM_THUMB_SOURCES = [
+    'fondant-latte-thumbs',
+    'world-kitchen-thumbs',
+    'oven-and-snacks-thumbs',
+    'sundae-thumbs',
+    'waffles-thumbs',
+    'wok-thumbs',
+    'gnome-pockets-thumbs',
+    'boat-thumbs',
+    'street-thumbs',
+    'specials-thumbs',
     'homestyle-thumbs',
     'dinner-thumbs',
     'popular-thumbs',
@@ -10,8 +20,25 @@ export const ALBUM_THUMB_SOURCES = [
     'album-thumbs',
 ];
 
+export const STORAGE_PRODUCTS = new Set([
+    'beef_steak', 'taco_beef', 'chicken_drumsticks', 'meat', 'mince', 'chicken', 'chicken_strips', 'salmon', 'shrimp', 'patty', 'bacon',
+    'ham', 'pepperoni', 'bologna', 'chashu', 'ajitama',
+]);
+
 // Порядок совпадает с приоритетом отрисовки при совпадении ключей.
 export const SOURCE_PRIORITY = [
+    'fondant-latte',
+    'world-kitchen',
+    'protein-storage',
+    'oven-and-snacks',
+    'sundae', 'dessert-toppings',
+    'waffles',
+    'khachapuri',
+    'wok',
+    'ramen',
+    'milkshake', 'chebureki', 'gnome-pockets',
+    'shawarma',
+    'cocoa', 'tiramisu', 'shashlik', 'pilaf', 'classic-meat',
     'mashed-potatoes',
     'vareniki',
     'doughnuts',
@@ -75,6 +102,7 @@ export const SOURCE_PRIORITY = [
     'cut-onion',
     'food',
     'plate-compote',
+    'stoneware',
     'plate-meat',
     'plate-omelette',
     'plate-salad',
@@ -94,11 +122,42 @@ export const SOURCE_PRIORITY = [
     ...ALBUM_THUMB_SOURCES,
 ];
 
-export const MENU_SOURCES = ['kitchen', 'popular-thumbs', 'dinner-thumbs', 'homestyle-thumbs'];
+export const MENU_SOURCES = ['kitchen', ...ALBUM_THUMB_SOURCES];
 
 const DINNER_KITCHEN = ['atlas', 'bowls-depth', 'food', 'kitchen', 'kitchen-classic', 'kitchen2', 'station-heat', 'stations'];
 
+const OVEN_AND_SNACKS = [...DINNER_KITCHEN, 'oven-and-snacks', 'oven-and-snacks-thumbs', 'baking',
+    'egg-and-cuts', 'pantry', 'stoneware'];
+
+const WORLD_KITCHEN = [...DINNER_KITCHEN, 'world-kitchen', 'world-kitchen-thumbs',
+    'pantry', 'stoneware', 'egg-and-cuts', 'garnishes'];
+
 export const DISH_SOURCES = {
+    fondant: [...DINNER_KITCHEN, 'baking', 'egg-and-cuts', 'pantry', 'cookie-table', 'cupcakes', 'garnishes', 'fondant-latte'],
+    latte: [...DINNER_KITCHEN, 'breakfast', 'lemonade-table', 'fondant-latte'],
+    tacos: [...WORLD_KITCHEN, 'burger', 'carbonara', 'cut-meat', 'pizza', 'lemonade-table'],
+    roast_chicken: [...WORLD_KITCHEN, 'oven-and-snacks', 'baking', 'fries'],
+    steak: [...WORLD_KITCHEN, 'carbonara', 'wok'],
+    tom_yum: [...WORLD_KITCHEN, 'caesar', 'cut-mushroom'],
+    lasagna: OVEN_AND_SNACKS,
+    khinkali: [...OVEN_AND_SNACKS, 'dumplings', 'lemonade-table', 'depth-mince'],
+    nuggets: [...OVEN_AND_SNACKS, 'fries', 'broth'],
+    wedges: [...OVEN_AND_SNACKS, 'fries'],
+    sundae: [...DINNER_KITCHEN, 'sundae', 'sundae-thumbs', 'dessert-toppings'],
+    waffles: [...DINNER_KITCHEN, 'baking', 'dessert', 'egg-and-cuts', 'pantry', 'cupcakes',
+        'waffles', 'waffles-thumbs', 'dessert-toppings'],
+    khachapuri: [...DINNER_KITCHEN, 'baking', 'egg-and-cuts', 'pantry', 'pizza', 'khachapuri', 'boat-thumbs'],
+    ramen: [...DINNER_KITCHEN, 'lemonade-table', 'ramen'],
+    milkshake: [...DINNER_KITCHEN, 'breakfast', 'pantry', 'pour-milk', 'lemonade-table', 'pour', 'milkshake'],
+    gnome_pockets: [...DINNER_KITCHEN, 'cut-mushroom', 'egg-and-cuts', 'pantry', 'baking', 'chebureki',
+        'lemonade-table', 'gnome-pockets', 'gnome-pockets-thumbs'],
+    chebureki: [...DINNER_KITCHEN, 'baking', 'depth-dough', 'dumplings', 'lemonade-table', 'fries', 'pantry', 'egg-and-cuts', 'chebureki'],
+    cocoa: [...DINNER_KITCHEN, 'breakfast', 'breakfast-porridge', 'depth-porridge', 'pantry', 'pour-milk', 'cocoa'],
+    tiramisu: [...DINNER_KITCHEN, 'cocoa', 'tiramisu'],
+    shawarma: [...DINNER_KITCHEN, 'broth', 'caesar', 'cut-cucumber', 'egg-and-cuts', 'olivier', 'shawarma'],
+    shashlik: [...DINNER_KITCHEN, 'classic-meat', 'shashlik'],
+    wok: [...DINNER_KITCHEN, 'wok', 'wok-thumbs'],
+    pilaf: [...DINNER_KITCHEN, 'classic-meat', 'cut-onion', 'pilaf'],
     mashed_potatoes: [...DINNER_KITCHEN, 'dumplings', 'garnishes', 'cut-onion', 'pantry',
         'lemonade-table', 'pour-milk', 'fries', 'mashed-potatoes'],
     vareniki: [...DINNER_KITCHEN, 'baking', 'depth-dough', 'dessert', 'garnishes', 'pantry', 'egg-and-cuts',
@@ -135,7 +194,7 @@ export const DISH_SOURCES = {
     ],
     charlotte: [
         'baking', 'bowls-depth', 'cut-apple', 'depth-charlotte', 'dessert', 'egg-and-cuts', 'food',
-        'kitchen-classic', 'kitchen2', 'pantry', 'station-heat', 'stations',
+        'kitchen-classic', 'kitchen2', 'pantry', 'pour-batter', 'station-heat', 'stations',
     ],
     cheese_sandwich: [
         'atlas', 'cut-bread', 'egg-and-cuts', 'food', 'kitchen', 'kitchen-classic', 'kitchen2',
@@ -153,17 +212,17 @@ export const DISH_SOURCES = {
         'kitchen2', 'station-heat', 'stations',
     ],
     dragon_egg: [
-        'atlas', 'dishes-dragon-egg', 'food', 'kitchen-classic', 'kitchen2', 'station-heat', 'stations',
+        'atlas', 'stoneware', 'dishes-dragon-egg', 'food', 'kitchen-classic', 'kitchen2', 'station-heat', 'stations',
     ],
     dragon_punch: [
         'kitchen-classic', 'kitchen2', 'lemonade-table', 'punch-table', 'station-heat', 'stations',
     ],
     fried_egg: [
-        'atlas', 'cut-herbs', 'egg-and-cuts', 'food', 'kitchen-classic', 'kitchen2', 'pan-eggs', 'pantry',
+        'atlas', 'stoneware', 'cut-herbs', 'egg-and-cuts', 'food', 'kitchen-classic', 'kitchen2', 'pan-eggs', 'pantry',
         'station-heat', 'stations',
     ],
     fries: [
-        'atlas', 'food', 'fries', 'kitchen-classic', 'kitchen2', 'station-heat', 'stations',
+        'atlas', 'stoneware', 'food', 'fries', 'kitchen-classic', 'kitchen2', 'station-heat', 'stations',
     ],
     glowcap_soup: [
         'atlas', 'dessert', 'food', 'glowcap-cuts', 'kitchen-classic', 'kitchen2', 'station-heat',
@@ -181,11 +240,11 @@ export const DISH_SOURCES = {
         'food', 'kitchen-classic', 'kitchen2', 'lemonade-table', 'pour', 'stations',
     ],
     meat_bites: [
-        'atlas', 'cut-meat', 'food', 'kitchen', 'kitchen-classic', 'kitchen2', 'plate-meat', 'station-heat',
+        'atlas', 'stoneware', 'cut-meat', 'food', 'kitchen', 'kitchen-classic', 'kitchen2', 'plate-meat', 'station-heat',
         'stations',
     ],
     meat_with_fries: [
-        'atlas', 'cut-meat', 'food', 'fries', 'kitchen', 'kitchen-classic', 'kitchen2', 'plate-meat',
+        'atlas', 'stoneware', 'cut-meat', 'food', 'fries', 'kitchen', 'kitchen-classic', 'kitchen2', 'plate-meat',
         'station-heat', 'stations',
     ],
     moon_porridge: [
@@ -197,11 +256,11 @@ export const DISH_SOURCES = {
         'plate-toast', 'station-heat', 'stations',
     ],
     omelette: [
-        'atlas', 'bowls-depth', 'egg-and-cuts', 'food', 'kitchen', 'kitchen-classic', 'kitchen2',
+        'atlas', 'stoneware', 'bowls-depth', 'egg-and-cuts', 'food', 'kitchen', 'kitchen-classic', 'kitchen2',
         'pan-omelette', 'pantry', 'plate-omelette', 'station-heat', 'stations',
     ],
     omelette_plain: [
-        'atlas', 'bowls-depth', 'cut-herbs', 'cut-mushroom', 'egg-and-cuts', 'food', 'kitchen',
+        'atlas', 'stoneware', 'bowls-depth', 'cut-herbs', 'cut-mushroom', 'egg-and-cuts', 'food', 'kitchen',
         'kitchen-classic', 'kitchen2', 'pan-omelette', 'pantry', 'plate-omelette', 'station-heat',
         'stations',
     ],

@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    975
+    1241
   ],
   "scale": 2,
   "frames": {
@@ -439,10 +439,10 @@
     },
     "roll.prepared": {
       "rect": [
-        200,
-        624,
-        166,
-        110
+        136,
+        1135,
+        155,
+        106
       ],
       "pivot": [
         83,
@@ -535,13 +535,13 @@
     },
     "roll.prepared.salmon": {
       "rect": [
-        170,
-        740,
-        145,
-        110
+        291,
+        1135,
+        155,
+        106
       ],
       "pivot": [
-        72,
+        83,
         55
       ]
     },
@@ -884,13 +884,13 @@
     "nori.raw": {
       "rect": [
         2,
-        941,
-        42,
-        20
+        977,
+        56,
+        32
       ],
       "pivot": [
-        21,
-        20
+        28,
+        32
       ]
     },
     "avocado.raw": {
@@ -977,78 +977,6 @@
         25
       ]
     },
-    "cut.sushi_roll.piece.plain.1": {
-      "rect": [
-        490,
-        852,
-        32,
-        37
-      ],
-      "pivot": [
-        16,
-        37
-      ]
-    },
-    "cut.sushi_roll.piece.thick": {
-      "rect": [
-        490,
-        852,
-        32,
-        37
-      ],
-      "pivot": [
-        16,
-        37
-      ]
-    },
-    "cut.salmon.piece.plain.1": {
-      "rect": [
-        1465,
-        852,
-        45,
-        21
-      ],
-      "pivot": [
-        22,
-        21
-      ]
-    },
-    "cut.salmon.piece.thick": {
-      "rect": [
-        1465,
-        852,
-        45,
-        21
-      ],
-      "pivot": [
-        22,
-        21
-      ]
-    },
-    "cut.avocado.piece.plain.1": {
-      "rect": [
-        626,
-        852,
-        45,
-        31
-      ],
-      "pivot": [
-        22,
-        31
-      ]
-    },
-    "cut.avocado.piece.thick": {
-      "rect": [
-        626,
-        852,
-        45,
-        31
-      ],
-      "pivot": [
-        22,
-        31
-      ]
-    },
     "sushi_rice.boiled.golden": {
       "rect": [
         775,
@@ -1059,6 +987,294 @@
       "pivot": [
         24,
         30
+      ]
+    },
+    "cut.sushi_roll.salmon.stock": {
+      "rect": [
+        228,
+        977,
+        188,
+        62
+      ],
+      "pivot": [
+        94,
+        62
+      ]
+    },
+    "cut.sushi_roll.salmon.party": {
+      "rect": [
+        418,
+        977,
+        220,
+        86
+      ],
+      "pivot": [
+        110,
+        64
+      ]
+    },
+    "cut.sushi_roll.salmon.piece.plain.0": {
+      "rect": [
+        640,
+        977,
+        32,
+        37
+      ],
+      "pivot": [
+        16,
+        37
+      ]
+    },
+    "cut.sushi_roll.salmon.piece.plain.1": {
+      "rect": [
+        674,
+        977,
+        32,
+        37
+      ],
+      "pivot": [
+        16,
+        37
+      ]
+    },
+    "cut.sushi_roll.salmon.piece.thick": {
+      "rect": [
+        708,
+        977,
+        32,
+        37
+      ],
+      "pivot": [
+        16,
+        37
+      ]
+    },
+    "shape.sushi_roll.salmon": {
+      "rect": [
+        742,
+        977,
+        174,
+        71
+      ],
+      "pivot": [
+        87,
+        35
+      ]
+    },
+    "cut.sushi_roll.piece.plain.1": {
+      "rect": [
+        918,
+        977,
+        32,
+        37
+      ],
+      "pivot": [
+        16,
+        37
+      ]
+    },
+    "cut.sushi_roll.piece.thick": {
+      "rect": [
+        952,
+        977,
+        32,
+        37
+      ],
+      "pivot": [
+        16,
+        37
+      ]
+    },
+    "cut.salmon.piece.plain.1": {
+      "rect": [
+        986,
+        977,
+        45,
+        21
+      ],
+      "pivot": [
+        22,
+        21
+      ]
+    },
+    "cut.salmon.piece.thick": {
+      "rect": [
+        1033,
+        977,
+        45,
+        21
+      ],
+      "pivot": [
+        22,
+        21
+      ]
+    },
+    "cut.avocado.piece.plain.1": {
+      "rect": [
+        1080,
+        977,
+        45,
+        31
+      ],
+      "pivot": [
+        22,
+        31
+      ]
+    },
+    "cut.avocado.piece.thick": {
+      "rect": [
+        1127,
+        977,
+        45,
+        31
+      ],
+      "pivot": [
+        22,
+        31
+      ]
+    },
+    "cut.rolls_cucumber.stock": {
+      "rect": [
+        1174,
+        977,
+        150,
+        78
+      ],
+      "pivot": [
+        75,
+        78
+      ]
+    },
+    "cut.rolls_cucumber.party": {
+      "rect": [
+        1326,
+        977,
+        147,
+        63
+      ],
+      "pivot": [
+        73,
+        63
+      ]
+    },
+    "cut.rolls_cucumber.piece.plain.0": {
+      "rect": [
+        2,
+        1089,
+        66,
+        44
+      ],
+      "pivot": [
+        33,
+        44
+      ]
+    },
+    "cut.rolls_cucumber.piece.plain.1": {
+      "rect": [
+        70,
+        1089,
+        66,
+        44
+      ],
+      "pivot": [
+        33,
+        44
+      ]
+    },
+    "cut.rolls_cucumber.piece.thick": {
+      "rect": [
+        138,
+        1089,
+        66,
+        44
+      ],
+      "pivot": [
+        33,
+        44
+      ]
+    },
+    "rolls.cucumber.cut": {
+      "rect": [
+        206,
+        1089,
+        49,
+        24
+      ],
+      "pivot": [
+        24,
+        24
+      ]
+    },
+    "big.nori": {
+      "rect": [
+        0,
+        1135,
+        136,
+        91
+      ],
+      "pivot": [
+        68,
+        77
+      ]
+    },
+    "depth.pot.sushi_rice.raw": {
+      "rect": [
+        446,
+        1135,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.sushi_rice.pale": {
+      "rect": [
+        562,
+        1135,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.sushi_rice.golden": {
+      "rect": [
+        678,
+        1135,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.sushi_rice.overdone": {
+      "rect": [
+        794,
+        1135,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
+      ]
+    },
+    "depth.pot.sushi_rice.burnt": {
+      "rect": [
+        910,
+        1135,
+        116,
+        100
+      ],
+      "pivot": [
+        58,
+        88
       ]
     }
   },

@@ -1,7 +1,7 @@
 import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.11.0';
 import { starsText } from '../core/score.js?v=0.11.0';
 import { titlesForRecipe } from '../core/titles.js?v=0.11.0';
-import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.11.0';
+import { FAMILIES } from '../data/catalog.js?v=0.11.0';
 import { selectionFor } from '../data/catalog-selection.js?v=0.11.0';
 import { button, el } from './dom.js?v=0.11.0';
 import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.11.0';
@@ -13,7 +13,7 @@ const FORM_NAMES = { potato: 'С картошкой', sour_cherry: 'С вишн�
 const THUMB_BOX = { x: 0, y: 0, w: 180, h: 100 };
 
 function variantNote(variant) {
-    return variant.recipe.quick ? 'Быстрая партия' : FORM_NAMES[variant.form];
+    return variant.archived ? 'Архив' : FORM_NAMES[variant.form];
 }
 
 function albumVariants(album, family) {
@@ -21,11 +21,6 @@ function albumVariants(album, family) {
     for (const { recipeId, add, remove } of family.variants) {
         const selection = selectionFor(recipeId, { ...(add && { add }), ...(remove && { remove }) });
         const variant = albumVariant(recipeId, selection);
-        variants.set(variant.id, variant);
-    }
-    const quick = CATALOG.find(entry => entry.family === family.id && entry.quickId)?.quickId;
-    if (quick) {
-        const variant = albumVariant(quick);
         variants.set(variant.id, variant);
     }
     for (const id of Object.keys(album.recipes[family.id] ?? {})) {

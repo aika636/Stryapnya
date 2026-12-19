@@ -2,6 +2,9 @@ import { CUT_ART_TIMING, cutStock, pieceProgress, restingCutPiece } from './cut-
 import { cutWidthClass } from './cut-geometry.js?v=0.11.0';
 
 const POTATO_FACE_PX = 2.5;
+const POTATO_SHADOW_OFFSET_PX = 2;
+const POTATO_SHADOW_HEIGHT_PX = 4;
+const POTATO_SHADOW_COLOR = 'rgba(80, 43, 26, 0.24)';
 const TOMATO_EDGE_END = 0.36;
 const TOMATO_EDGE_HEIGHT = 35;
 const TOMATO_FLAT_WIDTH = 30;
@@ -23,6 +26,16 @@ const FAN_TURN_RAD = 0.11;
 const FLAT_FAN = { x: 69, y: 185, stepX: 14, stepY: 3, angle: -0.40, turn: 0.23 };
 const ROLL_ROWS = { columns: 4, x: 45, y: 170, gapX: 29, gapY: 22, tilt: 0.1 };
 const ROW_TILT_RAD = 1.24;
+const NATURAL_CUT_ARC_PX = 3;
+const NATURAL_CUT_ROW = { x: 52, y: 189, gapX: 24, gapY: 10, columns: 4 };
+const BEEF_CUT_PILE = [
+    { x: 63, y: 174, angle: -0.10 },
+    { x: 85, y: 171, angle: 0.15 },
+    { x: 100, y: 178, angle: -0.22 },
+    { x: 77, y: 185, angle: 0.12 },
+    { x: 54, y: 186, angle: -0.17 },
+    { x: 102, y: 188, angle: 0.20 },
+];
 const SLICE_THICKNESS_SCALE = 0.58;
 
 function drawStockSpan(ctx, atlas, frame, board, start, width, x, targetWidth) {
@@ -46,10 +59,23 @@ function drawPreparedRest(ctx, atlas, art, board, rest) {
         rest.x + face + center, tip);
 }
 
+function drawPotatoStockShadow(ctx, board, rest) {
+    ctx.fillStyle = POTATO_SHADOW_COLOR;
+    ctx.beginPath();
+    ctx.ellipse(rest.x + rest.w / 2, board.y + board.h - POTATO_SHADOW_OFFSET_PX,
+        rest.w * 0.43, POTATO_SHADOW_HEIGHT_PX, 0, 0, Math.PI * 2);
+    ctx.fill();
+}
+
 function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
     if (!rest) return;
+    if (product === 'potato') drawPotatoStockShadow(ctx, board, rest);
     if (rest.x === board.x) {
         atlas.drawFrameBox(ctx, art.stock, board);
+        return;
+    }
+    if (art.natural) {
+        atlas.drawRegion(ctx, art.stock, { x: rest.x - board.x, y: 0, w: rest.w, h: board.h }, rest.x, board.y);
         return;
     }
     if (art.party) {
@@ -70,7 +96,14 @@ function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
     }, rest.x, board.y);
 }
 
-function preparedTarget(art, index) {
+function preparedTarget(art, product, index) {
+    if (product === 'taco_beef') return BEEF_CUT_PILE[index];
+    if (art.natural) {
+        const { x, y, gapX, gapY, columns } = NATURAL_CUT_ROW;
+        return { x: x + index % columns * gapX,
+            y: y + Math.floor(index / columns) * gapY + FAN_STAGGER_PX[index % columns] * 0.45,
+            angle: index % 2 ? FAN_TURN_RAD : -FAN_TURN_RAD };
+    }
     if (art.kind === 'roll') {
         return { x: ROLL_ROWS.x + index % ROLL_ROWS.columns * ROLL_ROWS.gapX,
             y: ROLL_ROWS.y + Math.floor(index / ROLL_ROWS.columns) * ROLL_ROWS.gapY,
@@ -81,11 +114,12 @@ function preparedTarget(art, index) {
 }
 
 function cutPiecePose(art, product, board, piece, index, progress) {
-    const target = art.party ? preparedTarget(art, index) : restingCutPiece(product, board, piece, index);
+    const target = art.party ? preparedTarget(art, product, index) : restingCutPiece(product, board, piece, index);
     const eased = progress * progress * (3 - 2 * progress);
     const sourceX = piece.x + piece.w / 2;
     const sourceY = board.y + board.h / 2;
-    const arc = product === 'potato' ? 0 : SLIDE_ARC_PX * 4 * eased * (1 - eased);
+    const arcHeight = art.natural ? NATURAL_CUT_ARC_PX : SLIDE_ARC_PX;
+    const arc = product === 'potato' ? 0 : arcHeight * 4 * eased * (1 - eased);
     return {
         x: sourceX + (target.x - sourceX) * eased,
         y: sourceY + (target.y - sourceY) * eased - arc,
@@ -139,7 +173,7 @@ export function drawCutArt(ctx, atlas, art, state, age, reduce) {
     const { board, pieces, rest } = cutStock(state);
     const equalWidth = board.w / (stages[0].positions.length + 1);
     const allEven = pieces.every(piece => cutWidthClass(piece.w, equalWidth) === 'mid');
-    if (art.party && mode !== 'quick' && !rest && allEven && age >= CUT_ART_TIMING.partySec) {
+    if (art.party && product !== 'taco_beef' && !rest && allEven && age >= CUT_ART_TIMING.partySec) {
         atlas.draw(ctx, art.party, PARTY_X, PARTY_Y);
         return;
     }
@@ -153,6 +187,18 @@ export function drawCutArt(ctx, atlas, art, state, age, reduce) {
             x: FLAT_FAN.x + index * FLAT_FAN.stepX, y: FLAT_FAN.y + index * FLAT_FAN.stepY,
             angle: FLAT_FAN.angle + index * FLAT_FAN.turn,
         } : cutPiecePose(art, product, board, piece, index, progress);
+        if (art.natural) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            if (product === 'taco_beef') {
+                const scale = Math.sqrt(piece.w / equalWidth);
+                ctx.scale(scale, scale);
+            }
+            atlas.draw(ctx, art.pieces[index], 0, 0);
+            ctx.restore();
+            continue;
+        }
         const sprite = settledSlice
             ? { ...settledSlice, h: settledSlice.h + (piece.w - equalWidth) * SLICE_THICKNESS_SCALE }
             : pieceFrame(art, product, board, piece, index, progress, equalWidth);

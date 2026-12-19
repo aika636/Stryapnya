@@ -21,7 +21,7 @@ export function nextHint(session, recipe) {
     if (step) return { kind: 'step', stepId: step.id, zone: step.zone, label: step.label, text: `${step.label} · ${ZONES[step.zone]}` };
     const ingredient = recipe.ingredients.find(id => !session.used.includes(id));
     if (ingredient) {
-        const label = `Возьми ${INGREDIENTS[ingredient]?.name.toLocaleLowerCase('ru') ?? ingredient} в Запасах`;
+        const label = `Возьми в Запасах «${INGREDIENTS[ingredient]?.name ?? ingredient}»`;
         return { kind: 'ingredient', ingredient, zone: 'stocks', label, text: label };
     }
     return { kind: 'serve', zone: 'serve', label: 'Подай блюдо', text: 'Подай блюдо · Подача' };

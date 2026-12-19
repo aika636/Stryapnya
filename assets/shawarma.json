@@ -1,0 +1,345 @@
+{
+  "size": [
+    864,
+    740
+  ],
+  "scale": 2,
+  "frames": {
+    "shawarma.final": {
+      "rect": [
+        0,
+        0,
+        210,
+        144
+      ],
+      "pivot": [
+        105,
+        72
+      ]
+    },
+    "shawarma.burnt": {
+      "rect": [
+        216,
+        0,
+        210,
+        144
+      ],
+      "pivot": [
+        105,
+        72
+      ]
+    },
+    "shawarma.pale": {
+      "rect": [
+        432,
+        0,
+        210,
+        144
+      ],
+      "pivot": [
+        105,
+        72
+      ]
+    },
+    "shawarma.overdone": {
+      "rect": [
+        648,
+        0,
+        210,
+        144
+      ],
+      "pivot": [
+        105,
+        72
+      ]
+    },
+    "shawarma.dry": {
+      "rect": [
+        0,
+        148,
+        210,
+        144
+      ],
+      "pivot": [
+        105,
+        72
+      ]
+    },
+    "shawarma.soggy": {
+      "rect": [
+        216,
+        148,
+        210,
+        144
+      ],
+      "pivot": [
+        105,
+        72
+      ]
+    },
+    "shawarma.loose": {
+      "rect": [
+        432,
+        148,
+        210,
+        144
+      ],
+      "pivot": [
+        105,
+        72
+      ]
+    },
+    "shape.shawarma.0": {
+      "rect": [
+        648,
+        148,
+        212,
+        112
+      ],
+      "pivot": [
+        106,
+        56
+      ]
+    },
+    "shape.shawarma.1": {
+      "rect": [
+        0,
+        296,
+        212,
+        112
+      ],
+      "pivot": [
+        106,
+        56
+      ]
+    },
+    "shape.shawarma.2": {
+      "rect": [
+        216,
+        296,
+        212,
+        112
+      ],
+      "pivot": [
+        106,
+        56
+      ]
+    },
+    "shape.shawarma.3": {
+      "rect": [
+        432,
+        296,
+        212,
+        112
+      ],
+      "pivot": [
+        106,
+        56
+      ]
+    },
+    "shawarma.open.pale": {
+      "rect": [
+        648,
+        296,
+        212,
+        112
+      ],
+      "pivot": [
+        106,
+        56
+      ]
+    },
+    "shawarma.open.burnt": {
+      "rect": [
+        0,
+        444,
+        212,
+        112
+      ],
+      "pivot": [
+        106,
+        56
+      ]
+    },
+    "shawarma.open.overdone": {
+      "rect": [
+        216,
+        444,
+        212,
+        112
+      ],
+      "pivot": [
+        106,
+        56
+      ]
+    },
+    "lavash.raw": {
+      "rect": [
+        432,
+        444,
+        44,
+        32
+      ],
+      "pivot": [
+        22,
+        29
+      ]
+    },
+    "big.lavash": {
+      "rect": [
+        648,
+        444,
+        98,
+        72
+      ],
+      "pivot": [
+        49,
+        69
+      ]
+    },
+    "shawarma.vegetables": {
+      "rect": [
+        0,
+        592,
+        94,
+        58
+      ],
+      "pivot": [
+        47,
+        55
+      ]
+    },
+    "shawarma.dressed": {
+      "rect": [
+        216,
+        592,
+        72,
+        40
+      ],
+      "pivot": [
+        36,
+        37
+      ]
+    },
+    "shawarma.thumb": {
+      "rect": [
+        432,
+        592,
+        70,
+        48
+      ],
+      "pivot": [
+        35,
+        45
+      ]
+    },
+    "turn.shawarma_chicken.raw": {
+      "rect": [
+        6,
+        673,
+        67,
+        51
+      ],
+      "pivot": [
+        33,
+        48
+      ]
+    },
+    "turn.shawarma_chicken.pale": {
+      "rect": [
+        78,
+        673,
+        67,
+        51
+      ],
+      "pivot": [
+        33,
+        48
+      ]
+    },
+    "shawarma_chicken.fried.pale": {
+      "rect": [
+        648,
+        573,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        35
+      ]
+    },
+    "turn.shawarma_chicken.golden": {
+      "rect": [
+        150,
+        673,
+        67,
+        51
+      ],
+      "pivot": [
+        33,
+        48
+      ]
+    },
+    "shawarma_chicken.fried.golden": {
+      "rect": [
+        701,
+        573,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        35
+      ]
+    },
+    "turn.shawarma_chicken.overdone": {
+      "rect": [
+        222,
+        673,
+        67,
+        51
+      ],
+      "pivot": [
+        33,
+        48
+      ]
+    },
+    "shawarma_chicken.fried.overdone": {
+      "rect": [
+        754,
+        573,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        35
+      ]
+    },
+    "turn.shawarma_chicken.burnt": {
+      "rect": [
+        294,
+        673,
+        67,
+        51
+      ],
+      "pivot": [
+        33,
+        48
+      ]
+    },
+    "shawarma_chicken.fried.burnt": {
+      "rect": [
+        807,
+        573,
+        52,
+        40
+      ],
+      "pivot": [
+        26,
+        35
+      ]
+    }
+  }
+}

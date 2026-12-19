@@ -1,0 +1,129 @@
+import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { FLAVORS, scoopPositions } from '../core/desserts.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS, TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
+import { palette } from './dessert-controls.js?v=0.11.0';
+
+const PLATTER = { x: 21, y: 119, w: 138, h: 74 };
+const SERVED_WAFFLES = { x: 36, y: 126, w: 108, h: 58 };
+const WAFFLE_SOURCE = { w: 61, h: 33 };
+const TUB_BASE = 15;
+const PALETTE_RADIUS = 14;
+const WARNING_FRACTION = 0.25;
+const USED_TUB_OPACITY = 0.32;
+const SCOOP_MASK = { radiusX: 16, radiusY: 14 };
+const SYRUP_WIDTH = 2.8;
+const TIMER = { x: 52, y: 100, w: 76, h: 3 };
+
+function drawSundae(ctx, atlas, tags) {
+    atlas.draw(ctx, 'sundae.bowl', PLATE.x, PLATE.y);
+    const melted = tags.includes('melted');
+    for (const { flavor, x, y } of scoopPositions(tags)) {
+        const frame = melted ? `sundae.melt.${flavor}` : `sundae.${flavor}`;
+        atlas.draw(ctx, frame, x, y);
+    }
+    atlas.draw(ctx, 'sundae.front', PLATE.x, PLATE.y);
+}
+
+function drawScooping(ctx, atlas, state, { carry, targetPortion }) {
+    const tags = state.scoops.map(index => {
+        const dropped = state.placements[index].quality === BALANCE.assemble.messyQuality;
+        return (dropped ? 'drop_' : 'scoop_') + FLAVORS[index];
+    });
+    if (state.melted) tags.push('melted');
+    drawSundae(ctx, atlas, tags);
+    const { homes, zones } = PLATE_LAYOUTS[state.layout];
+    ctx.save();
+    if (targetPortion) {
+        const { x, y, radiusX, radiusY } = zones[0];
+        ctx.strokeStyle = '#fff5a9';
+        ctx.beginPath();
+        ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+    if (state.scoops.length && !state.melted && !state.result) {
+        const left = 1 - state.elapsed / BALANCE.sundae.meltSec;
+        ctx.fillStyle = '#563f43';
+        ctx.fillRect(TIMER.x, TIMER.y, TIMER.w, TIMER.h);
+        ctx.fillStyle = left > WARNING_FRACTION ? '#abeafa' : '#ff9966';
+        ctx.fillRect(TIMER.x, TIMER.y, TIMER.w * left, TIMER.h);
+    }
+    for (const [index, portion] of state.portions.entries()) {
+        const { x, y } = homes[index];
+        ctx.globalAlpha = state.placements[index] ? USED_TUB_OPACITY : 1;
+        atlas.draw(ctx, `big.${portion}`, x, y + TUB_BASE);
+    }
+    ctx.restore();
+    if (carry) atlas.draw(ctx, `sundae.${FLAVORS[state.portions.indexOf(carry.portion)]}`, carry.x, carry.y);
+}
+
+function waffleFrame(portion) {
+    const tags = portion.tags ?? [];
+    const stage = ['burnt', 'overdone', 'pale'].find(outcome => tags.includes(outcome) || portion.outcome === outcome);
+    if (stage) return `waffles.${stage}`;
+    return tags.includes('waffles_overflow') ? 'waffles.overflow' : 'waffles.golden';
+}
+
+function drawMark(ctx, atlas, { tool, points }, scoops) {
+    if (!points.length) return;
+    if (tool !== 'syrup') {
+        atlas.draw(ctx, `dessert.${tool}`, points[0], points[1]);
+        return;
+    }
+    ctx.save();
+    if (scoops) {
+        // Отсекаем сироп в просветах между шариками.
+        ctx.beginPath();
+        for (const { x, y } of scoops) {
+            ctx.moveTo(x + SCOOP_MASK.radiusX, y);
+            ctx.ellipse(x, y, SCOOP_MASK.radiusX, SCOOP_MASK.radiusY, 0, 0, Math.PI * 2);
+        }
+        ctx.clip();
+    }
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(points[0], points[1]);
+    for (let i = 0; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+    ctx.strokeStyle = '#48201c';
+    ctx.lineWidth = SYRUP_WIDTH;
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#98492b';
+    ctx.stroke();
+    ctx.restore();
+}
+
+export function drawDessert(ctx, atlas, state, portion) {
+    if (state.layout === 'waffles') {
+        atlas.drawFrameBox(ctx, 'serve.plate', PLATTER);
+        if (state.placements[0] && portion) atlas.drawFrameBox(ctx, waffleFrame(portion), SERVED_WAFFLES);
+    } else drawSundae(ctx, atlas, portion?.tags ?? []);
+    const scoops = state.layout === 'sundae' ? scoopPositions(portion?.tags ?? []) : null;
+    for (const mark of state.artwork ?? []) drawMark(ctx, atlas, mark, scoops);
+}
+
+export function drawDessertStation(ctx, atlas, state, portion, controls) {
+    if (state.scoops) return drawScooping(ctx, atlas, state, controls);
+    drawDessert(ctx, atlas, state, portion);
+    const { carry } = controls;
+    if (!state.placements[0]) {
+        const { x, y } = carry ?? PLATE_LAYOUTS.waffles.homes[0];
+        const { w, h } = WAFFLE_SOURCE;
+        atlas.drawFrameBox(ctx, waffleFrame(portion), { x: x - w / 2, y: y - h / 2, w, h });
+        return;
+    }
+    if (state.phase !== 'decorating') return;
+    ctx.save();
+    for (const { tool, x } of palette) {
+        ctx.beginPath();
+        ctx.arc(x, TOPPING_Y, PALETTE_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = state.tool === tool ? '#cbefb3' : '#fff3d4';
+        ctx.strokeStyle = state.tool === tool ? '#417547' : '#835f55';
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+        atlas.draw(ctx, `dessert.${tool}`, x, TOPPING_Y);
+    }
+    ctx.restore();
+    if (carry?.stroke) drawMark(ctx, atlas, carry.stroke, carry.stroke.surface);
+}

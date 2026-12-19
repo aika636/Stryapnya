@@ -4,19 +4,46 @@ import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.11.0';
 
 export function shapeHint(state) {
     const count = `${state.pressure.length + 1}/${state.presses}`;
+    if (state.form === 'taco_shells') {
+        return `Прижми ${state.pressure.length ? 'вторую' : 'первую'} лепёшку, отпусти на зелёном · ${count}`;
+    }
+    if (state.form === 'khachapuri') {
+        const actions = ['Раскатай овал', 'Заверни бортики', 'Защипни кончики'];
+        return `${actions[state.pressure.length]} · отпусти на зелёном · ${count}`;
+    }
+    if (state.form === 'gnome_pockets') {
+        const actions = ['Раскатай тесто', 'Разложи грибы', 'Сложи клапаны и защипни края'];
+        return `${actions[state.pressure.length]} · отпусти на зелёном · ${count}`;
+    }
+    if (state.form === 'chebureki') {
+        const actions = ['Раскатай тесто', 'Распредели фарш', 'Защипни край'];
+        return `${actions[state.pressure.length]} до зелёной метки · ${count}`;
+    }
+    if (state.form === 'shawarma') {
+        const folds = ['Подогни края', 'Накрой начинку', 'Сверни лаваш'];
+        return `${folds[state.pressure.length]} · отпусти на зелёном · ${count}`;
+    }
+    if (state.form === 'shashlik') return `Нанижи мясо, отпусти на зелёном · ${count}`;
     if (state.form === 'sushi_roll') return `Прижми коврик, отпусти на зелёном · ${count}`;
     if (state.form === 'pizza') return `Прижми и раскатай до зелёного контура · ${count}`;
     if (state.form === 'cutlet') return `Прижми фарш до зелёного контура · ${count}`;
-    if (['pelmeni', 'vareniki'].includes(state.form)) return `Прижми шов, отпусти на зелёном · ${count}`;
+    if (['pelmeni', 'vareniki', 'khinkali'].includes(state.form)) return `Прижми шов, отпусти на зелёном · ${count}`;
     if (state.form === 'doughnut') return `Прижми вырубку, отпусти на зелёном · ${count}`;
     if (COOKIE_FORMS.includes(state.form)) return `Прижми формочку, отпусти на зелёном · ${count}`;
     return `Нажми до контура и отпусти · ${count}`;
 }
 
-export function ovenHint(state) {
-    if (state.phase === 'ready') return 'Задвинь противень вверх';
-    if (ovenCanRotate(state)) return 'Один край темнеет · проведи по противню вбок';
-    if (state.zone === 'golden') return 'Корочка готова · потяни противень вниз';
+export function ovenHint(state, product) {
+    const inDish = ['lasagna', 'roast_chicken', 'fondant'].includes(product);
+    const vessel = inDish ? 'форму' : 'противень';
+    if (state.phase === 'ready') return `Задвинь ${vessel} вверх`;
+    if (ovenCanRotate(state)) {
+        const surface = inDish ? 'форме' : 'противню';
+        return `Один край темнеет · проведи по ${surface} вбок`;
+    }
+    if (product === 'fondant' && state.zone === 'golden') return 'Края схватились · достань форму, пока центр текучий';
+    if (product === 'fondant' && state.zone === 'overdone') return 'Серединка уже схватилась · доставай форму';
+    if (state.zone === 'golden') return `Корочка готова · потяни ${vessel} вниз`;
     if (state.zone === 'overdone' || state.zone === 'burnt') return 'Доставай, пока корочка не сгорела';
     if (state.t > state.rotateUntil && !state.rotated) return 'Корочка неровная · дождись золотой зоны';
     return 'Следи за корочкой в окошке';
@@ -30,8 +57,11 @@ export function hitsOvenTray(point, phase) {
 export function ovenIntent(start, end, phase) {
     const dx = end.x - start.x;
     const dy = end.y - start.y;
-    if (phase === 'ready') return dy <= -BALANCE.oven.trayTravelPx && Math.abs(dy) > Math.abs(dx) ? { lower: true } : null;
-    if (dy >= BALANCE.oven.trayTravelPx && Math.abs(dy) > Math.abs(dx)) return { lift: true };
+    if (phase === 'ready') {
+        if (dy > -BALANCE.oven.trayTravelPx || Math.abs(dy) <= Math.abs(dx)) return null;
+        return { lower: true, trayMoved: true };
+    }
+    if (dy >= BALANCE.oven.trayTravelPx && dy > Math.abs(dx)) return { lift: true, trayMoved: true };
     if (Math.abs(dx) >= BALANCE.oven.rotateTravelPx && Math.abs(dx) >= Math.abs(dy)) return { rotate: true };
     return null;
 }

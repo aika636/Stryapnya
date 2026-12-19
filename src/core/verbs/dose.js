@@ -8,9 +8,30 @@ const outcomes = ['low', 'exact', 'high', 'overflow'];
 export const doseTag = (source, outcome) => `dose_${source}_${outcome}`;
 export const doseWarning = state => state.amount >= rules.slowAt;
 
+export const RAMEN_FULL_LEVEL = 6;
+const RAMEN_OVERFLOW_LEVEL = 8;
+
+export function ramenLevel(amount) {
+    if (amount >= rules.overFrom) return RAMEN_OVERFLOW_LEVEL;
+    if (amount > rules.exactThrough) return RAMEN_FULL_LEVEL + 1;
+    if (amount >= rules.lowBelow) return RAMEN_FULL_LEVEL;
+    return Math.min(RAMEN_FULL_LEVEL - 1, Math.ceil(amount * RAMEN_FULL_LEVEL));
+}
+
 const VESSEL_FRAMES = { mash: 'mix.bowl', cupcakes: 'serve.cupcakes_plate', doughnuts: 'serve.doughnuts_plate',
     cupcake_tin: 'dose.cupcake_tin', pan: 'turn.pan', pot: 'station.pot', glass: 'dose.glass', mug: 'dose.mug', trifle: 'serve.trifle_glass',
-    rice_bowl: 'dose.rice_bowl', caesar: 'serve.caesar_bowl', olivier: 'serve.olivier_bowl', pancakes: 'serve.pancakes_plate' };
+    fondant_form: 'fondant.form.empty', latte_cup: 'latte.cup.espresso',
+    wok: 'wok.pan', ramen: 'ramen.level.0', rice_bowl: 'dose.rice_bowl', tiramisu: 'tiramisu.dip.dry', caesar: 'serve.caesar_bowl', olivier: 'serve.olivier_bowl', pancakes: 'serve.pancakes_plate' };
+
+function latteFault(coffee, foam) {
+    if (!coffee || !foam) return null;
+    if (['burnt', 'overdone', 'monolith'].includes(coffee.outcome)) return 'bitter_coffee';
+    const tags = foam.tags ?? [];
+    if (['burnt', 'overdone', 'monolith'].some(heat => tags.includes(`latte_milk_${heat}`))) return 'scalded_milk';
+    if (coffee.outcome === 'pale') return 'weak_coffee';
+    if (tags.includes('latte_milk_pale')) return 'cold_milk';
+    return foam.outcome === 'smooth' ? null : 'coarse_foam';
+}
 
 function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, seed, inputs = []) {
     if (!Object.hasOwn(rules.sources, source)) throw new Error('[dose] неизвестный продукт для дозирования');
@@ -18,12 +39,18 @@ function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, 
         throw new Error('[dose] нужно от одной до трёх доз');
     }
     const { vessel, perSec } = rules.sources[source];
-    const heat = ['punch', 'maple', 'donut_glaze', 'buttercream'].includes(source)
+    const heat = ['soy_sauce', 'punch', 'maple', 'donut_glaze', 'buttercream'].includes(source)
         ? ['burnt', 'overdone', 'golden', 'pale'].find(outcome => inputs[0]?.tags.includes(outcome)) : undefined;
+    const shawarma = source === 'mayonnaise' && inputs.some(input => input.id === 'lavash');
+    const fillingTags = shawarma ? inputs.flatMap(input => input.tags) : undefined;
     const rice = inputs.some(input => input.id === 'moon_rice');
     const cherry = source === 'caesar_dressing' && inputs.some(input => input.id === 'cherry_tomato.cut');
     const stack = source === 'chocolate' ? trifleStackOutcome(inputs[0]?.tags) : undefined;
-    return { source, vessel, perSec, doses, heat, rice, stack, cherry, used: 0, phase: 'dry', amount: 0, fastAmount: 0,
+    const noodleStage = source === 'ramen_broth'
+        ? ['burnt', 'overdone', 'golden', 'pale'].find(stage => inputs[0]?.tags.includes(stage)) : undefined;
+    const fault = source === 'latte_milk' ? latteFault(...inputs) : null;
+    return { source, vessel, perSec, doses, fillingTags, heat, rice, noodleStage, stack, cherry, ...(fault && { latteFault: fault }),
+        used: 0, phase: 'dry', amount: 0, fastAmount: 0,
         fast: false, tilt: 0, flow: 0, drip: 0, events: [], result: null };
 }
 
@@ -63,8 +90,11 @@ function finish(state) {
     if (amount < rules.lowBelow) outcome = 'low';
     else if (amount >= rules.overFrom) outcome = 'overflow';
     else if (amount > rules.exactThrough) outcome = 'high';
-    const tags = ['dose', doseTag(source, outcome)];
+    const tags = ['dose'];
+    if (!state.latteFault || outcome !== 'exact') tags.push(doseTag(source, outcome));
     if (isCooked(state.heat)) tags.push('cooked');
+    if (source === 'milkshake' && outcome === 'low') tags.push(`shake_fill_${Math.round(amount * 100)}`);
+    if (source === 'ramen_broth') tags.push(`broth_level_${ramenLevel(amount)}`);
     if (source === 'maple' && amount > 0) tags.push('maple_poured');
     let trifle = state.stack;
     if (trifle && ['high', 'overflow'].includes(outcome)) trifle = 'drowned';
@@ -73,9 +103,10 @@ function finish(state) {
     const heat = source === 'buttercream' && state.heat === 'golden' && outcome !== 'exact'
         ? 'crooked_cream' : state.heat;
     // Оценка блюда проверяет состояние, которое записал завершающий шаг.
-    if (['donut_glaze', 'buttercream'].includes(source) && heat) tags.push(heat);
-    const prepared = trifle ?? heat;
+    if (['soy_sauce', 'donut_glaze', 'buttercream'].includes(source) && heat) tags.push(heat);
+    const prepared = trifle ?? heat ?? state.latteFault;
     const labels = prepared ? [prepared, outcome] : [outcome];
+    if (state.latteFault) tags.push(state.latteFault);
     return { ...state, phase: 'done', tilt: 0, flow: 0, drip: 0,
         result: { outcome: prepared ?? outcome, amount, quality: rules.quality[outcome], labels, tags, critical: false } };
 }
@@ -86,7 +117,7 @@ function step(state, dt, input = {}) {
         return state.phase === 'pouring' ? { ...state, phase: 'dry', tilt: 0, flow: 0, fast: false } : state;
     }
     if (state.phase === 'pouring' && (input.release || input.done)) {
-        const released = { ...state, phase: 'dripping', used: state.used + 1, drip: rules.dripSec };
+        const released = { ...state, phase: 'dripping', used: state.used + 1, drip: rules.dripSec, releasedAmount: state.amount };
         return step(released, dt, input);
     }
     if (state.phase === 'dripping') {
@@ -107,13 +138,34 @@ export const dose = {
     estimateSec: state => rules.capacity / (state.perSec * rules.buttonTilt * rules.slowRate)
         + state.doses * (rules.dripSec + BALANCE.recipe.actionSec),
     framesFor(state, step) {
+        if (state.source === 'waffle_batter') {
+            return ['dose.cupcake_batter', 'iron.base', 'iron.open', 'iron.pool', 'iron.batter', 'iron.spill'];
+        }
+        if (state.source === 'fondant_batter') {
+            return ['dose.fondant_batter', 'dose.fondant_batter.tilt', 'fondant.form.empty', 'fondant.form.low', 'oven.fondant.raw'];
+        }
+        if (state.source === 'latte_milk') {
+            return ['dose.latte_milk', 'dose.latte_milk.tilt', 'latte.cup.espresso', 'latte.cup.blended', 'latte.cup.full'];
+        }
+        if (state.source === 'milkshake') return ['dose.milkshake', 'milkshake.empty', 'milkshake.plain'];
         const frames = [`dose.${state.source}`, VESSEL_FRAMES[state.vessel]];
         if (step?.inputs?.includes('moon_rice')) frames.push('dose.moon_rice');
         if (state.vessel === 'pancakes') {
             for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) frames.push(`plated.pancakes.${outcome}`);
         }
         if (state.vessel === 'caesar') frames.push('dose.caesar.greens', 'dose.caesar.greens.cherry_tomato');
-        if (state.vessel === 'olivier') frames.push('dose.olivier.diced', 'dose.olivier.peas');
+        if (step?.inputs?.includes('lavash')) {
+            return ['dose.mayonnaise', 'shape.shawarma.0', 'shawarma.open.pale', 'shawarma.open.burnt', 'shawarma.open.overdone'];
+        }
+        if (state.vessel === 'olivier') {
+            frames.push('dose.olivier.diced', 'dose.olivier.peas', 'dose.olivier.pea');
+            for (const size of ['small', 'medium', 'large']) frames.push(`dose.olivier.mayo.${size}`);
+        }
+        if (state.vessel === 'tiramisu') frames.push('tiramisu.dip.soaked', 'tiramisu.dip.soggy');
+        if (state.vessel === 'ramen') {
+            for (let level = 1; level <= RAMEN_OVERFLOW_LEVEL; level++) frames.push(`ramen.level.${level}`);
+            for (const stage of ['pale', 'golden', 'overdone', 'burnt']) frames.push(`ramen.strands.${stage}`);
+        }
         if (state.vessel === 'trifle') {
             for (const outcome of TRIFLE_OUTCOMES) frames.push(`trifle.stack.${outcome}`, `cookie_trifle.poured.${outcome}`);
         }

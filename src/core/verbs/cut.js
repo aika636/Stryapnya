@@ -1,7 +1,7 @@
 import { doseTag } from './dose.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
 import { CUT_ART } from '../../data/cut-art.js?v=0.11.0';
-import { CUT_BOARD, cutPlan, cutSourcePosition } from '../../data/cut-plans.js?v=0.11.0';
+import { CUT_BOARD, cutPlan, cutSourcePosition, cutStockKey } from '../../data/cut-plans.js?v=0.11.0';
 
 const B = BALANCE.cut;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -151,7 +151,15 @@ export const cut = {
     zone: 'table',
     estimateSec: state => state.p.products.flatMap(product => product.stages)
         .reduce((seconds, stage) => seconds + stage.positions.length * BALANCE.recipe.cutStrokeSec, 0),
-    framesFor: state => state.p.products.flatMap(({ product }) => {
+    framesFor: state => state.p.products.flatMap(({ product, mode }) => {
+        if (mode === 'wedges' || product === 'chicken' || product === 'taco_beef' || product === 'asparagus' || product === 'tomato' && mode === 'dice') {
+            const { stock, pieces, party } = CUT_ART[cutStockKey(product, mode)];
+            return [`big.${product}`, stock, ...pieces, party];
+        }
+        if (mode === 'sticks' && product !== 'potato') {
+            const art = CUT_ART[`${product}.sticks`];
+            return [`big.${product}`, art.stock, ...art.pieces, art.party, `${product}.cut`];
+        }
         if (!['cabbage', 'glowcap', 'pepperoni', 'boiled_egg', 'bologna', 'sushi_roll', 'salmon', 'avocado',
             'caesar_chicken', 'romaine', 'cherry_tomato'].includes(product)) return [`big.${product}`];
         const { stock, face, pieces, party, settledSlice } = CUT_ART[product];

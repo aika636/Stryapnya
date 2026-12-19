@@ -1,13 +1,13 @@
 {
   "size": [
     1536,
-    783
+    420
   ],
   "scale": 2,
   "frames": {
     "plated.burger.scrambled": {
       "rect": [
-        2,
+        1125,
         2,
         168,
         146
@@ -19,91 +19,91 @@
     },
     "plated.burger.scrambled.bacon": {
       "rect": [
-        172,
+        354,
         2,
-        168,
-        146
+        172,
+        150
       ],
       "pivot": [
-        84,
-        73
+        86,
+        75
       ]
     },
     "plated.burger.scrambled.bacon.burger_sauce": {
       "rect": [
-        342,
+        354,
         2,
-        168,
-        146
+        172,
+        150
       ],
       "pivot": [
-        84,
-        73
+        86,
+        75
       ]
     },
     "plated.burger.scrambled.burger_sauce": {
       "rect": [
-        512,
+        354,
         2,
-        168,
-        146
+        172,
+        150
       ],
       "pivot": [
-        84,
-        73
+        86,
+        75
       ]
     },
     "plated.burger.scrambled.extra_cheese": {
       "rect": [
-        682,
+        354,
         2,
-        168,
-        146
+        172,
+        150
       ],
       "pivot": [
-        84,
-        73
+        86,
+        75
       ]
     },
     "plated.burger.scrambled.extra_cheese.bacon": {
       "rect": [
-        852,
+        354,
         2,
-        168,
-        146
+        172,
+        150
       ],
       "pivot": [
-        84,
-        73
+        86,
+        75
       ]
     },
     "plated.burger.scrambled.extra_cheese.bacon.burger_sauce": {
       "rect": [
-        1022,
+        354,
         2,
-        168,
-        146
+        172,
+        150
       ],
       "pivot": [
-        84,
-        73
+        86,
+        75
       ]
     },
     "plated.burger.scrambled.extra_cheese.burger_sauce": {
       "rect": [
-        1192,
+        354,
         2,
-        168,
-        146
+        172,
+        150
       ],
       "pivot": [
-        84,
-        73
+        86,
+        75
       ]
     },
     "plated.burger.burnt": {
       "rect": [
-        1362,
+        1295,
         2,
         144,
         146
@@ -115,92 +115,92 @@
     },
     "plated.burger.burnt.bacon": {
       "rect": [
+        528,
         2,
-        150,
-        144,
-        146
+        148,
+        150
       ],
       "pivot": [
-        72,
-        73
+        74,
+        75
       ]
     },
     "plated.burger.burnt.bacon.burger_sauce": {
       "rect": [
+        528,
+        2,
         148,
-        150,
-        144,
-        146
+        150
       ],
       "pivot": [
-        72,
-        73
+        74,
+        75
       ]
     },
     "plated.burger.burnt.burger_sauce": {
       "rect": [
-        294,
-        150,
-        144,
-        146
+        528,
+        2,
+        148,
+        150
       ],
       "pivot": [
-        72,
-        73
+        74,
+        75
       ]
     },
     "plated.burger.burnt.extra_cheese": {
       "rect": [
-        440,
-        150,
-        144,
-        146
+        528,
+        2,
+        148,
+        150
       ],
       "pivot": [
-        72,
-        73
+        74,
+        75
       ]
     },
     "plated.burger.burnt.extra_cheese.bacon": {
       "rect": [
-        586,
-        150,
-        144,
-        146
+        528,
+        2,
+        148,
+        150
       ],
       "pivot": [
-        72,
-        73
+        74,
+        75
       ]
     },
     "plated.burger.burnt.extra_cheese.bacon.burger_sauce": {
       "rect": [
-        732,
-        150,
-        144,
-        146
+        528,
+        2,
+        148,
+        150
       ],
       "pivot": [
-        72,
-        73
+        74,
+        75
       ]
     },
     "plated.burger.burnt.extra_cheese.burger_sauce": {
       "rect": [
-        878,
-        150,
-        144,
-        146
+        528,
+        2,
+        148,
+        150
       ],
       "pivot": [
-        72,
-        73
+        74,
+        75
       ]
     },
     "plated.burger.golden": {
       "rect": [
-        1024,
-        150,
+        2,
+        168,
         143,
         146
       ],
@@ -211,92 +211,92 @@
     },
     "plated.burger.golden.bacon": {
       "rect": [
-        1169,
-        150,
-        143,
-        146
+        678,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.golden.bacon.burger_sauce": {
       "rect": [
-        1314,
-        150,
-        143,
-        146
+        678,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.golden.burger_sauce": {
       "rect": [
+        678,
         2,
-        298,
-        143,
-        146
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.golden.extra_cheese": {
       "rect": [
+        678,
+        2,
         147,
-        298,
-        143,
-        146
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.golden.extra_cheese.bacon": {
       "rect": [
-        292,
-        298,
-        143,
-        146
+        678,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.golden.extra_cheese.bacon.burger_sauce": {
       "rect": [
-        437,
-        298,
-        143,
-        146
+        678,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.golden.extra_cheese.burger_sauce": {
       "rect": [
-        582,
-        298,
-        143,
-        146
+        678,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.overdone": {
       "rect": [
-        727,
-        298,
+        147,
+        168,
         143,
         146
       ],
@@ -307,92 +307,92 @@
     },
     "plated.burger.overdone.bacon": {
       "rect": [
-        872,
-        298,
-        143,
-        146
+        827,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.overdone.bacon.burger_sauce": {
       "rect": [
-        1017,
-        298,
-        143,
-        146
+        827,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.overdone.burger_sauce": {
       "rect": [
-        1162,
-        298,
-        143,
-        146
+        827,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.overdone.extra_cheese": {
       "rect": [
-        1307,
-        298,
-        143,
-        146
+        827,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.overdone.extra_cheese.bacon": {
       "rect": [
+        827,
         2,
-        446,
-        143,
-        146
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.overdone.extra_cheese.bacon.burger_sauce": {
       "rect": [
+        827,
+        2,
         147,
-        446,
-        143,
-        146
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.overdone.extra_cheese.burger_sauce": {
       "rect": [
-        292,
-        446,
-        143,
-        146
+        827,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.pale": {
       "rect": [
-        437,
-        446,
+        292,
+        168,
         143,
         146
       ],
@@ -403,104 +403,104 @@
     },
     "plated.burger.pale.bacon": {
       "rect": [
-        582,
-        446,
-        143,
-        146
+        976,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.pale.bacon.burger_sauce": {
       "rect": [
-        727,
-        446,
-        143,
-        146
+        976,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.pale.burger_sauce": {
       "rect": [
-        872,
-        446,
-        143,
-        146
+        976,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.pale.extra_cheese": {
       "rect": [
-        1017,
-        446,
-        143,
-        146
+        976,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.pale.extra_cheese.bacon": {
       "rect": [
-        1162,
-        446,
-        143,
-        146
+        976,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.pale.extra_cheese.bacon.burger_sauce": {
       "rect": [
-        1307,
-        446,
-        143,
-        146
+        976,
+        2,
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "plated.burger.pale.extra_cheese.burger_sauce": {
       "rect": [
+        976,
         2,
-        594,
-        143,
-        146
+        147,
+        150
       ],
       "pivot": [
-        71,
-        73
+        73,
+        75
       ]
     },
     "big.burger_sauce": {
       "rect": [
-        147,
-        594,
-        85,
-        76
+        571,
+        168,
+        89,
+        80
       ],
       "pivot": [
-        42,
-        76
+        44,
+        78
       ]
     },
     "big.patty": {
       "rect": [
-        234,
-        594,
+        860,
+        168,
         93,
         73
       ],
@@ -511,32 +511,32 @@
     },
     "big.lettuce": {
       "rect": [
-        329,
-        594,
-        93,
-        70
+        662,
+        168,
+        97,
+        74
       ],
       "pivot": [
-        46,
-        70
+        48,
+        72
       ]
     },
     "big.bun_top": {
       "rect": [
-        424,
-        594,
-        93,
-        69
+        761,
+        168,
+        97,
+        73
       ],
       "pivot": [
-        46,
-        69
+        48,
+        71
       ]
     },
     "serve.burger_board": {
       "rect": [
-        519,
-        594,
+        1054,
+        168,
         112,
         68
       ],
@@ -547,44 +547,44 @@
     },
     "big.bun_bottom": {
       "rect": [
-        633,
-        594,
-        93,
-        66
+        955,
+        168,
+        97,
+        70
       ],
       "pivot": [
-        46,
-        66
+        48,
+        68
       ]
     },
     "big.extra_cheese": {
       "rect": [
-        728,
-        594,
-        93,
-        66
+        298,
+        316,
+        104,
+        49
       ],
       "pivot": [
-        46,
-        66
+        52,
+        48
       ]
     },
     "big.bacon": {
       "rect": [
-        823,
-        594,
-        93,
-        62
+        1288,
+        168,
+        97,
+        66
       ],
       "pivot": [
-        46,
-        62
+        48,
+        64
       ]
     },
     "turn.patty.burnt": {
       "rect": [
-        918,
-        594,
+        511,
+        316,
         53,
         42
       ],
@@ -595,8 +595,8 @@
     },
     "turn.patty.golden": {
       "rect": [
-        973,
-        594,
+        566,
+        316,
         53,
         42
       ],
@@ -607,8 +607,8 @@
     },
     "turn.patty.overdone": {
       "rect": [
-        1028,
-        594,
+        621,
+        316,
         53,
         42
       ],
@@ -619,8 +619,8 @@
     },
     "turn.patty.pale": {
       "rect": [
-        1083,
-        594,
+        676,
+        316,
         53,
         42
       ],
@@ -631,8 +631,8 @@
     },
     "turn.patty.raw": {
       "rect": [
-        1138,
-        594,
+        731,
+        316,
         53,
         42
       ],
@@ -643,8 +643,8 @@
     },
     "patty.fried.burnt": {
       "rect": [
-        1193,
-        594,
+        786,
+        316,
         49,
         39
       ],
@@ -655,8 +655,8 @@
     },
     "patty.fried.golden": {
       "rect": [
-        1244,
-        594,
+        837,
+        316,
         49,
         39
       ],
@@ -667,8 +667,8 @@
     },
     "patty.fried.overdone": {
       "rect": [
-        1295,
-        594,
+        888,
+        316,
         49,
         39
       ],
@@ -679,8 +679,8 @@
     },
     "patty.fried.pale": {
       "rect": [
-        1346,
-        594,
+        939,
+        316,
         49,
         39
       ],
@@ -691,212 +691,212 @@
     },
     "burger.stacked.scrambled": {
       "rect": [
-        1397,
-        594,
-        45,
-        39
+        126,
+        316,
+        60,
+        65
       ],
       "pivot": [
-        22,
-        39
+        30,
+        63
       ]
     },
     "burger.stacked.burnt": {
       "rect": [
-        1444,
-        594,
-        38,
-        39
+        1387,
+        168,
+        60,
+        65
       ],
       "pivot": [
-        19,
-        39
+        30,
+        63
       ]
     },
     "burger.stacked.golden": {
       "rect": [
-        1484,
-        594,
-        38,
-        39
+        1449,
+        168,
+        60,
+        65
       ],
       "pivot": [
-        19,
-        39
+        30,
+        63
       ]
     },
     "burger.stacked.overdone": {
       "rect": [
         2,
-        742,
-        38,
-        39
+        316,
+        60,
+        65
       ],
       "pivot": [
-        19,
-        39
+        30,
+        63
       ]
     },
     "burger.stacked.pale": {
       "rect": [
-        42,
-        742,
-        38,
-        39
+        64,
+        316,
+        60,
+        65
       ],
       "pivot": [
-        19,
-        39
+        30,
+        63
       ]
     },
     "burger.layer.burger.vegetables": {
       "rect": [
-        82,
-        742,
-        61,
-        37
+        404,
+        316,
+        105,
+        48
       ],
       "pivot": [
-        30,
-        37
+        54,
+        46
       ]
     },
     "burger.layer.burger_sauce.raw": {
       "rect": [
-        145,
-        742,
-        61,
-        37
+        988,
+        383,
+        108,
+        19
       ],
       "pivot": [
-        30,
-        37
+        54,
+        17
       ]
     },
     "burger.layer.bacon.raw": {
       "rect": [
-        208,
-        742,
-        55,
-        37
+        580,
+        383,
+        108,
+        23
       ],
       "pivot": [
-        27,
-        37
+        54,
+        21
       ]
     },
     "burger.layer.bun_bottom.raw": {
       "rect": [
-        265,
-        742,
-        52,
-        37
+        1100,
+        316,
+        108,
+        35
       ],
       "pivot": [
-        26,
-        37
+        54,
+        33
       ]
     },
     "burger.layer.cheese.raw": {
       "rect": [
-        319,
-        742,
-        52,
-        37
+        990,
+        316,
+        108,
+        36
       ],
       "pivot": [
-        26,
-        37
+        54,
+        34
       ]
     },
     "burger.layer.bun_top.raw": {
       "rect": [
-        373,
-        742,
-        50,
-        37
+        188,
+        316,
+        108,
+        50
       ],
       "pivot": [
-        25,
-        37
+        54,
+        48
       ]
     },
     "burger.layer.lettuce.raw": {
       "rect": [
-        425,
-        742,
-        49,
-        37
+        690,
+        383,
+        108,
+        23
       ],
       "pivot": [
-        24,
-        37
+        54,
+        21
       ]
     },
     "burger.layer.patty.fried.burnt": {
       "rect": [
-        476,
-        742,
-        43,
-        34
+        1210,
+        316,
+        108,
+        35
       ],
       "pivot": [
-        21,
-        34
+        54,
+        33
       ]
     },
     "burger.layer.patty.fried.golden": {
       "rect": [
-        521,
-        742,
-        43,
-        34
+        1320,
+        316,
+        108,
+        35
       ],
       "pivot": [
-        21,
-        34
+        54,
+        33
       ]
     },
     "burger.layer.patty.fried.overdone": {
       "rect": [
-        566,
-        742,
-        43,
-        34
+        2,
+        383,
+        108,
+        35
       ],
       "pivot": [
-        21,
-        34
+        54,
+        33
       ]
     },
     "burger.layer.patty.fried.pale": {
       "rect": [
-        611,
-        742,
-        43,
-        34
+        112,
+        383,
+        108,
+        35
       ],
       "pivot": [
-        21,
-        34
+        54,
+        33
       ]
     },
     "burger.vegetables": {
       "rect": [
-        656,
-        742,
-        49,
-        30
+        488,
+        383,
+        58,
+        25
       ],
       "pivot": [
-        24,
-        30
+        29,
+        26
       ]
     },
     "burger_sauce.raw": {
       "rect": [
-        707,
-        742,
+        456,
+        383,
         30,
         27
       ],
@@ -907,8 +907,8 @@
     },
     "patty.raw": {
       "rect": [
-        739,
-        742,
+        548,
+        383,
         30,
         24
       ],
@@ -919,8 +919,8 @@
     },
     "bun_top.raw": {
       "rect": [
-        771,
-        742,
+        800,
+        383,
         30,
         22
       ],
@@ -931,8 +931,8 @@
     },
     "lettuce.raw": {
       "rect": [
-        803,
-        742,
+        832,
+        383,
         30,
         22
       ],
@@ -943,8 +943,8 @@
     },
     "bun_bottom.raw": {
       "rect": [
-        835,
-        742,
+        864,
+        383,
         30,
         21
       ],
@@ -955,8 +955,8 @@
     },
     "extra_cheese.raw": {
       "rect": [
-        867,
-        742,
+        896,
+        383,
         30,
         21
       ],
@@ -967,8 +967,8 @@
     },
     "turn.patty.bite": {
       "rect": [
-        899,
-        742,
+        928,
+        383,
         26,
         21
       ],
@@ -979,8 +979,8 @@
     },
     "bacon.raw": {
       "rect": [
-        927,
-        742,
+        956,
+        383,
         30,
         20
       ],
@@ -991,14 +991,86 @@
     },
     "burger.layer.extra_cheese.raw": {
       "rect": [
-        319,
-        742,
-        52,
-        37
+        990,
+        316,
+        108,
+        36
       ],
       "pivot": [
-        26,
-        37
+        54,
+        34
+      ]
+    },
+    "burger.assembly_board": {
+      "rect": [
+        2,
+        2,
+        350,
+        164
+      ],
+      "pivot": [
+        175,
+        157
+      ]
+    },
+    "burger.cut.onion.stock": {
+      "rect": [
+        437,
+        168,
+        132,
+        88
+      ],
+      "pivot": [
+        66,
+        88
+      ]
+    },
+    "burger.cut.onion.piece.plain.0": {
+      "rect": [
+        222,
+        383,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        34
+      ]
+    },
+    "burger.cut.onion.piece.plain.1": {
+      "rect": [
+        300,
+        383,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        34
+      ]
+    },
+    "burger.cut.onion.piece.thick": {
+      "rect": [
+        378,
+        383,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        34
+      ]
+    },
+    "burger.cut.onion.party": {
+      "rect": [
+        1168,
+        168,
+        118,
+        66
+      ],
+      "pivot": [
+        59,
+        66
       ]
     }
   },

@@ -3,10 +3,10 @@ import { BALANCE } from '../balance.js?v=0.11.0';
 import { createPot, stepPot } from '../pot.js?v=0.11.0';
 import { createOven, stepOven } from '../oven.js?v=0.11.0';
 import { isCooked } from '../heat-timing.js?v=0.11.0';
-import { COOKIE_FORMS } from './shape.js?v=0.11.0';
+import { COOKIE_FORMS, KHINKALI_OPEN_TAGS, KHINKALI_SEAM_SUFFIXES, khinkaliSeamCount } from './shape.js?v=0.11.0';
 import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.11.0';
 
-const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven };
+const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven, waffle_iron: stepOven };
 const POT_EVENTS = ['glow', 'float', 'flare', 'skim', 'moon'];
 const SKIM_FRAMES = ['skim.island.0', 'skim.island.1', 'skim.island.2', 'skim.spoon',
     'skim.spill', 'skim.spill.fall', 'skim.spill.rise'];
@@ -58,31 +58,63 @@ export const heat = {
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
     estimateSec,
     framesFor: (state, step) => {
+        if (state.vessel === 'waffle_iron') {
+            return ['iron.base', 'iron.open', 'iron.closed', 'waffles.pale', 'waffles.golden',
+                'waffles.overdone', 'waffles.burnt', 'waffles.overflow'];
+        }
         if (state.vessel === 'oven') {
             const dish = step.output.split('.')[0];
+            if (dish === 'fondant') {
+                return ['bg.oven', 'oven.door', 'oven.door.open',
+                    ...['raw', 'pale', 'golden', 'overdone', 'burnt'].map(stage => `oven.fondant.${stage}`)];
+            }
+            if (dish === 'khachapuri') {
+                return ['bg.oven', 'oven.tray', 'oven.door', 'oven.door.open', 'boat.filled',
+                    'boat.pale', 'boat.golden', 'boat.overdone', 'boat.burnt', 'boat.split'];
+            }
             const family = dish === 'home_bread' ? 'loaf' : 'pirozhok';
-            const stages = ['charlotte', 'pizza', 'cupcakes'].includes(dish) || COOKIE_FORMS.includes(dish)
+            const stages = ['charlotte', 'pizza', 'cupcakes', 'lasagna', 'wedges', 'roast_chicken'].includes(dish) || COOKIE_FORMS.includes(dish)
                 ? ['raw', 'pale', 'golden', 'overdone', 'burnt'].map(outcome => `oven.${dish}.${outcome}`)
                 : [`oven.${family}.raw`, `oven.${family}.golden`];
+            const filling = dish.startsWith('pirozhki_') && dish.slice('pirozhki_'.length);
+            const splitStages = filling
+                ? ['raw', 'golden', 'overdone', 'burnt'].map(outcome => `oven.pirozhok.split.${filling}.${outcome}`)
+                : [];
             return ['bg.oven', 'oven.tray', 'oven.door', 'oven.door.open',
-                ...stages,
+                ...stages, ...splitStages,
                 ...['pale', 'golden', 'overdone', 'burnt'].map(outcome => `plated.${dish}.${outcome}`)];
         }
         if (state.vessel === 'pot') {
             const product = step.output.split('.')[0];
+            if (step.params.product === 'fondant_chocolate') return ['fondant.bath.raw', 'fondant.bath.melted'];
+            if (step.params.product === 'latte_milk') return ['latte.pitcher.milk'];
+            if (step.params.product === 'latte_coffee') {
+                return ['latte.moka', 'latte.moka.tilt', 'latte.cup.empty', 'latte.cup.espresso'];
+            }
             const frames = [product === 'compote' ? 'station.compote' : 'station.pot'];
+            if (product === 'tom_yum') frames.push('depth.station.pot', 'depth.station.pot.front');
             if (state.flares) frames.push('station.cauldron', 'punch.flare');
             if (state.skim) frames.push(...SKIM_FRAMES);
             if (state.moon) frames.push('pot.moon_rice.crescent', 'pot.moon_rice.waxing');
             if (state.cloudyAsOutcome) frames.push(`pot.${product}.cloudy`, `${step.output}.cloudy`);
+            if (product === 'khinkali') {
+                for (const zone of ['raw', 'pale', 'golden', 'overdone', 'burnt']) {
+                    frames.push(...KHINKALI_SEAM_SUFFIXES.map(suffix => `pot.khinkali.${zone}${suffix}`));
+                }
+            }
             if (DISH_OUTCOMES.pot[product]) {
-                for (const zone of ['raw', 'pale', 'golden', 'overdone', 'burnt']) frames.push(`pot.${product}.${zone}`);
+                const surface = product === 'cocoa_milk' ? 'milk' : product;
+                for (const zone of ['raw', 'pale', 'golden', 'overdone', 'burnt']) frames.push(`pot.${surface}.${zone}`);
             }
             return frames;
         }
         if (state.p.product === 'doughnuts') {
             return ['fryer.body', 'basket.back', 'basket.front', ...['raw', 'pale', 'golden', 'overdone', 'burnt']
                 .map(stage => `fryer.doughnuts.${stage}`)];
+        }
+        if (state.p.product === 'nuggets') {
+            return ['fryer.body', 'basket.back', 'basket.front', ...['raw', 'pale', 'golden', 'overdone', 'burnt']
+                .map(stage => `nuggets.basket.${stage}`)];
         }
         const stages = ['raw', 'pale', 'golden', 'overdone', 'burnt', 'clump', 'monolith'];
         return ['fryer.body', 'basket.back', 'basket.front', ...stages.map(stage => `fries.basket.${stage}`)];
@@ -104,9 +136,19 @@ export const heat = {
             }
             validateTiming(params, BALANCE.heat);
             const state = createPot(params, seed);
+            if (params.product === 'tom_yum') return { ...state, undercookedIsCritical: true };
+            if (params.product === 'khinkali') {
+                return { ...state, khinkaliOpenSeams: khinkaliSeamCount(inputs[0]?.tags) };
+            }
             if (params.product !== 'vareniki') return state;
             const tags = inputs[0]?.tags ?? [];
             return { ...state, vareniki: true, splitSeams: tags.some(tag => ['lumpy', 'crooked', 'underpressed', 'overpressed', 'pale'].includes(tag)) };
+        }
+        if (vessel === 'waffle_iron') {
+            if (events.length) throw new Error('[heat] вафельница не принимает события');
+            validateTiming(params, BALANCE.oven);
+            const batterAmount = inputs[0]?.batterAmount ?? 1;
+            return { ...createOven(params, seed), vessel, batterAmount, overflow: batterAmount >= BALANCE.dose.overFrom };
         }
         if (vessel === 'oven') {
             validateTiming(params, BALANCE.oven);
@@ -115,8 +157,16 @@ export const heat = {
                 throw new Error('[heat] духовка принимает одно событие rotate в диапазоне (0, 1)');
             }
             const state = createOven(params, seed);
-            if (params.product !== 'cupcakes') return state;
             const tags = inputs[0]?.tags ?? [];
+            if (params.product === 'khachapuri') {
+                return { ...state, splitBoat: tags.includes('underpressed') || tags.includes('overpressed') };
+            }
+            if (inputs[0]?.id === 'pirozhok.shaped' && tags.includes('overpressed')) {
+                const splitFilling = inputs[0].ingredients?.find(ingredient => ingredient === 'apple' || ingredient === 'cabbage');
+                return { ...state, splitFilling };
+            }
+            if (['roast_chicken', 'fondant'].includes(params.product)) return { ...state, undercookedIsCritical: true };
+            if (params.product !== 'cupcakes') return state;
             return { ...state, cupcakes: true, collapsedBatter: tags.includes('lumpy') ||
                 ['low', 'high', 'overflow'].some(outcome => tags.includes(`dose_cupcake_batter_${outcome}`)) };
         }
@@ -127,14 +177,18 @@ export const heat = {
     result(state) {
         const r = state.result;
         if (!r) throw new Error('[heat] результат недоступен до конца шага');
+        const critical = r.critical || state.undercookedIsCritical === true && r.outcome === 'pale';
         const tags = [r.outcome];
+        if (state.overflow) tags.push('waffles_overflow');
+        if (state.khinkaliOpenSeams) tags.push(KHINKALI_OPEN_TAGS[state.khinkaliOpenSeams - 1]);
+        if (state.splitBoat) tags.push('split_boat');
         if (state.vareniki) tags.push(`vareniki_${r.outcome}`);
         if (isCooked(r.outcome)) tags.push('cooked');
-        if (r.critical) tags.push(r.outcome === 'pale' ? 'raw_center' : 'burnt');
+        if (critical) tags.push(r.outcome === 'pale' ? 'raw_center' : 'burnt');
         if (r.missed) tags.push(state.vessel === 'oven' ? 'uneven_crust' : 'clumped');
         for (const label of ['cloudy', 'foam_cap']) {
             if (label !== r.outcome && r.labels.includes(label)) tags.push(label);
         }
-        return { ...r, tags };
+        return { ...r, critical, tags };
     },
 };

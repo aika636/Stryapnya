@@ -8,7 +8,7 @@ export const MIX_CLUMPS = [
     { x: MIX_BOWL.x - 12, y: MIX_BOWL.y + 7 },
     { x: MIX_BOWL.x + 13, y: MIX_BOWL.y - 7 },
 ];
-const WHISK_MIXTURES = ['egg', 'sponge_foam', 'blini_batter', 'pancake_batter', 'cupcake_batter', 'cream', 'carbonara_yolks'];
+const WHISK_MIXTURES = ['fondant_eggs', 'latte_foam', 'egg', 'sponge_foam', 'blini_batter', 'pancake_batter', 'cupcake_batter', 'cream', 'carbonara_yolks'];
 export function mixTool(product) {
     if (product === 'potato_mash') return 'masher';
     return WHISK_MIXTURES.includes(product) ? 'whisk' : 'spoon';

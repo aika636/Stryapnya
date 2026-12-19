@@ -1,0 +1,405 @@
+{
+  "size": [
+    1024,
+    888
+  ],
+  "scale": 2,
+  "frames": {
+    "ramen.level.0": {
+      "rect": [
+        0,
+        0,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.1": {
+      "rect": [
+        208,
+        0,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.2": {
+      "rect": [
+        416,
+        0,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.3": {
+      "rect": [
+        624,
+        0,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.4": {
+      "rect": [
+        0,
+        148,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.5": {
+      "rect": [
+        208,
+        148,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.6": {
+      "rect": [
+        416,
+        148,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.7": {
+      "rect": [
+        624,
+        148,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.level.8": {
+      "rect": [
+        0,
+        296,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.strands.pale": {
+      "rect": [
+        208,
+        296,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.strands.golden": {
+      "rect": [
+        416,
+        296,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.strands.overdone": {
+      "rect": [
+        624,
+        296,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.strands.burnt": {
+      "rect": [
+        0,
+        444,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "pot.ramen_noodles.raw": {
+      "rect": [
+        208,
+        444,
+        86,
+        38
+      ],
+      "pivot": [
+        43,
+        85
+      ]
+    },
+    "pot.ramen_noodles.pale": {
+      "rect": [
+        294,
+        444,
+        86,
+        38
+      ],
+      "pivot": [
+        43,
+        85
+      ]
+    },
+    "pot.ramen_noodles.golden": {
+      "rect": [
+        380,
+        444,
+        86,
+        38
+      ],
+      "pivot": [
+        43,
+        85
+      ]
+    },
+    "pot.ramen_noodles.overdone": {
+      "rect": [
+        466,
+        444,
+        86,
+        38
+      ],
+      "pivot": [
+        43,
+        85
+      ]
+    },
+    "pot.ramen_noodles.burnt": {
+      "rect": [
+        552,
+        444,
+        86,
+        38
+      ],
+      "pivot": [
+        43,
+        85
+      ]
+    },
+    "ramen.chashu": {
+      "rect": [
+        638,
+        444,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.ajitama": {
+      "rect": [
+        0,
+        592,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ajitama.raw": {
+      "rect": [
+        208,
+        592,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ]
+    },
+    "big.ajitama": {
+      "rect": [
+        240,
+        592,
+        68,
+        59
+      ],
+      "pivot": [
+        34,
+        56
+      ]
+    },
+    "chashu.raw": {
+      "rect": [
+        308,
+        592,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ]
+    },
+    "big.chashu": {
+      "rect": [
+        340,
+        592,
+        112,
+        67
+      ],
+      "pivot": [
+        56,
+        64
+      ]
+    },
+    "ramen_noodles.raw": {
+      "rect": [
+        452,
+        592,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ]
+    },
+    "big.ramen_noodles": {
+      "rect": [
+        484,
+        592,
+        107,
+        64
+      ],
+      "pivot": [
+        53,
+        61
+      ]
+    },
+    "ramen_broth.raw": {
+      "rect": [
+        591,
+        592,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ]
+    },
+    "big.ramen_broth": {
+      "rect": [
+        623,
+        592,
+        107,
+        94
+      ],
+      "pivot": [
+        53,
+        91
+      ]
+    },
+    "dose.ramen_broth": {
+      "rect": [
+        730,
+        592,
+        107,
+        93
+      ],
+      "pivot": [
+        53,
+        91
+      ]
+    },
+    "ramen.final": {
+      "rect": [
+        0,
+        740,
+        208,
+        148
+      ],
+      "pivot": [
+        104,
+        74
+      ]
+    },
+    "ramen.thumb": {
+      "rect": [
+        208,
+        740,
+        62,
+        46
+      ],
+      "pivot": [
+        31,
+        44
+      ]
+    },
+    "ramen.bowl": {
+      "rect": [
+        270,
+        740,
+        62,
+        46
+      ],
+      "pivot": [
+        31,
+        44
+      ]
+    },
+    "ramen.noodles": {
+      "rect": [
+        332,
+        740,
+        62,
+        46
+      ],
+      "pivot": [
+        31,
+        44
+      ]
+    }
+  }
+}

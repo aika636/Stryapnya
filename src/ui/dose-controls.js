@@ -4,13 +4,23 @@ import { button, el, updateElement } from './dom.js?v=0.11.0';
 
 const rules = BALANCE.dose;
 export const DOSE_GRIP = { x: 56, y: 117, width: 64, height: 48 };
+const BATTER_GRIP = { right: 88, bottom: 158 };
+const MOON_MILK_GRIP = { right: 96, bottom: 156 };
+const TRIFLE_SYRUP_GRIP = { right: 110, bottom: 148 };
 const SOURCE_HINT = {
+    fondant_batter: 'Наклони миску и заполни форму до метки',
+    latte_milk: 'Наклони питчер и оставь немного пены для рисунка',
+    soy_sauce: 'Наклони бутылку · лей соевый соус до метки',
+    ramen_broth: 'Налей бульон в миску с лапшой до риски',
+    milkshake: 'Налей клубничный коктейль до метки',
     mash_milk: 'Налей молоко к картофелю до риски',
     donut_glaze: 'Наклони кувшин · полей пончики глазурью до риски',
+    waffle_batter: 'Разлей тесто по двум половинкам до метки',
     cupcake_batter: 'Разлей тесто по трём формочкам до риски',
     buttercream: 'Потяни мешок вниз · отпусти, когда спирали дойдут до риски',
     peas: 'Наклони ёмкость · всыпь горошек до риски',
-    mayonnaise: 'Наклони баночку · добавь майонез до риски',
+    mayonnaise: 'Наклони пакет · добавь майонез до риски',
+    coffee: 'Пропитай савоярди кофе до метки',
     pancake_batter: 'Налей тесто кругом · размер зависит от дозы',
     maple: 'Полей стопку кленовым сиропом до риски',
     milk: 'Тяни кувшин вниз · лей до риски',
@@ -23,9 +33,17 @@ const SOURCE_HINT = {
     punch: 'Наклони котелок · наполни две кружки',
 };
 
-export function hitsDoseSource(point) {
-    return Math.abs(point.x - DOSE_GRIP.x) <= DOSE_GRIP.width / 2 &&
-        Math.abs(point.y - DOSE_GRIP.y) <= DOSE_GRIP.height / 2;
+export function hitsDoseSource(point, { source, rice, vessel } = {}) {
+    let bounds;
+    if (source === 'batter') bounds = BATTER_GRIP;
+    if (source === 'milk' && rice) bounds = MOON_MILK_GRIP;
+    if (source === 'chocolate' && vessel === 'trifle') bounds = TRIFLE_SYRUP_GRIP;
+    const top = DOSE_GRIP.y - DOSE_GRIP.height / 2;
+    const left = DOSE_GRIP.x - DOSE_GRIP.width / 2;
+    const right = bounds?.right ?? DOSE_GRIP.x + DOSE_GRIP.width / 2;
+    const bottom = bounds?.bottom ?? DOSE_GRIP.y + DOSE_GRIP.height / 2;
+    return point.x >= left && point.x <= right &&
+        point.y >= top && point.y <= bottom;
 }
 
 export function doseTilt(start, point) {

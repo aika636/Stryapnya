@@ -206,7 +206,7 @@ export function playStepSound(step, before, state) {
     }
     if (step.verb === 'turn' && state.events.some(event => event.type === 'flip')) play('flip');
     if (step.params.vessel === 'fryer' && before.phase === 'ready' && state.phase === 'frying') play('basket');
-    if (step.params.vessel === 'oven') {
+    if (['oven', 'waffle_iron'].includes(step.params.vessel)) {
         const started = before.phase === 'ready' && state.phase === 'frying';
         const opened = before.phase === 'frying' && state.phase === 'done';
         if (started || opened) play('door');

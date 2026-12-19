@@ -1,7 +1,7 @@
 {
   "size": [
     640,
-    598
+    753
   ],
   "scale": 2,
   "frames": {
@@ -103,14 +103,14 @@
     },
     "serve.fried_potatoes_pan": {
       "rect": [
-        402,
-        316,
-        198,
-        155
+        0,
+        646,
+        209,
+        107
       ],
       "pivot": [
-        99,
-        77
+        77,
+        45
       ]
     },
     "turn.dinner_pan.front": {
@@ -139,62 +139,62 @@
     },
     "turn.fried_potatoes.raw": {
       "rect": [
-        358,
-        473,
-        89,
-        45
+        0,
+        598,
+        108,
+        48
       ],
       "pivot": [
-        44,
-        45
+        54,
+        38
       ]
     },
     "turn.fried_potatoes.overdone": {
       "rect": [
-        449,
-        473,
-        84,
-        45
+        324,
+        598,
+        108,
+        48
       ],
       "pivot": [
-        42,
-        45
+        54,
+        38
       ]
     },
     "turn.fried_potatoes.burnt": {
       "rect": [
-        535,
-        473,
-        67,
-        45
+        432,
+        598,
+        108,
+        48
       ],
       "pivot": [
-        33,
-        45
+        54,
+        38
       ]
     },
     "turn.fried_potatoes.golden": {
       "rect": [
-        2,
-        551,
-        67,
-        45
+        216,
+        598,
+        108,
+        48
       ],
       "pivot": [
-        33,
-        45
+        54,
+        38
       ]
     },
     "turn.fried_potatoes.pale": {
       "rect": [
-        71,
-        551,
-        67,
-        45
+        108,
+        598,
+        108,
+        48
       ],
       "pivot": [
-        33,
-        45
+        54,
+        38
       ]
     },
     "fried_potatoes.fried.burnt": {
