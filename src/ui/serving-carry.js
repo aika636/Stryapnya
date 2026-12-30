@@ -1,9 +1,9 @@
-import { assemble, acceptsPortion } from '../core/verbs/assemble.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.11.0';
-import { H, W } from './scene.js?v=0.11.0';
-import { resetScene, SCENE_SCALE, sizeSceneCanvas, snapToScenePixel } from './scene-canvas.js?v=0.11.0';
-import { drawSeatedFood } from './dish-fit.js?v=0.11.0';
-import { drawServingSupport, servingSupportPlacement } from './serving-support.js?v=0.11.0';
+import { assemble, acceptsPortion } from '../core/verbs/assemble.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.12.0';
+import { H, W } from './scene.js?v=0.12.0';
+import { resetScene, SCENE_SCALE, sizeSceneCanvas, snapToScenePixel } from './scene-canvas.js?v=0.12.0';
+import { drawSeatedFood } from './dish-fit.js?v=0.12.0';
+import { drawServingSupport, servingSupportPlacement } from './serving-support.js?v=0.12.0';
 
 const CARRY_LIFT_PX = 12;
 const PLATE_APPROACH_MARGIN = 0.6;

@@ -1,7 +1,7 @@
-import { PLATE } from '../data/plate-layouts.js?v=0.11.0';
-import { compoteFrame } from './dish-art.js?v=0.11.0';
-import { drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.11.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
+import { PLATE } from '../data/plate-layouts.js?v=0.12.0';
+import { compoteFrame } from './dish-art.js?v=0.12.0';
+import { drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.12.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
 
 const CUP = { x: PLATE.x - 8, floorY: PLATE.y + 13, surfaceY: PLATE.y - 13, burntY: PLATE.y + 9, radiusX: 21, radiusY: 4 };
 const POT = { x: -11, foot: 22, scale: .86 };

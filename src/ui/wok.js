@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.11.0';
-import { clipVesselFood, vesselOpening, WOK_BOWL_OPENING, WOK_PAN_OPENING } from './dish-fit.js?v=0.11.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.12.0';
+import { clipVesselFood, vesselOpening, WOK_BOWL_OPENING, WOK_PAN_OPENING } from './dish-fit.js?v=0.12.0';
 
 const PAN = { width: 101, height: 41, depth: 31, rimX: 48, rimY: 20 };
 const BOWL = { width: 129, height: 44, depth: 4, rimX: 62, rimY: 17 };

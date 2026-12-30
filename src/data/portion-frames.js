@@ -1,9 +1,9 @@
-import { thirteenPortion } from './party-thirteen-art.js?v=0.11.0';
-import { twelvePortion } from './party-twelve-art.js?v=0.11.0';
-import { ELEVEN_PORTIONS } from './party-eleven-art.js?v=0.11.0';
-import { NEW_YEAR_PORTIONS } from './new-year-art.js?v=0.11.0';
-import { popularDish, popularOutcome } from './popular-frames.js?v=0.11.0';
-import { INGREDIENTS } from './ingredients.js?v=0.11.0';
+import { thirteenPortion } from './party-thirteen-art.js?v=0.12.0';
+import { twelvePortion } from './party-twelve-art.js?v=0.12.0';
+import { ELEVEN_PORTIONS } from './party-eleven-art.js?v=0.12.0';
+import { NEW_YEAR_PORTIONS } from './new-year-art.js?v=0.12.0';
+import { popularDish, popularOutcome } from './popular-frames.js?v=0.12.0';
+import { INGREDIENTS } from './ingredients.js?v=0.12.0';
 
 const ALIASES = {
     'extra_parmesan.raw': 'parmesan.raw',

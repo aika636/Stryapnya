@@ -1,5 +1,5 @@
-import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.11.0';
-import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.11.0';
+import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.12.0';
+import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.12.0';
 export const ALBUM_THUMB_SOURCES = [
     'party-thirteen-thumbs',
     'party-twelve-thumbs',

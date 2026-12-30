@@ -1,10 +1,10 @@
-import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.11.0';
-import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.11.0';
-import { labelFor, titleFor } from '../core/titles.js?v=0.11.0';
-import { commentFor } from '../core/comments.js?v=0.11.0';
-import { button, el, updateElement } from './dom.js?v=0.11.0';
-import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.11.0';
-import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.11.0';
+import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.12.0';
+import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.12.0';
+import { labelFor, titleFor } from '../core/titles.js?v=0.12.0';
+import { commentFor } from '../core/comments.js?v=0.12.0';
+import { button, el, updateElement } from './dom.js?v=0.12.0';
+import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.12.0';
+import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.12.0';
 
 const THIRTEEN_HINTS = {
     thirteen_noodles: 'Перемешивай ложкой, пока соус не покроет лапшу',

@@ -1,4 +1,4 @@
-import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
 
 const GLASS_TOP_PX = 77;
 const INNER_RADIUS_PX = 23;

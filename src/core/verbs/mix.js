@@ -1,8 +1,8 @@
-import { THIRTEEN_MIXES, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.11.0';
-import { NEW_YEAR_MIX } from '../../data/new-year-art.js?v=0.11.0';
-import { BALANCE } from '../balance.js?v=0.11.0';
-import { measureMixPass, MIX_CLUMPS, mixBowl, mixTool } from '../mix.js?v=0.11.0';
-import { doseTag } from './dose.js?v=0.11.0';
+import { THIRTEEN_MIXES, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.12.0';
+import { NEW_YEAR_MIX } from '../../data/new-year-art.js?v=0.12.0';
+import { BALANCE } from '../balance.js?v=0.12.0';
+import { measureMixPass, MIX_CLUMPS, mixBowl, mixTool } from '../mix.js?v=0.12.0';
+import { doseTag } from './dose.js?v=0.12.0';
 
 const rules = BALANCE.mix;
 

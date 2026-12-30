@@ -1,4 +1,4 @@
-import { BALANCE } from './balance.js?v=0.11.0';
+import { BALANCE } from './balance.js?v=0.12.0';
 
 export const FLAVORS = ['vanilla', 'chocolate', 'strawberry'];
 export const TOOLS = ['berry', 'cream', 'nuts', 'sprinkles', 'syrup'];

@@ -1,7 +1,7 @@
-import { cutGuides, cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.11.0';
-import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { PAL } from './atlas.js?v=0.11.0';
-import { W } from './scene.js?v=0.11.0';
+import { cutGuides, cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { PAL } from './atlas.js?v=0.12.0';
+import { W } from './scene.js?v=0.12.0';
 
 const BOARD_SURFACE = { left: 30, right: 171, bottom: 203 };
 const CROSS_CUT_SURFACE = { ...BOARD_SURFACE, right: 173 };

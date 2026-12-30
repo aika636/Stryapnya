@@ -1,19 +1,19 @@
-import { drawVesselShadow } from './serving-support.js?v=0.11.0';
-import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.11.0';
-import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { GINGERBREAD_SURFACES, icingOverflow } from '../core/desserts.js?v=0.11.0';
-import { POT } from '../core/gesture.js?v=0.11.0';
-import { mixBowl, mixSurface, mixTool } from '../core/mix.js?v=0.11.0';
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.11.0';
-import { MULLED_SCOOP_SEC } from '../core/verbs/dose.js?v=0.11.0';
-import { shapeInTarget, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
+import { drawVesselShadow } from './serving-support.js?v=0.12.0';
+import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { GINGERBREAD_SURFACES, icingOverflow } from '../core/desserts.js?v=0.12.0';
+import { POT } from '../core/gesture.js?v=0.12.0';
+import { mixBowl, mixSurface, mixTool } from '../core/mix.js?v=0.12.0';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.0';
+import { MULLED_SCOOP_SEC } from '../core/verbs/dose.js?v=0.12.0';
+import { shapeInTarget, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
 import { GINGERBREAD_PUDDLES, gingerbreadServingFrame, hasRawBeet, medovikBakeFrame, medovikBakeStage, mulledMug,
-    NEW_YEAR_DOSE, NEW_YEAR_MIX, NEW_YEAR_PLATES, NEW_YEAR_SHAPES, newYearHeatFrame, newYearOutcome } from '../data/new-year-art.js?v=0.11.0';
-import { drawLiquidStream, drawPourImpact, drawReleasingStream } from './pour-effects.js?v=0.11.0';
-import { drawPortionKnife } from './cut-knife.js?v=0.11.0';
-import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.11.0';
-import { drawMixFold, drawMixStages, mixToolPoint } from './mix-art.js?v=0.11.0';
+    NEW_YEAR_DOSE, NEW_YEAR_MIX, NEW_YEAR_PLATES, NEW_YEAR_SHAPES, newYearHeatFrame, newYearOutcome } from '../data/new-year-art.js?v=0.12.0';
+import { drawLiquidStream, drawPourImpact, drawReleasingStream } from './pour-effects.js?v=0.12.0';
+import { drawPortionKnife } from './cut-knife.js?v=0.12.0';
+import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.12.0';
+import { drawMixFold, drawMixStages, mixToolPoint } from './mix-art.js?v=0.12.0';
 
 export const NEW_YEAR_SERVING_SEC = 0.65;
 export const MULLED_ADDITION_SEC = 0.62;

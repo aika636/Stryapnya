@@ -1,5 +1,5 @@
-import { stepPot } from './pot.js?v=0.11.0';
-import { noodleActionTag, risottoToastStuck, twelveStage } from '../data/party-twelve-art.js?v=0.11.0';
+import { stepPot } from './pot.js?v=0.12.0';
+import { noodleActionTag, risottoToastStuck, twelveStage } from '../data/party-twelve-art.js?v=0.12.0';
 
 export const BROTH_PORTIONS = 3;
 export const BROTH_ABSORB_SEC = 1;

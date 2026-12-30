@@ -1,9 +1,9 @@
-import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.11.0';
-import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.11.0';
-import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
-import { servingHomeBounds } from './serving-carry.js?v=0.11.0';
-import { button, el, updateElement } from './dom.js?v=0.11.0';
+import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.12.0';
+import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.12.0';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.0';
+import { servingHomeBounds } from './serving-carry.js?v=0.12.0';
+import { button, el, updateElement } from './dom.js?v=0.12.0';
 
 const TOUCH_RADIUS_CSS_PX = 24;
 const TOPPING_RADIUS = 16;

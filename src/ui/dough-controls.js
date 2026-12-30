@@ -1,7 +1,7 @@
-import { ELEVEN_SHAPE_ACTIONS } from '../data/party-eleven-art.js?v=0.11.0';
-import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.11.0';
-import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.11.0';
+import { ELEVEN_SHAPE_ACTIONS } from '../data/party-eleven-art.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.12.0';
+import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.12.0';
 
 export function shapeHint(state) {
     if (state.form === 'mimosa_yolk') {

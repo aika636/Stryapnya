@@ -1,11 +1,11 @@
-import { MAX_ORDER_PORTIONS, orderRevision, recipientName, recoverWaitingOrders } from '../core/orders.js?v=0.11.0';
-import { legacyNoodleToppings, NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.11.0';
-import { deriveSeed } from '../core/rng.js?v=0.11.0';
-import { CATALOG } from '../data/catalog.js?v=0.11.0';
-import { recipeForSelection } from '../data/catalog-selection.js?v=0.11.0';
-import { INGREDIENTS } from '../data/ingredients.js?v=0.11.0';
-import { RECIPES } from '../data/recipes.js?v=0.11.0';
-import { TEMPLATES } from '../data/templates.js?v=0.11.0';
+import { MAX_ORDER_PORTIONS, orderRevision, recipientName, recoverWaitingOrders } from '../core/orders.js?v=0.12.0';
+import { legacyNoodleToppings, NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.12.0';
+import { deriveSeed } from '../core/rng.js?v=0.12.0';
+import { CATALOG } from '../data/catalog.js?v=0.12.0';
+import { recipeForSelection } from '../data/catalog-selection.js?v=0.12.0';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.12.0';
+import { RECIPES } from '../data/recipes.js?v=0.12.0';
+import { TEMPLATES } from '../data/templates.js?v=0.12.0';
 
 const EMPTY_ORDERS = Object.freeze([]);
 const ORDER_STATUSES = new Set(['waiting', 'active', 'done']);

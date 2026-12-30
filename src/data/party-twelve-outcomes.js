@@ -1,4 +1,4 @@
-import { twelveStage } from './party-twelve-art.js?v=0.11.0';
+import { twelveStage } from './party-twelve-art.js?v=0.12.0';
 
 export const TWELVE_EARLY = [
     'На столе то, что успело дойти до подачи.',

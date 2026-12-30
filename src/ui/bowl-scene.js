@@ -1,20 +1,20 @@
-import { drawSaladPiece, saladPiece } from './salad-pieces.js?v=0.11.0';
+import { drawSaladPiece, saladPiece } from './salad-pieces.js?v=0.12.0';
 import { drawBarSpoon, drawImmersedSpoon, drawSpoonInBatter, drawStirSpoon, drawWhiskInBatter,
-    drawWoodenSpoon, stirSpoonPoint } from './stir-spoon.js?v=0.11.0';
-import { drawThirteenMix } from './party-thirteen-scene.js?v=0.11.0';
-import { PAN } from './pan-scene.js?v=0.11.0';
-import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { MIX_BOWL, mixSurface, mixTool, mixVessel } from '../core/mix.js?v=0.11.0';
-import { drawGarnishes } from './portions.js?v=0.11.0';
-import { depthFrame, PAL } from './atlas.js?v=0.11.0';
-import { BUTTON_STIR_SEC, createBowlMotion } from './bowl-motion.js?v=0.11.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
-import { drawLemonadeIce } from './lemonade-ice.js?v=0.11.0';
-import { drawNewYearMix } from './new-year-scene.js?v=0.11.0';
-import { drawFondantLatteMix } from './fondant-latte-scene.js?v=0.11.0';
-import { mashOutcome } from '../core/verbs/mix.js?v=0.11.0';
+    drawWoodenSpoon, stirSpoonPoint } from './stir-spoon.js?v=0.12.0';
+import { drawThirteenMix } from './party-thirteen-scene.js?v=0.12.0';
+import { PAN } from './pan-scene.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { MIX_BOWL, mixSurface, mixTool, mixVessel } from '../core/mix.js?v=0.12.0';
+import { drawGarnishes } from './portions.js?v=0.12.0';
+import { depthFrame, PAL } from './atlas.js?v=0.12.0';
+import { BUTTON_STIR_SEC, createBowlMotion } from './bowl-motion.js?v=0.12.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
+import { drawLemonadeIce } from './lemonade-ice.js?v=0.12.0';
+import { drawNewYearMix } from './new-year-scene.js?v=0.12.0';
+import { drawFondantLatteMix } from './fondant-latte-scene.js?v=0.12.0';
+import { mashOutcome } from '../core/verbs/mix.js?v=0.12.0';
 import { drawBowlContact, drawBowlFill, drawMinceInclusions, drawMixFold, drawMixStages, drawScorchedPotato, MINCE_ADDITIONS, MIX_BOWL_FRONT_WITH_RIM,
-    mixToolPoint, scorchedPotato, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.11.0';
+    mixToolPoint, scorchedPotato, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.12.0';
 
 const MINCE_ADDITION_BOX = { w: 25, h: 12 };
 const HOMOGENEOUS_MINCE_Y = 166;

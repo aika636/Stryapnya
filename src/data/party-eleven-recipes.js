@@ -1,6 +1,6 @@
-import { assemble, cutGroup, dish, mix, turn } from './popular-recipe-parts.js?v=0.11.0';
-import { baseComponent } from './recipe-parts.js?v=0.11.0';
-import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.11.0';
+import { assemble, cutGroup, dish, mix, turn } from './popular-recipe-parts.js?v=0.12.0';
+import { baseComponent } from './recipe-parts.js?v=0.12.0';
+import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.12.0';
 
 function boil(id, label, product, inputs, output, targetSec) {
     return { id, label, verb: 'heat', zone: 'heat', inputs, output,

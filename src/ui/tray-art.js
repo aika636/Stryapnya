@@ -1,12 +1,12 @@
-import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.11.0';
-import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.11.0';
-import { PLATE } from '../data/plate-layouts.js?v=0.11.0';
-import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.11.0';
-import { drawDishLayers } from './dish-art.js?v=0.11.0';
-import { latteCup } from './fondant-latte-scene.js?v=0.11.0';
-import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.11.0';
-import { cocoaCupFrame } from './serving-layers.js?v=0.11.0';
-import { servingArtwork } from './serving-size.js?v=0.11.0';
+import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.0';
+import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.12.0';
+import { PLATE } from '../data/plate-layouts.js?v=0.12.0';
+import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.12.0';
+import { drawDishLayers } from './dish-art.js?v=0.12.0';
+import { latteCup } from './fondant-latte-scene.js?v=0.12.0';
+import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.12.0';
+import { cocoaCupFrame } from './serving-layers.js?v=0.12.0';
+import { servingArtwork } from './serving-size.js?v=0.12.0';
 
 const SERVED_PORTIONS = {
     'compote.boiled': 'compote',

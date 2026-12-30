@@ -1,8 +1,8 @@
-import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { TRIFLE_OUTCOMES, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
-import { depthFrame } from './atlas.js?v=0.11.0';
-import { drawRecessedSurface } from './pour-effects.js?v=0.11.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { TRIFLE_OUTCOMES, trifleOutcome } from '../data/portion-frames.js?v=0.12.0';
+import { depthFrame } from './atlas.js?v=0.12.0';
+import { drawRecessedSurface } from './pour-effects.js?v=0.12.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
 
 const TRIFLE_DOSING_GLASS_FOOT_PX = 25.5;
 export const TRIFLE_GLASS_FOOT_PX = 24;

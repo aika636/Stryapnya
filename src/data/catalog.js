@@ -1,9 +1,9 @@
-import { NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.11.0';
-import { THIRTEEN_MENU } from './party-thirteen-recipes.js?v=0.11.0';
-import { TWELVE_DISHES } from './party-twelve-art.js?v=0.11.0';
-import { BLINI_FILLINGS, SPRAT_TOPPINGS } from './party-eleven-recipes.js?v=0.11.0';
-import { RECIPES } from './recipes.js?v=0.11.0';
-import { HIDDEN_FAMILIES } from './hidden-dishes.js?v=0.11.0';
+import { NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.12.0';
+import { THIRTEEN_MENU } from './party-thirteen-recipes.js?v=0.12.0';
+import { TWELVE_DISHES } from './party-twelve-art.js?v=0.12.0';
+import { BLINI_FILLINGS, SPRAT_TOPPINGS } from './party-eleven-recipes.js?v=0.12.0';
+import { RECIPES } from './recipes.js?v=0.12.0';
+import { HIDDEN_FAMILIES } from './hidden-dishes.js?v=0.12.0';
 
 const forms = (stem, endings) => endings.map(ending => stem + ending);
 const followedBy = (heads, tails) => heads.flatMap(head => tails.map(tail => `${head} ${tail}`));

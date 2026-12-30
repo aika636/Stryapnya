@@ -1,11 +1,11 @@
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.11.0';
-import { hasRawBeet } from '../data/new-year-art.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
-import { drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip, SOURCE_BOWL_FOOT_Y } from './mix-art.js?v=0.11.0';
-import { drawPortion, portionFrame } from './portions.js?v=0.11.0';
-import { drawDeposit } from './pour-effects.js?v=0.11.0';
-import { TRIFLE_LAYER_BOTTOM, TRIFLE_LAYER_PX } from './trifle-scene.js?v=0.11.0';
-import { drawRoastPiece, roastPieceProgress, ROAST_CHICKEN, ROAST_FORM_BOTTOM_PX, ROAST_WEDGES } from './roast-form.js?v=0.11.0';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.0';
+import { hasRawBeet } from '../data/new-year-art.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
+import { drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip, SOURCE_BOWL_FOOT_Y } from './mix-art.js?v=0.12.0';
+import { drawPortion, portionFrame } from './portions.js?v=0.12.0';
+import { drawDeposit } from './pour-effects.js?v=0.12.0';
+import { TRIFLE_LAYER_BOTTOM, TRIFLE_LAYER_PX } from './trifle-scene.js?v=0.12.0';
+import { drawRoastPiece, roastPieceProgress, ROAST_CHICKEN, ROAST_FORM_BOTTOM_PX, ROAST_WEDGES } from './roast-form.js?v=0.12.0';
 
 export const FILLING_POUR_SEC = .95;
 const LIFT_END = .28;

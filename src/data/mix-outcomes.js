@@ -1,6 +1,6 @@
-import { COCOA_OUTCOMES, MASH_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
-import { CAESAR_OUTCOMES, CARBONARA_OUTCOMES, OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
-import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
+import { COCOA_OUTCOMES, MASH_OUTCOMES } from './dish-outcomes.js?v=0.12.0';
+import { CAESAR_OUTCOMES, CARBONARA_OUTCOMES, OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.12.0';
+import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.12.0';
 
 const MIX_OUTCOMES = {
     labels: { smooth: 'Однородно', lumpy: 'Комочки', splashed: 'Брызги' },

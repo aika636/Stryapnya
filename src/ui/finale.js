@@ -1,8 +1,8 @@
-import { drawTwelveServingSprite } from './party-twelve-scene.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
-import { drawPlate } from './plate-scene.js?v=0.11.0';
-import { isServingStep } from '../core/recipe.js?v=0.11.0';
-import { el } from './dom.js?v=0.11.0';
+import { drawTwelveServingSprite } from './party-twelve-scene.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
+import { drawPlate } from './plate-scene.js?v=0.12.0';
+import { isServingStep } from '../core/recipe.js?v=0.12.0';
+import { el } from './dom.js?v=0.12.0';
 
 export const FINAL_PLATE = { width: 360, height: 216 };
 const PLATE_SCALE = 2;

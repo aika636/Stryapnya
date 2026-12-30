@@ -1,8 +1,8 @@
-import { BALANCE } from '../core/balance.js?v=0.11.0';
-import { FLAVORS, scoopPositions } from '../core/desserts.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS, TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
-import { palette } from './dessert-controls.js?v=0.11.0';
-import { drawServingSupport } from './serving-support.js?v=0.11.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { FLAVORS, scoopPositions } from '../core/desserts.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.0';
+import { palette } from './dessert-controls.js?v=0.12.0';
+import { drawServingSupport } from './serving-support.js?v=0.12.0';
 
 const PLATTER = { x: 12, y: 108, w: 156, h: 102 };
 const SERVED_WAFFLES = { x: 36, y: 126, w: 108, h: 58 };

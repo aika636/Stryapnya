@@ -1,6 +1,6 @@
 import { clipVesselFood, drawSeatedFood, fillVesselBounds, fitFoodBounds, MIXING_BOWL_OPENING,
-    SOURCE_WELL_SHARE, sourceFoodScale, vesselOpening, WOK_PAN_OPENING } from './dish-fit.js?v=0.11.0';
-import { W } from './scene.js?v=0.11.0';
+    SOURCE_WELL_SHARE, sourceFoodScale, vesselOpening, WOK_PAN_OPENING } from './dish-fit.js?v=0.12.0';
+import { W } from './scene.js?v=0.12.0';
 
 const TRAY_LAYOUTS = new Set(['waffles', 'pirozhki', 'cookies', 'cookies_iced', 'pizza']);
 const PIROZHKI_TRAY_WIDTH_PX = 148;

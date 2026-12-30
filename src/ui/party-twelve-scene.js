@@ -1,12 +1,12 @@
-import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.11.0';
-import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.11.0';
-import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.11.0';
-import { portionFrame } from './portions.js?v=0.11.0';
-import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.11.0';
-import { servingArtwork, withServingSize } from './serving-size.js?v=0.11.0';
-import { drawVesselShadow } from './serving-support.js?v=0.11.0';
-import { W } from './scene.js?v=0.11.0';
+import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.12.0';
+import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.12.0';
+import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.12.0';
+import { portionFrame } from './portions.js?v=0.12.0';
+import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.12.0';
+import { servingArtwork, withServingSize } from './serving-size.js?v=0.12.0';
+import { drawVesselShadow } from './serving-support.js?v=0.12.0';
+import { W } from './scene.js?v=0.12.0';
 
 const PLATE_FOOT = 173;
 const COUNTER_FOOT = 232;

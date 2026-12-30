@@ -1,7 +1,7 @@
-import { cutStock, fixedCutPieceFrame, pieceProgress, potatoStickFrame, restingCutPiece } from './cut-art-geometry.js?v=0.11.0';
-import { cutWidthClass } from './cut-geometry.js?v=0.11.0';
-import { drawBoardPiece, drawCutStockShadow } from './cut-board-fit.js?v=0.11.0';
-import { BALANCE } from '../core/balance.js?v=0.11.0';
+import { cutStock, fixedCutPieceFrame, pieceProgress, potatoStickFrame, restingCutPiece } from './cut-art-geometry.js?v=0.12.0';
+import { cutWidthClass } from './cut-geometry.js?v=0.12.0';
+import { drawBoardPiece, drawCutStockShadow } from './cut-board-fit.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.0';
 
 const POTATO_FACE_PX = 2.5;
 const STOCK_SHADOW = { rx: 15, ry: 2.5, opacity: 0.28 };

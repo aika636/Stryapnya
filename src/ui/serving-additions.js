@@ -1,7 +1,7 @@
-import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.11.0';
-import { breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.11.0';
-import { drawContactShade, drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip } from './mix-art.js?v=0.11.0';
-import { drawDoseStream } from './pour-effects.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.12.0';
+import { breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.0';
+import { drawContactShade, drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip } from './mix-art.js?v=0.12.0';
+import { drawDoseStream } from './pour-effects.js?v=0.12.0';
 
 export const CONDIMENT_TRANSFER_SEC = .92;
 const BOWL_WIDTH = 30;

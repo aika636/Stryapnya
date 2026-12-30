@@ -1,10 +1,10 @@
-import { icon, portionFrame } from './portions.js?v=0.11.0';
-import { assignTablePlaces, drawTableProduct, thirteenStockScale } from './fridge-table.js?v=0.11.0';
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.11.0';
-import { PAL } from './atlas.js?v=0.11.0';
-import { STORAGE_PRODUCTS } from './atlas-sources.js?v=0.11.0';
-import { drawOpeningDoor, OPEN_SEC } from './fridge-door.js?v=0.11.0';
-import { drawStockFillingBowl } from './filling-bowls.js?v=0.11.0';
+import { icon, portionFrame } from './portions.js?v=0.12.0';
+import { assignTablePlaces, drawTableProduct, thirteenStockScale } from './fridge-table.js?v=0.12.0';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.0';
+import { PAL } from './atlas.js?v=0.12.0';
+import { STORAGE_PRODUCTS } from './atlas-sources.js?v=0.12.0';
+import { drawOpeningDoor, OPEN_SEC } from './fridge-door.js?v=0.12.0';
+import { drawStockFillingBowl } from './filling-bowls.js?v=0.12.0';
 
 const ROCK_SEC = 0.38;
 const ROCK_RADIANS = 0.105;

@@ -1,9 +1,9 @@
-import { servingFrame } from './serving-palette.js?v=0.11.0';
-import { VERSION } from '../version.js?v=0.11.0';
-import { BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.11.0';
-import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.11.0';
+import { servingFrame } from './serving-palette.js?v=0.12.0';
+import { VERSION } from '../version.js?v=0.12.0';
+import { BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.12.0';
+import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.12.0';
 
-export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.11.0';
+export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.12.0';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {

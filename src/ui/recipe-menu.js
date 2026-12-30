@@ -1,10 +1,10 @@
-import { albumVariant } from '../core/album.js?v=0.11.0';
-import { FAMILIES } from '../data/catalog.js?v=0.11.0';
-import { MENU_CATEGORIES } from '../data/menu-categories.js?v=0.11.0';
-import { selectionFor } from '../data/catalog-selection.js?v=0.11.0';
-import { button, el } from './dom.js?v=0.11.0';
-import { menuIcon } from './menu-icon.js?v=0.11.0';
-import { portionName } from './portions.js?v=0.11.0';
+import { albumVariant } from '../core/album.js?v=0.12.0';
+import { FAMILIES } from '../data/catalog.js?v=0.12.0';
+import { MENU_CATEGORIES } from '../data/menu-categories.js?v=0.12.0';
+import { selectionFor } from '../data/catalog-selection.js?v=0.12.0';
+import { button, el } from './dom.js?v=0.12.0';
+import { menuIcon } from './menu-icon.js?v=0.12.0';
+import { portionName } from './portions.js?v=0.12.0';
 
 function normalize(text) {
     return text.toLowerCase().replaceAll('ё', 'е').trim();

@@ -1,18 +1,18 @@
-import { brothHerbContact, brothServingStage } from './serving-additions.js?v=0.11.0';
-import { LAYERED_RECIPES, SERVING_PORTION_SOURCE } from '../data/serving-art.js?v=0.11.0';
-import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
-import { bliniFoldedFrame, elevenStewFrame, mimosaStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.11.0';
-import { medovikBakeFrame, medovikBakeStage, mulledMug, newYearOutcome } from '../data/new-year-art.js?v=0.11.0';
-import { mashPlateOutcome, popularOutcome } from '../data/popular-frames.js?v=0.11.0';
-import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.11.0';
-import { noodleActions, NOODLE_GARNISH_LANDINGS, twelveStage } from '../data/party-twelve-art.js?v=0.11.0';
-import { MIX_BOWL_FRONT_WITH_RIM, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.11.0';
-import { ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.11.0';
-import { MIXING_BOWL_OPENING, clipVesselFood, vesselOpening } from './dish-fit.js?v=0.11.0';
-import { drawVesselShadow } from './serving-support.js?v=0.11.0';
+import { brothHerbContact, brothServingStage } from './serving-additions.js?v=0.12.0';
+import { LAYERED_RECIPES, SERVING_PORTION_SOURCE } from '../data/serving-art.js?v=0.12.0';
+import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.12.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
+import { bliniFoldedFrame, elevenStewFrame, mimosaStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.12.0';
+import { medovikBakeFrame, medovikBakeStage, mulledMug, newYearOutcome } from '../data/new-year-art.js?v=0.12.0';
+import { mashPlateOutcome, popularOutcome } from '../data/popular-frames.js?v=0.12.0';
+import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.12.0';
+import { noodleActions, NOODLE_GARNISH_LANDINGS, twelveStage } from '../data/party-twelve-art.js?v=0.12.0';
+import { MIX_BOWL_FRONT_WITH_RIM, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.12.0';
+import { ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.12.0';
+import { MIXING_BOWL_OPENING, clipVesselFood, vesselOpening } from './dish-fit.js?v=0.12.0';
+import { drawVesselShadow } from './serving-support.js?v=0.12.0';
 
-import { drawMedovikKnife, MEDOVIK_SLICE_REVEAL } from './new-year-scene.js?v=0.11.0';
+import { drawMedovikKnife, MEDOVIK_SLICE_REVEAL } from './new-year-scene.js?v=0.12.0';
 
 const HOLIDAY_FOOT_Y = 179;
 const ELEVEN_FOOT_Y = 187;

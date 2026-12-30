@@ -1,5 +1,5 @@
-import { isStrokeLayout, isStrokeTool, onDessert, remainingFoamCoordinates, TOOLS } from '../core/desserts.js?v=0.11.0';
-import { TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
+import { isStrokeLayout, isStrokeTool, onDessert, remainingFoamCoordinates, TOOLS } from '../core/desserts.js?v=0.12.0';
+import { TOPPING_Y } from '../data/plate-layouts.js?v=0.12.0';
 
 const TOOL_SPACING = 32;
 const SAMPLE_DISTANCE = 2;
