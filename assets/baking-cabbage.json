@@ -1,1 +1,477 @@
-{"size": [380, 607], "scale": 2, "frames": {"big.cabbage": {"rect": [0, 0, 192, 128], "pivot": [0, 0]}, "cabbage.cut": {"rect": [332, 366, 48, 32], "pivot": [24, 32]}, "cabbage.raw": {"rect": [332, 398, 32, 32], "pivot": [16, 32]}, "cut.cabbage.party": {"rect": [126, 366, 74, 40], "pivot": [37, 40]}, "cut.cabbage.piece.plain.0": {"rect": [258, 404, 68, 32], "pivot": [34, 32]}, "cut.cabbage.piece.plain.1": {"rect": [116, 406, 68, 32], "pivot": [34, 32]}, "cut.cabbage.piece.thick": {"rect": [200, 366, 74, 38], "pivot": [37, 38]}, "cut.cabbage.stock": {"rect": [0, 250, 132, 84], "pivot": [66, 84]}, "garnish.cabbage": {"rect": [258, 436, 20, 14], "pivot": [10, 14]}, "pirozhki_cabbage.baked.burnt": {"rect": [274, 366, 58, 38], "pivot": [29, 38]}, "pirozhki_cabbage.baked.golden": {"rect": [0, 404, 58, 38], "pivot": [29, 38]}, "pirozhki_cabbage.baked.overdone": {"rect": [58, 404, 58, 38], "pivot": [29, 38]}, "pirozhki_cabbage.baked.pale": {"rect": [200, 404, 58, 38], "pivot": [29, 38]}, "plated.pirozhki_cabbage.burnt": {"rect": [192, 0, 170, 122], "pivot": [85, 66]}, "plated.pirozhki_cabbage.golden": {"rect": [192, 122, 170, 122], "pivot": [85, 66]}, "plated.pirozhki_cabbage.overdone": {"rect": [0, 128, 170, 122], "pivot": [85, 66]}, "plated.pirozhki_cabbage.pale": {"rect": [170, 244, 170, 122], "pivot": [85, 66]}, "shape.pirozhok.filling.cabbage": {"rect": [326, 430, 43, 23], "pivot": [21, 23]}, "shape.pirozhok.split.cabbage": {"rect": [0, 334, 126, 70], "pivot": [63, 70]}, "table.pirozhki_cabbage.baked.pale": {"rect": [4, 457, 113, 71], "pivot": [56, 71]}, "table.pirozhki_cabbage.baked.golden": {"rect": [121, 457, 113, 71], "pivot": [56, 71]}, "table.pirozhki_cabbage.baked.overdone": {"rect": [238, 457, 113, 71], "pivot": [56, 71]}, "table.pirozhki_cabbage.baked.burnt": {"rect": [4, 532, 113, 71], "pivot": [56, 71]}, "oven.pirozhok.split.cabbage.raw": {"rect": [121, 532, 52, 33], "pivot": [26, 33]}, "oven.pirozhok.split.cabbage.golden": {"rect": [177, 532, 52, 33], "pivot": [26, 33]}, "oven.pirozhok.split.cabbage.overdone": {"rect": [233, 532, 52, 33], "pivot": [26, 33]}, "oven.pirozhok.split.cabbage.burnt": {"rect": [289, 532, 52, 33], "pivot": [26, 33]}}}
+{
+  "size": [
+    640,
+    928
+  ],
+  "scale": 2,
+  "frames": {
+    "big.cabbage": {
+      "rect": [
+        0,
+        0,
+        192,
+        128
+      ],
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "cabbage.cut": {
+      "rect": [
+        332,
+        366,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        32
+      ]
+    },
+    "cabbage.raw": {
+      "rect": [
+        332,
+        398,
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ]
+    },
+    "cut.cabbage.party": {
+      "rect": [
+        126,
+        366,
+        74,
+        40
+      ],
+      "pivot": [
+        37,
+        40
+      ]
+    },
+    "cut.cabbage.piece.plain.0": {
+      "rect": [
+        258,
+        404,
+        68,
+        32
+      ],
+      "pivot": [
+        34,
+        32
+      ]
+    },
+    "cut.cabbage.piece.plain.1": {
+      "rect": [
+        116,
+        406,
+        68,
+        32
+      ],
+      "pivot": [
+        34,
+        32
+      ]
+    },
+    "cut.cabbage.piece.thick": {
+      "rect": [
+        200,
+        366,
+        74,
+        38
+      ],
+      "pivot": [
+        37,
+        38
+      ]
+    },
+    "cut.cabbage.stock": {
+      "rect": [
+        0,
+        250,
+        132,
+        84
+      ],
+      "pivot": [
+        66,
+        84
+      ]
+    },
+    "garnish.cabbage": {
+      "rect": [
+        258,
+        436,
+        20,
+        14
+      ],
+      "pivot": [
+        10,
+        14
+      ]
+    },
+    "pirozhki_cabbage.baked.burnt": {
+      "rect": [
+        274,
+        366,
+        58,
+        38
+      ],
+      "pivot": [
+        29,
+        38
+      ]
+    },
+    "pirozhki_cabbage.baked.golden": {
+      "rect": [
+        0,
+        404,
+        58,
+        38
+      ],
+      "pivot": [
+        29,
+        38
+      ]
+    },
+    "pirozhki_cabbage.baked.overdone": {
+      "rect": [
+        58,
+        404,
+        58,
+        38
+      ],
+      "pivot": [
+        29,
+        38
+      ]
+    },
+    "pirozhki_cabbage.baked.pale": {
+      "rect": [
+        200,
+        404,
+        58,
+        38
+      ],
+      "pivot": [
+        29,
+        38
+      ]
+    },
+    "plated.pirozhki_cabbage.burnt": {
+      "rect": [
+        192,
+        0,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.golden": {
+      "rect": [
+        192,
+        122,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.overdone": {
+      "rect": [
+        0,
+        128,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.pale": {
+      "rect": [
+        170,
+        244,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "shape.pirozhok.filling.cabbage": {
+      "rect": [
+        326,
+        430,
+        43,
+        23
+      ],
+      "pivot": [
+        21,
+        23
+      ]
+    },
+    "shape.pirozhok.split.cabbage": {
+      "rect": [
+        0,
+        334,
+        126,
+        70
+      ],
+      "pivot": [
+        63,
+        70
+      ]
+    },
+    "oven.pirozhki_cabbage.raw": {
+      "rect": [
+        0,
+        607,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "table.pirozhki_cabbage.baked.pale": {
+      "rect": [
+        128,
+        607,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        76
+      ]
+    },
+    "table.pirozhki_cabbage.baked.golden": {
+      "rect": [
+        256,
+        607,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        76
+      ]
+    },
+    "table.pirozhki_cabbage.baked.overdone": {
+      "rect": [
+        384,
+        607,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        76
+      ]
+    },
+    "table.pirozhki_cabbage.baked.burnt": {
+      "rect": [
+        512,
+        607,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        76
+      ]
+    },
+    "plated.pirozhki_cabbage.pale.opening.1": {
+      "rect": [
+        0,
+        683,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.pale.opening.2": {
+      "rect": [
+        0,
+        759,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.golden.opening.1": {
+      "rect": [
+        128,
+        683,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.golden.opening.2": {
+      "rect": [
+        128,
+        759,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.overdone.opening.1": {
+      "rect": [
+        256,
+        683,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.overdone.opening.2": {
+      "rect": [
+        256,
+        759,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.burnt.opening.1": {
+      "rect": [
+        384,
+        683,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "plated.pirozhki_cabbage.burnt.opening.2": {
+      "rect": [
+        384,
+        759,
+        128,
+        76
+      ],
+      "pivot": [
+        64,
+        46
+      ]
+    },
+    "cut.cabbage.loose.wild.thick": {
+      "rect": [
+        0,
+        837,
+        102,
+        49
+      ],
+      "pivot": [
+        51,
+        24
+      ]
+    },
+    "cut.cabbage.loose.rough.thick": {
+      "rect": [
+        104,
+        837,
+        82,
+        45
+      ],
+      "pivot": [
+        41,
+        22
+      ]
+    },
+    "cut.cabbage.loose.wild.thin": {
+      "rect": [
+        188,
+        837,
+        44,
+        44
+      ],
+      "pivot": [
+        22,
+        22
+      ]
+    },
+    "cut.cabbage.loose.wild.mid": {
+      "rect": [
+        234,
+        837,
+        61,
+        39
+      ],
+      "pivot": [
+        30,
+        19
+      ]
+    },
+    "cut.cabbage.loose.rough.thin": {
+      "rect": [
+        297,
+        837,
+        44,
+        37
+      ],
+      "pivot": [
+        22,
+        18
+      ]
+    },
+    "cut.cabbage.loose.rough.mid": {
+      "rect": [
+        343,
+        837,
+        63,
+        35
+      ],
+      "pivot": [
+        31,
+        17
+      ]
+    },
+    "cut.cabbage.loose.even.mid": {
+      "rect": [
+        0,
+        890,
+        67,
+        36
+      ],
+      "pivot": [
+        33,
+        18
+      ]
+    }
+  }
+}

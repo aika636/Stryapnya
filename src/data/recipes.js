@@ -1,3 +1,5 @@
+import { PARTY_THIRTEEN_RECIPES } from './party-thirteen-recipes.js?v=0.11.0';
+import { PARTY_TWELVE_RECIPES } from './party-twelve-recipes.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 
 import { fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.11.0';
@@ -5,6 +7,8 @@ import { COMPOTE, instantiate, TEMPLATES } from './templates.js?v=0.11.0';
 import { OVEN_AND_SNACK_RECIPES } from './oven-and-snack-recipes.js?v=0.11.0';
 import { WORLD_KITCHEN_RECIPES } from './world-kitchen-recipes.js?v=0.11.0';
 import { FONDANT_LATTE_RECIPES } from './fondant-latte-recipes.js?v=0.11.0';
+import { PARTY_ELEVEN_RECIPES } from './party-eleven-recipes.js?v=0.11.0';
+import { NEW_YEAR_RECIPES } from './new-year-recipes.js?v=0.11.0';
 import { CLASSIC_RECIPES } from './classic-recipes.js?v=0.11.0';
 import { OLIVIER } from './popular-recipes.js?v=0.11.0';
 
@@ -17,6 +21,11 @@ export const RECIPES = {
     ...WORLD_KITCHEN_RECIPES,
     ...CLASSIC_RECIPES,
     ...FONDANT_LATTE_RECIPES,
+    ...NEW_YEAR_RECIPES,
+    ...PARTY_ELEVEN_RECIPES,
+    ...PARTY_TWELVE_RECIPES,
+    ...PARTY_THIRTEEN_RECIPES,
+    sprat_toasts: instantiate(TEMPLATES.sprat_toasts, { add: ['cucumber'] }),
     mashed_potatoes: instantiate(TEMPLATES.mashed_potatoes),
     vareniki: instantiate(TEMPLATES.vareniki),
     doughnuts: instantiate(TEMPLATES.doughnuts),

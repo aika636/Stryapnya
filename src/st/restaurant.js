@@ -1,4 +1,5 @@
 import { MAX_ORDER_PORTIONS, orderRevision, recipientName, recoverWaitingOrders } from '../core/orders.js?v=0.11.0';
+import { legacyNoodleToppings, NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.11.0';
 import { deriveSeed } from '../core/rng.js?v=0.11.0';
 import { CATALOG } from '../data/catalog.js?v=0.11.0';
 import { recipeForSelection } from '../data/catalog-selection.js?v=0.11.0';
@@ -26,6 +27,13 @@ function isReadableNote(note) {
     return note?.kind === 'unsupported' && typeof note.text === 'string';
 }
 
+function updateNoodleOrder(order) {
+    const { variant } = order;
+    if (variant.recipeId !== 'spicy_cream_noodles' || variant.templateId !== variant.recipeId) return order;
+    const noodleHints = variant.add.flatMap(legacyNoodleToppings);
+    return { ...order, variant: { recipeId: variant.recipeId, add: [], remove: [], noodleHints } };
+}
+
 function isReadableOrder(order) {
     if (!ORDER_STATUSES.has(order?.status) || typeof order.id !== 'string' ||
         typeof order.recipient !== 'string' || !Number.isInteger(order.portions) ||
@@ -34,9 +42,10 @@ function isReadableOrder(order) {
     const variant = order.variant;
     if (typeof variant?.recipeId !== 'string' || !Object.hasOwn(RECIPES, variant.recipeId) ||
         !Array.isArray(variant.add) || !Array.isArray(variant.remove) ||
-        (variant.templateId && (typeof variant.templateId !== 'string' || !Object.hasOwn(TEMPLATES, variant.templateId)))) return false;
+        (variant.templateId && typeof variant.templateId !== 'string')) return false;
     try {
-        return Boolean(recipeForSelection(variant));
+        const selection = updateNoodleOrder(order).variant;
+        return (!selection.templateId || Object.hasOwn(TEMPLATES, selection.templateId)) && Boolean(recipeForSelection(selection));
     } catch {
         return false;
     }
@@ -131,9 +140,12 @@ function journalResult({ summary, ingredients, stars, R, T, checks }) {
 }
 
 function journalOrder(ticket, served) {
-    const { id, recipient, catalogId, variant, portions, notes, status, sourceMessageKey, createdAt, operationId } = ticket;
+    const { id, recipient, catalogId, variant, portions, notes, status, sourceMessageKey, createdAt, operationId } =
+        updateNoodleOrder(ticket);
     const { recipeId, templateId, add, remove } = variant;
     const template = Object.hasOwn(TEMPLATES, templateId) ? TEMPLATES[templateId] : undefined;
+    const noodleHints = recipeId === 'spicy_cream_noodles' && Array.isArray(variant.noodleHints)
+        ? variant.noodleHints.filter(id => NOODLE_TOPPINGS.some(item => item.id === id)) : [];
     const order = {
         id: journalId(id), recipient: recipientName(recipient), status, revision: orderRevision(ticket),
         catalogId: CATALOG.some(entry => entry.id === catalogId) ? catalogId : recipeId,
@@ -141,6 +153,7 @@ function journalOrder(ticket, served) {
             recipeId, templateId: template ? templateId : undefined,
             add: add.filter(product => template?.additions.some(item => item.product === product)),
             remove: remove.filter(product => template?.exclusions.includes(product)),
+            ...(noodleHints.length && { noodleHints: [...new Set(noodleHints)] }),
         },
         portions: Math.min(MAX_ORDER_PORTIONS, Math.max(1, portions)),
         notes: journalNotes(notes), sourceMessageKey: journalMessageKey(sourceMessageKey),
@@ -354,7 +367,7 @@ export function createOrderStore(getContext, chatKey, onSaveSettled) {
                 activeId === lastActiveId && chatVisit === lastVisit) return lastRead;
             const valid = rawOrders.filter(isReadableOrder);
             const unread = rawOrders.length - valid.length;
-            const unique = uniqueOrderIds(unread ? valid : rawOrders);
+            const unique = uniqueOrderIds(valid.map(updateNoodleOrder));
             // Ветка начинает с унаследованного тикета, даже если у неё ещё нет партии в памяти.
             const currentActive = activeId || inherited ? unique.find(order => order.status === 'active')?.id : null;
             const orders = recoverWaitingOrders(unique, currentActive);

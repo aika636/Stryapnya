@@ -1,4 +1,46 @@
+const TWELVE_PRODUCTS = {
+    wheat_noodle_cake: 'Пшеничная лапша',
+    cooking_cream: 'Сливки для соуса',
+    hot_chili_sauce: 'Острый соус',
+    sesame_scallion: 'Кунжут и зелёный лук',
+    mussel_halves: 'Мидии в половинках раковин',
+    garlic_cream_sauce: 'Чесночно-сливочный соус',
+    grated_parmesan: 'Тёртый пармезан',
+    lemon_wedge: 'Долька лимона',
+    arborio_rice: 'Рис арборио',
+    risotto_oil: 'Масло для обжарки',
+    hot_stock: 'Бульон',
+    popcorn_oil_bottle: 'Растительное масло',
+    popping_corn: 'Зёрна кукурузы',
+    fine_salt: 'Мелкая соль',
+};
+
+const THIRTEEN_PRODUCTS = {
+    instant_noodle_brick: 'Брикет лапши', chili_oil: 'Острая приправа', frankfurters: 'Сосиски',
+    noodle_mushrooms: 'Грибы', noodle_chicken: 'Курица', green_onion: 'Зелёный лук',
+    sweet_corn: 'Кукуруза', pak_choi: 'Пак-чой', base_biscuits: 'Печенье для основы',
+    cheesecake_berry: 'Ягодный соус', salted_caramel: 'Солёная карамель', kvass: 'Квас',
+    kefir: 'Кефир', mineral_water: 'Минеральная вода', radish: 'Редис', sourdough: 'Хлеб',
+    sesame_chili: 'Кунжут с хлопьями чили',
+};
+
 export const INGREDIENTS = {
+    ...Object.fromEntries(Object.entries(THIRTEEN_PRODUCTS).map(([id, name]) =>
+        [id, { id, name, asset: `thirteen.raw.${id}`, states: ['raw'] }])),
+    ...Object.fromEntries(Object.entries(TWELVE_PRODUCTS).map(([id, name]) =>
+        [id, { id, name, asset: `twelve.raw.${id}`, states: ['raw'] }])),
+    baton: { id: 'baton', name: 'Батон', asset: 'baton.raw', states: ['raw', 'cut'] },
+    garlic: { id: 'garlic', name: 'Чеснок', asset: 'garlic.raw', states: ['raw'] },
+    canned_fish: { id: 'canned_fish', name: 'Рыбные консервы', asset: 'canned_fish.raw', states: ['raw'] },
+    sprats: { id: 'sprats', name: 'Шпроты', asset: 'sprats.raw', states: ['raw'] },
+    condensed_milk: { id: 'condensed_milk', name: 'Сгущённое молоко', asset: 'condensed_milk.raw', states: ['raw'] },
+    ham_cheese: { id: 'ham_cheese', name: 'Ветчина и сыр', asset: 'ham_cheese.raw', states: ['raw'] },
+    herring: { id: 'herring', name: 'Филе сельди', asset: 'herring.raw', states: ['raw', 'cut'] },
+    honey: { id: 'honey', name: 'Мёд', asset: 'honey.raw', states: ['raw'] },
+    ginger_spice: { id: 'ginger_spice', name: 'Имбирные специи', asset: 'ginger_spice.raw', states: ['raw'] },
+    red_wine: { id: 'red_wine', name: 'Красное вино', asset: 'red_wine.raw', states: ['raw'] },
+    orange: { id: 'orange', name: 'Апельсин', asset: 'orange.raw', states: ['raw', 'cut'] },
+    mulled_spices: { id: 'mulled_spices', name: 'Корица, гвоздика и бадьян', asset: 'mulled_spices.raw', states: ['raw'] },
     corn_flour: { id: 'corn_flour', name: 'Кукурузная мука', asset: 'corn_flour.raw', states: ['raw'] },
     taco_beef: { id: 'taco_beef', name: 'Говядина для рубки', asset: 'taco_beef.raw', states: ['raw', 'cut'] },
     corn_tortilla: { id: 'corn_tortilla', name: 'Кукурузные лепёшки', asset: 'corn_tortilla.raw', states: ['raw'] },

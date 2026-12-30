@@ -1,3 +1,7 @@
+import { thirteenPortion } from './party-thirteen-art.js?v=0.11.0';
+import { twelvePortion } from './party-twelve-art.js?v=0.11.0';
+import { ELEVEN_PORTIONS } from './party-eleven-art.js?v=0.11.0';
+import { NEW_YEAR_PORTIONS } from './new-year-art.js?v=0.11.0';
 import { popularDish, popularOutcome } from './popular-frames.js?v=0.11.0';
 import { INGREDIENTS } from './ingredients.js?v=0.11.0';
 
@@ -80,7 +84,14 @@ const SPECIAL_PORTIONS = {
     'pilaf.boiled': 'pilaf.thumb',
 };
 
+
 export function portionFrameFor(id, outcome, critical = false) {
+    const thirteen = thirteenPortion(id, [], outcome);
+    if (thirteen) return thirteen;
+    const twelve = twelvePortion({ id, outcome });
+    if (twelve) return twelve;
+    if (Object.hasOwn(ELEVEN_PORTIONS, id)) return ELEVEN_PORTIONS[id];
+    if (Object.hasOwn(NEW_YEAR_PORTIONS, id)) return NEW_YEAR_PORTIONS[id];
     if (id === 'fondant.baked') {
         const stage = ['pale', 'golden', 'overdone', 'burnt'].includes(outcome) ? outcome : critical ? 'burnt' : 'golden';
         return `oven.fondant.${stage}`;
@@ -162,7 +173,7 @@ export function portionFrameFor(id, outcome, critical = false) {
 export const GARNISH_FRAMES = {
     tomato: 'garnish.tomato', mushroom: 'garnish.mushroom', cheese: 'garnish.cheese', herbs: 'garnish.herbs',
     carrot: 'garnish.carrot', potato: 'garnish.potato', onion: 'garnish.onion', beet: 'garnish.beet',
-    apple: 'garnish.apple',
+    apple: 'garnish.apple', dill: 'garnish.herbs',
 };
 
 export function portionGarnishes(id, ingredients) {
@@ -170,6 +181,7 @@ export function portionGarnishes(id, ingredients) {
     let shown = [];
     if (id === 'egg.fried' || id === 'plain_toast.fried') shown = ['tomato', 'mushroom', 'cheese', 'herbs'];
     if (id === 'sandwich.fried') shown = ['tomato', 'mushroom', 'herbs'];
+    if (id === 'fried_potatoes.fried') shown = ['dill'];
     if (id === 'salad.mixed') shown = ['onion', 'herbs'];
     if (id === 'soup.boiled' || id === 'beet_soup.boiled') shown = ['carrot', 'potato', 'onion', 'beet'];
     if (id === 'compote.boiled') shown = ['apple'];

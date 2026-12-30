@@ -1,8 +1,10 @@
+import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { LATTE_SURFACE } from '../core/desserts.js?v=0.11.0';
 import { POT } from '../core/gesture.js?v=0.11.0';
-import { MIX_BOWL, mixTool } from '../core/mix.js?v=0.11.0';
-import { drawDoseStream, drawLiquidStream, drawPourRipple } from './pour-effects.js?v=0.11.0';
+import { MIX_BOWL, mixSurface, mixTool } from '../core/mix.js?v=0.11.0';
+import { doseSourceFill, vesselLevelFrame, drawDoseStream, drawLiquidStream, drawPourRipple, drawReleasingStream } from './pour-effects.js?v=0.11.0';
+import { drawMixFold, drawMixStages, mixToolPoint } from './mix-art.js?v=0.11.0';
 
 const MIX_FRAMES = {
     fondant_eggs: ['fondant.eggs.raw', 'fondant.eggs.ribbons', 'fondant.eggs.smooth'],
@@ -11,11 +13,13 @@ const MIX_FRAMES = {
 };
 const MIX_STAGE_AT = { ribbons: 0.3, smooth: 0.86 };
 const MIX_TOOL_ANGLE = -Math.PI * 0.39;
+const FONDANT_SPOON = { depth: 6, radius: 14, rise: 3, angle: MIX_TOOL_ANGLE };
+const FONDANT_WHISK = { depth: 7, radius: 12, rise: 3 };
+const FONDANT_WHISK_REACH = .53;
 const MIX_TOOL_HEAD_OFFSET = 5;
-const BOWL_TOOL_TRAVEL = { x: 90, y: 158, radiusX: 18, radiusY: 7 };
-const PITCHER_TOOL_TRAVEL = { x: 96, y: 154, radiusX: 10, radiusY: 3 };
 const DOSE_RECEIVER = { x: 122, y: 191 };
 const DOSE_SOURCE = { x: 53, y: 143 };
+const DOSE_SHADOW_OFFSET_PX = 1;
 const BATTER_POUR_LIP = { x: 28, y: -10 };
 const MILK_POUR_LIP = { x: 31.5, y: -34 };
 const MILK_TILT_ANGLE = { low: -Math.PI / 20, high: Math.PI / 16 };
@@ -31,7 +35,7 @@ const MOKA_REST = { x: 52, y: 189 };
 const MOKA_RAISED = { x: 95, y: 157 };
 const MOKA_LIP = { x: 29, y: -37 };
 const MOKA_UPRIGHT_ANGLE = -Math.PI / 7;
-const COFFEE_POUR = { start: 0.19, end: 0.72, rest: 0.94 };
+const COFFEE_POUR = { start: 0.19, end: 0.72, lastDrop: 0.91, rest: 0.94 };
 const PLATE_BOTTOM = 194;
 const PLATE_CENTER_X = 90;
 const LATTE_FOAM_WIDTH = 2.8;
@@ -43,30 +47,36 @@ const GRATE_BOTTOM_Y = 193;
 // Верхняя граница оставляет место шкале при максимальной обрезке фона.
 const BATH_DRAG_BOUNDS = { left: 37, right: 143, top: 146, bottom: 217 };
 const BATH_SEAM = { x: 25, y: -24 };
-function drawMixTool(ctx, atlas, product, tip) {
-    const surface = product === 'latte_foam' ? PITCHER_TOOL_TRAVEL : BOWL_TOOL_TRAVEL;
-    const point = tip ?? MIX_BOWL;
-    const horizontal = (point.x - MIX_BOWL.x) / MIX_BOWL.radiusX;
-    const vertical = (point.y - MIX_BOWL.y) / MIX_BOWL.radiusY;
-    const reach = Math.max(1, Math.hypot(horizontal, vertical));
-    const x = surface.x + surface.radiusX * horizontal / reach;
-    const y = surface.y + surface.radiusY * vertical / reach;
+function drawFoamWhisk(ctx, atlas, { x, y }) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(MIX_TOOL_ANGLE);
-    atlas.draw(ctx, `mix.${mixTool(product)}.level`, -MIX_TOOL_HEAD_OFFSET, 0);
+    atlas.draw(ctx, 'mix.whisk.foam', -MIX_TOOL_HEAD_OFFSET, 0);
     ctx.restore();
 }
 
-export function drawFondantLatteMix(ctx, atlas, state, tip) {
+export function drawFondantLatteMix(ctx, atlas, state, tip, reduce) {
     const frames = MIX_FRAMES[state.product];
     if (!frames) return false;
     const progress = state.uniformity / state.targetUniformity;
     const overworked = state.product === 'latte_foam' && state.work > state.passes + BALANCE.latte.extraFoamPasses;
     const stage = progress >= MIX_STAGE_AT.smooth && !overworked ? 2 : Number(progress >= MIX_STAGE_AT.ribbons);
     const frame = frames[stage];
-    atlas.draw(ctx, frame, MIX_BOWL.x, MIX_BOWL.bottom);
-    if (state.phase !== 'done') drawMixTool(ctx, atlas, state.product, tip);
+    const drawSurface = () => {
+        if (overworked) atlas.draw(ctx, frame, MIX_BOWL.x, MIX_BOWL.bottom);
+        else drawMixStages(ctx, atlas, frames, MIX_BOWL, Math.min(1, progress / MIX_STAGE_AT.smooth), MIX_STAGE_AT.ribbons);
+    };
+    drawSurface();
+    if (state.phase === 'done') return true;
+    const surface = mixSurface(state.product);
+    const tool = mixToolPoint(tip ?? MIX_BOWL, surface);
+    if (tip && !reduce) drawMixFold(ctx, atlas, frame, MIX_BOWL, surface, tool);
+    if (mixTool(state.product) === 'spoon') {
+        drawSpoonInBatter(ctx, atlas, stirSpoonPoint(tool, surface), FONDANT_SPOON, drawSurface);
+    } else if (state.product === 'fondant_eggs') {
+        const contact = stirSpoonPoint(tool, surface, FONDANT_WHISK_REACH);
+        drawWhiskInBatter(ctx, contact, surface, FONDANT_WHISK, drawSurface);
+    } else drawFoamWhisk(ctx, atlas, tool);
     return true;
 }
 
@@ -110,7 +120,7 @@ function drawCoffeeInCup(ctx, atlas, fill) {
 
 function drawEspressoPour(ctx, atlas, time, transition, reduce) {
     const progress = reduce ? 1 : transition.age / transition.duration;
-    const { start, end, rest } = COFFEE_POUR;
+    const { start, end, lastDrop, rest } = COFFEE_POUR;
     const fill = Math.min(1, Math.max(0, (progress - start) / (end - start)));
     drawCoffeeInCup(ctx, atlas, fill);
     const lift = Math.min(1, progress / start, Math.max(0, (rest - progress) / (rest - end)));
@@ -120,11 +130,18 @@ function drawEspressoPour(ctx, atlas, time, transition, reduce) {
     }
     const x = MOKA_REST.x + (MOKA_RAISED.x - MOKA_REST.x) * lift;
     const y = MOKA_REST.y + (MOKA_RAISED.y - MOKA_REST.y) * lift;
-    if (fill > 0 && fill < 1) {
-        const from = { x: x + MOKA_LIP.x, y: y + MOKA_LIP.y };
+    if (fill > 0 && progress < lastDrop) {
         const { x: surfaceX, bottomY, fullY } = COFFEE_SURFACE;
         const surfaceY = bottomY + (fullY - bottomY) * fill;
-        drawLiquidStream(ctx, from, surfaceY, surfaceX - from.x, 0.35, time, COFFEE);
+        const from = { x: x + MOKA_LIP.x, y: y + MOKA_LIP.y };
+        const bend = surfaceX - from.x;
+        if (progress < end) drawLiquidStream(ctx, from, surfaceY, bend, 0.35, time, COFFEE);
+        else {
+            const nozzle = { x: MOKA_RAISED.x + MOKA_LIP.x, y: MOKA_RAISED.y + MOKA_LIP.y };
+            const remaining = (lastDrop - progress) / (lastDrop - end);
+            drawReleasingStream(ctx, { ...from, bend, released: { ...nozzle, bend: surfaceX - nozzle.x } },
+                surfaceY, 0.35, time, COFFEE, remaining);
+        }
     }
     ctx.save();
     ctx.translate(x, y);
@@ -195,23 +212,45 @@ function drawMilkStream(ctx, lip, surfaceY, tilt, flow, release, time) {
     ctx.restore();
 }
 
+function doseReturn(state) {
+    if (state.phase !== 'dripping') return 0;
+    const tail = state.drip / BALANCE.dose.dripSec;
+    return 1 - Math.min(1, tail / 0.6);
+}
+
 function drawMilkDose(ctx, atlas, state, surfaceY, time) {
-    if (state.phase === 'done') return;
     const { tilt, flow, drip } = state;
+    const amount = doseSourceFill(state);
+    const upright = vesselLevelFrame('dose.latte_milk', amount);
     if (tilt === 0) {
-        atlas.draw(ctx, 'dose.latte_milk', DOSE_SOURCE.x, DOSE_SOURCE.y);
+        atlas.draw(ctx, 'serve.shadow', DOSE_SOURCE.x, DOSE_SOURCE.y + DOSE_SHADOW_OFFSET_PX);
+        atlas.draw(ctx, upright, DOSE_SOURCE.x, DOSE_SOURCE.y);
         return;
     }
     const travel = MILK_LIP_TRAVEL;
     const lip = { x: travel.x + travel.across * tilt, y: travel.y + travel.down * tilt };
     const release = drip ? BALANCE.dose.dripSec - drip : 0;
     const { low, high } = MILK_TILT_ANGLE;
-    const angle = low + (high - low) * tilt - release;
+    const angle = low + (high - low) * tilt;
+    const retreat = doseReturn(state);
     if (flow > 0) drawMilkStream(ctx, lip, surfaceY, tilt, Math.min(1, flow / state.perSec), release, time);
+
+    // Точка отрыва остаётся над чашкой, пока сам молочник опускается на стол.
     ctx.save();
-    ctx.translate(lip.x, lip.y);
-    ctx.rotate(angle);
-    atlas.draw(ctx, 'dose.latte_milk.tilt', -MILK_POUR_LIP.x, -MILK_POUR_LIP.y);
+    if (retreat < .5) {
+        const returnX = DOSE_SOURCE.x + MILK_POUR_LIP.x;
+        const returnY = DOSE_SOURCE.y + MILK_POUR_LIP.y;
+        ctx.translate(lip.x + (returnX - lip.x) * retreat, lip.y + (returnY - lip.y) * retreat);
+        ctx.rotate(angle - retreat);
+        atlas.draw(ctx, vesselLevelFrame('dose.latte_milk.tilt', amount), -MILK_POUR_LIP.x, -MILK_POUR_LIP.y);
+    } else {
+        const landing = 2 * retreat - 1;
+        const raisedX = (lip.x + DOSE_SOURCE.x - MILK_POUR_LIP.x) / 2;
+        const raisedY = (lip.y + DOSE_SOURCE.y - MILK_POUR_LIP.y) / 2;
+        ctx.translate(raisedX + (DOSE_SOURCE.x - raisedX) * landing, raisedY + (DOSE_SOURCE.y - raisedY) * landing);
+        ctx.rotate((angle + .5) * (1 - retreat));
+        atlas.draw(ctx, upright, 0, 0);
+    }
     ctx.restore();
 }
 
@@ -232,7 +271,8 @@ export function drawFondantLatteDose(ctx, atlas, state, time) {
         return { x: servingX + 43, y: surfaceY };
     }
     const pouring = state.tilt > 0;
-    const travel = pouring ? state.tilt : 0;
+    const retreat = doseReturn(state);
+    const travel = state.tilt * (1 - retreat);
     const x = DOSE_SOURCE.x + 22 * travel;
     const y = DOSE_SOURCE.y - 7 * travel;
     const lip = { x: x + BATTER_POUR_LIP.x, y: y + BATTER_POUR_LIP.y };
@@ -242,10 +282,14 @@ export function drawFondantLatteDose(ctx, atlas, state, time) {
         drawDoseStream(ctx, lip, surfaceY, landingX - lip.x, Math.min(1, state.flow), time,
             CHOCOLATE, false, remaining);
     }
-    if (state.phase !== 'done') {
-        const source = `dose.${state.source}${pouring ? '.tilt' : ''}`;
-        atlas.draw(ctx, source, x, y);
-    }
+    const tipped = pouring && retreat < .5;
+    const source = vesselLevelFrame(tipped ? 'dose.fondant_batter.tilt' : 'dose.fondant_batter', doseSourceFill(state));
+    if (!pouring) atlas.draw(ctx, 'serve.shadow', x, y + DOSE_SHADOW_OFFSET_PX);
+    ctx.save();
+    ctx.translate(x, y);
+    if (pouring && !tipped) ctx.rotate((1 - retreat) * .8);
+    atlas.draw(ctx, source, 0, 0);
+    ctx.restore();
     return { x: servingX + 34, y: surfaceY };
 }
 

@@ -1,3 +1,9 @@
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.11.0';
+import { thirteenOutcome, THIRTEEN_OUTCOMES } from '../data/party-thirteen-outcomes.js?v=0.11.0';
+import { twelveHeatLabel, twelveOutcome, twelveTitles } from '../data/party-twelve-outcomes.js?v=0.11.0';
+import { elevenDishOutcome, elevenTitles } from '../data/party-eleven-outcomes.js?v=0.11.0';
+import { NEW_YEAR_LABELS, NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.11.0';
+import { newYearOutcome } from '../data/new-year-art.js?v=0.11.0';
 import { TACOS_FILLED } from '../data/world-kitchen-outcomes.js?v=0.11.0';
 import { mashPlateOutcome } from '../data/popular-frames.js?v=0.11.0';
 import { BURGER_OUTCOMES, MASH_PLATE_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
@@ -16,16 +22,23 @@ const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? s
 const TITLES = HEAT_OUTCOMES.fryer.potato.titles;
 const ASSEMBLY_LABELS = { messy: 'Небрежно', scrambled: 'Слои перепутаны' };
 const SKIM_LABELS = { cloudy: 'Мутный', foam_cap: 'Пенная шапка' };
-export const LABELS_RU = { ...HEAT_OUTCOMES.fryer.potato.labels, ...SKIM_LABELS };
+export const LABELS_RU = { ...HEAT_OUTCOMES.fryer.potato.labels, ...SKIM_LABELS, ...NEW_YEAR_LABELS };
 export const labelFor = (label, step) => {
     if (step?.params.layout === 'khachapuri' && label === 'messy') return 'Желток растёкся';
     if (step?.verb === 'assemble' && ASSEMBLY_LABELS[label]) return ASSEMBLY_LABELS[label];
-    return presentation(step)?.labels[label] ?? LABELS_RU[label] ?? label;
+    return twelveHeatLabel(label, step) ?? presentation(step)?.labels[label] ?? LABELS_RU[label] ?? label;
 };
 
 /** До трёх меток компонентов, основа первой; заглушки не описывают исход. */
 export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
     const components = [...dish.components].sort((a, b) => Number(b.role === 'base') - Number(a.role === 'base'));
+    const eleven = (isThirteen(recipe) ? thirteenOutcome(recipe, components) : twelveOutcome(recipe?.id, components)) ?? elevenDishOutcome(recipe, components);
+    if (eleven) {
+        const phrases = eleven.fact.split(', ');
+        return phrases.map(phrase => phrase[0].toLocaleUpperCase('ru') + phrase.slice(1));
+    }
+    const rawHerringCoat = recipe?.id === 'herring_coat' &&
+        components.some(component => component.tags?.includes('herring_coat_boil_pale'));
     const labels = components.flatMap(c => {
         if (!c.produced || !c.result) return [];
         const component = recipe?.components.find(x => x.id === c.id);
@@ -39,6 +52,7 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
             const dough = ['dough', 'sponge_foam', 'sponge_batter', 'blini_batter', 'shortcrust', 'pizza_dough', 'pancake_batter'].includes(step?.params.product);
             if (dough && result.tags?.includes('mix') && result.outcome === 'smooth') return [];
             const own = result.labels?.length ? result.labels : presentation(step)?.labels[result.outcome] ? [result.outcome] : [];
+            if (rawHerringCoat && step?.id === 'herring_coat.cut' && result.outcome === 'even') return [];
             return own.map(label => labelFor(label, step));
         });
     });
@@ -48,6 +62,7 @@ export function labelsForDish(dish, recipe = RECIPES[dish.recipeId]) {
     });
     const lastSkimLabel = labels.findLastIndex(label => Object.values(SKIM_LABELS).includes(label));
     labels.splice(Math.max(1, lastSkimLabel + 1), 0, ...assemblyLabels);
+    if (rawHerringCoat) labels.unshift(NEW_YEAR_LABELS.herring_coat_raw);
     return [...new Set(labels)].slice(0, 3);
 }
 
@@ -89,9 +104,29 @@ export const titleId = title => deriveSeed(0, title).toString(36);
 export function titlesForRecipe(recipe) {
     const bases = recipe.components.filter(component => component.role === 'base');
     const names = new Set(bases.some(component => component.required) ? [MISSING_BASE_TITLE] : []);
+    if (Object.hasOwn(NEW_YEAR_TITLES, recipe.id)) {
+        return [...names, ...Object.values(NEW_YEAR_TITLES[recipe.id])].map(name => ({ id: titleId(name), name }));
+    }
+    if (isThirteen(recipe)) {
+        for (const { title } of Object.values(THIRTEEN_OUTCOMES[recipe.id])) names.add(title);
+        return [...names].map(name => ({ id: titleId(name), name }));
+    }
+    const titles = twelveTitles(recipe.id);
+    if (titles.length) return [...names, ...titles].map(name => ({ id: titleId(name), name }));
+    const partyTitles = elevenTitles(recipe);
+    if (partyTitles) {
+        for (const name of Object.values(partyTitles)) names.add(name);
+        if (!recipe.filling) return [...names].map(name => ({ id: titleId(name), name }));
+    }
     let generic = true;
     for (const component of bases) {
         const step = componentStep(recipe, component);
+        if (recipe.filling) {
+            const pancake = recipe.steps.find(item => item.id === 'fry_blini');
+            for (const list of Object.values(presentation(pancake)?.titles ?? {})) {
+                for (const name of list) names.add(name);
+            }
+        }
         const titles = presentation(step)?.titles ?? {};
         const outcomes = dishTitleOutcomes(step, titles);
         const alwaysTitled = outcomes.length > 0 && outcomes.every(outcome => Object.hasOwn(titles, outcome));
@@ -116,6 +151,15 @@ export function titlesForRecipe(recipe) {
 export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId]) {
     const bases = dish.components.filter(c => c.role === 'base');
     if (bases.some(c => c.required && !c.produced)) return MISSING_BASE_TITLE;
+    const eleven = (isThirteen(recipe) ? thirteenOutcome(recipe, dish.components) : twelveOutcome(recipe?.id, dish.components)) ?? elevenDishOutcome(recipe, dish.components);
+    if (eleven) return eleven.title;
+    const newYearTitles = NEW_YEAR_TITLES[recipe?.id];
+    if (newYearTitles) {
+        const preparation = newYearOutcome(recipe.id, bases[0]?.tags);
+        const glaze = dish.assemblies.find(({ result }) => result.layout === 'gingerbread')?.result.outcome;
+        const outcome = preparation === 'golden' && Object.hasOwn(newYearTitles, glaze) ? glaze : preparation;
+        return newYearTitles[outcome];
+    }
     if (recipe?.id === 'mashed_potatoes') {
         const mash = dish.components.find(component => component.id === 'main');
         const cutlets = dish.components.find(component => component.id === 'cutlets');

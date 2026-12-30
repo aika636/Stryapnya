@@ -1,5 +1,8 @@
 import { BALANCE } from '../balance.js?v=0.11.0';
 
+import { ELEVEN_SHAPES } from '../../data/party-eleven-art.js?v=0.11.0';
+import { NEW_YEAR_SHAPES } from '../../data/new-year-art.js?v=0.11.0';
+
 const rules = BALANCE.shape;
 
 export const SHAPE_BOARD = { x: 90, y: 163, radiusX: 48, radiusY: 28 };
@@ -9,6 +12,8 @@ export const SHAPE_SIZES = { pirozhok: [33, 17], loaf: [42, 16], pelmeni: [31, 1
     shawarma: [48, 25],
     chebureki: [44, 26], gnome_pockets: [36, 21],
     shashlik: [46, 18], cutlet: [30, 18], vareniki: [30, 18], doughnut: [26, 19],
+    ...Object.fromEntries(Object.keys(ELEVEN_SHAPES).map(form => [form, [43, 26]])),
+    herring_grate: [48, 25], ginger_roll: [48, 25], ginger_stamp: [48, 25], medovik_roll: [48, 25],
     cookie_round: [22, 16], cookie_star: [23, 18], cookie_heart: [23, 17] };
 export const shapeInTarget = depth => depth >= rules.evenMin && depth <= rules.evenMax;
 
@@ -77,9 +82,12 @@ export const shape = {
     events: [],
     outcomes: ['even', 'crooked', 'overpressed', 'underpressed'],
     framesFor: ({ form }) => {
+        if (ELEVEN_SHAPES[form]) return ['station.board', ...ELEVEN_SHAPES[form]];
+        if (NEW_YEAR_SHAPES[form]) return ['station.board', ...NEW_YEAR_SHAPES[form]];
         if (form === 'taco_shells') return ['shape.taco_shells.dough', 'shape.taco_shells.first', 'shape.taco_shells'];
         if (form === 'khinkali') return ['filled', 'open', 'sealed', 'ear'].map(stage => `shape.khinkali.${stage}`);
-        if (form === 'vareniki') return ['shape.vareniki.filled', 'shape.vareniki.cherry', 'shape.vareniki.sealed', 'shape.vareniki.open', 'shape.vareniki.ear'];
+        if (form === 'vareniki') return ['shape.vareniki.filled', 'shape.vareniki.cherry', 'shape.vareniki.cherry.flap',
+            'shape.vareniki.sealed', 'shape.vareniki.open', 'shape.vareniki.ear'];
         if (form === 'doughnut') return ['dough.round', 'shape.doughnut', 'cutter.doughnut'];
         if (form === 'cutlet') return ['shape.cutlet.raw', 'shape.cutlet'];
         if (form === 'pelmeni') return ['shape.pelmeni.filled', 'shape.pelmeni.sealed', 'shape.pelmeni.open', 'shape.pelmeni.ear'];

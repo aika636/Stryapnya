@@ -85,6 +85,9 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
         [recipeId, recipeForSelection(selectionFor(recipeId)).name])], selection?.recipeId ?? '', value => {
         const updated = value ? resolveOrderSelection(value, match?.wishes ?? []) : null;
         selection = updated?.selection ?? null;
+        if (selection && value === match?.recipeId && match.variant?.noodleHints) {
+            selection.noodleHints = match.variant.noodleHints;
+        }
         notes = notes.filter(note => note.kind === 'disliked');
         for (const text of updated?.adjustments ?? []) notes.push({ kind: 'unsupported', text });
         renderDish();

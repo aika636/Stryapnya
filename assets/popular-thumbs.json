@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    104
+    208
   ],
   "scale": 2,
   "frames": {
@@ -247,8 +247,8 @@
     },
     "depth.album.burger|extra_cheese|": {
       "rect": [
-        2,
-        2,
+        1,
+        105,
         180,
         100
       ],
@@ -259,8 +259,8 @@
     },
     "depth.album.burger|bacon|": {
       "rect": [
-        2,
-        2,
+        183,
+        105,
         180,
         100
       ],
@@ -271,8 +271,8 @@
     },
     "depth.album.burger|burger_sauce|": {
       "rect": [
-        2,
-        2,
+        365,
+        105,
         180,
         100
       ],
@@ -283,8 +283,8 @@
     },
     "depth.album.burger|bacon+extra_cheese|": {
       "rect": [
-        2,
-        2,
+        547,
+        105,
         180,
         100
       ],
@@ -295,8 +295,8 @@
     },
     "depth.album.burger|burger_sauce+extra_cheese|": {
       "rect": [
-        2,
-        2,
+        729,
+        105,
         180,
         100
       ],
@@ -307,8 +307,8 @@
     },
     "depth.album.burger|bacon+burger_sauce|": {
       "rect": [
-        2,
-        2,
+        911,
+        105,
         180,
         100
       ],
@@ -319,8 +319,8 @@
     },
     "depth.album.burger|bacon+burger_sauce+extra_cheese|": {
       "rect": [
-        2,
-        2,
+        1093,
+        105,
         180,
         100
       ],

@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    621
+    711
   ],
   "scale": 2,
   "frames": {
@@ -615,6 +615,174 @@
       "pivot": [
         26,
         22
+      ]
+    },
+    "cut.bologna.loose.wild.thick": {
+      "rect": [
+        0,
+        623,
+        83,
+        46
+      ],
+      "pivot": [
+        41,
+        23
+      ]
+    },
+    "cut.bologna.loose.rough.thick": {
+      "rect": [
+        85,
+        623,
+        76,
+        45
+      ],
+      "pivot": [
+        38,
+        22
+      ]
+    },
+    "cut.bologna.loose.wild.mid": {
+      "rect": [
+        163,
+        623,
+        62,
+        44
+      ],
+      "pivot": [
+        31,
+        22
+      ]
+    },
+    "cut.boiled_egg.loose.wild.thick": {
+      "rect": [
+        227,
+        623,
+        83,
+        43
+      ],
+      "pivot": [
+        41,
+        21
+      ]
+    },
+    "cut.bologna.loose.rough.mid": {
+      "rect": [
+        312,
+        623,
+        55,
+        38
+      ],
+      "pivot": [
+        27,
+        19
+      ]
+    },
+    "cut.boiled_egg.loose.rough.mid": {
+      "rect": [
+        369,
+        623,
+        59,
+        38
+      ],
+      "pivot": [
+        29,
+        19
+      ]
+    },
+    "cut.bologna.loose.even.mid": {
+      "rect": [
+        430,
+        623,
+        50,
+        38
+      ],
+      "pivot": [
+        25,
+        19
+      ]
+    },
+    "cut.boiled_egg.loose.rough.thick": {
+      "rect": [
+        482,
+        623,
+        77,
+        35
+      ],
+      "pivot": [
+        38,
+        17
+      ]
+    },
+    "cut.bologna.loose.rough.thin": {
+      "rect": [
+        561,
+        623,
+        39,
+        34
+      ],
+      "pivot": [
+        19,
+        17
+      ]
+    },
+    "cut.bologna.loose.wild.thin": {
+      "rect": [
+        602,
+        623,
+        45,
+        34
+      ],
+      "pivot": [
+        22,
+        17
+      ]
+    },
+    "cut.boiled_egg.loose.wild.mid": {
+      "rect": [
+        649,
+        623,
+        62,
+        33
+      ],
+      "pivot": [
+        31,
+        16
+      ]
+    },
+    "cut.boiled_egg.loose.wild.thin": {
+      "rect": [
+        713,
+        623,
+        40,
+        32
+      ],
+      "pivot": [
+        20,
+        16
+      ]
+    },
+    "cut.boiled_egg.loose.rough.thin": {
+      "rect": [
+        755,
+        623,
+        39,
+        29
+      ],
+      "pivot": [
+        19,
+        14
+      ]
+    },
+    "cut.boiled_egg.loose.even.mid": {
+      "rect": [
+        0,
+        673,
+        50,
+        36
+      ],
+      "pivot": [
+        25,
+        18
       ]
     }
   },

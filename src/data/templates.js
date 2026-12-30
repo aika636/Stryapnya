@@ -1,7 +1,9 @@
+import { PARTY_THIRTEEN_TEMPLATES } from './party-thirteen-recipes.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.11.0';
 import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.11.0';
 import { DINNER_TEMPLATES } from './dinner-recipes.js?v=0.11.0';
+import { BLINI_FILLINGS, foldFilledBlini, SPRAT_TOASTS_TEMPLATE } from './party-eleven-recipes.js?v=0.11.0';
 import { POPULAR_TEMPLATES } from './popular-recipes.js?v=0.11.0';
 
 const carrot = cutIngredient('carrot', 'dice', 'морковь');
@@ -241,7 +243,17 @@ const stackTrifle = { id: 'stack_trifle', label: 'Собрать слои в с�
 const drizzleTrifle = { id: 'drizzle_trifle', label: 'Полить шоколадным сиропом', verb: 'dose', zone: 'table',
     inputs: [stackTrifle.output, 'chocolate_syrup'], output: 'cookie_trifle.poured', params: { source: 'chocolate' } };
 
+const bliniBase = base('blini', 'Блины', mixBlini.inputs, [mixBlini, pourBlini, fryBlini],
+    { mix_blini: 0.25, pour_blini: 0.3, fry_blini: 0.45 }, 'cooked');
+const bliniAdditions = [sourCream('blini_topped'), jam('blini_topped'),
+    { ...topping('condensed_milk', 'blini_topped', 'сгущёнкой', 'сгущёнки',
+        ['сгущенка', 'сгущенкой', 'сгущенным молоком']), connector: ' со ' },
+    topping('curd', 'blini_topped', 'творогом', 'творога', ['творог', ...BLINI_FILLINGS.curd]),
+    topping('ham_cheese', 'blini_topped', 'ветчиной и сыром', 'ветчины и сыра', ['ветчина', 'ветчиной'])];
+
 export const TEMPLATES = {
+    ...PARTY_THIRTEEN_TEMPLATES,
+    sprat_toasts: SPRAT_TOASTS_TEMPLATE,
     ...HOMESTYLE_TEMPLATES,
     ...DINNER_TEMPLATES,
     ...POPULAR_TEMPLATES,
@@ -316,9 +328,14 @@ export const TEMPLATES = {
         exclusions: [],
     },
     blini: {
-        base: base('blini', 'Блины', mixBlini.inputs, [mixBlini, pourBlini, fryBlini],
-            { mix_blini: 0.25, pour_blini: 0.3, fry_blini: 0.45 }, 'cooked'),
-        additions: [sourCream('blini_topped'), jam('blini_topped')],
+        base: bliniBase,
+        additions: bliniAdditions.map(item => ({ ...item, form: true })),
+        forms: Object.fromEntries(bliniAdditions.map(({ product, withLabel, connector = ' с ' }) => [product, {
+            ...bliniBase, name: bliniBase.name + connector + withLabel, filling: product,
+            ingredients: [...bliniBase.ingredients, product],
+        }])),
+        combinedForms: ['sour_cream', 'jam'],
+        adjustRecipe: foldFilledBlini,
         combinedPlateLayout: 'blini_both',
         exclusions: [],
     },
@@ -399,7 +416,7 @@ export const TEMPLATES = {
     },
     toast: {
         base: base('toast_plain', 'Гренки', ['bread'],
-            [bread, panStep('fry_toast', 'Подрумянить гренки', 'plain_toast', [bread.output], 0, [6])],
+            [bread, panStep('fry_toast', 'Подрумянить гренки', 'plain_toast', [bread.output], 1, [6, 6])],
             { cut_bread: 0.35, fry_toast: 0.65 }, 'cooked'),
         additions: [withMushroom('fry_toast'), withCheese('fry_toast')],
         exclusions: [],
@@ -430,7 +447,12 @@ const normalizeWeights = components => {
     return components.map(component => ({ ...component, qualityWeight: component.qualityWeight / total }));
 };
 
+export function combinesForms(template, add) {
+    return template.combinedForms?.length === add.length && template.combinedForms.every(product => add.includes(product));
+}
+
 export function templateBase(template, add = []) {
+    if (combinesForms(template, add)) return template.base;
     if (!template.forms) return template.base;
     const form = add.find(product => Object.hasOwn(template.forms, product));
     return template.forms[form] ?? template.base;
@@ -441,11 +463,12 @@ export function instantiate(template, { add = [], remove = [] } = {}) {
     const recipe = choices ? choices[add[0]] : templateBase(template, add);
     const forms = additions.filter(item => item.form && add.includes(item.product));
     const allowed = additions.filter(item => !item.included).map(item => item.product);
-    if (forms.length > 1 || choices && add.length !== 1 || add.some(product => !allowed.includes(product)) ||
+    const combinedForms = combinesForms(template, add);
+    if (forms.length > 1 && !combinedForms || choices && add.length !== 1 || add.some(product => !allowed.includes(product)) ||
         remove.some(product => !exclusions.includes(product))) {
         throw new Error(`[template] недоступный состав для «${fallback.id}»`);
     }
-    const selected = additions.filter(item => !item.form &&
+    const selected = additions.filter(item => (!item.form || combinedForms) &&
         (item.included || add.includes(item.product)) && !remove.includes(item.product));
     const extras = selected.filter(item => !item.included);
     const excluded = additions.filter(item => remove.includes(item.product));

@@ -1,19 +1,62 @@
+import { isThirteen, thirteenPortion, thirteenPortionName } from '../data/party-thirteen-art.js?v=0.11.0';
+import { noodleActions, twelvePortion } from '../data/party-twelve-art.js?v=0.11.0';
 import { tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.11.0';
 import { bakedBoatFrame } from './khachapuri.js?v=0.11.0';
 import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.11.0';
 import { khinkaliSeamSuffix, pocketSeamOpen } from '../core/verbs/shape.js?v=0.11.0';
 import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.11.0';
 import { INGREDIENTS } from '../data/ingredients.js?v=0.11.0';
+import { elevenPortion } from '../data/party-eleven-art.js?v=0.11.0';
+import { hasRawBeet, medovikBakeFrame, medovikBakeStage, mulledMug, NEW_YEAR_PORTIONS, newYearOutcome, OVEN_STAGES } from '../data/new-year-art.js?v=0.11.0';
+import { drawRawHerringPortion } from './new-year-scene.js?v=0.11.0';
 import { el } from './dom.js?v=0.11.0';
-import { depthFrame, PAL } from './atlas.js?v=0.11.0';
+import { depthFrame, PAL, sourcesForRecipe } from './atlas.js?v=0.11.0';
 import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.11.0';
+import { drawTrayPortion } from './tray-art.js?v=0.11.0';
 
 import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.11.0';
 
 const NAMES = {
+    boiled_egg: 'Варёное яйцо', sushi_roll: 'Ролл', caesar_chicken: 'Курица', loaf: 'Батон', cheesecake_wedge: 'Кусок чизкейка',
+    okroshka_potato: 'Картофель', okroshka_egg: 'Яйцо', okroshka_cucumber: 'Огурец', okroshka_sausage: 'Колбаса',
+    okroshka_dill: 'Укроп', toast_avocado: 'Авокадо',
+    'noodles.boiled': 'Лапша в кастрюле', 'noodles.drained': 'Отварная лапша',
+    'noodles.sauce': 'Острый сливочный соус', 'noodles.coated': 'Лапша с соусом и сыром',
+    'mussels.tray': 'Мидии на противне', 'mussels.sauced': 'Мидии с чесночным соусом',
+    'mussels.cheese': 'Мидии под тёртым сыром', 'mussels.baked': 'Мидии из духовки',
+    'risotto.onion': 'Кубики лука', 'risotto.toasted': 'Обжаренный рис с луком',
+    'risotto.cooked': 'Рис на бульоне', 'risotto.finished': 'Ризотто с пармезаном',
+    'popcorn.oiled': 'Кастрюля с маслом', 'popcorn.covered': 'Зёрна под крышкой',
+    'popcorn.popped': 'Попкорн в кастрюле', 'popcorn.salted': 'Попкорн с солью',
+    'mimosa.eggs': 'Варёные яйца', 'mimosa.vegetables': 'Варёные картофель и морковь',
+    'mimosa.opened': 'Открытые рыбные консервы', 'mimosa.fish': 'Размятая рыба',
+    'mimosa.onion': 'Нарезанный лук', 'mimosa.grated': 'Тёртые овощи и белок',
+    'mimosa.layered': 'Слои в кольце', 'mimosa.topped': 'Мимоза в кольце',
+    'sprat_toasts.sliced': 'Ломтики батона', 'sprat_toast.fried': 'Гренки',
+    'sprat_toasts.rubbed': 'Чесночные гренки', 'sprat_toasts.spread': 'Гренки с майонезом',
+    'sprat_toasts.topped': 'Гренки с кружочками', 'sprat_toasts.egg': 'Варёное яйцо',
+    'sprat_toasts.cucumber_sliced': 'Кружочки огурца', 'sprat_toasts.tomato_sliced': 'Кружочки помидора',
+    'sprat_toasts.egg_sliced': 'Кружочки яйца', 'sprat_toasts.opened': 'Открытые шпроты',
+    'sprat_toasts.lifted': 'Шпроты на вилке',
+    'sprat_toasts.ready.cucumber': 'Гренки со шпротами', 'sprat_toasts.ready.tomato': 'Гренки со шпротами',
+    'sprat_toasts.ready.egg': 'Гренки со шпротами',
+    'meatballs_mash.rice': 'Отварной рис', 'meatballs_mash.onion': 'Лук для фарша',
+    'meatballs_mash.mixed': 'Фарш с рисом и луком', 'meatballs_mash.shaped': 'Сырые тефтели',
+    'meatballs.fried': 'Обжаренные тефтели', 'meatballs_mash.stewed': 'Тефтели в подливе',
+    'blini.filled': 'Блин с начинкой', 'blini.folded': 'Свёрнутый блин',
     'fondant.melted': 'Растопленный шоколад', 'fondant.whipped': 'Взбитые яйца',
     'fondant.batter': 'Шоколадное тесто', 'fondant.filled': 'Тесто в форме', 'fondant.baked': 'Фондан',
     'latte.brewed': 'Эспрессо', 'latte.warmed': 'Горячее молоко',
+    'herring_coat.boiled': 'Варёные овощи', 'herring_coat.diced': 'Сельдь и лук',
+    'herring_coat.grated': 'Тёртые овощи', 'herring_coat.layered': 'Шуба в кольце',
+    'gingerbread.dough': 'Имбирное тесто', 'gingerbread.rolled': 'Раскатанное тесто',
+    'gingerbread.cutouts': 'Вырезанные пряники', 'gingerbread.baked': 'Пряники из духовки',
+    'mulled_drink.wine': 'Вино в кастрюле', 'mulled_drink.orange': 'Кружки апельсина',
+    'mulled_drink.spiced': 'Сок с пряностями', 'mulled_drink.heated': 'Глинтвейн в кастрюле',
+    'mulled_drink.poured': 'Кружка глинтвейна',
+    'medovik.warmed': 'Мёд с маслом', 'medovik.dough': 'Медовое тесто', 'medovik.sheets': 'Сырые коржи',
+    'medovik.baked': 'Испечённые коржи', 'medovik.cream': 'Сметанный крем', 'medovik.stacked': 'Стопка коржей',
+    'medovik.coated': 'Медовик в крошке',
     'latte.foamed': 'Молочная пена', 'latte.poured': 'Латте в чашке',
     'ramen_noodles.boiled': 'Лапша для рамена', 'ramen.poured': 'Лапша в бульоне',
     'milkshake.mixed': 'Кувшин коктейля', 'milkshake.poured': 'Стакан коктейля',
@@ -84,7 +127,15 @@ const NAMES = {
     'charlotte.baked': 'Клин шарлотки', 'glowcap.cut': 'Ломтики светогрибов', 'glowcap_soup.boiled': 'Светосуп',
     'mushroom_onion.fried': 'Грибы с луком', dish: 'Блюдо' };
 
-export const portionName = id => NAMES[id] ?? INGREDIENTS[id.split('.')[0]]?.name ?? id;
+export function portionName(id, tags = []) {
+    if (id.startsWith('thirteen_')) return thirteenPortionName(id) ?? id;
+    if (id === 'noodles.coated') {
+        const actions = noodleActions('noodles_toss', tags);
+        if (actions === 0) return NAMES['noodles.drained'];
+        if (actions === 1) return 'Лапша в соусе';
+    }
+    return NAMES[id] ?? INGREDIENTS[id.split('.')[0]]?.name ?? id;
+}
 const PORTION_OUTCOMES = ['monolith', 'burnt', 'overdone', 'golden', 'cloudy', 'pale', 'lumpy', ...LEMONADE_OUTCOMES];
 const outcomeOf = portion => portion.outcome ?? breakfastOutcome(portion) ?? PORTION_OUTCOMES.find(tag => portion.tags?.includes(tag));
 const portionId = (portion, recipe) => portion.id === 'dish'
@@ -92,6 +143,23 @@ const portionId = (portion, recipe) => portion.id === 'dish'
 
 export function portionFrame(portion, recipe) {
     const id = portionId(portion, recipe);
+    if (id === 'apple.cut' && recipe?.id === 'pirozhki_apple') return 'apple.filling.cut';
+    const thirteen = thirteenPortion(id, portion.tags, portion.outcome);
+    if (thirteen) return thirteen;
+    const plainNoodles = id === 'noodles.coated' && noodleActions('noodles_toss', portion.tags ?? []) === 0;
+    const twelve = twelvePortion({ ...portion, id: plainNoodles ? 'noodles.drained' : id });
+    if (twelve) return twelve;
+    const partyEleven = elevenPortion({ ...portion, id }, recipe);
+    if (partyEleven) return partyEleven;
+    if (id === 'medovik.baked') {
+        const bake = OVEN_STAGES.includes(portion.outcome) ? portion.outcome : medovikBakeStage(portion.tags);
+        return `oven.medovik.${bake}`;
+    }
+    if (portion.tags?.length && (id === 'medovik.stacked' || id === 'medovik.coated')) {
+        const frame = id === 'medovik.stacked' ? 'medovik.stack.6' : 'medovik.coated';
+        return medovikBakeFrame(frame, medovikBakeStage(portion.tags));
+    }
+    if (id === 'mulled_drink.poured' && portion.tags?.length) return mulledMug(newYearOutcome('mulled_drink', portion.tags));
     if (id === 'waffles.baked' && portion.tags?.includes('waffles_overflow') && portion.tags.includes('golden')) {
         return 'waffles.overflow';
     }
@@ -160,6 +228,12 @@ export function drawBurgerLayers(ctx, atlas, layers, x, bottom) {
 }
 
 const GARNISH_SPOTS = [[-5, 0], [4, 0], [-2, -3], [6, -3]];
+const PAN_OMELETTE_GARNISH = {
+    tomato: [[-9, 1], [1, -3]],
+    mushroom: [[-7, 0], [-1, 2]],
+    cheese: [[6, -1], [2, 1]],
+    herbs: [[-4, -2], [3, -3], [9, -2], [5, 2]],
+};
 const CUT_GROUPS = {
     'salad.cut': ['cucumber.cut', 'tomato.cut'],
 };
@@ -173,8 +247,8 @@ export function drawGarnishes(ctx, atlas, id, ingredients, x, y, scale = 1) {
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(scale, scale);
     for (const [index, product] of products.entries()) {
-        const [dx, dy] = GARNISH_SPOTS[index];
-        atlas.draw(ctx, GARNISH_FRAMES[product], dx, dy);
+        const spots = id === 'egg.fried' && scale > 1 ? PAN_OMELETTE_GARNISH[product] : [GARNISH_SPOTS[index]];
+        for (const [dx, dy] of spots) atlas.draw(ctx, GARNISH_FRAMES[product], dx, dy);
     }
     ctx.restore();
 }
@@ -208,6 +282,18 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     x = Math.round(x); y = Math.round(y);
     const outcome = outcomeOf(portion);
     const id = portionId(portion, recipe);
+    if (isThirteen(recipe) || frame.startsWith('thirteen.')) {
+        atlas.draw(ctx, frame, x, y, time);
+        return;
+    }
+    if (frame === 'twelve.raw.lemon_wedge') {
+        atlas.draw(ctx, frame, x, y);
+        return;
+    }
+    if (frame.startsWith('twelve.') || elevenPortion({ ...portion, id }, recipe)) {
+        atlas.drawFrameBox(ctx, frame, { x: x - 18, y: y - 25, w: 36, h: 25 });
+        return;
+    }
     if (id === 'sundae.scooped') {
         atlas.drawFrameBox(ctx, frame, { x: x - 16, y: y - 18, w: 32, h: 18 });
         return;
@@ -229,7 +315,7 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
         ctx.restore();
         return;
     }
-    let shown = depthFrame(atlas, frame);
+    let shown = Object.hasOwn(NEW_YEAR_PORTIONS, id) ? frame : depthFrame(atlas, frame);
     if (recipe?.id === 'rolls' && id === 'cucumber.cut' && atlas.has('rolls.cucumber.cut')) {
         shown = 'rolls.cucumber.cut';
     }
@@ -258,19 +344,123 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     ctx.restore();
 }
 
-const TRAY_ICON = { width: 32, height: 24, x: 16, bottom: 22 };
+// Кадр значка равен видимой области кнопки подноса (64×36 CSS-пикселей).
+const TRAY_ICON = { width: 32, height: 18, x: 16, bottom: 16, pad: 1 };
+const BURNT_ICON_EDGE = '#d7a875';
+const BURNT_ICON_OFFSETS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+// Поле замера примерно вдвое шире самого крупного рисунка: лишние пиксели только замедляют чтение.
+const PROBE = { width: 192, height: 160, x: 96, y: 112, alpha: 16 };
+const PLACEMENT_LIMIT = 256;
+const iconEntries = new WeakMap(), recipeKeys = new WeakMap();
+let probe = null, recipeCount = 0;
 
-function drawPastryDrinkIcon(ctx, atlas, portion, recipe) {
-    const id = portionId(portion, recipe);
-    if (!id.startsWith('fondant.') && !id.startsWith('latte.')) return false;
-    const frame = portionFrame(portion, recipe);
-    const size = atlas.frameSize?.(frame);
-    if (!size) return false;
-    const scale = Math.min(TRAY_ICON.width / size.width, TRAY_ICON.bottom / size.height);
-    ctx.translate(TRAY_ICON.x, TRAY_ICON.bottom);
-    ctx.scale(scale, scale);
-    atlas.draw(ctx, frame, 0, 0);
-    return true;
+/** Масштаб и сдвиг рисунка с границами box (от точки опоры); поместившийся не меняется. */
+export function trayPlacement(box) {
+    const { width, height, x, bottom, pad } = TRAY_ICON;
+    if (!box || x + box.left >= pad && x + box.right <= width - pad &&
+        bottom + box.top >= pad && bottom + box.bottom <= height - pad) return { scale: 1, dx: 0, dy: 0 };
+    const scale = Math.min(1, (width - pad * 2) / (box.right - box.left), (bottom - pad) / (box.bottom - box.top));
+    const snap = value => scale === 1 ? Math.round(value * SCENE_SCALE) / SCENE_SCALE : value;
+    return { scale, dx: snap(-(box.left + box.right) / 2 * scale), dy: snap(-box.bottom * scale) };
+}
+
+/** Видимые границы по пикселям: пустые поля кадра не считаются, слои учитываются вместе. */
+function visibleBox(draw) {
+    if (!probe) {
+        probe = el('canvas');
+        probe.width = PROBE.width * SCENE_SCALE;
+        probe.height = PROBE.height * SCENE_SCALE;
+    }
+    const ctx = probe.getContext('2d', { willReadFrequently: true });
+    if (!ctx?.getImageData) return null;
+    resetScene(ctx);
+    ctx.clearRect(0, 0, PROBE.width, PROBE.height);
+    resetScene(ctx, PROBE.x, PROBE.y);
+    draw(ctx);
+    const { width, height } = probe;
+    const data = ctx.getImageData(0, 0, width, height)?.data;
+    if (!data) return null;
+    // Пиксель читается одним словом: на телефоне это в разы быстрее обхода по байтам.
+    const pixels = new Uint32Array(data.buffer), solid = PROBE.alpha * 0x1000000;
+    let left = width, top = height, right = -1, bottom = -1;
+    for (let y = 0; y < height; y++) {
+        const row = y * width;
+        let first = 0;
+        while (first < width && pixels[row + first] < solid) first++;
+        if (first === width) continue;
+        let last = width - 1;
+        while (pixels[row + last] < solid) last--;
+        left = Math.min(left, first);
+        right = Math.max(right, last + 1);
+        top = Math.min(top, y);
+        bottom = y + 1;
+    }
+    if (right < 0) return null;
+    return { left: left / SCENE_SCALE - PROBE.x, right: right / SCENE_SCALE - PROBE.x,
+        top: top / SCENE_SCALE - PROBE.y, bottom: bottom / SCENE_SCALE - PROBE.y };
+}
+
+function drawIconArt(ctx, atlas, frame, recipe, scale) {
+    if (typeof frame === 'string') {
+        ctx.save();
+        ctx.scale(scale, scale);
+        atlas.draw(ctx, frame, 0, 0);
+        ctx.restore();
+        return;
+    }
+    if (portionId(frame, recipe) === 'herring_coat.layered' && hasRawBeet(frame.tags) && drawRawHerringPortion(
+        ctx, atlas, 0, 0, TRAY_ICON.width - TRAY_ICON.pad * 2, TRAY_ICON.bottom - TRAY_ICON.pad)) return;
+    if (drawTrayPortion(ctx, atlas, frame, recipe, portionId(frame, recipe), outcomeOf(frame))) return;
+    drawPortion(ctx, atlas, frame, 0, 0, recipe);
+}
+
+/** Границы и подсветку запоминаем после загрузки всех картинок блюда. */
+function iconEntry(atlas, frame, recipe, scale, draw) {
+    const loaded = recipe ? atlas.hasSources?.(sourcesForRecipe(recipe)) : atlas.ready;
+    if (!loaded) return { place: trayPlacement(visibleBox(draw)) };
+    let cache = iconEntries.get(atlas);
+    // Догрузка любого атласа может подменить кадр.
+    if (!cache || cache.revision !== atlas.revision) {
+        cache = { revision: atlas.revision, entries: new Map() };
+        iconEntries.set(atlas, cache);
+    }
+    if (recipe && !recipeKeys.has(recipe)) recipeKeys.set(recipe, ++recipeCount);
+    const key = JSON.stringify([frame, recipeKeys.get(recipe), scale]);
+    let entry = cache.entries.get(key);
+    if (entry) cache.entries.delete(key);
+    else {
+        const box = visibleBox(draw);
+        entry = { place: trayPlacement(box) };
+        if (!box) return entry;
+    }
+    cache.entries.set(key, entry);
+    if (cache.entries.size > PLACEMENT_LIMIT) cache.entries.delete(cache.entries.keys().next().value);
+    return entry;
+}
+
+function burntTrayIcon(frame, recipe) {
+    if (typeof frame === 'string') return false;
+    const outcome = outcomeOf(frame);
+    if (outcome === 'burnt' || outcome === 'monolith') return true;
+    if (recipe?.id === 'sprat_toasts') {
+        return frame.tags?.some(tag => /^sprat_toasts_fry_(burnt|monolith)$/.test(tag));
+    }
+    return frame.critical && /\.(burnt|monolith)$/.test(portionFrame(frame, recipe));
+}
+
+function outlineBurntIcon(canvas) {
+    const outlined = el('canvas');
+    outlined.width = canvas.width;
+    outlined.height = canvas.height;
+    const ctx = outlined.getContext('2d');
+    if (!ctx) return null;
+    for (const [x, y] of BURNT_ICON_OFFSETS) ctx.drawImage(canvas, x, y);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = BURNT_ICON_EDGE;
+    ctx.fillRect(0, 0, outlined.width, outlined.height);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(canvas, 0, 0);
+    return outlined;
 }
 
 export function icon(atlas, frame, recipe, scale = 1) {
@@ -279,13 +469,24 @@ export function icon(atlas, frame, recipe, scale = 1) {
     canvas.height = TRAY_ICON.height * SCENE_SCALE;
     const ctx = canvas.getContext('2d');
     if (ctx) {
+        const draw = target => drawIconArt(target, atlas, frame, recipe, scale);
+        const entry = iconEntry(atlas, frame, recipe, scale, draw);
+        if (entry.outlined) {
+            ctx.drawImage(entry.outlined, 0, 0);
+            return canvas;
+        }
+        const { place } = entry;
         resetScene(ctx);
-        if (typeof frame === 'string') {
-            ctx.translate(TRAY_ICON.x, TRAY_ICON.bottom);
-            ctx.scale(scale, scale);
-            atlas.draw(ctx, frame, 0, 0);
-        } else if (!drawPastryDrinkIcon(ctx, atlas, frame, recipe)) {
-            drawPortion(ctx, atlas, frame, TRAY_ICON.x, TRAY_ICON.bottom, recipe);
+        ctx.translate(TRAY_ICON.x + place.dx, TRAY_ICON.bottom + place.dy);
+        ctx.scale(place.scale, place.scale);
+        draw(ctx);
+        if (burntTrayIcon(frame, recipe)) {
+            entry.outlined = outlineBurntIcon(canvas);
+            if (entry.outlined) {
+                ctx.resetTransform();
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(entry.outlined, 0, 0);
+            }
         }
     }
     return canvas;

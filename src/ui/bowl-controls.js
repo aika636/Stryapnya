@@ -1,13 +1,24 @@
-import { hitsMixBowl, startMixStroke, moveMixStroke, endMixStroke } from '../core/mix.js?v=0.11.0';
-import { mixClump } from '../core/verbs/mix.js?v=0.11.0';
+import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.11.0';
+import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.11.0';
 import { labelFor, titleFor } from '../core/titles.js?v=0.11.0';
 import { commentFor } from '../core/comments.js?v=0.11.0';
 import { button, el, updateElement } from './dom.js?v=0.11.0';
 import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.11.0';
 import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.11.0';
 
+const THIRTEEN_HINTS = {
+    thirteen_noodles: 'Перемешивай ложкой, пока соус не покроет лапшу',
+    thirteen_crumbs: 'Разотри крошку с маслом ложкой',
+    thirteen_filling: 'Размешивай венчиком до гладкости',
+    thirteen_avocado: 'Разминай мякоть вилкой',
+    thirteen_vortex: 'Размешай воду ложкой в одном направлении',
+};
 const MIX_HINT = 'Води венчиком туда-сюда · разбей комки';
 const COAST_SEC = 3;
+const THIRTEEN_ACTIONS = {
+    thirteen_noodles: 'Перемешать соус', thirteen_crumbs: 'Растереть печенье', thirteen_filling: 'Взбить начинку',
+    thirteen_avocado: 'Размять вилкой', thirteen_vortex: 'Крутить воду',
+};
 
 export function bowlFeedback(result, step, seed) {
     const label = result.labels.map(code => labelFor(code, step)).join(' · ');
@@ -29,37 +40,48 @@ export function createBowlControls(action, reduce) {
     let tip = null;
     let motion = reduce ? null : createBowlMotion();
     let coast = 0;
+    let bowl = mixBowl();
+    let vessel = mixVessel();
+    let surface = mixSurface();
 
     function release() {
         stroke = tip = null;
     }
 
     function move(point, time, gestureToken) {
-        const [next, pass] = moveMixStroke(stroke, point, time);
+        if (!stroke) return;
+        const contact = mixContact(mixVesselPoint(point, vessel), bowl, surface);
+        const [next, pass] = moveMixStroke(stroke, contact, time, bowl);
         stroke = next;
         if (pass) action({ stroke: pass }, gestureToken);
         if (!stroke) {
             tip = null;
             return;
         }
-        const dx = point.x - (tip?.x ?? point.x);
-        const dy = point.y - (tip?.y ?? point.y);
+        const dx = contact.x - (tip?.x ?? contact.x);
+        const dy = contact.y - (tip?.y ?? contact.y);
         const tilt = Math.abs(dx) > Math.abs(dy) ? dx : dy;
         let pose = tip?.pose ?? 'level';
         if (tilt) pose = tilt < 0 ? 'up' : 'down';
         if (motion && tip && (dx || dy)) {
-            stirBowl(motion, tip, point, time - tip.time);
+            stirBowl(motion, tip, contact, time - tip.time);
             coast = COAST_SEC;
         }
-        tip = { ...point, pose, time };
+        tip = { ...contact, pose, time };
     }
 
     return {
         row, status, move, release,
         hint(step) {
+            const hint = THIRTEEN_HINTS[step.params.product];
+            if (hint) return hint;
+            if (step.params.product === 'meatball_mince') return 'Вмешай рис и лук в фарш до однородности';
             if (step.params.product === 'taco_dough') return 'Смешай ложкой муку с водой до однородности';
             if (step.params.product === 'tom_yum_base') return 'Размешай пасту ложкой до ровного цвета';
             if (step.params.product === 'milkshake') return 'Разотри ягоды с пломбиром до однородности';
+            if (step.params.product === 'ginger_dough') return 'Замеси мёд, муку и специи до гладкого теста';
+            if (step.params.product === 'medovik_dough') return 'Вмешай яйцо и муку в тёплую медовую массу';
+            if (step.params.product === 'medovik_cream') return 'Взбей сметану до густых следов венчика';
             if (step.params.product === 'fondant_eggs') return 'Взбивай яйца с сахаром до светлой пены';
             if (step.params.product === 'fondant_batter') return 'Вмешай шоколад и муку до однородности';
             if (step.params.product === 'latte_foam') return 'Вспень молоко короткими движениями';
@@ -86,6 +108,9 @@ export function createBowlControls(action, reduce) {
         get motion() { return motion; },
         get animating() { return coast > 0; },
         begin(state) {
+            bowl = mixBowl(state?.product);
+            vessel = mixVessel(state?.product);
+            surface = mixSurface(state?.product);
             if (state?.product === 'lemonade' && motion?.ice) return;
             coast = 0;
             if (!motion) return;
@@ -105,10 +130,15 @@ export function createBowlControls(action, reduce) {
             if (motion) advanceBowlMotion(motion, state, dt);
             coast = Math.max(0, coast - dt);
         },
-        down(point, time) {
-            if (!hitsMixBowl(point)) return false;
-            stroke = startMixStroke(point, time);
-            tip = { ...point, pose: 'level', time };
+        down(point, time, product) {
+            bowl = mixBowl(product);
+            vessel = mixVessel(product);
+            surface = mixSurface(product);
+            const local = mixVesselPoint(point, vessel);
+            if (!hitsMixVessel(local, vessel)) return false;
+            const contact = mixContact(local, bowl, surface);
+            stroke = startMixStroke(contact, time);
+            tip = { ...contact, pose: 'level', time };
             return true;
         },
         up(point, time, gestureToken) {
@@ -129,14 +159,20 @@ export function createBowlControls(action, reduce) {
                 fire.setAttribute('aria-pressed', String(state.fire));
             }
             if (!state) return;
+            const doneLabels = { meatball_mince: 'Закончить замес фарша', blini_batter: 'Закончить замес теста' };
+            updateElement(done, { textContent: doneLabels[state.product] ?? 'Готово' });
             const ready = state.uniformity >= state.targetUniformity;
             let caption = state.clumps ? 'Однородность' : 'Перемешано';
             if (['sponge_foam', 'cream'].includes(state.product)) caption = 'Взбито';
             if (state.product === 'cream') updateElement(stir, { textContent: 'Взбивать' });
-            else updateElement(stir, { textContent: 'Мешать' });
+            else updateElement(stir, { textContent: THIRTEEN_ACTIONS[state.product] ?? 'Мешать' });
             if (ready) caption = labelFor('smooth', step);
-            const progress = `${caption} ${Math.floor(state.uniformity * 100)}%`;
-            const text = state.splashes ? `${progress} · ${labelFor('splashed', step)}` : progress;
+            const mashTexture = state.mashTags && mashOutcome(state, true);
+            if (mashTexture && mashTexture !== 'tender') caption = 'Размято';
+            const percent = Math.floor(Math.min(1, state.uniformity / state.targetUniformity) * 100);
+            const progress = `${caption} ${percent}%`;
+            const textureLabel = ready && mashTexture && mashTexture !== 'tender' ? labelFor(mashTexture, step) : '';
+            const text = [progress, textureLabel, state.splashes && labelFor('splashed', step)].filter(Boolean).join(' · ');
             if (status.textContent !== text) status.textContent = text;
         },
     };

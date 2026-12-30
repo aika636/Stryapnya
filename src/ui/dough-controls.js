@@ -1,9 +1,26 @@
+import { ELEVEN_SHAPE_ACTIONS } from '../data/party-eleven-art.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.11.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.11.0';
 
 export function shapeHint(state) {
+    if (state.form === 'mimosa_yolk') {
+        return `Отпусти у метки · ${state.pressure.length + 1} из ${state.presses}`;
+    }
+    if (ELEVEN_SHAPE_ACTIONS[state.form]) {
+        const action = ELEVEN_SHAPE_ACTIONS[state.form].toLocaleLowerCase('ru');
+        return `Нажми и отпусти у метки, чтобы ${action} · ${state.pressure.length + 1} из ${state.presses}`;
+    }
     const count = `${state.pressure.length + 1}/${state.presses}`;
+    if (state.form === 'herring_grate') {
+        const vegetables = ['свёклу', 'картофель', 'морковь'];
+        return `Проведи ${vegetables[state.pressure.length]} по тёрке, отпусти на зелёном · ${count}`;
+    }
+    if (state.form === 'ginger_roll' || state.form === 'medovik_roll') return `Прокати скалку, отпусти на зелёном · ${count}`;
+    if (state.form === 'ginger_stamp') {
+        const cutters = ['ёлку', 'звезду', 'человечка'];
+        return `Прижми ${cutters[state.pressure.length]}, отпусти на зелёном · ${count}`;
+    }
     if (state.form === 'taco_shells') {
         return `Прижми ${state.pressure.length ? 'вторую' : 'первую'} лепёшку, отпусти на зелёном · ${count}`;
     }
@@ -43,6 +60,8 @@ export function ovenHint(state, product) {
     }
     if (product === 'fondant' && state.zone === 'golden') return 'Края схватились · достань форму, пока центр текучий';
     if (product === 'fondant' && state.zone === 'overdone') return 'Серединка уже схватилась · доставай форму';
+    if (product === 'baked_mussels' && state.zone === 'overdone') return 'Сыр подгорает · вынимай противень';
+    if (product === 'baked_mussels' && state.zone === 'burnt') return 'Мидии пересыхают · вынимай противень';
     if (state.zone === 'golden') return `Корочка готова · потяни ${vessel} вниз`;
     if (state.zone === 'overdone' || state.zone === 'burnt') return 'Доставай, пока корочка не сгорела';
     if (state.t > state.rotateUntil && !state.rotated) return 'Корочка неровная · дождись золотой зоны';

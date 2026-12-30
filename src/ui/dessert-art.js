@@ -2,8 +2,9 @@ import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { FLAVORS, scoopPositions } from '../core/desserts.js?v=0.11.0';
 import { PLATE, PLATE_LAYOUTS, TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
 import { palette } from './dessert-controls.js?v=0.11.0';
+import { drawServingSupport } from './serving-support.js?v=0.11.0';
 
-const PLATTER = { x: 21, y: 119, w: 138, h: 74 };
+const PLATTER = { x: 12, y: 108, w: 156, h: 102 };
 const SERVED_WAFFLES = { x: 36, y: 126, w: 108, h: 58 };
 const WAFFLE_SOURCE = { w: 61, h: 33 };
 const TUB_BASE = 15;
@@ -107,12 +108,20 @@ export function drawDessertStation(ctx, atlas, state, portion, controls) {
     drawDessert(ctx, atlas, state, portion);
     const { carry } = controls;
     if (!state.placements[0]) {
-        const { x, y } = carry ?? PLATE_LAYOUTS.waffles.homes[0];
+        if (controls.hideCarry || controls.hiddenSources?.has(0)) return;
+        const [home] = PLATE_LAYOUTS.waffles.homes;
+        const { x, y } = carry ?? home;
         const { w, h } = WAFFLE_SOURCE;
-        atlas.drawFrameBox(ctx, waffleFrame(portion), { x: x - w / 2, y: y - h / 2, w, h });
+        const drawFood = () => atlas.drawFrameBox(ctx, waffleFrame(portion), { x: x - w / 2, y: y - h / 2, w, h });
+        const rim = drawServingSupport(ctx, atlas, state.layout, { x: home.x, y: home.y + h / 2 }, w,
+            undefined, carry ? undefined : drawFood, h);
+        rim();
+        if (carry) drawFood();
         return;
     }
-    if (state.phase !== 'decorating') return;
+}
+
+export function drawDessertPalette(ctx, atlas, state, carry) {
     ctx.save();
     for (const { tool, x } of palette) {
         ctx.beginPath();

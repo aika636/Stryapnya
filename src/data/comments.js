@@ -1,6 +1,8 @@
+import { THIRTEEN_BASE_COMMENTS } from './party-thirteen-outcomes.js?v=0.11.0';
 import { TACOS_FILLED } from './world-kitchen-outcomes.js?v=0.11.0';
 import { KHINKALI_HEAT, NUGGETS_HEAT } from './oven-and-snack-outcomes.js?v=0.11.0';
 import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.11.0';
+import { NEW_YEAR_HEAT_COMMENTS } from './new-year-outcomes.js?v=0.11.0';
 import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, BURGER_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES, dishCommentPools } from './dish-outcomes.js?v=0.11.0';
 
 /** Шаблонные реплики по посуде, продукту выхода и исходу основы. */
@@ -48,7 +50,7 @@ const FRIES = {
 };
 
 export const COMMENTS = {
-    assemble: { tacos: TACOS_FILLED.comments, sundae: SUNDAE_OUTCOMES.comments, burger: BURGER_OUTCOMES.comments, tiramisu: TIRAMISU_OUTCOMES.comments },
+    assemble: { thirteen_toast: THIRTEEN_BASE_COMMENTS.avocado_toast, tacos: TACOS_FILLED.comments, sundae: SUNDAE_OUTCOMES.comments, burger: BURGER_OUTCOMES.comments, tiramisu: TIRAMISU_OUTCOMES.comments },
     waffle_iron: { waffles: {
         pale: [
             'Крышку открыли рано, корочка едва схватилась.',
@@ -77,6 +79,7 @@ export const COMMENTS = {
         ],
     } },
     oven: {
+        ...NEW_YEAR_HEAT_COMMENTS.oven,
         ...Object.fromEntries(Object.entries(OVEN_OUTCOMES).map(([product, { comments }]) => [product, comments])),
         cupcakes: CUPCAKE_OUTCOMES.comments,
     },
@@ -89,6 +92,7 @@ export const COMMENTS = {
         lumpy: ['Огурцы держатся своей компанией.'],
     },
     cut: {
+        thirteen_cake: THIRTEEN_BASE_COMMENTS.cheesecake,
         loaf: {
             even: ['Три надреза аккуратно легли на батон.'],
             rustic: ['Надрезы разной ширины. Батон вышел с почерком.'],
@@ -101,8 +105,13 @@ export const COMMENTS = {
         },
         default: {
             even: ['Кусочки легли ровным рядом.', 'Нарезка получилась ровной.', 'Ровные кусочки уже готовы к следующему шагу.'],
-            rustic: ['Кусочки получились разного размера.', 'У каждого ломтика свой размер.', 'Нарезка вышла вольной.'],
-            chaos: ['Из одинаковых кусочков тут разве что крошки.', 'Толщина ломтиков стала сюрпризом.', 'У самого тонкого ломтика есть очень толстый сосед.'],
+            rustic: ['Кусочки получились разного размера.', 'У каждого кусочка свой размер.', 'Нарезка вышла вольной.'],
+            chaos: ['Из одинаковых кусочков тут разве что крошки.', 'Толщина кусочков стала сюрпризом.', 'У самого тонкого кусочка есть очень толстый сосед.'],
+        },
+        'default.slices': {
+            even: ['Ломтики легли ровным рядом.', 'Нарезка получилась ровной.', 'Ровные ломтики уже готовы к следующему шагу.'],
+            rustic: ['Ломтики получились разного размера.', 'У каждого ломтика свой размер.', 'Нарезка вышла вольной.'],
+            chaos: ['Из одинаковых ломтиков тут разве что крошки.', 'Толщина ломтиков стала сюрпризом.', 'У самого тонкого ломтика есть очень толстый сосед.'],
         },
         toast: {
             even: ['Грибы нарезаны ровно, всем хватит места на хлебе.'],
@@ -119,12 +128,17 @@ export const COMMENTS = {
             rustic: ['Сыра на одном краю будет побольше.'],
             chaos: ['Где хлеб тонкий, там сыр толстый.'],
         },
-        potato: {
+        'potato.dice': {
+            even: ['Кубики ровные: картошка явно дружит с линейкой.'],
+            rustic: ['У каждого кубика собственное мнение о размере.'],
+            chaos: ['Щепки и булыжник. Картофель открыл стройку.'],
+        },
+        'potato.sticks': {
             even: ['Палочки ровные: картошка явно дружит с линейкой.'],
             rustic: ['У каждой палочки собственное мнение о толщине.'],
             chaos: ['Щепки и булыжник. Картофель открыл стройку.'],
         },
-        tomato: {
+        'tomato.slices': {
             even: ['Кружки ровные, хоть выкладывай солнечные часы.'],
             rustic: ['Помидор поделился на большие и маленькие планы.'],
             chaos: ['Один кружок держит крышу, остальные идут на мозаику.'],
@@ -241,6 +255,7 @@ export const COMMENTS = {
         },
     },
     pot: {
+        ...NEW_YEAR_HEAT_COMMENTS.pot,
         khinkali: KHINKALI_HEAT.comments,
         ...dishCommentPools('pot'),
         beet_soup: {

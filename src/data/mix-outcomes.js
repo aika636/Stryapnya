@@ -84,8 +84,18 @@ const SHRIMP_CAESAR = {
 
 const OLIVIER = { ...OLIVIER_OUTCOMES, labels: { ...OLIVIER_OUTCOMES.labels, smooth: 'Равномерно перемешано' } };
 
+const THIRTEEN_MIX_COMMENTS = {
+    thirteen_noodles: ['Ложка распределила соус между прядями.', 'Сыр остался отдельными комками.'],
+    thirteen_crumbs: ['Масло равномерно распределилось в крошке.', 'Среди крошки ещё видно масло.'],
+    thirteen_filling: ['Венчик разбил комки сыра.', 'Начинка осталась комковатой.'],
+    thirteen_avocado: ['Вилка размяла мякоть с лимоном.', 'Остались крупные куски мякоти.'],
+    thirteen_vortex: ['Ложка закрутила воду в воронку.', 'Вода закрутилась слабо.'],
+};
+
 export function mixPresentation(step) {
     if (step?.verb !== 'mix') return;
+    const comments = THIRTEEN_MIX_COMMENTS[step.params.product];
+    if (comments) return { ...MIX_OUTCOMES, comments: { smooth: [comments[0]], lumpy: [comments[1]] } };
     if (step.params.product === 'latte_foam') return {
         labels: { ...MIX_OUTCOMES.labels, lumpy: 'Мало пены', smooth: 'Шёлковистая пена', coarse_foam: 'Крупные пузыри' },
         comments: { lumpy: ['Молоко ещё почти жидкое.'], smooth: ['Пена льётся тонкой лентой.'],
@@ -110,12 +120,24 @@ export function mixPresentation(step) {
     };
     if (step.params.product === 'taco_dough') return DOUGH_OUTCOMES;
     if (step.params.product === 'pizza_dough') return DOUGH_OUTCOMES;
+    if (['ginger_dough', 'medovik_dough'].includes(step.params.product)) return {
+        ...MIX_OUTCOMES,
+        comments: DOUGH_OUTCOMES.comments,
+    };
     if (step.params.product === 'cream') return CREAM;
     if (step.params.product === 'moon_porridge') return MOON_PORRIDGE;
     if (step.params.product === 'lemonade') return LEMONADE;
     if (step.params.product === 'shortcrust') return DOUGH_OUTCOMES;
     if (step.params?.product === 'porridge') return PORRIDGE;
     if (step.params?.product === 'mince') return MINCE;
+    if (step.params.product === 'meatball_mince') return {
+        labels: { smooth: 'Фарш однородный', lumpy: 'Фарш комками', splashed: 'Фарш по краям' },
+        comments: {
+            smooth: ['Рис и лук равномерно распределились в фарше.'],
+            lumpy: ['В фарше остались комки, рис и лук распределились неравномерно.'],
+            splashed: ['Часть фарша осталась на стенках миски.'],
+        },
+    };
     if (step.params?.product === 'curd') return CURD;
     if (step.params?.product === 'dough') return DOUGH_OUTCOMES;
     if (step.params?.product === 'sponge_foam') return SPONGE_FOAM;

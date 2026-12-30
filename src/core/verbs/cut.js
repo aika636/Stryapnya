@@ -1,3 +1,4 @@
+import { THIRTEEN_CUTS, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.11.0';
 import { doseTag } from './dose.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
 import { CUT_ART } from '../../data/cut-art.js?v=0.11.0';
@@ -16,14 +17,28 @@ function parameters(params = {}) {
 
 /** Все линии текущего этапа. axis=x — вертикальный разрез, axis=y — горизонтальный. */
 export function cutLines(state) {
-    const stage = state.p.products[state.productIndex].stages[state.stage];
+    const plan = state.p.products[state.productIndex];
+    const stage = plan.stages[state.stage];
     const { x, y, w, h } = stage.board ?? CUT_BOARD;
     return stage.positions.map((fraction, i) => {
         const at = Math.round((stage.axis === 'x' ? x : y) + fraction * (stage.axis === 'x' ? w : h));
         return { id: `${state.stage}:${i}`, axis: stage.axis, at,
             start: stage.axis === 'x' ? y : x, end: stage.axis === 'x' ? y + h : x + w,
+            ...(stage.slope && { slope: stage.slope }),
+            ...(stage.sideDepth !== undefined && { sideDepth: stage.sideDepth }),
+            ...(plan.mode === 'score' && { score: true }),
             cut: state.cuts.some(c => c.id === `${state.stage}:${i}`) };
     });
+}
+
+export function cutLinePoint(line, along, offset = 0) {
+    const across = line.at + (line.slope ?? 0) * (along - line.start) + offset;
+    return line.axis === 'x' ? { x: across, y: along } : { x: along, y: across };
+}
+
+function straightenPoint(line, point) {
+    const along = line.axis === 'x' ? point.y : point.x;
+    return { ...point, [line.axis]: point[line.axis] - line.slope * (along - line.start) };
 }
 
 /** Вырезки 1:1 для продуктов без отдельных кадров стадий. */
@@ -70,8 +85,13 @@ function strokeGeometry(stroke, axis) {
 function match(state, input) {
     const lines = cutGuides(state);
     if (input.auto === true) return { line: lines[0], at: lines[0].at + B.capture * (1 - B.autoQuality), quality: B.autoQuality };
-    const tap = point(input.tap) ? input.tap : null;
-    const stroke = Array.isArray(input.stroke) && input.stroke.length >= 2 && input.stroke.every(point) ? input.stroke : null;
+    const [guide] = lines;
+    let tap = point(input.tap) ? input.tap : null;
+    let stroke = Array.isArray(input.stroke) && input.stroke.length >= 2 && input.stroke.every(point) ? input.stroke : null;
+    if (guide.slope) {
+        if (tap) tap = straightenPoint(guide, tap);
+        if (stroke) stroke = stroke.map(point => straightenPoint(guide, point));
+    }
     if (!tap && !stroke) return null;
     const axis = lines[0].axis, along = axis === 'x' ? 'y' : 'x';
     const g = tap ? { at: tap[axis], lo: tap[along], hi: tap[along], angle: 0 } : strokeGeometry(stroke, axis);
@@ -124,10 +144,9 @@ function applyCut(state, hit) {
         else hi = Math.min(hi, neighbor.at + distance);
     }
     const at = clamp(Math.round(hit.at), lo, hi);
-    const record = { id: line.id, axis: line.axis, target: line.at, at, quality: hit.quality, time: state.t };
+    const record = { id: line.id, axis: line.axis, ...(line.slope && { slope: line.slope }), target: line.at, at, quality: hit.quality, time: state.t };
     let next = { ...state, cuts: [...state.cuts, record], qualities: [...state.qualities, hit.quality], hits: state.hits + 1,
-        lastImpact: { type: 'cut', at: state.t, x: line.axis === 'x' ? at : (line.start + line.end) / 2,
-            y: line.axis === 'y' ? at : (line.start + line.end) / 2 }, events: [{ type: 'cut' }] };
+        lastImpact: { type: 'cut', at: state.t, ...cutLinePoint(line, (line.start + line.end) / 2, at - line.at) }, events: [{ type: 'cut' }] };
     if (!cutLines(next).every(l => l.cut)) return next;
     const plan = next.p.products[next.productIndex];
     if (next.stage + 1 < plan.stages.length) return { ...next, stage: next.stage + 1, events: [...next.events, { type: 'stage' }] };
@@ -151,8 +170,23 @@ export const cut = {
     zone: 'table',
     estimateSec: state => state.p.products.flatMap(product => product.stages)
         .reduce((seconds, stage) => seconds + stage.positions.length * BALANCE.recipe.cutStrokeSec, 0),
-    framesFor: state => state.p.products.flatMap(({ product, mode }) => {
-        if (mode === 'wedges' || product === 'chicken' || product === 'taco_beef' || product === 'asparagus' || product === 'tomato' && mode === 'dice') {
+    framesFor: state => state.p.products.flatMap(({ product, mode, stages }) => {
+        if (product === 'cherry_tomato' && mode === 'halves') {
+            return ['thirteen.toast.cherry_stock', ...[0, 1, 2].map(index => thirteenFrame('toast.cherry_half.' + index))];
+        }
+        if (THIRTEEN_CUTS[product]) {
+            const [whole, pieces] = THIRTEEN_CUTS[product];
+            const stock = whole.startsWith('big.') ? whole : thirteenFrame(whole);
+            if (product === 'cheesecake_wedge') {
+                return [stock, thirteenFrame(pieces), ...['cracked', 'burnt', 'runny'].flatMap(stage =>
+                    [thirteenFrame(`cake.sliced.${stage}`), thirteenFrame(`cake.wedge.${stage}`)])];
+            }
+            const frames = [stock, thirteenFrame(mode === 'diagonal' ? 'noodles.bias_slices' : pieces)];
+            if (product === 'okroshka_potato') frames.push(thirteenFrame('okroshka.cut_potato_raw'));
+            frames.push(...stages.slice(1).map((_, index) => thirteenFrame(`okroshka.cut_stage.${product}.${index + 1}`)));
+            return frames;
+        }
+        if (mode === 'wedges' || ['herring', 'orange'].includes(product) || product === 'chicken' || product === 'taco_beef' || product === 'asparagus' || product === 'tomato' && mode === 'dice') {
             const { stock, pieces, party } = CUT_ART[cutStockKey(product, mode)];
             return [`big.${product}`, stock, ...pieces, party];
         }
@@ -160,12 +194,18 @@ export const cut = {
             const art = CUT_ART[`${product}.sticks`];
             return [`big.${product}`, art.stock, ...art.pieces, art.party, `${product}.cut`];
         }
+        if (product === 'beet') return ['big.beet', ...CUT_ART.beet.restingPieces];
         if (!['cabbage', 'glowcap', 'pepperoni', 'boiled_egg', 'bologna', 'sushi_roll', 'salmon', 'avocado',
             'caesar_chicken', 'romaine', 'cherry_tomato'].includes(product)) return [`big.${product}`];
-        const { stock, face, pieces, party, settledSlice } = CUT_ART[product];
+        const { stock, face, pieces, party, settledSlice, tip } = CUT_ART[cutStockKey(product, mode)];
         const portion = product === 'glowcap' ? 'glowcap.sliced' : `${product}.cut`;
         const separatePortion = ['sushi_roll', 'caesar_chicken', 'romaine'].includes(product) ? null : portion;
-        return [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame, separatePortion].filter(Boolean);
+        const frames = [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame, separatePortion, tip].filter(Boolean);
+        if (product === 'boiled_egg' && mode === 'slices') {
+            const gray = CUT_ART['boiled_egg.slices.gray'];
+            frames.push(gray.stock, ...gray.pieces, gray.party);
+        }
+        return frames;
     }),
     id: 'cut', stub: false, events: [],
     create(params, seed = 1, inputs = []) {

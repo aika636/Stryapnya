@@ -1,4 +1,9 @@
+import { NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.11.0';
+import { THIRTEEN_MENU } from './party-thirteen-recipes.js?v=0.11.0';
+import { TWELVE_DISHES } from './party-twelve-art.js?v=0.11.0';
+import { BLINI_FILLINGS, SPRAT_TOPPINGS } from './party-eleven-recipes.js?v=0.11.0';
 import { RECIPES } from './recipes.js?v=0.11.0';
+import { HIDDEN_FAMILIES } from './hidden-dishes.js?v=0.11.0';
 
 const forms = (stem, endings) => endings.map(ending => stem + ending);
 const followedBy = (heads, tails) => heads.flatMap(head => tails.map(tail => `${head} ${tail}`));
@@ -116,7 +121,53 @@ const roastChicken = ['запечённая курица', 'запечённую
     'печёная курица', 'курица', 'курицу', 'курицы', 'курицей'];
 const tomYum = ['том-ям', 'том ям', 'томям'].flatMap(stem => forms(stem, ['', 'а', 'у', 'ом', 'е']));
 
+const spratToasts = ['бутерброды со шпротами', 'бутерброд со шпротами', 'бутербродов со шпротами',
+    'гренки со шпротами', 'шпроты на тостах', 'тосты со шпротами'];
+const meatballs = forms('тефтел', ['и', 'ь', 'ей', 'ями', 'ям']);
+const bliniVariants = Object.entries(BLINI_FILLINGS).map(([product, names]) => ({
+    recipeId: 'blini', add: [product], label: (['sour_cream', 'condensed_milk'].includes(product) ? 'Со ' : 'С ') + names[0],
+}));
+
+function thirteenAliases(id, names) {
+    return Object.entries(THIRTEEN_MENU[id]).map(([product, option]) => ({
+        add: [product], phrases: followedBy(names, [option.label.toLowerCase()]),
+    }));
+}
+
 export const CATALOG = [
+    entry('spicy_cream_noodles', 'spicy_cream_noodles', {
+        accusative: 'домашнее хрючево',
+        synonyms: ['домашнее хрючево', 'хрючево', 'дошик', 'булдак', 'булдака', 'острая лапша', 'острую лапшу',
+            'лапша быстрого приготовления', 'лапшу быстрого приготовления'],
+        presetAliases: NOODLE_TOPPINGS.map(item => ({
+            phrases: followedBy(['хрючево', 'острая лапша', 'острую лапшу'], ['с ' + item.with]),
+            hints: [item.id],
+        })),
+    }),
+    entry('cheesecake', 'cheesecake', {
+        templateId: 'cheesecake', synonyms: ['чизкейк', 'чизкейк нью-йорк', 'нью-йоркский чизкейк'],
+        presetAliases: thirteenAliases('cheesecake', ['чизкейк', 'чизкейк нью-йорк']),
+    }),
+    entry('okroshka', 'okroshka', {
+        templateId: 'okroshka', accusative: 'окрошку', synonyms: ['окрошка', 'окрошку', 'окрошки'],
+        presetAliases: thirteenAliases('okroshka', ['окрошка', 'окрошку', 'окрошки']),
+    }),
+    entry('avocado_toast', 'avocado_toast', {
+        templateId: 'avocado_toast',
+        synonyms: ['тост с авокадо и яйцом пашот', 'тост с авокадо', 'авокадо-тост', 'тост с пашотом'],
+        presetAliases: thirteenAliases('avocado_toast', ['тост с авокадо', 'тост с пашотом']),
+    }),
+    entry('baked_mussels', 'baked_mussels', { accusative: 'запечённые мидии',
+        synonyms: ['запечённые мидии', 'запечённых мидий', 'мидии в раковинах', 'мидии'] }),
+    entry('risotto', 'risotto', { accusative: 'ризотто', synonyms: ['ризотто', 'сливочное ризотто'] }),
+    entry('popcorn', 'popcorn', { accusative: 'попкорн', synonyms: ['попкорн', 'попкорна', 'поп-корн', 'воздушная кукуруза', 'воздушную кукурузу'] }),
+    entry('mimosa', 'mimosa', { synonyms: ['мимоза', 'мимозу', 'мимозы', ...followedBy(salad, ['мимоза', 'мимозу'])] }),
+    entry('sprat_toasts', 'sprat_toasts', { templateId: 'sprat_toasts', add: ['cucumber'], synonyms: spratToasts,
+        presetAliases: Object.entries(SPRAT_TOPPINGS).map(([product, label]) => ({
+            add: [product], phrases: followedBy(spratToasts, ['с ' + label]),
+        })) }),
+    entry('meatballs_mash', 'meatballs_mash', { synonyms: [...meatballs,
+        ...followedBy(meatballs, ['с картофельным пюре', 'с пюре', 'в томатно-сметанном соусе'])] }),
     entry('tacos', 'tacos', { synonyms: ['тако', 'тако с фаршем', 'тако с говядиной', 'tacos', 'taco'] }),
     entry('roast_chicken', 'roast_chicken', { accusative: 'запечённую курицу с картошкой',
         synonyms: [...followedBy(roastChicken, ['с картошкой', 'с картофелем', 'с картошкою']),
@@ -137,6 +188,19 @@ export const CATALOG = [
         'аджарский хачапури', 'аджарское хачапури', 'хачапури с яйцом', 'хачапури с сыром'] }),
     entry('milkshake', 'milkshake', { synonyms: ['клубничный молочный коктейль', 'клубничный коктейль',
         'молочный коктейль с клубникой', 'молочный коктейль', 'клубничный милкшейк', 'милкшейк'] }),
+    entry('herring_coat', 'herring_coat', { accusative: 'селёдку под шубой', synonyms: [
+        ...followedBy(forms('селедк', ['а', 'у', 'и', 'е', 'ой', 'ою']), ['под шубой', 'под шубою']),
+        'сельдь под шубой', 'сельди под шубой', 'сельдью под шубой',
+    ], withCooking: ['шуба', 'шубу', 'шубой'] }),
+    entry('gingerbread', 'gingerbread', { synonyms: [
+        'имбирные пряники', 'имбирных пряников', 'имбирными пряниками', 'имбирным пряникам',
+        'имбирный пряник', 'имбирного пряника', 'имбирным пряником', 'имбирном прянике',
+        'медово-имбирные пряники',
+    ] }),
+    entry('mulled_drink', 'mulled_drink', { synonyms: [
+        'глинтвейн', 'глинтвейна', 'глинтвейном', 'глинтвейну', 'горячее вино', 'горячего вина', 'горячим вином',
+    ] }),
+    entry('medovik', 'medovik', { synonyms: ['медовик', 'медовика', 'медовиком', 'медовику', 'медовике', 'торт медовик', 'медовый торт'] }),
     entry('fondant', 'fondant', { synonyms: ['фондан', 'фондана', 'фонданом', 'шоколадный фондан', 'шоколадного фондана', 'fondant', 'лава-кейк', 'lava cake'] }),
     entry('latte', 'latte', { synonyms: ['латте', 'кофе латте', 'кофе с латте-артом', 'латте с рисунком', 'caffè latte', 'latte'] }),
     entry('cocoa', 'cocoa', { synonyms: ['какао', 'какао с маршмеллоу', 'какао с зефирками', 'какао с зефиром'] }),
@@ -245,6 +309,8 @@ export const CATALOG = [
             { phrases: followedBy(blini, ['со сметаной', 'со сметаною']), add: ['sour_cream'] },
             { phrases: followedBy(blini, ['с вареньем', 'с джемом']), add: ['jam'] },
             { phrases: followedBy(blini, ['со сметаной и вареньем']), add: ['sour_cream', 'jam'] },
+            ...Object.entries(BLINI_FILLINGS).filter(([product]) => !['sour_cream', 'jam'].includes(product))
+                .map(([product, values]) => ({ phrases: followedBy(blini, values.map(value => (product === 'condensed_milk' ? 'со ' : 'с ') + value)), add: [product] })),
         ],
     }),
     entry('charlotte', 'charlotte', {
@@ -324,14 +390,30 @@ export const CATALOG = [
         synonyms: ['драконья яичница', 'драконью яичницу', 'драконьей яичницы', 'драконьей яичницей',
             'драконьей яичнице', ...followedBy(forms('яйц', ['о', 'а', 'у', 'ом', 'е']), ['дракона'])],
     }),
-];
+].filter(item => !HIDDEN_FAMILIES.has(item.family));
 
 export const FAMILIES = [
+    ...Object.entries(THIRTEEN_MENU).map(([id, options]) => ({
+        id, name: id === 'okroshka' ? 'Окрошка' : RECIPES[id].name,
+        variants: Object.entries(options).map(([product, option]) => ({
+            recipeId: id, label: option.label, ...(id !== 'spicy_cream_noodles' && { add: [product] }),
+        })),
+    })),
+    ...Object.keys(TWELVE_DISHES).filter(id => id !== 'spicy_cream_noodles').map(id => ({ id, name: RECIPES[id].name,
+        variants: [{ recipeId: id, label: RECIPES[id].name }] })),
+    { id: 'mimosa', name: RECIPES.mimosa.name, variants: [{ recipeId: 'mimosa', label: 'С рыбными консервами' }] },
+    { id: 'sprat_toasts', name: 'Бутерброды со шпротами', variants: Object.entries(SPRAT_TOPPINGS)
+        .map(([product, label]) => ({ recipeId: 'sprat_toasts', add: [product], label: 'С ' + label })) },
+    { id: 'meatballs_mash', name: RECIPES.meatballs_mash.name, variants: [{ recipeId: 'meatballs_mash', label: 'В томатно-сметанном соусе' }] },
     { id: 'tacos', name: RECIPES.tacos.name, variants: [{ recipeId: 'tacos', label: 'С фаршем и овощами' }] },
     { id: 'roast_chicken', name: RECIPES.roast_chicken.name, variants: [{ recipeId: 'roast_chicken', label: 'Ножки и картофельные дольки' }] },
     { id: 'steak', name: RECIPES.steak.name, variants: [{ recipeId: 'steak', label: 'С перцем и спаржей' }] },
     { id: 'tom_yum', name: RECIPES.tom_yum.name, variants: [{ recipeId: 'tom_yum', label: 'С креветками и грибами' }] },
     { id: 'milkshake', name: 'Молочный коктейль', variants: [{ recipeId: 'milkshake', label: 'С клубникой и пломбиром' }] },
+    { id: 'herring_coat', name: RECIPES.herring_coat.name, variants: [{ recipeId: 'herring_coat', label: 'С отварными овощами' }] },
+    { id: 'gingerbread', name: RECIPES.gingerbread.name, variants: [{ recipeId: 'gingerbread', label: 'С рисунком из глазури' }] },
+    { id: 'mulled_drink', name: RECIPES.mulled_drink.name, variants: [{ recipeId: 'mulled_drink', label: 'На красном вине' }] },
+    { id: 'medovik', name: RECIPES.medovik.name, variants: [{ recipeId: 'medovik', label: 'Со сметанным кремом' }] },
     { id: 'fondant', name: 'Фондан', variants: [{ recipeId: 'fondant', label: 'Шоколадный с жидкой серединкой' }] },
     { id: 'latte', name: 'Латте', variants: [{ recipeId: 'latte', label: 'С рисунком из молочной пены' }] },
     { id: 'cocoa', name: 'Какао', variants: [{ recipeId: 'cocoa', label: 'На молоке с маршмеллоу' }] },
@@ -373,7 +455,8 @@ export const FAMILIES = [
     { id: 'pelmeni', name: 'Пельмени', variants: [{ recipeId: 'pelmeni', label: 'Из готового теста, со сметаной и укропом по желанию' }] },
     { id: 'syrniki', name: 'Сырники', variants: [{ recipeId: 'syrniki', label: 'Сметана и варенье по желанию' }] },
     { id: 'semolina_porridge', name: 'Манная каша', variants: [{ recipeId: 'semolina_porridge', label: 'Масло и варенье по желанию' }] },
-    { id: 'blini', name: 'Блины', variants: [{ recipeId: 'blini', label: 'Сметана и варенье по желанию' }] },
+    { id: 'blini', name: 'Блины', variants: [{ recipeId: 'blini', label: 'Без начинки' }, ...bliniVariants,
+        { recipeId: 'blini', add: ['sour_cream', 'jam'], label: 'Со сметаной и вареньем' }] },
     { id: 'pirozhki', name: 'Пирожки', variants: [{ recipeId: 'pirozhki_cabbage', label: 'С капустой' },
         { recipeId: 'pirozhki_apple', label: 'С яблоком' }] },
     { id: 'home_bread', name: 'Домашний хлеб', variants: [{ recipeId: 'home_bread', label: 'Батон с надрезами' }] },
@@ -392,7 +475,7 @@ export const FAMILIES = [
     { id: 'pasta', name: 'Макароны с сыром', variants: [{ recipeId: 'pasta_cheese', label: 'С сыром' }] },
     { id: 'dragon_egg', name: 'Драконья яичница', variants: [{ recipeId: 'dragon_egg', label: 'Из драконьего яйца' }] },
     { id: 'glowcap_soup', name: 'Суп из светогрибов', variants: [{ recipeId: 'glowcap_soup', label: 'Из светогрибов' }] },
-];
+].filter(family => !HIDDEN_FAMILIES.has(family.id));
 
 export const UNAVAILABLE_DISHES = [
     { id: 'borsch', name: 'Борщ', synonyms: forms('борщ', ['', 'а', 'у', 'ом', 'е']),
@@ -412,6 +495,7 @@ export const COOKING_WORDS = [
     'резать', 'резал', 'резала', 'резали', 'взбить', 'взобью', 'взобьет', 'взобьют', 'взбил', 'взбила', 'взбили',
     'налить', 'налью', 'нальет', 'налила', 'налил', 'налей', 'налейте', 'заварить', 'заварю',
     'смешать', 'смешаю', 'смешает', 'смешал', 'смешала', 'испечь', 'испеку', 'испечет', 'испек', 'испекла', 'испекли',
+    'сделай', 'сделайте',
 ];
 
 export const NEGATION_WORDS = ['не', 'нет', 'ни', 'нельзя', 'никогда', 'вряд'];

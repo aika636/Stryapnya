@@ -1,3 +1,4 @@
+import { ELEVEN_SHAPE_OUTCOMES } from './party-eleven-outcomes.js?v=0.11.0';
 import { ROAST_CHICKEN_HEAT } from './world-kitchen-outcomes.js?v=0.11.0';
 import { LASAGNA_HEAT, WEDGES_HEAT } from './oven-and-snack-outcomes.js?v=0.11.0';
 import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.11.0';
@@ -187,12 +188,37 @@ const HOMESTYLE_SHAPES = {
     ),
 };
 
+const ROLL_DOUGH_SHAPE = baking(
+    { even: 'Раскатано', crooked: 'Разная толщина', overpressed: 'Слишком тонко', underpressed: 'Слишком толсто' },
+    { even: 'Тесто раскатано', crooked: 'Неровный пласт', overpressed: 'Тонкий пласт', underpressed: 'Толстый пласт' },
+    { even: ['Тесто одинаковой толщины по всему пласту.'], crooked: ['Один край толще другого.'],
+        overpressed: ['Тесто раскатано слишком тонко.'], underpressed: ['Пласт ещё толстый, особенно в середине.'] },
+);
+
+const HOLIDAY_SHAPES = {
+    ginger_roll: ROLL_DOUGH_SHAPE,
+    medovik_roll: ROLL_DOUGH_SHAPE,
+    herring_grate: baking(
+        { even: 'Натёрто', crooked: 'Разная стружка', overpressed: 'Смялось', underpressed: 'Крупные кусочки' },
+        { even: 'Овощи натёрты', crooked: 'Стружка разной толщины', overpressed: 'Овощи смялись', underpressed: 'Остались кусочки' },
+        { even: ['Свёкла, картофель и морковь натёрты отдельно.'], crooked: ['Между тонкими полосками попадаются толстые.'],
+            overpressed: ['При сильном нажиме стружка сбилась в комки.'], underpressed: ['В стружке остались крупные кусочки.'] },
+    ),
+    ginger_stamp: baking(
+        { even: 'Вырублено', crooked: 'Неровные края', overpressed: 'Примятые фигурки', underpressed: 'Неполная вырубка' },
+        { even: 'Фигурки вырублены', crooked: 'Край потянулся', overpressed: 'Края прижаты', underpressed: 'Формочки не прошли насквозь' },
+        { even: ['Ёлка, звезда и человечек отделились от пласта.'], crooked: ['Местами тесто потянулось за формочкой.'],
+            overpressed: ['При сильном нажиме края фигурок смялись.'], underpressed: ['Часть контура ещё держится за пласт.'] },
+    ),
+};
+
 export function shapePresentation(step) {
     if (step?.verb !== 'shape') return;
     if (step.params.form === 'sushi_roll') return ROLL_SHAPE;
     if (step.params.form === 'pelmeni') return PELMENI_SHAPE;
-    const homestyle = HOMESTYLE_SHAPES[step.params.form];
-    if (homestyle) return homestyle;
+    const formOutcomes = HOMESTYLE_SHAPES[step.params.form] ?? HOLIDAY_SHAPES[step.params.form] ??
+        ELEVEN_SHAPE_OUTCOMES[step.params.form];
+    if (formOutcomes) return formOutcomes;
     if (step.params.form === 'syrniki') return SYRNIKI_SHAPE;
     if (COOKIE_FORMS.includes(step.params.form)) return {
         labels: { even: 'Чистый контур', crooked: 'Неровные края', overpressed: 'Расплющилось', underpressed: 'Неглубокий след' },

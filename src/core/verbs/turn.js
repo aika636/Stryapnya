@@ -1,3 +1,4 @@
+import { ELEVEN_TURN, meatballPanFrame, meatballsBroken } from '../../data/party-eleven-art.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
 import { lerpRange, mulberry32 } from '../rng.js?v=0.11.0';
 import { isCooked } from '../heat-timing.js?v=0.11.0';
@@ -33,6 +34,7 @@ function create({ vessel = 'pan', product, turns, sideTargetSec, windowSec, crac
         phase: crack ? 'ready' : 'frying', events: [], result: null, sparkAt, sparkAge: null,
         splitSeam: product === 'gnome_pockets' ? inputs.some(input => pocketSeamOpen(input.tags))
             : product === 'chebureki' && inputs.some(input => input.tags.includes('overpressed')),
+        brokenMeatballs: product === 'meatballs' && meatballsBroken(inputs[0]?.tags ?? []),
         batterTags: ['blini', 'pancakes'].includes(product) ? inputs.flatMap(input => input.tags) : null };
 }
 
@@ -97,7 +99,7 @@ function remove(state, sideResult, auto) {
     if (state.product === 'cutlet' && auto) outcome = 'burnt';
     const qualityCap = pancakes && outcome === 'overdone' ? BALANCE.pancakes.rubberyQuality : 1;
     const quality = Math.min(qualityCap, ...sides.map(side => side.quality));
-    const rawCenter = ['meat', 'cutlet', 'chebureki', 'shashlik', 'tacos', 'steak'].includes(state.product) && sides.some(side => side.outcome === 'pale');
+    const rawCenter = ['meat', 'cutlet', 'chebureki', 'shashlik', 'tacos', 'steak', 'meatballs'].includes(state.product) && sides.some(side => side.outcome === 'pale');
     const labels = [outcome];
     if (auto) labels.push('auto_remove');
     if (state.tossed) labels.push('tossed');
@@ -148,8 +150,12 @@ export const turn = {
         + (state.windows.length - 1) * rules.flightSec + (params.crack ? 2 : 1) * BALANCE.recipe.actionSec,
     framesFor: ({ product, windows, phase }) => {
         if (product === 'wok') return ['wok.pan', ...severity.map(stage => `turn.wok.${stage}`)];
+        if (ELEVEN_TURN.includes(product)) {
+            return ['turn.pan', 'turn.pan.tilt', ...['raw', ...severity].map(stage => `turn.${product}.${stage}`),
+                ...(product === 'meatballs' ? ['pale', 'golden', 'burnt'].map(stage => meatballPanFrame(stage, true)) : [])];
+        }
         const special = ['pancakes', 'patty', 'cutlet', 'bacon', 'shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'tacos', 'steak', 'taco_shells', 'steak_vegetables',
-            'fried_potatoes', 'chebureki', 'gnome_pockets', 'shashlik', 'pilaf_zirvak'];
+            'fried_potatoes', 'chebureki', 'gnome_pockets', 'shashlik', 'pilaf_zirvak', 'plain_toast'];
         const poses = windows.length > 1 && !special.includes(product) ? ['edge.0', 'edge.1', 'bite'] : [];
         if (product === 'steak') poses.push('edge.0', 'edge.1');
         if (product === 'meat') poses.push('puck');

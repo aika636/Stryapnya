@@ -1,7 +1,8 @@
+import { NOODLE_TOPPINGS } from './noodle-toppings.js?v=0.11.0';
 import { CATALOG, COOKING_WORDS, NEGATION_WORDS, ORDER_FILLERS, ORDER_MARKERS,
     PAST_WORDS, UNAVAILABLE_DISHES } from '../data/catalog.js?v=0.11.0';
 
-import { TEMPLATES } from '../data/templates.js?v=0.11.0';
+import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.11.0';
 import { selectionFor } from '../data/catalog-selection.js?v=0.11.0';
 import { RECIPES } from '../data/recipes.js?v=0.11.0';
 import { BALANCE } from './balance.js?v=0.11.0';
@@ -29,13 +30,13 @@ function indexAliases() {
             [entry.synonyms, 'exact'],
             [entry.needsClarify ?? [], 'ambiguous'],
             [entry.withCooking ?? [], 'withCooking'],
-            ...(entry.presetAliases ?? []).map(preset => [preset.phrases, 'exact', preset.add]),
+            ...(entry.presetAliases ?? []).map(preset => [preset.phrases, 'exact', preset.add, preset.hints]),
         ];
-        for (const [phrases, kind, add] of groups) {
+        for (const [phrases, kind, add, hints] of groups) {
             for (const phrase of phrases) {
-                const words = phrase.split(' ');
+                const words = phrase.replaceAll('ё', 'е').split(' ');
                 const aliases = byFirstWord.get(words[0]) ?? [];
-                aliases.push({ entry, words, kind, add });
+                aliases.push({ entry, words, kind, add, hints });
                 byFirstWord.set(words[0], aliases);
             }
         }
@@ -278,8 +279,12 @@ function resolveModifiers(wishes, recipe, template, initialAdd) {
         if (mode === 'add' && item && !remove.has(item.product)) {
             if (template.choices && add.size && !add.has(item.product)) {
                 adjustments.push('для пирожков можно выбрать одну начинку');
-            } else if (item.form && [...add].some(product => product !== item.product && Object.hasOwn(template.forms, product))) {
-                adjustments.push('для печенья можно выбрать одну формочку');
+            } else if (item.form && template.defaultForm && add.size === 1 && add.has(template.defaultForm)) {
+                if (item.product !== template.defaultForm) add.delete(template.defaultForm);
+                add.add(item.product);
+            } else if (item.form && [...add].some(product => product !== item.product && Object.hasOwn(template.forms, product)) &&
+                !combinesForms(template, [...add, item.product])) {
+                adjustments.push(recipe.id === 'blini' ? 'выбери одну начинку' : 'в этом блюде можно выбрать один вариант');
             } else if (!item.included) add.add(item.product);
         } else if (mode === 'remove' && item && template.exclusions.includes(item.product)) {
             remove.add(item.product);
@@ -302,6 +307,25 @@ export function resolveOrderSelection(recipeId, wishes) {
     return { selection: { ...selection, add, remove }, adjustments };
 }
 
+const toppingForms = NOODLE_TOPPINGS.flatMap(item => [item.with, ...item.aliases].map(form => ({
+    ids: [item.id], words: form.replaceAll('ё', 'е').split(' '),
+}))).sort((left, right) => right.words.length - left.words.length);
+toppingForms.push({ words: ['овощами'], ids: ['onion', 'corn', 'bok_choy'] });
+
+function noodleHints(words, index, initial = []) {
+    const hints = new Set(initial);
+    for (let count = 0; count < NOODLE_TOPPINGS.length; count++) {
+        const connector = words[index]?.word;
+        if (connector === 'без') break;
+        const next = index + Number(['с', 'со', 'и'].includes(connector));
+        const topping = toppingForms.find(form => form.words.every((part, offset) => words[next + offset]?.word === part));
+        if (!topping) break;
+        for (const id of topping.ids) hints.add(id);
+        index = next + topping.words.length;
+    }
+    return { hints: [...hints], after: index };
+}
+
 function collectMatches(words, start, matches, orders, visible) {
     for (let first = 0; first < words.length; first++) {
         const alias = aliasAt(words, first);
@@ -310,7 +334,10 @@ function collectMatches(words, start, matches, orders, visible) {
         const { entry, kind } = alias;
         const initialAdd = alias.add ?? entry.add ?? [];
         const template = TEMPLATES[entry.templateId ?? entry.versions?.[0]?.templateId];
-        const { after, wishes } = readModifiers(words, first + alias.words.length, initialAdd.length ? 'add' : null, orders);
+        const next = first + alias.words.length;
+        const tray = entry.recipeId === 'spicy_cream_noodles' && (alias.hints || words[next]?.word === 'с')
+            ? noodleHints(words, next, alias.hints) : null;
+        const { after, wishes } = readModifiers(words, tray?.hints.length ? tray.after : next, initialAdd.length ? 'add' : null, orders);
         const { add, remove, adjustments } = resolveModifiers(wishes, RECIPES[entry.recipeId], template, initialAdd);
         let confidence = 'sure';
         let portions;
@@ -328,6 +355,7 @@ function collectMatches(words, start, matches, orders, visible) {
         const match = { catalogId: entry.id, recipeId: entry.recipeId, confidence, span };
         if (portions !== undefined) match.portions = portions;
         if (alias.add || remove.length || add.some(product => !entry.add?.includes(product))) match.variant = { add, remove };
+        if (tray?.hints.length) match.variant = { ...match.variant, noodleHints: tray.hints };
         if (adjustments.length) match.adjustments = adjustments;
         if (initialAdd.length || wishes.length) {
             match.wishes = [...initialAdd.map(product => ({ mode: 'add', word: BASE_PRODUCT_FORMS[product][0] })), ...wishes];

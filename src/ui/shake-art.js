@@ -1,6 +1,5 @@
-import { PLATE, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
+import { PLATE, SHAKE_RIM_Y as RIM_Y, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
 
-const RIM_Y = PLATE.y - 20;
 const STICK_CLIP_SIZE = 30;
 const CREAM_OVERLAP_Y = RIM_Y - 3;
 const RIM_STICK = { angle: Math.PI / 8, offset: 6 };

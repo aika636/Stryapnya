@@ -1,3 +1,4 @@
+import { servedName } from '../core/noodle-toppings.js?v=0.11.0';
 import { PAL } from './atlas.js?v=0.11.0';
 import { el } from './dom.js?v=0.11.0';
 import { drawFinale, FINAL_PLATE } from './finale.js?v=0.11.0';
@@ -9,6 +10,8 @@ const MARGIN = 32;
 const LABEL_GAP = 12;
 const LABEL_HEIGHT = 42;
 const LABEL_PADDING = 28;
+const COMPACT_LABEL_PADDING = 16;
+const MIN_LABEL_WIDTH_RATIO = 0.75;
 const MAX_LABELS = 3;
 const LABEL_FONT = '600 22px system-ui, sans-serif';
 const REVOKE_DELAY_MS = 1000;
@@ -20,10 +23,17 @@ export function layoutExportCard(labelWidths) {
     const starsY = plate.y + plate.height + 42;
     const titleY = starsY + 54;
     const labelTop = titleY + 40;
+    const visibleWidths = labelWidths.slice(0, MAX_LABELS);
+    const textWidth = visibleWidths.reduce((sum, width) => sum + Math.ceil(width), 0);
+    const textSpace = innerWidth - visibleWidths.length * COMPACT_LABEL_PADDING - (visibleWidths.length - 1) * LABEL_GAP;
+    const compact = visibleWidths.length === MAX_LABELS && textWidth > innerWidth - MAX_LABELS * LABEL_PADDING - 2 * LABEL_GAP &&
+        textSpace >= textWidth * MIN_LABEL_WIDTH_RATIO;
+    const padding = compact ? COMPACT_LABEL_PADDING : LABEL_PADDING;
+    const widthRatio = compact ? Math.min(1, textSpace / textWidth) : 1;
     const rows = [];
     let row = { widths: [], width: 0 };
-    for (const textWidth of labelWidths.slice(0, MAX_LABELS)) {
-        const width = Math.min(innerWidth, Math.ceil(textWidth) + LABEL_PADDING);
+    for (const measuredWidth of visibleWidths) {
+        const width = Math.min(innerWidth, Math.floor(Math.ceil(measuredWidth) * widthRatio) + padding);
         if (row.width + LABEL_GAP + width > innerWidth && row.width) {
             rows.push(row);
             row = { widths: [], width: 0 };
@@ -43,7 +53,7 @@ export function layoutExportCard(labelWidths) {
         });
     });
     const bottom = labels.at(-1) ? labels.at(-1).y + LABEL_HEIGHT : titleY + 20;
-    return { width: CARD_WIDTH, height: bottom + MARGIN, nameY: 51, starsY, titleY, plate, labels };
+    return { width: CARD_WIDTH, height: bottom + MARGIN, nameY: 51, starsY, titleY, plate, labels, padding };
 }
 
 function renderCard(canvas, atlas, recipe, dish, { stars, title, labels }) {
@@ -73,8 +83,19 @@ function renderCard(canvas, atlas, recipe, dish, { stars, title, labels }) {
     ctx.textBaseline = 'middle';
     const center = layout.width / 2;
     ctx.fillStyle = PAL.cream;
+    const name = servedName(recipe, dish);
     ctx.font = '700 34px system-ui, sans-serif';
-    ctx.fillText(recipe.name, center, layout.nameY, plate.width);
+    if (ctx.measureText(name).width <= plate.width) {
+        ctx.fillText(name, center, layout.nameY, plate.width);
+    } else {
+        const lineHeight = 30;
+        ctx.font = '700 26px system-ui, sans-serif';
+        const middle = name.length / 2;
+        const spaces = [...name.matchAll(/ /g)].map(match => match.index);
+        const split = spaces.reduce((best, index) => Math.abs(index - middle) < Math.abs(best - middle) ? index : best, 0);
+        ctx.fillText(name.slice(0, split), center, layout.nameY - lineHeight / 2, plate.width);
+        ctx.fillText(name.slice(split + 1), center, layout.nameY + lineHeight / 2, plate.width);
+    }
     ctx.fillStyle = PAL.gold;
     ctx.font = '36px system-ui, sans-serif';
     ctx.fillText(starsText(stars), center, layout.starsY, plate.width);
@@ -85,7 +106,7 @@ function renderCard(canvas, atlas, recipe, dish, { stars, title, labels }) {
         ctx.fillStyle = PAL.mid;
         ctx.fillRect(x, y, width, height);
         ctx.fillStyle = PAL.cream;
-        ctx.fillText(labels[index], x + width / 2, y + height / 2, width - LABEL_PADDING);
+        ctx.fillText(labels[index], x + width / 2, y + height / 2, width - layout.padding);
     }
 }
 

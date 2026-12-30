@@ -1,11 +1,23 @@
 // Центры и радиусы в логических пикселях сцены 180×240.
 export const PLATE = { x: 90, y: 156, radiusX: 47, radiusY: 28 };
+export const POPCORN_BOWL_OPENING = { x: PLATE.x, y: 132, radiusX: 40, radiusY: 16 };
+export const AVOCADO_BOARD = { frame: 'serve.bread_board', x: PLATE.x, y: PLATE.y + 27 };
+export const AVOCADO_BOARD_FOOD = { x: AVOCADO_BOARD.x - 16, y: AVOCADO_BOARD.y - 13 };
 const MAIN = { id: 'main', x: PLATE.x, y: PLATE.y, radiusX: 33, radiusY: 19 };
 const HOME = { x: 90, y: 207 };
+const RING_HOME = { ...HOME, x: 49, y: 211 };
+const CAKE_HOME = { ...HOME, x: 58, y: 211 };
 const WORLD_SERVING_HOME = { ...HOME, y: 203 };
 const BREAD_HOME = { x: 90, y: 190 };
-const SALAD_HOME = { x: 134, y: 189 };
+const SALAD_HOME = { x: 122, y: 218 };
+const WOK_HOME = { x: 72, y: HOME.y };
 const BAKERY_HOME = { x: 43, y: 207 };
+const PIROZHKI_TRAY_HOME = { x: 78, y: 216 };
+const PIROZHKI_PLATE_WELL = { ...MAIN, y: PLATE.y + 5 };
+const SMALL_CONDIMENT_HOMES = [BAKERY_HOME, { x: 105, y: 208 }, { x: 147, y: 216 }];
+const CUPCAKE_CONDIMENT_HOMES = [
+    { x: 43, y: 211 }, { x: 108, y: 213 }, { x: 146, y: 213 }, { x: 161, y: 190 },
+];
 const single = (frame, tool, label, hint) => ({ frame, tools: [tool], label, hint, zones: [MAIN], homes: [HOME] });
 
 const plate = 'serve.plate';
@@ -71,26 +83,40 @@ const dragonPunch = {
 };
 const chickenBroth = {
     frame: bowl, label: 'Добавить лапшу', hint: 'Перенеси лапшу в миску',
-    zones: LAYER_ZONES, homes: [null, HOME], tools: [null, null], preplaced: 1,
+    zones: [MAIN, { ...MAIN, id: 'topping', y: 145, radiusX: 34, radiusY: 15 }],
+    homes: [null, HOME], tools: [null, null], preplaced: 1,
 };
 
-const PIZZA_HOME_X = [30, 70, 110, 150];
-const PIZZA_HOME_Y = [210, 94];
+const ROLL_HOME_X = [30, 70, 110, 150];
 const ROLL_HOME_Y = [210, 124];
+const PIZZA_HOMES = [
+    { x: 30, y: 207 }, { x: 70, y: 207 }, { x: 110, y: 207 }, { x: 150, y: 207 },
+    { x: 26, y: 149 }, { x: 154, y: 149 }, { x: 26, y: 178 }, { x: 154, y: 178 },
+];
 const BURGER_HOME_X = [24, 57, 90, 123, 156];
 const BURGER_HOME_Y = [182, 203];
-const pizza = single('serve.pizza_board', null, 'Подать пиццу', 'Перенеси нарезанную пиццу на доску');
+const OVEN_SERVING_HOME = { x: 49, y: 212 };
+const pizza = {
+    ...single('serve.pizza_board', null, 'Переложить пиццу', 'Перенеси пиццу с противня на доску'),
+    homes: [OVEN_SERVING_HOME],
+};
 const burger = single('serve.burger_board', null, 'Подать бургер', 'Перенеси бургер на доску');
-const olivier = single('serve.olivier_bowl', null, 'Подать оливье', 'Перенеси салат в салатник');
+const SALAD_SERVING_HOME = { x: 63, y: 207 };
+const olivier = { ...single('serve.olivier_bowl', null, 'Подать оливье', 'Перенеси салат в салатник'),
+    homes: [SALAD_SERVING_HOME] };
 const pancakes = single('serve.pancakes_plate', null, 'Подать панкейки', 'Перенеси стопку на тарелку');
 
-function tableLayouts(prefix, sizes, frame, columns, rows, hint, ordered) {
+function gridHomes(columns, rows) {
+    return rows.flatMap(y => columns.map(x => ({ x, y })));
+}
+
+function tableLayouts(prefix, sizes, frame, homes, hint, ordered) {
     return Object.fromEntries(sizes.map(size => {
         const slots = Array.from({ length: size }, (_, index) => index);
         const layout = {
             zone: 'table', frame, hint, ordered, label: ordered ? 'Положить следующий слой' : 'Сложить следующий слой',
             zones: slots.map(index => ({ ...MAIN, id: `layer_${index}` })),
-            homes: slots.map(index => ({ x: columns[index % columns.length], y: rows[Math.floor(index / columns.length)] })),
+            homes: homes.slice(0, size),
             tools: slots.map(() => null),
             ...(!ordered && { layers: slots }),
         };
@@ -99,19 +125,27 @@ function tableLayouts(prefix, sizes, frame, columns, rows, hint, ordered) {
 }
 
 const carbonara = single('serve.carbonara_plate', null, 'Подать карбонару', 'Переложи гнездо спагетти на тарелку');
-const friedPotatoes = single('serve.fried_potatoes_pan', null, 'Подать картошку', 'Перенеси картошку на сковороду');
+const friedPotatoes = {
+    ...single('serve.fried_potatoes_pan', null, 'Подать картошку', 'Подай картошку в сковороде'),
+    serveInVessel: true,
+};
 
 const HOMESTYLE_HOME_X = [30, 70, 110, 150];
 const WIDE_PLATE_HOME_X = [22, 55, 89, 123, 154];
+const MASH_SERVING_HOMES = [
+    { ...HOME, x: 43 }, { ...HOME, x: 104 }, { ...HOME, x: 153 },
+    { x: 154, y: 180 }, { x: 28, y: 179 },
+];
+const VARENIKI_SERVING_HOMES = [{ ...HOME, x: 47 }, { ...HOME, x: 101 }, { ...HOME, x: 151 }];
 
-function homestylePlates(family, sizes, hints) {
+function homestylePlates(family, sizes, hints, servingHomes) {
     return Object.fromEntries(sizes.map(size => {
         const slots = Array.from({ length: size }, (_, index) => index);
         const homeX = size > HOMESTYLE_HOME_X.length ? WIDE_PLATE_HOME_X : HOMESTYLE_HOME_X;
         return [family + '_' + size, {
             frame: `serve.${family}_plate`, ordered: true,
             zones: slots.map(index => ({ ...MAIN, id: `portion_${index}` })),
-            homes: slots.map(index => ({ x: homeX[index], y: HOME.y })),
+            homes: slots.map(index => servingHomes?.[index] ?? { x: homeX[index], y: HOME.y }),
             tools: slots.map(() => null),
             label: 'Перенести следующую порцию', hint: hints[0], hints: slots.map(index => hints[index] ?? 'Перенеси добавку на тарелку'),
         }];
@@ -119,7 +153,19 @@ function homestylePlates(family, sizes, hints) {
 }
 
 const shakeGlass = single(plate, null, 'Поставить стакан', 'Поставь коктейль на блюдце');
+export const SHAKE_RIM_Y = PLATE.y - 20;
+export const SHAKE_CREAM_GUIDE = { id: 'topping', x: PLATE.x, y: SHAKE_RIM_Y, radiusX: 16, radiusY: 8 };
+export const SHAKE_SAUCER = { x: PLATE.x - 26, y: PLATE.y + 16, w: 52, h: 25 };
+export const SHAKE_SAUCER_GUIDE = {
+    ...MAIN,
+    x: SHAKE_SAUCER.x + SHAKE_SAUCER.w / 2,
+    y: SHAKE_SAUCER.y + Math.floor(SHAKE_SAUCER.h / 2),
+    radiusX: SHAKE_SAUCER.w / 2,
+    radiusY: SHAKE_SAUCER.h / 2,
+};
 const cocoa = single(plate, null, 'Поставить кружку', 'Поставь кружку на блюдце');
+const cocoaTopped = plateToppings(cocoa, 'Положи маршмеллоу в какао');
+cocoaTopped.zones[1] = { ...MAIN, id: 'topping', x: 85, y: 138, radiusX: 22, radiusY: 12 };
 const SAVOIARDI_HOME = { x: 38, y: HOME.y };
 const COCOA_HOME = { x: 142, y: HOME.y };
 const TIRAMISU_LAYERS = [0, 1, 0, 1, 2];
@@ -158,19 +204,225 @@ const tomYumLoad = {
     zone: 'table', ordered: true, frame: 'depth.station.pot',
     label: 'Загрузить кастрюлю', hint: 'Добавь основу, грибы и креветки по очереди',
     hints: ['Перенеси пряную основу в кастрюлю', 'Добавь нарезанные грибы', 'Добавь креветки'],
-    zones: ['stock', 'mushrooms', 'shrimp'].map(id => ({ ...MAIN, id })),
+    zones: ['stock', 'mushrooms', 'shrimp'].map(id => ({ ...MAIN, id, y: 139, radiusX: 21, radiusY: 12 })),
     homes: [42, 90, 138].map(x => ({ ...WORLD_SERVING_HOME, x })),
     tools: [null, null, null],
 };
 
+function holidayLayers(frame, layers, positions, labels) {
+    return {
+        zone: 'table', frame, layers, labels, label: labels[0], hint: labels.join(' → '),
+        zones: layers.map((_, index) => ({ ...MAIN, id: `layer_${index}` })),
+        homes: positions.map(position => typeof position === 'number' ? { ...HOME, x: position } : position),
+        tools: layers.map(() => null),
+    };
+}
+
+const herringLayers = holidayLayers('herring.layer.0', [0, 0, 1, 2, 1, 2, 1, 2],
+    [27, 68, 108, 153, { x: 27, y: 169 }, 153, { x: 153, y: 169 }, 153],
+    ['Сельдь', 'Лук', 'Картофель', 'Майонез', 'Морковь', 'Майонез', 'Свёкла', 'Майонезная сетка']);
+const medovikLayers = holidayLayers('medovik.stack.0', [0, 1, 0, 1, 0, 1], [57, 123, 57, 123, 57, 123],
+    ['Первый корж', 'Сметанный крем', 'Второй корж', 'Сметанный крем', 'Третий корж', 'Сметанный крем']);
+
+const mimosaLayers = holidayLayers('mimosa.layer.0', [0, 1, 2, 3, 3, 2, 3],
+    [25, 68, 112, 155, { x: 155, y: 168 }, 112, { x: 25, y: 168 }],
+    ['Распределить рыбу', 'Посыпать луком', 'Добавить майонез', 'Выложить картофель',
+        'Выложить морковь', 'Смазать морковь майонезом', 'Выложить белок']);
+
+function prepLayers(frame, label, base, addition) {
+    return { ...plateToppings(single(frame, null, label, base), addition),
+        zone: 'table', labels: [label, addition], hint: base, showPortionResult: true };
+}
+
+function spratAssembly(addition) {
+    return { ...prepLayers('serve.plate', addition, addition, addition), preplaced: 1, homes: [null, LAYER_HOMES[1]] };
+}
+const spratSpread = spratAssembly('Намазать майонезом');
+const spratTop = spratAssembly('Выложить кружочки');
+const spratBuild = spratAssembly('Переложить шпроты на гренки');
+const SPRAT_PLATE_HOME_Y = 185;
+const spratServe = { ...single('serve.plate', null, 'Подать гренки', 'Поставь тарелку с бутербродами на контур'),
+    homes: [{ ...HOME, y: SPRAT_PLATE_HOME_Y }] };
+const BLINI_PLATE_HOME = { ...HOME, y: 185 };
+const FOLDED_BLINI_HOME_Y = 204;
+function pancakeFill(label) {
+    return { ...prepLayers('serve.plate', 'Подвинуть тарелку', 'Подвинь тарелку с блином', label),
+        homes: [{ ...BLINI_PLATE_HOME, x: LAYER_HOMES[0].x }, LAYER_HOMES[1]] };
+}
+const filledBlini = pancakeFill('Выложить начинку');
+const sourCreamBlini = pancakeFill('Положить сметану');
+const foldedBlini = { ...single('serve.plate', null, 'Подать блин', 'Переложи свёрнутый блин на тарелку'),
+    homes: [{ x: LAYER_HOMES[0].x, y: FOLDED_BLINI_HOME_Y }] };
+const STEW_HOME = { x: 69, y: 203 };
+const meatballsMash = withTopping('Подать тефтели', 'Выложи тефтели и пюре рядом');
+meatballsMash.homes[0] = STEW_HOME;
+meatballsMash.labels = ['Переложить тефтели с соусом', 'Выложить картофельное пюре'];
+meatballsMash.zones = [{ ...MAIN, id: 'meatballs', x: 106, radiusX: 22 },
+    { ...MAIN, id: 'mash', x: 72, radiusX: 22 }];
+
+function twelveLayout(frame, labels, zone = 'table', { preplaced = 0, layers, positions } = {}) {
+    const homes = labels.map((_, index) => {
+        if (index < preplaced) return null;
+        const x = positions?.[index] ?? (labels.length === 1 ? HOME.x : 52 + index * 38);
+        return { x, y: HOME.y };
+    });
+    return { frame, zone, preplaced, layers, ordered: true, labels, label: labels[0], hint: labels[0],
+        hints: labels, homes, tools: labels.map(() => null),
+        zones: labels.map((_, index) => ({ ...MAIN, id: `layer_${index}` })) };
+}
+
+const TWELVE_DISH_TARGET = { ...MAIN, y: 138, radiusX: 35, radiusY: 19 };
+const TWELVE_GARNISH_TARGET = { ...TWELVE_DISH_TARGET, y: 131, radiusX: 21, radiusY: 13 };
+const MUSSEL_LEMON_TARGET = { ...TWELVE_DISH_TARGET, x: 107, y: 114, radiusX: 10, radiusY: 6 };
+const MUSSEL_FILL_LABELS = ['первую', 'вторую', 'третью', 'четвёртую', 'пятую', 'шестую', 'седьмую', 'восьмую']
+    .map(order => `Наполнить ${order} раковину`);
+const MUSSEL_LOADING_TARGET = { ...MAIN, id: 'layer_0', y: 128 };
+const NOODLE_BOWL_HOME = { ...HOME, x: 64 };
+
+function twelveServing(frame, labels, garnishTarget) {
+    const layout = twelveLayout(frame, labels, 'serve', { positions: labels.length > 1 ? [55, 142] : undefined });
+    layout.zones = garnishTarget ? [TWELVE_DISH_TARGET, { ...garnishTarget, id: 'garnish' }] : [TWELVE_DISH_TARGET];
+    return layout;
+}
+
+const TWELVE_LAYOUTS = {
+    noodles_serve: {
+        ...twelveServing('twelve.noodles.bowl.empty', ['Поставить миску с лапшой', 'Посыпать кунжутом и луком'],
+            TWELVE_GARNISH_TARGET),
+        homes: [NOODLE_BOWL_HOME, { ...HOME, x: 142 }],
+    },
+    mussels_tray: {
+        ...twelveLayout('twelve.mussels.tray.empty', ['Разложить половинки на противне']),
+        zones: [MUSSEL_LOADING_TARGET],
+    },
+    mussels_sauce: twelveLayout('twelve.mussels.tray.raw', [
+        'Поставить противень с мидиями', ...MUSSEL_FILL_LABELS,
+    ], 'table', { preplaced: 1, layers: [0, ...MUSSEL_FILL_LABELS.map(() => 1)],
+        positions: [null, ...MUSSEL_FILL_LABELS.map(() => 132)] }),
+    mussels_cheese: twelveLayout('twelve.mussels.tray.sauce', [
+        'Поставить мидии с соусом', 'Посыпать тёртым пармезаном',
+    ], 'table', { preplaced: 1, positions: [null, 132] }),
+    mussels_serve: {
+        ...twelveServing('twelve.mussels.plate.empty', ['Поставить тарелку с мидиями', 'Положить дольку лимона'],
+            MUSSEL_LEMON_TARGET),
+        surface: { ...PLATE, y: 135, radiusX: 44, radiusY: 34 },
+    },
+    risotto_finish: twelveLayout('twelve.risotto.pan.toast', [
+        'Поставить сковороду с ризотто', 'Вмешать пармезан', 'Вмешать сливочное масло',
+    ], 'table', { preplaced: 1, positions: [null, 49, 130] }),
+    risotto_serve: twelveServing('twelve.risotto.plate.empty', ['Поставить широкую тарелку с ризотто']),
+    popcorn_oil: twelveLayout('twelve.popcorn.pot.empty', ['Налить растительное масло']),
+    popcorn_kernels: twelveLayout('twelve.popcorn.pot.oil', ['Поставить кастрюлю', 'Всыпать зёрна', 'Накрыть крышкой'],
+        'table', { preplaced: 1, layers: [0, 1, 1], positions: [null, 57, 134] }),
+    popcorn_salt: twelveLayout('twelve.popcorn.pot.golden', ['Поставить кастрюлю', 'Посолить хлопья'],
+        'table', { preplaced: 1, positions: [null, 132] }),
+    popcorn_serve: {
+        ...twelveLayout('twelve.popcorn.bowl.empty', ['Пересыпать попкорн в миску'], 'serve', { positions: [62] }),
+        surface: { ...PLATE, y: POPCORN_BOWL_OPENING.y },
+        zones: [{ ...POPCORN_BOWL_OPENING, id: 'layer_0' }],
+        sourceGrab: { halfWidth: 55, above: 71 },
+    },
+};
+
+function recipeTransfer(labels, frame, zone = 'table', finishAction) {
+    const homes = labels.map((_, index) => ({
+        x: labels.length === 1 ? HOME.x : labels.length === 2 ? 43 + index * 94 : 27 + index % 4 * 42,
+        y: labels.length > 4 ? (index < 4 ? 214 : 126) : HOME.y + 7,
+    }));
+    return {
+        label: labels[0], hint: 'Перенеси продукт в указанное место', labels, zone, frame, homes,
+        ordered: true, zones: labels.map((_, index) => ({ ...MAIN, id: `portion_${index}` })),
+        tools: labels.map(() => null), finishAction,
+        ...(finishAction && { finishHint: 'Коснись пашота, чтобы разрезать яйцо' }),
+    };
+}
+
+const toBowl = (labels, zone) => recipeTransfer(labels, 'serve.bowl', zone);
+const toPlate = (labels, zone, finishAction) => recipeTransfer(labels, dinnerPlate, zone, finishAction);
+const toTin = labels => recipeTransfer(labels, 'thirteen.cake.pan');
+const toBoard = labels => recipeTransfer(labels, 'serve.bread_board');
+
+const NOODLE_POT_HOME = { x: 32, y: 219 };
+
 export const PLATE_LAYOUTS = {
+    noodles_drain: { ...toBowl(['Слить часть воды']), homes: [NOODLE_POT_HOME] },
+    noodles_season: { ...toBowl(['Переложить лапшу', 'Добавить острую приправу', 'Влить сливки', 'Добавить сыр']),
+        homes: [NOODLE_POT_HOME, { x: 76, y: 219 }, { x: 113, y: 219 }, { x: 153, y: 219 }] },
+    thirteen_noodles_serve: {
+        ...toBowl(['Переложить лапшу в миску подачи'], 'serve'),
+        homes: [{ x: 48, y: 223 }],
+        zones: [{ ...MAIN, id: 'portion_0', y: PLATE.y - 9, radiusY: 15 }],
+    },
+    cheesecake_press: { ...toTin(['Пересыпать и утрамбовать крошку']), homes: [{ x: 43, y: 205 }],
+        hint: 'Перенеси миску к форме · разровняй крошку ложкой' },
+    cheesecake_fill: toTin(['Поставить форму с основой', 'Вылить начинку']),
+    cheesecake_cool: toBoard(['Поставить остывать']),
+    cheesecake_release: toBoard(['Снять кольцо']),
+    thirteen_cake_serve: toPlate(['Переложить кусок'], 'serve'),
+    thirteen_cake_topped: toPlate(['Переложить кусок', 'Полить соусом'], 'serve'),
+    okroshka_assemble: {
+        ...toBowl(['Выложить картофель', 'Добавить яйца', 'Добавить огурец', 'Добавить редис',
+            'Добавить колбасу', 'Посыпать укропом', 'Добавить зелёный лук']),
+        homes: [{ x: 26, y: 205 }, { x: 67, y: 209 }, { x: 111, y: 209 }, { x: 153, y: 205 },
+            { x: 25, y: 175 }, { x: 153, y: 173 }, { x: 153, y: 144 }],
+    },
+    thirteen_okroshka_serve: { ...toBowl(['Перелить окрошку'], 'serve'), homes: [{ x: 49, y: 232 }] },
+    thirteen_okroshka_topped: { ...toBowl(['Перелить окрошку', 'Добавить сметану'], 'serve'),
+        homes: [{ x: 49, y: 232 }, { x: 143, y: 211 }] },
+    avocado_toast_pit: { ...toBoard(['Поддеть косточку']), homes: [{ x: AVOCADO_BOARD_FOOD.x, y: AVOCADO_BOARD_FOOD.y - 10 }],
+        hint: 'Перенеси половинки на доску · поддень косточку ложкой' },
+    avocado_toast_scoop: { ...toBowl(['Переложить мякоть']), homes: [{ x: 71, y: 156 }],
+        zones: [{ ...MAIN, id: 'portion_0', x: 129, y: 171 }] },
+    avocado_toast_spread: { ...toBoard(['Положить тост', 'Намазать авокадо']),
+        hints: ['Положи подсушенный ломоть на доску', 'Возьми авокадо ложкой и размажь по хлебу'] },
+    avocado_toast_place: { ...toBoard(['Переложить тост', 'Выложить яйцо']),
+        homes: [{ x: 48, y: 207 }, { x: 137, y: 190 }] },
+    avocado_toast_place_salmon: { ...toBoard(['Переложить тост', 'Выложить лосося', 'Выложить яйцо']),
+        homes: [{ x: 48, y: 207 }, { x: 111, y: 217 }, { x: 137, y: 186 }] },
+    thirteen_toast_serve: toPlate(['Подать тост'], 'serve', 'Разрезать пашот'),
+    thirteen_toast_topped: toPlate(['Подать тост', 'Разложить добавку'], 'serve', 'Разрезать пашот'),
+    ...TWELVE_LAYOUTS,
+    mimosa_layers: { ...mimosaLayers, ordered: true, hints: mimosaLayers.labels, hint: 'Укладывай слои по очереди' },
+    mimosa: { ...single('serve.plate', null, 'Переложить кольцо', 'Перенеси целый салат в кольце'),
+        homes: [RING_HOME],
+        finishAction: 'Снять кольцо', finishHint: 'Коснись кольца, чтобы открыть целый салат' },
+    sprat_spread: spratSpread,
+    sprat_top: spratTop,
+    ...Object.fromEntries(['cucumber', 'tomato', 'egg'].flatMap(product =>
+        [[`sprat_build_${product}`, spratBuild], [`sprat_serve_${product}`, spratServe]])),
+    meatballs_mash: meatballsMash,
+    ...Object.fromEntries(['sour_cream', 'jam', 'condensed_milk', 'curd', 'ham_cheese'].flatMap(product =>
+        [[`blini_fill_${product}`, product === 'sour_cream' ? sourCreamBlini : filledBlini],
+            [`blini_serve_${product}`, foldedBlini]])),
+    herring_layers: herringLayers,
+    medovik_stack: medovikLayers,
+    mulled_spice: {
+        ...holidayLayers('mulled.pot.wine', [0, 1, 2], [35, 90, 145], ['Поставь кастрюлю', 'Добавь кружки апельсина', 'Добавь специи']),
+        preplaced: 1, ordered: true,
+        zones: Array.from({ length: 3 }, (_, index) => ({
+            ...MAIN, id: `layer_${index}`, y: 137, radiusX: 28, radiusY: 16,
+        })),
+    },
+    medovik_crumb: { ...single('medovik.stack.6', null, 'Обсыпать крошкой', 'Перенеси крошку из миски на торт'),
+        zone: 'table', homes: [{ ...HOME, y: 200 }] },
+    herring_coat: { ...single('serve.plate', null, 'Переложить салат', 'Перенеси кольцо на стол подачи'),
+        homes: [RING_HOME], finishAction: 'Снять кольцо', finishHint: 'Коснись кольца, чтобы снять' },
+    medovik: { ...single('serve.plate', null, 'Переложить торт', 'Перенеси торт на тарелку'),
+        homes: [CAKE_HOME], finishAction: 'Отрезать кусочек', finishHint: 'Коснись торта, чтобы отрезать клин' },
+    mulled_drink: { ...single('mulled.mug.empty', null, 'Поставить кружку', 'Поставь кружку на стол'),
+        finishAction: 'Украсить апельсином', finishHint: 'Коснись кружки, чтобы надеть апельсиновый кружок на ободок' },
+    gingerbread: {
+        ...single('serve.plate', null, 'Выложить пряники', 'Веди пальцем по пряникам, чтобы рисовать глазурью'),
+        zones: [MAIN, { ...MAIN, id: 'icing' }], homes: [HOME, { ...HOME, x: 146 }], tools: [null, null], preplaced: 1,
+    },
     tom_yum_load: tomYumLoad,
     tacos_fill: tacoFill,
     roast_chicken_arrange: arrangeRoast,
     tacos: { ...single('world.plate', null, 'Подать тако', 'Перенеси тако на тарелку'), homes: [WORLD_SERVING_HOME] },
     roast_chicken: { ...single('world.plate', null, 'Подать курицу', 'Перенеси курицу с картошкой на тарелку'), homes: [WORLD_SERVING_HOME] },
     steak: steakPlate,
-    tom_yum: { ...single('world.tom_yum.bowl', null, 'Подать том-ям', 'Перенеси суп в глубокую миску'), homes: [WORLD_SERVING_HOME] },
+    tom_yum: { ...single('world.tom_yum.bowl', null, 'Подать том-ям', 'Перенеси суп в глубокую миску'),
+        homes: [{ x: 54, y: 211 }], sourceGrab: { halfWidth: 47, above: 67 } },
     lasagna_layers: {
         zone: 'table', frame: 'lasagna.layer.0', layers: LASAGNA_LAYERS, ordered: true,
         label: 'Собрать слои', hint: 'Чередуй листы и мясной соус, сверху добавь сыр',
@@ -183,7 +435,7 @@ export const PLATE_LAYOUTS = {
     lasagna: single(plate, null, 'Выложить лазанью', 'Перенеси порцию на тарелку'),
     khinkali: single(plate, null, 'Выложить хинкали', 'Перенеси хинкали на тарелку'),
     nuggets: {
-        ...plateToppings(single(plate, 'basket', 'Высыпать наггетсы', 'Перенеси корзину к тарелке'),
+        ...plateToppings(single(plate, 'basket', 'Выложить наггетсы', 'Переложи наггетсы на тарелку'),
             'Поставь кетчуп справа', { id: 'mustard', label: 'Поставить горчичный соус', hint: 'Поставь горчичный соус справа' }),
         zones: [MAIN, { ...MAIN, id: 'ketchup', x: 118, y: 145, radiusX: 15, radiusY: 10 },
             { ...MAIN, id: 'mustard', x: 116, y: 163, radiusX: 15, radiusY: 10 }],
@@ -216,11 +468,13 @@ export const PLATE_LAYOUTS = {
             { ...MAIN, id: 'ajitama', x: 107, y: 147, radiusX: 20 }],
         homes: [null, ...LAYER_HOMES], tools: [null, null, null],
     },
-    milkshake: plateToppings(shakeGlass, 'Укрась коктейль взбитыми сливками'),
+    milkshake: { ...plateToppings(shakeGlass, 'Укрась коктейль взбитыми сливками'),
+        surface: { ...PLATE, y: PLATE.y + 10, radiusY: 32 },
+        zones: [SHAKE_SAUCER_GUIDE, SHAKE_CREAM_GUIDE] },
     fondant: { ...single(plate, null, 'Переложить на тарелку', 'Вынь фондан из формы на тарелку'),
         homes: [BAKERY_HOME] },
     latte: single('latte.cup.full', null, 'Поставить чашку', 'Поставь чашку для рисунка'),
-    cocoa: plateToppings(cocoa, 'Положи маршмеллоу в какао'),
+    cocoa: cocoaTopped,
     tiramisu_build: {
         zone: 'table', frame: 'tiramisu.layer.0', layers: TIRAMISU_LAYERS,
         labels: ['Положить савоярди', 'Добавить крем', 'Положить савоярди', 'Добавить крем', 'Посыпать какао'],
@@ -234,30 +488,40 @@ export const PLATE_LAYOUTS = {
     gnome_pockets: single(plate, null, 'Выложить кармашки', 'Перенеси оба кармашка на тарелку'),
     chebureki: single(plate, null, 'Подать чебуреки', 'Выложи чебуреки на тарелку'),
     shashlik: single(plate, null, 'Подать шашлык', 'Переложи шашлык на тарелку'),
-    wok: single('wok.bowl', null, 'Подать вок', 'Переложи лапшу с курицей в миску'),
+    wok: { ...single('wok.bowl', null, 'Подать вок', 'Переложи лапшу с курицей в миску'), homes: [WOK_HOME] },
     pilaf: single(plate, null, 'Подать плов', 'Выложи плов горкой на блюдо'),
-    ...homestylePlates('mashed_potatoes', [2, 3, 4, 5], ['Выложи пюре на тарелку', 'Положи две котлеты рядом']),
-    ...homestylePlates('doughnuts', [1, 2, 3, 4], ['Переложи пончики на тарелку']),
-    ...homestylePlates('cupcakes', [1, 2, 3, 4], ['Переложи капкейки на тарелку']),
-    vareniki: homestylePlates('vareniki', [3], ['Выложи вареники', 'Добавь сметану', 'Добавь лук или сахар']).vareniki_3,
+    ...homestylePlates('mashed_potatoes', [2, 3, 4, 5], ['Выложи пюре на тарелку', 'Положи две котлеты рядом'],
+        MASH_SERVING_HOMES),
+    ...homestylePlates('doughnuts', [1, 2, 3, 4], ['Переложи пончики на тарелку'], CUPCAKE_CONDIMENT_HOMES),
+    ...homestylePlates('cupcakes', [1, 2, 3, 4], ['Перенеси капкейки с противня на тарелку'],
+        CUPCAKE_CONDIMENT_HOMES),
+    vareniki: homestylePlates('vareniki', [3], ['Выложи вареники', 'Добавь сметану', 'Добавь жареный лук'],
+        VARENIKI_SERVING_HOMES).vareniki_3,
     rolls: single('serve.rolls_board', null, 'Подать роллы', 'Перенеси кусочки на доску к имбирю, васаби и соевому соусу'),
     carbonara_1: carbonara,
     carbonara_2: plateToppings(carbonara, 'Приправь пасту'),
-    carbonara_3: plateToppings(carbonara, 'Добавь перец', { id: 'parmesan', label: 'Посыпать сыром', hint: 'Посыпь пасту пармезаном' }),
-    caesar: single('serve.caesar_bowl', null, 'Подать цезарь', 'Перенеси салат в тарелку'),
-    fried_potatoes_1: friedPotatoes,
-    fried_potatoes_2: plateToppings(friedPotatoes, 'Посыпь картошку укропом'),
-    ...tableLayouts('rolls_build', [4, 5, 6, 7], 'serve.roll_mat', PIZZA_HOME_X, ROLL_HOME_Y,
+    carbonara_3: {
+        ...plateToppings(carbonara, 'Добавь перец', { id: 'parmesan', label: 'Посыпать сыром', hint: 'Посыпь пасту пармезаном' }),
+        homes: [{ x: 43, y: 211 }, { x: 112, y: 207 }, { x: 150, y: 217 }],
+    },
+    caesar: { ...single('serve.caesar_bowl', null, 'Подать цезарь', 'Перенеси салат в тарелку'),
+        homes: [SALAD_SERVING_HOME] },
+    fried_potatoes_1: { ...friedPotatoes, finishAction: friedPotatoes.label, finishHint: friedPotatoes.hint },
+    fried_potatoes_2: { ...plateToppings(friedPotatoes, 'Посыпь картошку укропом'), preplaced: 1 },
+    ...tableLayouts('rolls_build', [4, 5, 6, 7], 'serve.roll_mat', gridHomes(ROLL_HOME_X, ROLL_HOME_Y),
         'Выложи нори, затем рис, сливочный сыр и начинку', true),
     pizza,
     burger,
     olivier,
     pancakes,
     pancakes_topped_1: plateToppings(pancakes, 'Добавь к стопке'),
-    pancakes_topped_2: plateToppings(pancakes, 'Положи ягоды на стопку', { id: 'butter', label: 'Положить масло', hint: 'Положи масло на стопку' }),
-    ...tableLayouts('pizza_build', [4, 5, 6, 7, 8], 'serve.pizza_board', PIZZA_HOME_X, PIZZA_HOME_Y,
+    pancakes_topped_2: {
+        ...plateToppings(pancakes, 'Положи ягоды на стопку', { id: 'butter', label: 'Положить масло', hint: 'Положи масло на стопку' }),
+        homes: SMALL_CONDIMENT_HOMES,
+    },
+    ...tableLayouts('pizza_build', [4, 5, 6, 7, 8], 'serve.pizza_board', PIZZA_HOMES,
         'Перенеси круг теста на доску, затем соус, сыр и начинку', true),
-    ...tableLayouts('burger_stack', [6, 7, 8, 9], 'burger.assembly_board', BURGER_HOME_X, BURGER_HOME_Y,
+    ...tableLayouts('burger_stack', [6, 7, 8, 9], 'burger.assembly_board', gridHomes(BURGER_HOME_X, BURGER_HOME_Y),
         'Снизу вверх: низ булочки, салат, котлета, сыр, овощи, добавки и верх булочки', false),
     moon_porridge: moonPorridge,
     moon_porridge_topped: plateToppings(moonPorridge, 'Посыпь кашу звёздным сахаром'),
@@ -275,7 +539,7 @@ export const PLATE_LAYOUTS = {
         ...chickenBroth, ordered: true,
         labels: ['', 'Добавить лапшу', 'Посыпать зеленью'],
         hints: ['', chickenBroth.hint, 'Посыпь бульон зеленью'],
-        zones: [...LAYER_ZONES, { ...MAIN, id: 'herbs' }],
+        zones: [...chickenBroth.zones, { ...chickenBroth.zones[1], id: 'herbs', snap: false }],
         homes: [null, ...LAYER_HOMES], tools: [null, null, null],
     },
     cookies,
@@ -289,15 +553,15 @@ export const PLATE_LAYOUTS = {
     pelmeni,
     syrniki,
     pelmeni_topped: plateToppings(pelmeni, 'Перенеси добавку к пельменям'),
-    pelmeni_both: plateToppings(pelmeni, 'Положи сметану к пельменям', dill),
+    pelmeni_both: { ...plateToppings(pelmeni, 'Положи сметану к пельменям', dill), homes: SMALL_CONDIMENT_HOMES },
     syrniki_topped: plateToppings(syrniki, 'Перенеси добавку к сырникам'),
-    syrniki_both: plateToppings(syrniki, 'Положи сметану к сырникам', jam),
+    syrniki_both: { ...plateToppings(syrniki, 'Положи сметану к сырникам', jam), homes: SMALL_CONDIMENT_HOMES },
     porridge,
     blini,
     porridge_topped: plateToppings(porridge, 'Перенеси добавку к каше'),
     blini_topped: plateToppings(blini, 'Перенеси добавку к блинам'),
-    porridge_both: plateToppings(porridge, 'Положи масло на кашу', jam),
-    blini_both: plateToppings(blini, 'Положи сметану на блины', jam),
+    porridge_both: { ...plateToppings(porridge, 'Положи масло на кашу', jam), homes: SMALL_CONDIMENT_HOMES },
+    blini_both: { ...plateToppings(blini, 'Положи сметану на блины', jam), homes: SMALL_CONDIMENT_HOMES },
     cake_tin: {
         zone: 'table', ordered: true, frame: 'cake_tin.empty',
         labels: ['Выложить яблоки', 'Залить тестом'],
@@ -311,9 +575,10 @@ export const PLATE_LAYOUTS = {
         hints: ['Перенеси клин шарлотки на тарелку', 'Посыпь шарлотку сахарной пудрой'],
         zones: LAYER_ZONES, homes: [BAKERY_HOME, LAYER_HOMES[1]], tools: [null, null],
     },
-    pirozhki: { ...single(plate, null, 'Подать пирожки', 'Перенеси пирожки на тарелку'), homes: [BAKERY_HOME] },
+    pirozhki: { ...single(plate, null, 'Подать пирожки', 'Перенеси пирожки на тарелку'),
+        zones: [PIROZHKI_PLATE_WELL], homes: [PIROZHKI_TRAY_HOME] },
     home_bread: { ...single('serve.bread_board', null, 'Подать хлеб', 'Перенеси хлеб на доску'), homes: [BAKERY_HOME] },
-    fries: { ...single(dinnerPlate, 'basket', 'Высыпать фри', 'Перенеси корзину к тарелке'), homes: [{ x: 36, y: HOME.y }] },
+    fries: { ...single(dinnerPlate, 'basket', 'Высыпать фри', 'Перенеси фри на тарелку'), homes: [{ x: 50, y: HOME.y }] },
     meat,
     meat_with_fries: {
         ...meat, label: 'Выложить мясо и фри', hint: 'Перенеси мясо и фри на тарелку',
@@ -339,11 +604,12 @@ export const PLATE_LAYOUTS = {
     soup: single(bowl, 'ladle', 'Налить суп', 'Перенеси половник к миске'),
     glowcap_soup: single('serve.glowcap_bowl', 'ladle', 'Налить светосуп', 'Перенеси половник к миске'),
     salad: { ...single(bowl, 'salad', 'Выложить салат', 'Перенеси салат в миску'), homes: [SALAD_HOME] },
-    toast: { ...single(plate, 'bread', 'Подать гренки', 'Перенеси гренки на тарелку'), homes: [BREAD_HOME] },
-    sandwich: { ...single(plate, 'bread', 'Положить начинку', 'Перенеси начинку на хлеб'), homes: [BREAD_HOME] },
+    toast: { ...single(plate, 'bread', 'Подать гренки', 'Перенеси гренки со сковороды на тарелку'), homes: [WORLD_SERVING_HOME] },
+    sandwich: { ...single(plate, 'bread', 'Подать бутерброд', 'Перенеси готовый бутерброд на тарелку'), homes: [BREAD_HOME] },
     compote: {
         ...single(null, 'ladle', 'Налить компот', 'Перенеси половник к стакану'),
         zones: [{ ...MAIN, y: 151, radiusX: 25, radiusY: 23 }],
+        homes: [{ x: 52, y: 209 }],
     },
 };
 
@@ -355,3 +621,57 @@ export const SHAKE_TOPPINGS = [
     { id: 'wafer', x: 154, side: -1, pair: 'straw' },
 ];
 export const TOPPING_Y = 211;
+
+// Прежняя сетка зон подачи. Позиции жестов и сохранённой раскладки используют её и с новыми кадрами.
+const COMPACT_SERVING_WIDTH = {
+    tacos: 82,
+    steak: 78,
+    tom_yum: 64,
+    risotto_serve: 88,
+    noodles_serve: 88,
+    mussels_serve: 88,
+    popcorn_serve: 88,
+    cupcakes: 74,
+    pizza: 87,
+    olivier: 90,
+    pancakes: 86,
+    soup: 76,
+    salad: 80,
+    porridge: 76,
+    moon_porridge: 75,
+    chicken_broth: 76,
+    glowcap_soup: 90,
+};
+const COMPACT_PLATE_TARGET_PX = 108;
+const MAX_PLATE_SCALE = 1.42;
+
+const SERVING_TABLE_FIT = {
+    pizza: .78, cupcakes: .76, pancakes: .83, olivier: .88, caesar: .92, popcorn_serve: .88, tom_yum: .9,
+};
+const OVEN_PLATE_OFFSET = { x: 20, y: -11 };
+const TALL_PORTION_PLATE_OFFSET = { x: 14, y: -9 };
+const SOUP_PLATE_OFFSET = { x: 27, y: -14 };
+const POPCORN_PLATE_OFFSET = { x: 37, y: 23 };
+const PIROZHKI_PLATE_OFFSET = { x: 0, y: -11 };
+const CENTERED_PLATE_OFFSET = { x: 0, y: 0 };
+const servingFamily = layout => layout.replace(/^cupcakes_\d+$/, 'cupcakes').replace(/^pancakes_topped_\d+$/, 'pancakes');
+
+export function servingPlateOffset(layout = '') {
+    const family = servingFamily(layout);
+    if (family === 'pizza' || family === 'cupcakes') return OVEN_PLATE_OFFSET;
+    if (['pancakes', 'tiramisu', 'caesar', 'olivier'].includes(family)) return TALL_PORTION_PLATE_OFFSET;
+    if (family === 'popcorn_serve') return POPCORN_PLATE_OFFSET;
+    if (family === 'pirozhki') return PIROZHKI_PLATE_OFFSET;
+    if (family === 'tom_yum') return SOUP_PLATE_OFFSET;
+    return CENTERED_PLATE_OFFSET;
+}
+
+export function servingTableFit(layout) {
+    return SERVING_TABLE_FIT[servingFamily(layout)] ?? 1;
+}
+
+export function servingScale(layout = '') {
+    const width = COMPACT_SERVING_WIDTH[servingFamily(layout)];
+    const plateScale = width ? Math.min(MAX_PLATE_SCALE, COMPACT_PLATE_TARGET_PX / width) : 1;
+    return plateScale * servingTableFit(layout);
+}

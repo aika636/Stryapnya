@@ -1,1 +1,213 @@
-{"size":[144,218],"scale":2,"frames":{"cut.carrot.party":{"rect":[0,88,118,66],"pivot":[59,65]},"cut.carrot.piece.plain.0":{"rect":[0,154,72,32],"pivot":[36,31]},"cut.carrot.piece.plain.1":{"rect":[72,154,72,32],"pivot":[36,31]},"cut.carrot.piece.thick":{"rect":[0,186,72,32],"pivot":[36,31]},"cut.carrot.stock":{"rect":[0,0,144,88],"pivot":[72,87]}}}
+{
+  "size": [
+    292,
+    393
+  ],
+  "scale": 2,
+  "frames": {
+    "cut.carrot.party": {
+      "rect": [
+        0,
+        88,
+        118,
+        66
+      ],
+      "pivot": [
+        59,
+        65
+      ]
+    },
+    "cut.carrot.piece.plain.0": {
+      "rect": [
+        0,
+        154,
+        72,
+        32
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "cut.carrot.piece.plain.1": {
+      "rect": [
+        72,
+        154,
+        72,
+        32
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "cut.carrot.piece.thick": {
+      "rect": [
+        0,
+        186,
+        72,
+        32
+      ],
+      "pivot": [
+        36,
+        31
+      ]
+    },
+    "cut.carrot.stock": {
+      "rect": [
+        0,
+        0,
+        144,
+        88
+      ],
+      "pivot": [
+        72,
+        87
+      ]
+    },
+    "broth.cut.carrot.stock": {
+      "rect": [
+        146,
+        2,
+        144,
+        88
+      ],
+      "pivot": [
+        72,
+        84
+      ]
+    },
+    "broth.cut.carrot.piece.plain.0": {
+      "rect": [
+        146,
+        94,
+        49,
+        30
+      ],
+      "pivot": [
+        24,
+        26
+      ]
+    },
+    "broth.cut.carrot.piece.plain.1": {
+      "rect": [
+        146,
+        128,
+        49,
+        30
+      ],
+      "pivot": [
+        24,
+        26
+      ]
+    },
+    "broth.cut.carrot.piece.thick": {
+      "rect": [
+        146,
+        162,
+        49,
+        30
+      ],
+      "pivot": [
+        24,
+        26
+      ]
+    },
+    "broth.cut.carrot.party": {
+      "rect": [
+        146,
+        196,
+        120,
+        67
+      ],
+      "pivot": [
+        60,
+        63
+      ]
+    },
+    "cut.carrot.loose.rough.thick": {
+      "rect": [
+        0,
+        267,
+        75,
+        47
+      ],
+      "pivot": [
+        37,
+        23
+      ]
+    },
+    "cut.carrot.loose.wild.thick": {
+      "rect": [
+        77,
+        267,
+        82,
+        46
+      ],
+      "pivot": [
+        41,
+        23
+      ]
+    },
+    "cut.carrot.loose.wild.mid": {
+      "rect": [
+        161,
+        267,
+        65,
+        43
+      ],
+      "pivot": [
+        32,
+        21
+      ]
+    },
+    "cut.carrot.loose.rough.mid": {
+      "rect": [
+        228,
+        267,
+        57,
+        41
+      ],
+      "pivot": [
+        28,
+        20
+      ]
+    },
+    "cut.carrot.loose.wild.thin": {
+      "rect": [
+        0,
+        316,
+        43,
+        38
+      ],
+      "pivot": [
+        21,
+        19
+      ]
+    },
+    "cut.carrot.loose.rough.thin": {
+      "rect": [
+        45,
+        316,
+        38,
+        33
+      ],
+      "pivot": [
+        19,
+        16
+      ]
+    },
+    "cut.carrot.loose.even.mid": {
+      "rect": [
+        0,
+        358,
+        51,
+        33
+      ],
+      "pivot": [
+        25,
+        16
+      ]
+    }
+  }
+}

@@ -20,12 +20,15 @@ function checkUnique(list, label, error) {
 function reachablePortions(steps, ingredients) {
     const origins = new Map(ingredients.map(id => [id, [id]]));
     const pending = new Set(steps);
+    const completed = new Set();
     for (let pass = 0; pending.size && pass < steps.length; pass++) {
         const previousSize = pending.size;
         for (const step of pending) {
+            if (step.after && !completed.has(step.after)) continue;
             if (!step.inputs?.length || !step.inputs.every(input => origins.has(input))) continue;
             origins.set(step.output, [...new Set(step.inputs.flatMap(input => origins.get(input)))]);
             pending.delete(step);
+            completed.add(step.id);
         }
         if (pending.size === previousSize) break;
     }

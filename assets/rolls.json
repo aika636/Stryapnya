@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    1241
+    1578
   ],
   "scale": 2,
   "frames": {
@@ -331,98 +331,98 @@
     },
     "plated.rolls.raw_rice": {
       "rect": [
-        1238,
-        378,
-        204,
-        121
+        2,
+        1316,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "plated.rolls.raw_rice.avocado": {
       "rect": [
-        2,
-        501,
-        204,
-        121
+        216,
+        1316,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "plated.rolls.raw_rice.avocado.sesame": {
       "rect": [
-        208,
-        501,
-        204,
-        121
+        430,
+        1316,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "plated.rolls.raw_rice.salmon": {
       "rect": [
-        414,
-        501,
-        204,
-        121
+        644,
+        1316,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "plated.rolls.raw_rice.salmon.avocado": {
       "rect": [
-        620,
-        501,
-        204,
-        121
+        858,
+        1316,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "plated.rolls.raw_rice.salmon.avocado.sesame": {
       "rect": [
-        826,
-        501,
-        204,
-        121
+        1072,
+        1316,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "plated.rolls.raw_rice.salmon.sesame": {
       "rect": [
-        1032,
-        501,
-        204,
-        121
+        1286,
+        1316,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "plated.rolls.raw_rice.sesame": {
       "rect": [
-        1238,
-        501,
-        204,
-        121
+        2,
+        1447,
+        212,
+        129
       ],
       "pivot": [
-        102,
-        60
+        106,
+        64
       ]
     },
     "serve.rolls_board": {
@@ -763,14 +763,14 @@
     },
     "sushi_rice.raw": {
       "rect": [
-        826,
-        852,
-        29,
-        29
+        114,
+        1241,
+        44,
+        30
       ],
       "pivot": [
-        14,
-        29
+        22,
+        27
       ]
     },
     "sushi_roll.cut.fallen_apart": {
@@ -967,14 +967,14 @@
     },
     "sesame.raw": {
       "rect": [
-        85,
-        941,
-        42,
-        25
+        158,
+        1241,
+        49,
+        33
       ],
       "pivot": [
-        21,
-        25
+        24,
+        30
       ]
     },
     "sushi_rice.boiled.golden": {
@@ -1275,6 +1275,18 @@
       "pivot": [
         58,
         88
+      ]
+    },
+    "big.sushi_rice": {
+      "rect": [
+        0,
+        1241,
+        114,
+        73
+      ],
+      "pivot": [
+        57,
+        70
       ]
     }
   },

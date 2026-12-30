@@ -2,6 +2,7 @@ import { MIX_BOWL } from '../core/mix.js?v=0.11.0';
 import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.11.0';
 import { drawPourRipple } from './pour-effects.js?v=0.11.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
+import { drawBarSpoon } from './stir-spoon.js?v=0.11.0';
 
 const GLASS = { x: MIX_BOWL.x, y: MIX_BOWL.bottom, scale: 1 };
 const SURFACE_Y = MIX_BOWL.y - 5;
@@ -91,13 +92,14 @@ function drawCube(ctx, atlas, piece) {
     ctx.restore();
 }
 
-export function drawLemonadeIce(ctx, atlas, progress, motion, reduce) {
+export function drawLemonadeIce(ctx, atlas, progress, motion, reduce, tool, surface) {
     const layered = atlas.has('pour.glass.back');
     if (layered) drawGlassLayer(ctx, atlas, GLASS, 'back');
     else atlas.draw(ctx, 'mix.lemonade.pitcher', MIX_BOWL.x, MIX_BOWL.bottom);
     const colors = progress >= 0.5 ? { ...DRINK, surface: '#F6D982' } : DRINK;
     drawGlassLiquid(ctx, GLASS, SURFACE_Y, colors);
     drawGlassSlice(ctx, atlas, GLASS, SURFACE_Y);
+    if (tool) drawBarSpoon(ctx, atlas, tool, surface);
     const settled = reduce || !motion;
     const age = settled ? ICE_ENTRY_SEC : motion.age;
     const stir = settled ? 0 : motion.stir;

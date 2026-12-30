@@ -1,4 +1,5 @@
 import { DOSE_GRIP } from './dose-controls.js?v=0.11.0';
+import { doseSourceFill, drawRecessedSurface, vesselLevelFrame } from './pour-effects.js?v=0.11.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
 
 const TILT_STEPS = 12;
@@ -7,22 +8,51 @@ const MAX_LIFT_PX = 24;
 const MAYONNAISE_TILT_DROP_PX = 12;
 const PEA_CUP_ANGLE = 1.48;
 const MAYONNAISE_ANGLE = 1.9;
-const PITCHER_REST_DROP_PX = 12;
 const PITCHER_REACH_TILT = 0.32;
 const PITCHER_RETURN_FRACTION = 0.58;
 const SOY_TILT = { horizontal: Math.PI / 2, extra: 0.72 };
 const LEGACY_ANGLE = 0.94;
 const CUPCAKE_JUG_ANGLE = -0.86;
+const SMALL_VESSELS = new Set(['cupcake_batter', 'pancake_batter', 'caesar_dressing', 'donut_glaze']);
 const DRINK_SOURCES = new Set(['water', 'syrup', 'punch']);
+const SMALL_VESSEL_HOME = { x: DOSE_GRIP.x, y: 174, contactX: 0, contactY: 0, radiusX: 11, radiusY: 2 };
+const PEA_CUP_HOME = { ...SMALL_VESSEL_HOME, x: 39, y: 176 };
+const TABLE_SOURCE_HOMES = {
+    sushi_rice: { ...SMALL_VESSEL_HOME, x: 39, y: 165, contactY: 15 },
+    semolina: { ...SMALL_VESSEL_HOME, x: 28, y: 172, contactX: 12, contactY: 7 },
+    sugar: { ...SMALL_VESSEL_HOME, x: 35, y: 182, radiusX: 16 },
+    mayonnaise: { ...SMALL_VESSEL_HOME, x: 40, y: 161, contactY: 19 },
+    buttercream: { ...SMALL_VESSEL_HOME, x: 41, y: 186, radiusX: 14 },
+    maple: { ...SMALL_VESSEL_HOME, x: 32, y: 187 },
+    chocolate: { ...SMALL_VESSEL_HOME, x: 43, y: 172, contactX: 13, contactY: 14 },
+};
+const PEA_CUP_PIVOT = { x: 33, y: 61 };
+const PEA_CUP_WELL = [[6, 18], [9, 12], [17, 7], [30, 5], [41, 8], [52, 15], [59, 19], [52, 23],
+    [47, 28], [40, 32], [26, 34], [15, 32], [8, 27]];
+const PEAS_BY_LIP = [[50, 20], [46, 23], [43, 18], [42, 27], [38, 22], [36, 16], [35, 29], [31, 24],
+    [29, 19], [26, 29], [23, 24], [21, 17], [17, 22], [16, 29], [11, 24]];
+const WAFFLE_JUG_HOME = { ...SMALL_VESSEL_HOME, x: 25, y: 198 };
+const PANCAKE_BOWL_HOME = { ...SMALL_VESSEL_HOME, x: 22, y: 193 };
+const PUNCH_HOME = { x: 35, y: 171, contactX: 13, contactY: 29, radiusX: 19, radiusY: 3 };
+const PUNCH_FOOT_OFFSET = { x: -5, y: 23.5 };
 const SYRUP_WALL = [[-6, -8], [19, -8], [24, -8], [20, -5], [18, 12], [14, 17], [-2, 17], [-5, 12]];
 const SYRUP_REST_LEVEL = -0.5;
-const SYRUP_EMPTY_DEPTH_PX = 12;
+const SYRUP_FLOOR_Y = 15;
 const SYRUP_REACH_TILT = 0.56;
 const SAME_JUG = { lipX: 42, lipY: -33, angle: 1 };
 const SAME_PACKET = { lipX: 29, lipY: -31, angle: 1.08 };
-export const BATTER_BOWL = { lipX: 38, lipY: -9, angle: 0.86, poses: TILT_STEPS };
+export const BATTER_BOWL = { lipX: 39, lipY: -16, angle: 0.86, poses: TILT_STEPS };
 const BATTER_BOWL_REST = { x: 41, y: 145, contactX: 12, contactY: 10, radiusX: 13, radiusY: 2.5 };
+const BLINI_BOWL = { x: 34, rimY: 105, restY: 161, restScale: .66, bottomBelowRim: 44, lipX: 45, lipY: 2, angle: 0.81 };
+const BLINI_BATTER_SHIFT_PX = { x: 29, y: -6 };
+const MASH_MILK_REST = { x: 34, y: 184, contactX: 20, contactY: 7, radiusX: 15, radiusY: 2.5 };
 const MOON_MILK_REST = { x: 46, y: 143, contactX: 20, contactY: 7, radiusX: 15, radiusY: 2.5 };
+const MILK_REST = { x: 41, y: 170, contactX: 24, contactY: 7, radiusX: 13, radiusY: 2.5 };
+const SYRUP_REST = { x: 42, y: 171, contactX: 10, contactY: 16, radiusX: 13, radiusY: 2.5 };
+const WATER_REST = { x: 39, y: 169, contactX: 20, contactY: 14, radiusX: 13, radiusY: 2.5 };
+const PITCHER_HOME_Y = 162;
+const SOY_HOME = { x: 19, y: 182 };
+const PITCHER_FOOT_Y = { coffee: 1, ramen_broth: 1, milkshake: 8, soy_sauce: 24 };
 const CHOCOLATE_REST = { x: 70, y: 130, contactX: 13, contactY: 14, radiusX: 12, radiusY: 2.5 };
 // Контуры горловины и корпуса в пикселях спрайта, по обе стороны переднего ободка.
 const CHOCOLATE_OPENING = [[23, 9], [26, 6], [36, 3], [49, 4], [59, 5], [70, 5], [76, 8],
@@ -32,7 +62,7 @@ const CHOCOLATE_BODY = [[24, 15], [31, 17], [42, 18], [54, 17], [64, 13], [72, 1
     [24, 50], [19, 45], [17, 40], [18, 33], [21, 24]];
 const CHOCOLATE_GLASS_PIVOT = { x: 20, y: 15 };
 const CHOCOLATE_FULL_LEVEL_Y = -3.5;
-const CHOCOLATE_LEVEL_DROP_PX = 7;
+const CHOCOLATE_FLOOR_Y = 12;
 const CHOCOLATE_REACH_TILT = 0.62;
 const SOURCES = {
     soy_sauce: { oldLip: [0, -24], body: '#62220E', light: '#BC5428', edge: '#391216' },
@@ -52,8 +82,8 @@ const SOURCES = {
     milk: { ...SAME_JUG, oldLip: [19, -13], body: '#F6E9CE', light: '#FFFDF0', edge: '#C8C9B9' },
     semolina: { ...SAME_PACKET, oldLip: [17, -15], body: '#E8C387', light: '#FFF0BB', edge: '#B68B58', grains: true },
     batter: { ...BATTER_BOWL, oldLip: [28, 4], body: '#EAC387', light: '#FFF0C2', edge: '#A97542' },
-    sugar: { ...SAME_PACKET, oldLip: [17, -15], body: '#F3E4CF', light: '#FFFAE3', edge: '#BDB7A5', grains: true },
-    water: { lipX: 38, lipY: -33, angle: 0.88, oldLip: [5, -19], body: '#A9DCE2', light: '#EBFBF3', edge: '#6097A9' },
+    sugar: { frame: 'big.powdered_sugar', oldLip: [15, -33], body: '#F3E4CF', light: '#FFFAE3', edge: '#BDB7A5', grains: true },
+    water: { lipX: 38, lipY: -33, angle: 0.88, oldLip: [5, -19], body: '#B5DDE1', light: '#EBFBF3', edge: '#8BB7BF' },
     syrup: { oldLip: [14, -14], oldGrip: [-12, -6], body: '#DEA12E', light: '#FFDB76', edge: '#A26429' },
     chocolate: { oldLip: [18, -11], oldGrip: [-13, 0], body: '#92523B', light: '#CD9270', edge: '#542C26' },
     punch: { oldLip: [18, -12], oldGrip: [-18, -6], body: '#CE6838', light: '#FFAE68', edge: '#8E3B28' },
@@ -71,24 +101,26 @@ function pitcherPose(source, targetX, tilt) {
     const offsetY = lipX * Math.sin(angle) + lipY * Math.cos(angle);
     const bend = 2 + 4 * tilt;
     const pourX = targetX - bend - offsetX;
-    const x = snapToScenePixel(DOSE_GRIP.x + (pourX - DOSE_GRIP.x) * reach);
-    const restDrop = source === 'soy_sauce' ? 0 : PITCHER_REST_DROP_PX;
-    const y = snapToScenePixel(DOSE_GRIP.y + restDrop * (1 - tilt));
+    const home = source === 'soy_sauce' ? SOY_HOME : { x: DOSE_GRIP.x, y: PITCHER_HOME_Y };
+    const x = snapToScenePixel(home.x + (pourX - home.x) * reach);
+    const restDrop = home.y - DOSE_GRIP.y;
+    const descent = 1 - reach;
+    const y = snapToScenePixel(DOSE_GRIP.y + restDrop * descent);
     return { x, y, angle, nose: { x: x + offsetX, y: y + offsetY, bend } };
 }
 
 // Внутренняя стенка кувшина в координатах относительно ручки.
 const SHAKE_WALL = [[-18, -30], [16, -30], [24, -33], [18, -26], [14, 3], [9, 5], [-10, 5], [-16, 3]];
 const SHAKE_FULL_Y = -15;
-const SHAKE_LEVEL_DROP = 12;
+const SHAKE_EMPTY_Y = 6;
 const SHAKE_POUR_TILT = 0.62;
 const SHAKE_FOAM = [[-13, 1], [-7, 0], [-4, 2], [1, 1], [6, 0], [9, 2], [14, 1]];
 
 function drawPitcherLiquid(ctx, pose, tilt, amount) {
-    const restLevel = SHAKE_FULL_Y + SHAKE_LEVEL_DROP * Math.min(1, amount);
+    const restLevel = SHAKE_EMPTY_Y + (SHAKE_FULL_Y - SHAKE_EMPTY_Y) * amount;
     const reach = Math.min(1, tilt / SHAKE_POUR_TILT);
     const lip = pose.nose.y - pose.y;
-    const level = snapToScenePixel(restLevel + (lip - restLevel) * reach);
+    const level = snapToScenePixel(restLevel + (lip - restLevel) * reach * amount);
     ctx.save();
     ctx.beginPath();
     for (const [x, y] of SHAKE_WALL) ctx.lineTo(x, y);
@@ -99,12 +131,14 @@ function drawPitcherLiquid(ctx, pose, tilt, amount) {
     ctx.save();
     // Стенка поворачивается, а поверхность напитка остаётся горизонтальной.
     ctx.rotate(-pose.angle);
-    ctx.fillStyle = '#F498B1';
-    ctx.fillRect(-40, level, 80, 46);
-    ctx.fillStyle = '#FFBED1';
-    ctx.fillRect(-40, level, 80, 3);
-    ctx.fillStyle = '#FFF1EA';
-    for (const [x, y] of SHAKE_FOAM) ctx.fillRect(x, level + y, 1.5, 0.5);
+    if (amount > 0) {
+        ctx.fillStyle = '#F498B1';
+        ctx.fillRect(-40, level, 80, 46);
+        ctx.fillStyle = '#FFBED1';
+        ctx.fillRect(-40, level, 80, 3);
+        ctx.fillStyle = '#FFF1EA';
+        for (const [x, y] of SHAKE_FOAM) ctx.fillRect(x, level + y, 1.5, 0.5);
+    }
     ctx.restore();
     ctx.fillStyle = '#FFFFFF55';
     ctx.fillRect(-14, -30, 2, 34);
@@ -122,12 +156,22 @@ function returnTilt(tilt, remaining) {
 function drawPitcher(ctx, atlas, state, targetX, remaining) {
     const returningTilt = returnTilt(state.tilt, remaining);
     const pose = pitcherPose(state.source, targetX, returningTilt);
+    const foot = PITCHER_FOOT_Y[state.source];
+    if (!returningTilt && foot !== undefined) atlas.draw(ctx, 'serve.shadow', pose.x, pose.y + foot);
     ctx.save();
     ctx.translate(pose.x, pose.y);
     ctx.rotate(pose.angle);
     atlas.draw(ctx, `dose.${state.source}`, 0, 0);
+    if (state.source === 'coffee') {
+        const amount = doseSourceFill(state);
+        if (amount > 0) {
+            const scale = Math.sqrt(amount);
+            const coffee = { body: '#533021', edge: '#402319', light: '#725037' };
+            drawRecessedSurface(ctx, 6.5 + returningTilt * 3, -33.5 + (1 - amount) * 2.5, 14 * scale, 2.6 * scale, coffee);
+        }
+    }
     if (state.source === 'milkshake' && (returningTilt || state.amount)) {
-        drawPitcherLiquid(ctx, pose, returningTilt, state.amount);
+        drawPitcherLiquid(ctx, pose, returningTilt, doseSourceFill(state));
     }
     ctx.restore();
     return { ...pose.nose, released: pitcherPose(state.source, targetX, state.tilt).nose };
@@ -135,9 +179,18 @@ function drawPitcher(ctx, atlas, state, targetX, remaining) {
 
 function sourceRest(state, painted, moonMilk) {
     if (moonMilk) return MOON_MILK_REST;
+    if (state.source === 'mash_milk') return MASH_MILK_REST;
+    if (state.source === 'milk' && painted) return MILK_REST;
+    if (state.source === 'water' && painted) return WATER_REST;
+    if (state.source === 'peas') return PEA_CUP_HOME;
+    if (state.source === 'syrup') return SYRUP_REST;
     if (painted && state.source === 'batter') return BATTER_BOWL_REST;
     if (state.vessel === 'trifle' && state.source === 'chocolate') return CHOCOLATE_REST;
-    return null;
+    if (state.source === 'punch') return PUNCH_HOME;
+    if (state.vessel === 'waffle_iron') return WAFFLE_JUG_HOME;
+    if (state.source === 'pancake_batter') return PANCAKE_BOWL_HOME;
+    if (SMALL_VESSELS.has(state.source)) return SMALL_VESSEL_HOME;
+    return TABLE_SOURCE_HOMES[state.source];
 }
 
 function dosePose(atlas, state, targetX, returning = false) {
@@ -184,26 +237,29 @@ function dosePose(atlas, state, targetX, returning = false) {
 }
 
 function drawSyrupLiquid(ctx, placement, state) {
-    const rest = SYRUP_REST_LEVEL + SYRUP_EMPTY_DEPTH_PX * Math.min(1, state.amount);
+    const fill = doseSourceFill(state);
+    const rest = SYRUP_FLOOR_Y + (SYRUP_REST_LEVEL - SYRUP_FLOOR_Y) * fill;
     const reachingSpout = Math.min(1, state.tilt / SYRUP_REACH_TILT);
     const lip = placement.nose.y - placement.y;
-    const level = snapToScenePixel(rest + (lip - rest) * reachingSpout);
+    const level = snapToScenePixel(rest + (lip - rest) * reachingSpout * fill);
     ctx.save();
     ctx.beginPath();
     for (const [x, y] of SYRUP_WALL) ctx.lineTo(x, y);
     ctx.closePath();
     ctx.clip();
-    ctx.fillStyle = '#CDBBA8';
+    ctx.fillStyle = '#B8C0B9';
     ctx.fillRect(-8, -9, 34, 27);
-    ctx.save();
-    ctx.rotate(-placement.angle);
-    ctx.fillStyle = '#C68C31';
-    ctx.fillRect(-30, level, 68, 40);
-    ctx.fillStyle = '#E5B55C';
-    ctx.fillRect(-30, level, 68, 1);
-    ctx.fillStyle = '#FBD98B';
-    ctx.fillRect(-4, level + 1, 21, 0.5);
-    ctx.restore();
+    if (fill > 0) {
+        ctx.save();
+        ctx.rotate(-placement.angle);
+        ctx.fillStyle = '#C68C31';
+        ctx.fillRect(-30, level, 68, 40);
+        ctx.fillStyle = '#E5B55C';
+        ctx.fillRect(-30, level, 68, 1);
+        ctx.fillStyle = '#FBD98B';
+        ctx.fillRect(-4, level + 1, 21, 0.5);
+        ctx.restore();
+    }
     ctx.fillStyle = '#FFF1CE88';
     ctx.fillRect(-4, -7, 1, 20);
     ctx.fillRect(15, -7, 0.5, 17);
@@ -212,9 +268,10 @@ function drawSyrupLiquid(ctx, placement, state) {
 
 function drawChocolateLiquid(ctx, placement, state) {
     const { angle, gripX, gripY, nose, y } = placement;
-    const restLevel = CHOCOLATE_FULL_LEVEL_Y + CHOCOLATE_LEVEL_DROP_PX * Math.min(1, state.amount);
+    const fill = doseSourceFill(state);
+    const restLevel = CHOCOLATE_FLOOR_Y + (CHOCOLATE_FULL_LEVEL_Y - CHOCOLATE_FLOOR_Y) * fill;
     const reach = Math.min(1, state.tilt / CHOCOLATE_REACH_TILT);
-    const level = snapToScenePixel(restLevel + (nose.y - y - restLevel) * reach);
+    const level = snapToScenePixel(restLevel + (nose.y - y - restLevel) * reach * fill);
     for (const [wall, glass] of [[CHOCOLATE_OPENING, '#C7A99A'], [CHOCOLATE_BODY, '#936B5C']]) {
         ctx.save();
         ctx.beginPath();
@@ -228,14 +285,16 @@ function drawChocolateLiquid(ctx, placement, state) {
         ctx.fillStyle = '#5B302644';
         ctx.fillRect(-1, -14, 4, 29);
         ctx.fillRect(22, -13, 6, 26);
-        ctx.rotate(-angle);
-        ctx.fillStyle = '#532311';
-        ctx.fillRect(-34, level, 68, 40);
-        ctx.fillStyle = '#71331D';
-        ctx.fillRect(-34, level, 68, 3);
-        ctx.fillStyle = '#AF684B';
-        ctx.fillRect(-34, level, 68, 0.5);
-        ctx.rotate(angle);
+        if (fill > 0) {
+            ctx.rotate(-angle);
+            ctx.fillStyle = '#532311';
+            ctx.fillRect(-34, level, 68, 40);
+            ctx.fillStyle = '#71331D';
+            ctx.fillRect(-34, level, 68, 3);
+            ctx.fillStyle = '#AF684B';
+            ctx.fillRect(-34, level, 68, 0.5);
+            ctx.rotate(angle);
+        }
         ctx.fillStyle = '#F9DCD038';
         ctx.fillRect(5, -12, 4, 24);
         ctx.fillRect(21, -7, 2, 15);
@@ -245,6 +304,29 @@ function drawChocolateLiquid(ctx, placement, state) {
         ctx.fillRect(22, -4, 0.5, 5);
         ctx.restore();
     }
+}
+
+function drawPeaCupFilling(ctx, atlas, amount, angle) {
+    ctx.save();
+    ctx.translate(-PEA_CUP_PIVOT.x / 2, -PEA_CUP_PIVOT.y / 2);
+    ctx.beginPath();
+    for (const [x, y] of PEA_CUP_WELL) ctx.lineTo(x / 2, y / 2);
+    ctx.closePath();
+    ctx.clip();
+    const glaze = ctx.createLinearGradient(3, 5, 23, 17);
+    glaze?.addColorStop(0, '#9d8a75');
+    glaze?.addColorStop(.42, '#c6b59e');
+    glaze?.addColorStop(1, '#e3ceb5');
+    ctx.fillStyle = glaze ?? '#c6b59e';
+    ctx.fillRect(0, 0, 33, 20);
+    const count = Math.ceil(amount * PEAS_BY_LIP.length);
+    const tilt = Math.min(1, angle / PEA_CUP_ANGLE);
+    for (const [x, y] of PEAS_BY_LIP.slice(0, count).reverse()) {
+        const horizontal = x - (1 - tilt) * (1 - amount) * 11;
+        const vertical = y + (1 - tilt) * (1 - amount) * 6;
+        atlas.draw(ctx, 'dose.olivier.pea', horizontal / 2, vertical / 2);
+    }
+    ctx.restore();
 }
 
 function drawSourcePose(ctx, atlas, state, placement) {
@@ -265,19 +347,46 @@ function drawSourcePose(ctx, atlas, state, placement) {
         ctx.fill();
         ctx.restore();
     }
-    if (painted) atlas.draw(ctx, frame, x, y);
+    if (painted) {
+        const milk = state.source === 'milk' || state.source === 'mash_milk';
+        const water = state.source === 'water';
+        const amount = doseSourceFill(state);
+        const level = milk ? vesselLevelFrame(`pour.milk.${pose}`, amount) : vesselLevelFrame(frame, amount);
+        const drains = milk || water || state.source === 'batter';
+        atlas.draw(ctx, drains && amount < 1 && atlas.has(level) ? level : frame, x, y);
+    }
     else if (paintedPunch && pose > 0) {
         atlas.draw(ctx, `dose.punch.shell.${pose}`, x, y);
-        atlas.draw(ctx, punchPose, x, y);
+        const amount = doseSourceFill(state);
+        if (amount > 0) {
+            const scale = Math.sqrt(amount);
+            ctx.save();
+            const { nose } = placement;
+            ctx.translate(nose.x, nose.y);
+            ctx.scale(scale, scale);
+            atlas.draw(ctx, punchPose, x - nose.x, y - nose.y);
+            ctx.restore();
+        }
     } else if (paintedPunch) {
-        atlas.draw(ctx, punchPose, x - gripX, y - gripY);
+        const amount = doseSourceFill(state);
+        const baseX = x - gripX;
+        const baseY = y - gripY;
+        if (amount === 1) atlas.draw(ctx, punchPose, baseX, baseY);
+        else {
+            atlas.draw(ctx, 'station.cauldron', baseX + PUNCH_FOOT_OFFSET.x, baseY + PUNCH_FOOT_OFFSET.y);
+        }
     } else {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
         if (state.source === 'maple') ctx.scale(-1, 1);
-        const fallback = punchOutcome && atlas.has(punchOutcome) ? punchOutcome : `dose.${state.source}`;
-        atlas.draw(ctx, fallback, -gripX, -gripY);
+        const fallback = punchOutcome && atlas.has(punchOutcome) ? punchOutcome : SOURCES[state.source].frame ?? `dose.${state.source}`;
+        const frame = SMALL_VESSELS.has(state.source) ? vesselLevelFrame(fallback, doseSourceFill(state)) : fallback;
+        atlas.draw(ctx, frame, -gripX, -gripY);
+        if (state.source === 'peas' && atlas.has(fallback)) {
+            const amount = doseSourceFill(state);
+            if (amount < 1 || angle) drawPeaCupFilling(ctx, atlas, amount, angle);
+        }
         if (state.source === 'syrup' && atlas.has(fallback)) drawSyrupLiquid(ctx, placement, state);
         if (state.source === 'chocolate' && state.vessel === 'trifle' && atlas.has(fallback)) {
             drawChocolateLiquid(ctx, placement, state);
@@ -286,7 +395,48 @@ function drawSourcePose(ctx, atlas, state, placement) {
     }
 }
 
+function bliniBowlPose(targetX, tilt) {
+    const { x, rimY, restY, restScale, lipX, lipY, angle: maxAngle } = BLINI_BOWL;
+    const angle = tilt * maxAngle;
+    const bend = 2 + 4 * tilt;
+    const reach = Math.min(1, tilt / PITCHER_REACH_TILT);
+    const scale = restScale + (1 - restScale) * reach;
+    const offsetX = scale * (lipX * Math.cos(angle) - lipY * Math.sin(angle));
+    const offsetY = scale * (lipX * Math.sin(angle) + lipY * Math.cos(angle));
+    const bowlX = x + (targetX - offsetX - bend - x) * reach;
+    const y = restY + (rimY - restY) * reach;
+    return { x: bowlX, y, angle, scale, nose: { x: bowlX + offsetX, y: y + offsetY, bend } };
+}
+
+function drawBliniBowl(ctx, atlas, state, targetX, remaining) {
+    const pose = bliniBowlPose(targetX, returnTilt(state.tilt, remaining));
+    const bottom = BLINI_BOWL.bottomBelowRim;
+    if (pose.angle === 0) atlas.draw(ctx, 'serve.shadow', pose.x, pose.y + bottom * pose.scale);
+    ctx.save();
+    ctx.translate(pose.x, pose.y);
+    ctx.rotate(pose.angle);
+    ctx.scale(pose.scale, pose.scale);
+    atlas.draw(ctx, 'depth.mix.bowl', 0, bottom);
+    const amount = doseSourceFill(state);
+    if (amount > 0) {
+        const scale = Math.sqrt(amount);
+        ctx.save();
+        const tilt = Math.min(1, pose.angle / BLINI_BOWL.angle);
+        const slide = tilt * (1 - scale * .84);
+        ctx.translate(slide * BLINI_BATTER_SHIFT_PX.x, bottom + slide * BLINI_BATTER_SHIFT_PX.y);
+        ctx.scale(scale, scale * (1 - tilt * .24));
+        atlas.draw(ctx, 'depth.mix.blini_batter.smooth', 0, 0);
+        ctx.restore();
+    }
+    atlas.draw(ctx, 'depth.mix.bowl.front', 0, bottom);
+    ctx.restore();
+    return { ...pose.nose, released: bliniBowlPose(targetX, state.tilt).nose };
+}
+
 export function drawDoseSource(ctx, atlas, state, targetX, remaining = 1) {
+    if (state.source === 'batter' && atlas.has('depth.mix.blini_batter.smooth')) {
+        return drawBliniBowl(ctx, atlas, state, targetX, remaining);
+    }
     if (['coffee', 'milkshake', 'ramen_broth', 'soy_sauce'].includes(state.source)) return drawPitcher(ctx, atlas, state, targetX, remaining);
     const original = dosePose(atlas, state, targetX);
     const returningSource = original.rest && state.phase === 'dripping';

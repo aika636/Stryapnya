@@ -15,6 +15,12 @@ const FLIGHT_SCALE = 0.6;
 const DOUGHNUT_OIL_LIFT_PX = 5;
 const DOUGHNUT_WATERLINE_PROFILE = 0.88;
 const DOUGHNUT_MIN_FLIP_SCALE = 0.65;
+const RAW_STICK_SCALE = 0.39;
+const RAW_STICK_SEATS = [
+    { x: -5, y: -8, angle: -0.22 }, { x: 5, y: -8, angle: 0.48 },
+    { x: -2, y: -6, angle: 0.10 }, { x: 5, y: -4, angle: -0.28 },
+    { x: -5, y: -3, angle: 0.28 },
+];
 const FRY_FLIGHTS = [
     { x: -8, drift: -1, height: 2, angle: -0.4 },
     { x: -3, drift: -2, height: 4, angle: -0.25 },
@@ -40,6 +46,20 @@ function drawFryToss(ctx, atlas, toss, arc) {
         atlas.draw(ctx, toss.frames[index % toss.frames.length], 0, 0);
         ctx.restore();
     }
+}
+
+function drawRawSticks(ctx, atlas, frames) {
+    if (!frames?.length || !frames.every(frame => atlas.has(frame))) return false;
+    for (const [index, frame] of frames.entries()) {
+        const { x, y, angle } = RAW_STICK_SEATS[index];
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(RAW_STICK_SCALE, RAW_STICK_SCALE);
+        atlas.draw(ctx, frame, 0, 0);
+        ctx.restore();
+    }
+    return true;
 }
 
 function clipRows(ctx, top, bottom) {
@@ -188,7 +208,7 @@ export function createScene(atlas, { reduce = false } = {}) {
             }
             fx.length = liveEffects;
         },
-        draw(ctx, st, viewTop = 0, background = true) {
+        draw(ctx, st, viewTop = 0, background = true, rawSticks) {
             if (background) {
                 resetScene(ctx);
                 ctx.clearRect(0, 0, W, H);
@@ -222,7 +242,10 @@ export function createScene(atlas, { reduce = false } = {}) {
             } else {
                 const nuggets = st.p.product === 'nuggets';
                 const stage = nuggets && zone === 'monolith' ? 'burnt' : zone;
-                drawBasketFood(ctx, atlas, clumped && !nuggets ? 'clump' : stage, 0, nuggets ? 0 : -hop, nuggets ? 'nuggets' : 'fries');
+                const laidSticks = stage === 'raw' && !nuggets && !clumped && drawRawSticks(ctx, atlas, rawSticks);
+                if (!laidSticks) {
+                    drawBasketFood(ctx, atlas, clumped && !nuggets ? 'clump' : stage, 0, nuggets ? 0 : -hop, nuggets ? 'nuggets' : 'fries');
+                }
                 if (toss && !nuggets) drawFryToss(ctx, atlas, toss, arc);
             }
             ctx.restore();

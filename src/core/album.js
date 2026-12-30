@@ -1,8 +1,11 @@
+import { validNoodleToppings, legacyNoodleToppings, noodleName } from './noodle-toppings.js?v=0.11.0';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.11.0';
+import { isTwelvePreview } from '../data/party-twelve-art.js?v=0.11.0';
 import { FAMILIES } from '../data/catalog.js?v=0.11.0';
 import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.11.0';
 import { cleanArtwork, isArtworkLayout } from './desserts.js?v=0.11.0';
-import { TEMPLATES } from '../data/templates.js?v=0.11.0';
-import { PLATE, SHAKE_TOPPINGS } from '../data/plate-layouts.js?v=0.11.0';
+import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS } from '../data/plate-layouts.js?v=0.11.0';
 import { BALANCE } from './balance.js?v=0.11.0';
 import { isServingStep } from './recipe.js?v=0.11.0';
 import { titleId, titlesForRecipe } from './titles.js?v=0.11.0';
@@ -12,6 +15,8 @@ const MAX_SEED = 0xffffffff;
 const MAX_DATE_MS = 8.64e15;
 const MAX_LABELS = 3;
 const MAX_TAG_CHARS = 48;
+const THIRTEEN_EARLY_FRAMES = new Set(['softening', 'drained', 'soft', 'split', 'mush_split']
+    .map(stage => 'thirteen.noodles.' + stage));
 const MAX_VARIANT_CHARS = 160;
 const LIMITS = BALANCE.album;
 const ENCODER = new TextEncoder();
@@ -21,7 +26,6 @@ const fraction = value => Number.isFinite(value) && value >= 0 && value <= 1;
 const ordered = items => [...new Set(items)].sort();
 const familyByRecipe = new Map(FAMILIES.flatMap(family => family.variants.map(({ recipeId }) => [recipeId, family.id])));
 
-// Старые результаты хранятся отдельно, чтобы не вытеснять избранное обычного рецепта.
 const archivedSelections = new Map([
     ['quick_salad||', selectionFor('veg_salad', { remove: ['onion'] })],
     ['mushroom_toast||', selectionFor('toast_plain', { add: ['mushroom'] })],
@@ -56,7 +60,7 @@ export function albumVariant(recipeId, selection = selectionFor(recipeId)) {
         if (add.length > allowed.length || add.some(product => !allowed.includes(product)) ||
             remove.length > template.exclusions.length || remove.some(product => !template.exclusions.includes(product))) return null;
         if (template.choices && (add.length !== 1 || !Object.hasOwn(template.choices, add[0]))) return null;
-        if (template.forms && add.filter(product => Object.hasOwn(template.forms, product)).length > 1) return null;
+        if (template.forms && !combinesForms(template, add) && add.filter(product => Object.hasOwn(template.forms, product)).length > 1) return null;
     }
     const variant = { ...defaults, add: ordered(add.filter(product => product !== template?.defaultForm)), remove: ordered(remove) };
     const recipe = recipeForSelection(variant);
@@ -73,6 +77,12 @@ export function albumVariantFromId(id) {
     const [recipeId, additions, exclusions, extra] = id.split('|');
     if (exclusions === undefined || extra !== undefined) return null;
     const split = value => value ? value.split('+') : [];
+    const toppings = recipeId === 'spicy_cream_noodles' && !exclusions ? legacyNoodleToppings(additions) : [];
+    if (toppings.length) {
+        const base = albumVariant(recipeId);
+        const recipe = { ...base.recipe, name: noodleName(toppings), archivedToppings: toppings };
+        return { ...base, id, recipe, archived: true };
+    }
     const variant = albumVariant(recipeId, { add: split(additions), remove: split(exclusions) });
     return variant?.id === id ? variant : null;
 }
@@ -83,23 +93,44 @@ function ingredientsIn(values, recipe) {
 }
 
 function cleanComponent(component, recipe) {
-    if (!record(component) || !recipe.components.some(item => item.id === component.id) ||
+    const definition = record(component) && recipe.components.find(item => item.id === component.id);
+    if (!definition ||
         !ingredientsIn(component.ingredients, recipe) || typeof component.critical !== 'boolean' ||
         !validTag(component.outcome) || !Array.isArray(component.tags) || component.tags.length > LIMITS.tagsPerComponent ||
         !component.tags.every(validTag)) return null;
-    const { id, ingredients, tags, critical, outcome } = component;
-    return { id, ingredients: [...ingredients], tags: [...tags], critical, outcome };
+    const { id, ingredients, tags, critical, outcome, burgerLayers } = component;
+    const clean = { id, ingredients: [...ingredients], tags: [...tags], critical, outcome };
+    if (burgerLayers !== undefined) {
+        const stack = recipe.steps.find(step =>
+            step.output === definition.result && step.params?.layout?.startsWith('burger_stack_'));
+        if (!stack || !Array.isArray(burgerLayers) || burgerLayers.length !== stack.inputs.length) return null;
+        const seen = new Set();
+        clean.burgerLayers = [];
+        for (const layer of burgerLayers) {
+            if (!record(layer) || !stack.inputs.includes(layer.id) || seen.has(layer.id)) return null;
+            seen.add(layer.id);
+            if (layer.id === 'patty.fried') {
+                if (!['pale', 'golden', 'overdone', 'burnt'].includes(layer.outcome)) return null;
+                clean.burgerLayers.push({ id: layer.id, outcome: layer.outcome });
+            } else clean.burgerLayers.push({ id: layer.id });
+        }
+    }
+    return clean;
 }
 
 function validTag(value) {
     return typeof value === 'string' && value.length <= MAX_TAG_CHARS && ID.test(value);
 }
 
-function cleanPlacement(placement, portion) {
+const withinPlateBounds = ({ x, y }, plate) =>
+    Math.abs(x - plate.x) <= plate.radiusX && Math.abs(y - plate.y) <= plate.radiusY;
+
+function cleanPlacement(placement, portion, surface) {
     if (!record(placement) || placement.portion !== portion) return null;
     const { x, y, quality } = placement;
-    if (!Number.isInteger(x) || !Number.isInteger(y) || Math.abs(x - PLATE.x) > PLATE.radiusX ||
-        Math.abs(y - PLATE.y) > PLATE.radiusY || !fraction(quality)) return null;
+    if (!Number.isInteger(x) || !Number.isInteger(y) || !fraction(quality)) return null;
+    // У старых карточек мидий координаты укладки могли быть в пределах прежней зоны.
+    if (!withinPlateBounds(placement, PLATE) && !(surface && withinPlateBounds(placement, surface))) return null;
     return { portion, x, y, quality };
 }
 
@@ -107,9 +138,14 @@ function cleanPlate(plate, recipe) {
     const serving = recipe.steps.find(isServingStep);
     if (!serving || !record(plate) || plate.layout !== serving.params.layout || !Array.isArray(plate.placements) ||
         plate.placements.length !== serving.inputs.length) return null;
-    const placements = serving.inputs.map((portion, index) => cleanPlacement(plate.placements[index], portion));
+    const surface = PLATE_LAYOUTS[plate.layout]?.surface;
+    const placements = serving.inputs.map((portion, index) => cleanPlacement(plate.placements[index], portion, surface));
     if (placements.some(placement => !placement)) return null;
     const clean = { layout: plate.layout, placements };
+    if (plate.layout === 'thirteen_noodles_serve' && plate.toppings !== undefined) {
+        if (!validNoodleToppings(plate.toppings)) return null;
+        clean.toppings = [...plate.toppings];
+    }
     if (isArtworkLayout(plate.layout)) {
         clean.artwork = cleanArtwork(plate.layout, plate.artwork);
         if (!clean.artwork) return null;
@@ -155,17 +191,65 @@ function cleanPicture(picture, recipe) {
     if (components.some(component => !component) || new Set(components.map(component => component.id)).size !== components.length) return null;
     const plate = picture.plate === null ? null : cleanPlate(picture.plate, recipe);
     if (picture.plate !== null && !plate) return null;
-    return { ingredients: [...picture.ingredients], uneven: [...picture.uneven], components, plate };
+    const { twelvePreview, thirteenPreview } = picture;
+    if (twelvePreview !== undefined && (plate || !isTwelvePreview(recipe.id, twelvePreview))) return null;
+    if (thirteenPreview !== undefined && (plate || !isThirteen(recipe) ||
+        recipe.id !== 'spicy_cream_noodles' || !THIRTEEN_EARLY_FRAMES.has(thirteenPreview))) return null;
+    return { ingredients: [...picture.ingredients], uneven: [...picture.uneven], components, plate,
+        ...(twelvePreview && { twelvePreview }), ...(thirteenPreview && { thirteenPreview }) };
+}
+
+function legacyBliniRecipe(picture, recipe) {
+    if (!['sour_cream', 'jam'].includes(recipe.filling)) return null;
+    const components = Array.isArray(picture?.components) ? picture.components : [];
+    const unfolded = components.some(component => Array.isArray(component?.tags) &&
+        component.tags.some(tag => ['blini_golden', 'blini_pale', 'blini_burnt', 'blini_overdone'].includes(tag)) &&
+        !component.tags.some(tag => typeof tag === 'string' && tag.startsWith('blini_fold_')));
+    if (picture?.plate?.layout !== 'blini_topped' && (picture?.plate !== null || !unfolded)) return null;
+    const template = TEMPLATES.blini;
+    const serving = template.base.steps.find(isServingStep);
+    return { ...recipe, filling: undefined, components: template.base.components, requirements: template.base.requirements,
+        steps: [...template.base.steps.slice(0, -1), { ...serving, inputs: [...serving.inputs, recipe.filling],
+            params: { ...serving.params, layout: 'blini_topped' } }] };
+}
+
+function legacyMulledRecipe(picture, recipe) {
+    if (recipe.id !== 'mulled_drink' || !Array.isArray(picture?.ingredients) ||
+        !picture.ingredients.includes('grape_juice')) return null;
+    return {
+        ...recipe,
+        name: 'Безалкогольный глинтвейн',
+        ingredients: recipe.ingredients.map(id => id === 'red_wine' ? 'grape_juice' : id),
+    };
+}
+
+// У старых карточек добавка была второй порцией и могла требовать отдельной готовки.
+function preparedNoodles(picture, recipe) {
+    if (!recipe.archivedToppings || picture?.plate?.layout !== 'thirteen_noodles_topped') return picture;
+    const { placements } = picture.plate;
+    if (!Array.isArray(placements) || placements.length !== 2 || !Array.isArray(picture.components) ||
+        !Array.isArray(picture.ingredients)) return picture;
+    const components = picture.components.filter(item => item?.id === 'main');
+    const ingredients = picture.ingredients.filter(id => recipe.ingredients.includes(id));
+    const plate = { layout: 'thirteen_noodles_serve', placements: [placements[0]],
+        toppings: recipe.archivedToppings };
+    return { ...picture, ingredients, components, plate };
 }
 
 function cleanCard(card, recipe, titleIds) {
     if (!record(card)) return null;
+    const legacy = legacyBliniRecipe(card.picture, recipe) ?? legacyMulledRecipe(card.picture, recipe);
+    if (legacy) {
+        recipe = legacy;
+        titleIds = titleIdsFor(legacy);
+    }
     const { stars, technique, title, outcome, labels, date, seed } = card;
     if (typeof stars !== 'number' || !Number.isInteger(stars * 2) || stars < 0 || stars > 5 || !fraction(technique) ||
         !Number.isSafeInteger(date) || date < 0 || date > MAX_DATE_MS || !Number.isInteger(seed) || seed < 0 || seed > MAX_SEED ||
         !titleIds.has(title) || !validTag(outcome) || !Array.isArray(labels) || labels.length > MAX_LABELS ||
         !labels.every(label => typeof label === 'string' && label.length > 0 && label.length <= LIMITS.labelChars)) return null;
-    const picture = cleanPicture(expandPreparedIngredients(card.picture, recipe), recipe);
+    const prepared = preparedNoodles(card.picture, recipe);
+    const picture = cleanPicture(expandPreparedIngredients(prepared, recipe), recipe);
     if (!picture || outcome !== cardOutcome(picture, recipe)) return null;
     const clean = { stars, technique, title, outcome, labels: [...labels], date, seed, picture };
     return ENCODER.encode(JSON.stringify(clean)).length <= LIMITS.cardBytes ? clean : null;
@@ -183,8 +267,11 @@ export function captureAlbumCard(variant, dish, { stars, technique, title, label
     const serving = recipe.steps.find(isServingStep);
     const plate = dish.assemblies.find(assembly => assembly.stepId === serving?.id)?.result ?? null;
     const components = dish.components.filter(component => component.produced).map(({ id, ingredients, tags, critical, result }) =>
-        ({ id, ingredients, tags, critical, outcome: result.outcome }));
-    const picture = { ingredients: dish.ingredients, uneven: dish.uneven, components, plate };
+        ({ id, ingredients, tags, critical, outcome: result.outcome,
+            ...(result.burgerLayers && { burgerLayers: result.burgerLayers }) }));
+    const picture = { ingredients: dish.ingredients, uneven: dish.uneven, components, plate,
+        ...(dish.twelvePreview && { twelvePreview: dish.twelvePreview }),
+        ...(dish.thirteenPreview && { thirteenPreview: dish.thirteenPreview }) };
     return cleanCard({
         stars, technique: Math.min(1, technique), title: titleId(title), outcome: cardOutcome(picture, recipe),
         labels, date, seed, picture,
@@ -192,11 +279,15 @@ export function captureAlbumCard(variant, dish, { stars, technique, title, label
 }
 
 export function dishFromAlbumCard(card, recipe) {
-    const { ingredients, uneven, components, plate } = card.picture;
-    const serving = recipe.steps.find(isServingStep);
+    const { ingredients, uneven, components, plate, twelvePreview, thirteenPreview } = card.picture;
+    const legacyRecipe = legacyBliniRecipe(card.picture, recipe) ?? legacyMulledRecipe(card.picture, recipe);
+    const serving = (legacyRecipe ?? recipe).steps.find(isServingStep);
     return {
-        recipeId: recipe.id, ingredients, uneven,
-        components: components.map(component => ({ ...component, produced: true, result: { outcome: component.outcome } })),
+        recipeId: recipe.id, ingredients, uneven, ...(twelvePreview && { twelvePreview }),
+        ...(thirteenPreview && { thirteenPreview }),
+        ...(legacyRecipe && { legacyRecipe }),
+        components: components.map(({ burgerLayers, ...component }) => ({ ...component, produced: true,
+            result: { outcome: component.outcome, ...(burgerLayers && { burgerLayers }) } })),
         assemblies: plate ? [{ stepId: serving.id, result: plate }] : [],
     };
 }

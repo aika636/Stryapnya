@@ -1,3 +1,4 @@
+import { THIRTEEN_BASE_COMMENTS } from './party-thirteen-outcomes.js?v=0.11.0';
 import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES, PANCAKE_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.11.0';
 
 const labels = { low: 'Мало', exact: 'Точно до метки', high: 'Многовато', overflow: 'Перелил' };
@@ -38,6 +39,13 @@ const overflowComments = {
 export function dosePresentation(step) {
     if (step?.verb !== 'dose') return;
     const source = step.params.source ?? 'milk';
+    if (['kvass', 'kefir', 'mineral_water'].includes(source)) {
+        const { golden, overdone } = THIRTEEN_BASE_COMMENTS.okroshka;
+        return { labels, comments: {
+            golden, overdone, exact: golden, overflow: overdone,
+            low: ['Заливка едва покрыла дно.'], high: ['Нарезка ушла под заливку.'],
+        } };
+    }
     if (source === 'chocolate') return { ...TRIFLE_OUTCOMES, labels: { ...labels, ...TRIFLE_OUTCOMES.labels } };
     if (source === 'latte_milk') return {
         labels: { low: 'Мало молока', exact: 'Молоко до метки', high: 'Много молока', overflow: 'Молоко перелилось',

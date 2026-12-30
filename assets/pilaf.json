@@ -1,7 +1,7 @@
 {
   "size": [
-    768,
-    527
+    975,
+    699
   ],
   "scale": 2,
   "frames": {
@@ -67,26 +67,26 @@
     },
     "long_grain_rice.raw": {
       "rect": [
-        272,
-        144,
-        32,
-        32
+        114,
+        527,
+        46,
+        31
       ],
       "pivot": [
-        16,
-        31
+        23,
+        28
       ]
     },
     "big.long_grain_rice": {
       "rect": [
-        304,
-        144,
-        104,
-        64
+        0,
+        527,
+        114,
+        73
       ],
       "pivot": [
-        52,
-        62
+        57,
+        70
       ]
     },
     "pilaf.cut": {
@@ -315,6 +315,102 @@
       "pivot": [
         72,
         87
+      ]
+    },
+    "serve.pilaf.empty": {
+      "rect": [
+        770,
+        2,
+        203,
+        144
+      ],
+      "pivot": [
+        101,
+        72
+      ]
+    },
+    "pilaf.cut.carrot.loose.rough.thick": {
+      "rect": [
+        0,
+        602,
+        85,
+        64
+      ],
+      "pivot": [
+        42,
+        32
+      ]
+    },
+    "pilaf.cut.carrot.loose.wild.thick": {
+      "rect": [
+        87,
+        602,
+        100,
+        57
+      ],
+      "pivot": [
+        50,
+        28
+      ]
+    },
+    "pilaf.cut.carrot.loose.wild.mid": {
+      "rect": [
+        189,
+        602,
+        69,
+        53
+      ],
+      "pivot": [
+        34,
+        26
+      ]
+    },
+    "pilaf.cut.carrot.loose.rough.mid": {
+      "rect": [
+        260,
+        602,
+        57,
+        46
+      ],
+      "pivot": [
+        28,
+        23
+      ]
+    },
+    "pilaf.cut.carrot.loose.wild.thin": {
+      "rect": [
+        319,
+        602,
+        46,
+        44
+      ],
+      "pivot": [
+        23,
+        22
+      ]
+    },
+    "pilaf.cut.carrot.loose.rough.thin": {
+      "rect": [
+        367,
+        602,
+        42,
+        37
+      ],
+      "pivot": [
+        21,
+        18
+      ]
+    },
+    "pilaf.cut.carrot.loose.even.mid": {
+      "rect": [
+        0,
+        670,
+        66,
+        27
+      ],
+      "pivot": [
+        33,
+        13
       ]
     }
   }

@@ -2,11 +2,12 @@ import { drawWok } from './wok.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { panBatterThickness, pancakeBubbles, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.11.0';
 import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.11.0';
+import { meatballPanFrame } from '../data/party-eleven-art.js?v=0.11.0';
 import { drawGarnishes, friedEggToppedFrame } from './portions.js?v=0.11.0';
-import { drawBreadOnPan } from './dish-art.js?v=0.11.0';
+import { drawBreadOnPan, PAN_BREAD_SCALE } from './dish-art.js?v=0.11.0';
 import { depthFrame, PAL } from './atlas.js?v=0.11.0';
 import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
-import { drawLiquidStream, drawPourImpact } from './pour-effects.js?v=0.11.0';
+import { drawPourImpact, drawReleasingStream, vesselLevelFrame } from './pour-effects.js?v=0.11.0';
 
 export const PAN = {
     x: 90, y: 168, hitWidth: 100, hitHeight: 48,
@@ -37,6 +38,9 @@ const BITE_TRAVEL_PX = 32;
 const TOP_RAW_FRACTION = 0.2;
 const SYRNIKI_FLIP_CENTER = { start: 0.3, end: 0.7 };
 const MEAT_FLIP = { start: 0.22, middle: 0.5, end: 0.78, tilt: 0.16 };
+const MEATBALL_PAN = { scale: 0.56, inset: 0, offsetX: -4, flightPx: 7 };
+const SPRAT_COUNTER_FOOT = 191;
+const TOAST_PAN = { scaleX: 0.77, scaleY: 0.52, inset: 7, flightPx: 15 };
 const WORLD_PAN_FOOD = {
     taco_shells: { inset: 5, shadow: 19, edgeHeight: EDGE_SCALE },
     steak: { inset: 5, shadow: 19, edgeHeight: 0.62 },
@@ -46,7 +50,6 @@ const WORLD_PAN_FOOD = {
 const PAN_ROLL_TRAVEL_PX = 4;
 const STEAK_CONTACT_EDGE = { start: 0.40, end: 0.60, scaleY: 0.67 };
 const SERVING_PAN = { scale: 0.72, bottom: 12 };
-const PAN_BREAD_SCALE = 0.78;
 const PAN_BREAD_LIFT_PX = 10;
 const POCKETS_ON_PAN = { scale: 0.81, offsetX: -13, offsetY: -13, flightTravelPx: 5 };
 const EMBERS = [[-21, 20], [7, 28], [23, 18], [-5, 35]];
@@ -60,8 +63,13 @@ const LANDING_STEAM = [[-22, -14, -29], [24, -12, 24], [17, -19, 17]];
 const RESTING_SLIDE = { y: PAN.slideY };
 const EGG_POUR_SEC = 0.62;
 const EGG_POUR_STAGES = 4;
+const EGG_COLUMN_SEC = 0.47;
+const EGG_BOWL_RETURN_SEC = 0.43;
+const EGG_BOWL_HOME = { x: 37, y: 138 };
+const EGG_BOWL_UPRIGHT_RAD = -0.55;
+const EGG_BOWL_FOOT_PX = 21;
 const EGG_LIFT_PX = 23;
-const EGG_POUR = { bowlX: -31, bowlY: -41, nozzleX: -14, nozzleY: -33, surfaceY: -14, bend: 2 };
+const EGG_POUR = { bowlX: -36, bowlY: -43, nozzleX: -14, nozzleY: -33, surfaceY: -14, bend: 2 };
 const EGG_STREAM_COLORS = { edge: '#AE7334', body: '#E4AA4C', light: '#FFE5A1' };
 
 export function hitsPan(point, product) {
@@ -223,6 +231,12 @@ export function drawPanSource(ctx, atlas, portion, { x, y }, empty = false) {
     ctx.restore();
 }
 
+export function drawToastServingPan(ctx, atlas, x, foot, front = false) {
+    const panX = x + PAN.panX - PAN.x;
+    const frame = front ? 'turn.plain_toast.pan.front' : 'turn.pan';
+    if (atlas.has(frame)) atlas.draw(ctx, frame, panX, foot);
+}
+
 function drawMeatFlip(ctx, atlas, product, flight, face, flipped) {
     // У кусочков есть объём даже в середине переворота.
     let pose = face;
@@ -265,7 +279,7 @@ function drawFlight(ctx, atlas, state, reduce, ingredients, x, y, floorY) {
     const syrnikiFlip = state.product === 'syrniki' && flipped === 'golden'
         && flight >= SYRNIKI_FLIP_CENTER.start && flight <= SYRNIKI_FLIP_CENTER.end
         && atlas.has(`${root}.flip`);
-    if (state.flight.tossed && landing === 0 && state.product !== 'gnome_pockets' && atlas.has(`${root}.bite`)) {
+    if (state.flight.tossed && landing === 0 && !pockets && state.product !== 'plain_toast' && atlas.has(`${root}.bite`)) {
         atlas.draw(ctx, `${root}.bite`, x + arc * BITE_TRAVEL_PX, floorY - arc * BITE_HEIGHT_PX - FLIGHT_PIVOT_PX);
     }
     ctx.save();
@@ -335,16 +349,36 @@ function drawSparks(ctx, atlas, state, x, y, reduce) {
     }
 }
 
+function drawEggBowl(ctx, atlas, x, y, amount, angle = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    atlas.draw(ctx, vesselLevelFrame('depth.turn.egg.jug', amount), 0, 0);
+    ctx.restore();
+}
+
 function drawEggPour(ctx, atlas, state, x, y) {
-    const progress = state.elapsed / EGG_POUR_SEC;
-    const stage = Math.min(EGG_POUR_STAGES - 1, Math.floor(progress * EGG_POUR_STAGES));
+    const filled = Math.min(1, state.elapsed / EGG_COLUMN_SEC);
+    const stage = Math.min(EGG_POUR_STAGES - 1, Math.floor(filled * EGG_POUR_STAGES));
     atlas.draw(ctx, `depth.turn.egg.pour.${stage}`, x, y);
-    atlas.draw(ctx, 'depth.turn.egg.jug', x + EGG_POUR.bowlX, y + EGG_POUR.bowlY);
-    const from = { x: x + EGG_POUR.nozzleX, y: y + EGG_POUR.nozzleY };
+    drawEggBowl(ctx, atlas, x + EGG_POUR.bowlX, y + EGG_POUR.bowlY, 1 - filled);
+    const lip = { x: x + EGG_POUR.nozzleX, y: y + EGG_POUR.nozzleY, bend: EGG_POUR.bend };
     const surfaceY = y + EGG_POUR.surfaceY;
-    const strength = 0.75 - 0.5 * progress;
-    drawPourImpact(ctx, from.x + EGG_POUR.bend, surfaceY, strength, state.elapsed, EGG_STREAM_COLORS, 5);
-    drawLiquidStream(ctx, from, surfaceY, EGG_POUR.bend, strength, state.elapsed, EGG_STREAM_COLORS);
+    const strength = 0.75 - 0.5 * filled;
+    const tail = Math.max(0, state.elapsed - EGG_COLUMN_SEC) / (EGG_POUR_SEC - EGG_COLUMN_SEC);
+    if (!tail) drawPourImpact(ctx, lip.x + lip.bend, surfaceY, strength, state.elapsed, EGG_STREAM_COLORS, 5);
+    drawReleasingStream(ctx, { ...lip, released: lip }, surfaceY, strength, state.elapsed, EGG_STREAM_COLORS, 1 - tail);
+}
+
+function drawEggBowlReturn(ctx, atlas, elapsed, x, y) {
+    const fraction = Math.min(1, Math.max(0, elapsed - EGG_POUR_SEC) / EGG_BOWL_RETURN_SEC);
+    const progress = fraction ** 2 * (3 - 2 * fraction);
+    const tipX = x + EGG_POUR.bowlX;
+    const tipY = y + EGG_POUR.bowlY;
+    const bowlX = tipX + (EGG_BOWL_HOME.x - tipX) * progress;
+    const bowlY = tipY + (EGG_BOWL_HOME.y - tipY) * progress;
+    if (fraction === 1) atlas.draw(ctx, 'serve.shadow', bowlX, bowlY + EGG_BOWL_FOOT_PX);
+    drawEggBowl(ctx, atlas, bowlX, bowlY, 0, EGG_BOWL_UPRIGHT_RAD * progress);
 }
 
 const STRETCH_ON_TURN = 0.24;
@@ -402,13 +436,47 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     }
     if (!done && !ready) atlas.draw(ctx, 'flame', PAN.x, PAN.flameY, reduce ? 0 : time);
     const tilt = state.held || kickPhase < 1;
-    const panBottom = PAN.panY + dy - Math.max(lift, kick);
+    const toastOnCounter = done && state.product === 'sprat_toast';
+    const restingBottom = toastOnCounter ? SPRAT_COUNTER_FOOT : PAN.panY;
+    const panBottom = toastOnCounter ? restingBottom : restingBottom + dy - Math.max(lift, kick);
     const panX = PAN.panX + dx;
     if (state.product === 'wok') {
         drawWok(ctx, atlas, state, PAN.x + dx, panBottom, time, reduce);
         return;
     }
+    const eggBowl = state.product === 'egg' && depthFrame(atlas, 'turn.egg.jug') !== 'turn.egg.jug';
+    const eggPour = eggBowl && state.side === 0 && !done && !ready && !reduce && !tilt && state.elapsed < EGG_POUR_SEC;
+    if (eggBowl && !ready && !eggPour) {
+        const elapsed = state.side > 0 || done || reduce ? Infinity : state.elapsed;
+        drawEggBowlReturn(ctx, atlas, elapsed, PAN.panX + dx, PAN.panY + dy);
+    }
+    if (toastOnCounter) atlas.draw(ctx, 'serve.shadow', panX - 10, panBottom + 1);
     atlas.draw(ctx, tilt ? 'turn.pan.tilt' : 'turn.pan', panX, panBottom);
+    if (state.product === 'sprat_toast' || state.product === 'meatballs') {
+        const previous = state.sides.at(-1)?.outcome;
+        let stage = done ? state.result.outcome : state.held ? panSideResult(state).outcome : previous ?? 'raw';
+        if (!done && !state.held && state.elapsed >= state.windows[state.side].start) stage = panSideResult(state).outcome;
+        if (!done && (previous === 'burnt' || previous === 'overdone' && stage !== 'burnt')) stage = previous;
+        const flight = state.flight && !reduce ? Math.sin(Math.PI * state.flight.age / BALANCE.turn.flightSec) : 0;
+        if (state.product === 'meatballs') {
+            const frame = meatballPanFrame(stage, state.brokenMeatballs);
+            const bottom = panBottom - MEATBALL_PAN.inset - Math.round(flight * MEATBALL_PAN.flightPx);
+            ctx.save();
+            ctx.translate(PAN.x + dx + MEATBALL_PAN.offsetX, bottom);
+            ctx.scale(MEATBALL_PAN.scale, MEATBALL_PAN.scale);
+            atlas.draw(ctx, frame, 0, 0);
+            ctx.restore();
+            drawPanFront(ctx, atlas, tilt, panX, panBottom);
+        } else {
+            const bottom = panBottom - TOAST_PAN.inset - Math.round(flight * TOAST_PAN.flightPx);
+            ctx.save();
+            ctx.translate(PAN.x + dx, bottom);
+            ctx.scale(TOAST_PAN.scaleX, TOAST_PAN.scaleY);
+            atlas.draw(ctx, `turn.sprat_toast.${stage}`, 0, 0);
+            ctx.restore();
+        }
+        return;
+    }
     const pockets = state.product === 'gnome_pockets';
     const stirred = ['pilaf_zirvak', 'tacos', 'steak_vegetables'].includes(state.product);
     const dryPan = state.product === 'taco_shells';
@@ -446,8 +514,7 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         if (pockets) drawPanFront(ctx, atlas, tilt, panX, panBottom);
         return;
     }
-    if (state.product === 'egg' && state.side === 0 && !done && !reduce && !tilt
-        && state.elapsed < EGG_POUR_SEC && depthFrame(atlas, 'turn.egg.jug') !== 'turn.egg.jug') {
+    if (eggPour) {
         drawEggPour(ctx, atlas, state, PAN.panX + dx, PAN.panY + dy);
         return;
     }
@@ -456,7 +523,10 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     const upper = state.sides.at(-1)?.outcome ?? 'raw';
     let outcome = done ? state.result.outcome : state.held ? lower : upper;
     const showTop = DISH_OUTCOMES.pan[state.product] && !['syrniki', 'pancakes', 'chebureki', 'bacon', 'shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'steak'].includes(state.product);
-    if (dryPan && !done && state.sides.length && !state.held) outcome = upper;
+    if (state.product === 'plain_toast' && !done) {
+        const early = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
+        outcome = brownedSurface(state, early ? 'raw' : lower);
+    } else if (dryPan && !done && state.sides.length && !state.held) outcome = upper;
     else if (showTop && !done) {
         const raw = state.elapsed < state.windows[state.side].start * TOP_RAW_FRACTION;
         outcome = raw ? 'raw' : lower;

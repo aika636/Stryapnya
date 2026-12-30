@@ -1,4 +1,10 @@
+import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.11.0';
+import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.11.0';
 export const ALBUM_THUMB_SOURCES = [
+    'party-thirteen-thumbs',
+    'party-twelve-thumbs',
+    'party-eleven-thumbs',
+    'new-year-thumbs',
     'fondant-latte-thumbs',
     'world-kitchen-thumbs',
     'oven-and-snacks-thumbs',
@@ -21,12 +27,25 @@ export const ALBUM_THUMB_SOURCES = [
 ];
 
 export const STORAGE_PRODUCTS = new Set([
-    'beef_steak', 'taco_beef', 'chicken_drumsticks', 'meat', 'mince', 'chicken', 'chicken_strips', 'salmon', 'shrimp', 'patty', 'bacon',
-    'ham', 'pepperoni', 'bologna', 'chashu', 'ajitama',
+    'herring', 'beef_steak', 'taco_beef', 'chicken_drumsticks', 'meat', 'mince', 'chicken', 'chicken_strips', 'salmon', 'shrimp', 'patty', 'bacon',
+    'ham', 'pepperoni', 'bologna', 'chashu', 'ajitama', 'pasta', 'noodles', 'egg_noodles',
 ]);
+
+export const BOWL_FILL_PRODUCTS = new Set(['pizza_dough', 'dough', 'shortcrust', 'cutlet_mince', 'mince',
+    'meatball_mince', 'taco_dough', 'olivier', 'curd', 'cream', 'pancake_batter', 'sponge_foam', 'sponge_batter']);
+export const BOWL_FILL_STEPS = 12;
 
 // Порядок совпадает с приоритетом отрисовки при совпадении ключей.
 export const SOURCE_PRIORITY = [
+    ...SERVING_ART_SOURCES,
+    SERVING_FINISH_SOURCE,
+    SERVING_PORTION_SOURCE,
+    SERVING_TRANSFER_SOURCE,
+    'party-thirteen-layers',
+    'party-thirteen',
+    'party-twelve',
+    'party-eleven',
+    'new-year',
     'fondant-latte',
     'world-kitchen',
     'protein-storage',
@@ -69,6 +88,7 @@ export const SOURCE_PRIORITY = [
     'dishes-dragon-egg',
     'pan-eggs',
     'egg-and-cuts',
+    'bowl-fills',
     'bowls-depth',
     'depth-blini-batter',
     'depth-broth',
@@ -132,7 +152,34 @@ const OVEN_AND_SNACKS = [...DINNER_KITCHEN, 'oven-and-snacks', 'oven-and-snacks-
 const WORLD_KITCHEN = [...DINNER_KITCHEN, 'world-kitchen', 'world-kitchen-thumbs',
     'pantry', 'stoneware', 'egg-and-cuts', 'garnishes'];
 
+const NEW_YEAR = [...DINNER_KITCHEN, 'new-year', 'new-year-thumbs', 'baking', 'egg-and-cuts', 'pantry',
+    'fondant-latte', 'cookies', 'dessert', 'cookie-table', 'lemonade-table', 'cut-beet', 'cut-carrot', 'cut-onion', 'olivier', 'garnishes', 'stoneware'];
+
+const PARTY_ELEVEN = [...DINNER_KITCHEN, 'party-eleven', 'party-eleven-thumbs', 'new-year',
+    'cut-onion', 'cut-carrot', 'cut-cucumber', 'cut-bread', 'egg-and-cuts', 'pantry', 'stoneware',
+    'olivier', 'mashed-potatoes', 'garnishes', 'dumplings', 'pour-milk', 'lemonade-table', 'fries', 'pilaf', 'pizza', 'staples'];
+
+const PARTY_TWELVE = [...DINNER_KITCHEN, 'party-twelve', 'party-twelve-thumbs', 'baking',
+    'cut-onion', 'egg-and-cuts', 'pantry', 'stoneware', 'lemonade-table', 'staples', 'garnishes'];
+
+const PARTY_THIRTEEN = [...PARTY_TWELVE, 'party-thirteen', 'party-thirteen-thumbs', 'rolls', 'olivier', 'caesar',
+    'new-year', 'bowls-depth', 'staples', 'pour-milk', 'protein-storage', 'cookies', 'cookie-table', 'cut-herbs'];
+const PARTY_THIRTEEN_LAYERS = [...PARTY_THIRTEEN, 'party-thirteen-layers'];
+
 export const DISH_SOURCES = {
+    ...Object.fromEntries(Object.keys(TWELVE_DISHES).map(id => [id, PARTY_TWELVE])),
+    spicy_cream_noodles: PARTY_THIRTEEN_LAYERS,
+    cheesecake: PARTY_THIRTEEN_LAYERS,
+    okroshka: [...PARTY_THIRTEEN_LAYERS, 'mashed-potatoes'],
+    avocado_toast: PARTY_THIRTEEN_LAYERS,
+    risotto: [...PARTY_TWELVE, 'mashed-potatoes'],
+    mimosa: PARTY_ELEVEN,
+    sprat_toasts: PARTY_ELEVEN,
+    meatballs_mash: [...PARTY_ELEVEN, 'party-twelve', 'rolls'],
+    herring_coat: NEW_YEAR,
+    gingerbread: NEW_YEAR,
+    mulled_drink: NEW_YEAR,
+    medovik: NEW_YEAR,
     fondant: [...DINNER_KITCHEN, 'baking', 'egg-and-cuts', 'pantry', 'cookie-table', 'cupcakes', 'garnishes', 'fondant-latte'],
     latte: [...DINNER_KITCHEN, 'breakfast', 'lemonade-table', 'fondant-latte'],
     tacos: [...WORLD_KITCHEN, 'burger', 'carbonara', 'cut-meat', 'pizza', 'lemonade-table'],
@@ -152,10 +199,10 @@ export const DISH_SOURCES = {
     gnome_pockets: [...DINNER_KITCHEN, 'cut-mushroom', 'egg-and-cuts', 'pantry', 'baking', 'chebureki',
         'lemonade-table', 'gnome-pockets', 'gnome-pockets-thumbs'],
     chebureki: [...DINNER_KITCHEN, 'baking', 'depth-dough', 'dumplings', 'lemonade-table', 'fries', 'pantry', 'egg-and-cuts', 'chebureki'],
-    cocoa: [...DINNER_KITCHEN, 'breakfast', 'breakfast-porridge', 'depth-porridge', 'pantry', 'pour-milk', 'cocoa'],
+    cocoa: [...DINNER_KITCHEN, 'breakfast', 'breakfast-porridge', 'depth-porridge', 'pantry', 'pour-milk', 'cocoa', 'stoneware'],
     tiramisu: [...DINNER_KITCHEN, 'cocoa', 'tiramisu'],
     shawarma: [...DINNER_KITCHEN, 'broth', 'caesar', 'cut-cucumber', 'egg-and-cuts', 'olivier', 'shawarma'],
-    shashlik: [...DINNER_KITCHEN, 'classic-meat', 'shashlik'],
+    shashlik: [...DINNER_KITCHEN, 'classic-meat', 'shashlik', 'stoneware', 'baking'],
     wok: [...DINNER_KITCHEN, 'wok', 'wok-thumbs'],
     pilaf: [...DINNER_KITCHEN, 'classic-meat', 'cut-onion', 'pilaf'],
     mashed_potatoes: [...DINNER_KITCHEN, 'dumplings', 'garnishes', 'cut-onion', 'pantry',
@@ -185,8 +232,8 @@ export const DISH_SOURCES = {
         'kitchen', 'kitchen-classic', 'kitchen2', 'plate-soups', 'skim', 'station-heat', 'stations',
     ],
     blini: [
-        'atlas', 'bowls-depth', 'breakfast', 'breakfast-blini', 'depth-blini-batter', 'egg-and-cuts', 'food',
-        'kitchen-classic', 'kitchen2', 'pantry', 'pour-batter', 'station-heat', 'stations',
+        'party-eleven', 'party-eleven-thumbs', 'kitchen', 'atlas', 'bowls-depth', 'dumplings', 'breakfast', 'breakfast-blini', 'depth-blini-batter', 'egg-and-cuts', 'food',
+        'kitchen-classic', 'kitchen2', 'pantry', 'pour-batter', 'station-heat', 'stations', 'stoneware',
     ],
     buckwheat_mushrooms: [
         'atlas', 'bowls-depth', 'cut-herbs', 'cut-mushroom', 'cut-onion', 'food', 'kitchen-classic',
@@ -248,7 +295,7 @@ export const DISH_SOURCES = {
         'station-heat', 'stations',
     ],
     moon_porridge: [
-        'atlas', 'bowls-depth', 'breakfast', 'kitchen-classic', 'kitchen2', 'moon-table', 'station-heat',
+        'atlas', 'bowls-depth', 'breakfast', 'kitchen-classic', 'kitchen2', 'moon-table', 'pour-milk', 'station-heat',
         'stations',
     ],
     mushroom_toast: [

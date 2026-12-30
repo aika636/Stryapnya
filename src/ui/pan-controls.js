@@ -113,9 +113,13 @@ export function createPanControls(action) {
             if (['fried_potatoes', 'pilaf_zirvak', 'tacos', 'steak_vegetables'].includes(state?.product)) flipLabel = 'Перемешать';
             if (state?.product === 'wok') flipLabel = 'Подбросить';
             if (state?.product === 'shashlik') flipLabel = 'Повернуть';
+            if (state?.product === 'sprat_toast') flipLabel = 'Перевернуть ломтики';
+            if (state?.product === 'meatballs') flipLabel = 'Перевернуть тефтели';
+            if (state?.product === 'blini') flipLabel = 'Перевернуть блин';
             updateElement(flip, { textContent: flipLabel, disabled: disabled || lastPanSide(state),
                 hidden: ready || (compact || singleSide) && Boolean(state) && lastPanSide(state) });
-            updateElement(remove, { disabled: disabled || ready || !lastPanSide(state),
+            const removeLabel = { sprat_toast: 'Снять гренки', meatballs: 'Снять тефтели', blini: 'Снять блин' };
+            updateElement(remove, { textContent: removeLabel[state?.product] ?? 'Снять', disabled: disabled || ready || !lastPanSide(state),
                 hidden: ready || compact && Boolean(state) && !lastPanSide(state) });
             if (state) {
                 const text = statusText(state);

@@ -1,0 +1,2253 @@
+{
+  "scale": 2,
+  "size": [
+    1536,
+    3718
+  ],
+  "frames": {
+    "serving.veg_soup.depth.serve.soup.empty": {
+      "rect": [
+        666,
+        817,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.burnt": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.burnt.cloudy": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.golden": {
+      "rect": [
+        0,
+        1280,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.golden.cloudy": {
+      "rect": [
+        444,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.overdone": {
+      "rect": [
+        888,
+        817,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.overdone.cloudy": {
+      "rect": [
+        1110,
+        817,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.pale": {
+      "rect": [
+        222,
+        1280,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.onion.pale.cloudy": {
+      "rect": [
+        444,
+        1280,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.burnt": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.burnt.cloudy": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.golden": {
+      "rect": [
+        666,
+        1891,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.golden.cloudy": {
+      "rect": [
+        666,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.overdone": {
+      "rect": [
+        0,
+        972,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.overdone.cloudy": {
+      "rect": [
+        222,
+        972,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.pale": {
+      "rect": [
+        666,
+        1280,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.bowl.plain.pale.cloudy": {
+      "rect": [
+        888,
+        1280,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.burnt": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.burnt.cloudy": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.golden": {
+      "rect": [
+        888,
+        1891,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.golden.cloudy": {
+      "rect": [
+        888,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.overdone": {
+      "rect": [
+        444,
+        972,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.overdone.cloudy": {
+      "rect": [
+        666,
+        972,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.pale": {
+      "rect": [
+        1110,
+        1280,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.carrot.pale.cloudy": {
+      "rect": [
+        0,
+        1433,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.burnt": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.burnt.cloudy": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.golden": {
+      "rect": [
+        1110,
+        1891,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.golden.cloudy": {
+      "rect": [
+        1110,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.overdone": {
+      "rect": [
+        888,
+        972,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.overdone.cloudy": {
+      "rect": [
+        1110,
+        972,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.pale": {
+      "rect": [
+        222,
+        1433,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.onion.pale.cloudy": {
+      "rect": [
+        444,
+        1433,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.burnt": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.burnt.cloudy": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.golden": {
+      "rect": [
+        0,
+        2043,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.golden.cloudy": {
+      "rect": [
+        0,
+        817,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.overdone": {
+      "rect": [
+        0,
+        1126,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.overdone.cloudy": {
+      "rect": [
+        222,
+        1126,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.pale": {
+      "rect": [
+        666,
+        1433,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.onion.potato.pale.cloudy": {
+      "rect": [
+        888,
+        1433,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.burnt": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.burnt.cloudy": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.golden": {
+      "rect": [
+        1110,
+        1433,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.golden.cloudy": {
+      "rect": [
+        222,
+        817,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.overdone": {
+      "rect": [
+        444,
+        1126,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.overdone.cloudy": {
+      "rect": [
+        666,
+        1126,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.pale": {
+      "rect": [
+        0,
+        1586,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.carrot.pale.cloudy": {
+      "rect": [
+        222,
+        1586,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.burnt": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.burnt.cloudy": {
+      "rect": [
+        222,
+        659,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.golden": {
+      "rect": [
+        1110,
+        1433,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.golden.cloudy": {
+      "rect": [
+        444,
+        817,
+        222,
+        155
+      ],
+      "pivot": [
+        111,
+        91
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.overdone": {
+      "rect": [
+        888,
+        1126,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.overdone.cloudy": {
+      "rect": [
+        1110,
+        1126,
+        222,
+        154
+      ],
+      "pivot": [
+        111,
+        90
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.pale": {
+      "rect": [
+        444,
+        1586,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.depth.plain.potato.pale.cloudy": {
+      "rect": [
+        666,
+        1586,
+        222,
+        153
+      ],
+      "pivot": [
+        111,
+        89
+      ]
+    },
+    "serving.veg_soup.depth.plated.veg_soup.foam_cap.pale": {
+      "rect": [
+        95,
+        3697,
+        97,
+        20
+      ],
+      "pivot": [
+        51,
+        24
+      ]
+    },
+    "serving.veg_soup.depth.plated.veg_soup.foam_cap.golden": {
+      "rect": [
+        95,
+        3697,
+        97,
+        20
+      ],
+      "pivot": [
+        51,
+        24
+      ]
+    },
+    "serving.veg_soup.depth.plated.veg_soup.foam_cap.overdone": {
+      "rect": [
+        95,
+        3697,
+        97,
+        20
+      ],
+      "pivot": [
+        51,
+        24
+      ]
+    },
+    "serving.veg_soup.depth.plated.soup.foam_cap.burnt": {
+      "rect": [
+        95,
+        3697,
+        97,
+        20
+      ],
+      "pivot": [
+        51,
+        -3
+      ]
+    },
+    "serving.beet_soup.depth.serve.soup.empty": {
+      "rect": [
+        222,
+        3100,
+        222,
+        150
+      ],
+      "pivot": [
+        111,
+        86
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.golden": {
+      "rect": [
+        222,
+        2043,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.golden.cloudy": {
+      "rect": [
+        1110,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.overdone": {
+      "rect": [
+        444,
+        2043,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.overdone.cloudy": {
+      "rect": [
+        666,
+        2043,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.pale": {
+      "rect": [
+        888,
+        2043,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.onion.pale.cloudy": {
+      "rect": [
+        1110,
+        2043,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.golden": {
+      "rect": [
+        0,
+        2194,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.golden.cloudy": {
+      "rect": [
+        0,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.overdone": {
+      "rect": [
+        222,
+        2194,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.overdone.cloudy": {
+      "rect": [
+        444,
+        2194,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.pale": {
+      "rect": [
+        666,
+        2194,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.bowl.plain.pale.cloudy": {
+      "rect": [
+        888,
+        2194,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.golden": {
+      "rect": [
+        1110,
+        2194,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.golden.cloudy": {
+      "rect": [
+        222,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.overdone": {
+      "rect": [
+        0,
+        2345,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.overdone.cloudy": {
+      "rect": [
+        222,
+        2345,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.pale": {
+      "rect": [
+        444,
+        2345,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.beet.pale.cloudy": {
+      "rect": [
+        666,
+        2345,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.golden": {
+      "rect": [
+        888,
+        2345,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.golden.cloudy": {
+      "rect": [
+        444,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.overdone": {
+      "rect": [
+        1110,
+        2345,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.overdone.cloudy": {
+      "rect": [
+        0,
+        2496,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.pale": {
+      "rect": [
+        222,
+        2496,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.carrot.pale.cloudy": {
+      "rect": [
+        444,
+        2496,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.golden": {
+      "rect": [
+        666,
+        2496,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.golden.cloudy": {
+      "rect": [
+        666,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.overdone": {
+      "rect": [
+        888,
+        2496,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.overdone.cloudy": {
+      "rect": [
+        1110,
+        2496,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.pale": {
+      "rect": [
+        0,
+        2647,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.onion.pale.cloudy": {
+      "rect": [
+        222,
+        2647,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.golden": {
+      "rect": [
+        444,
+        2647,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.golden.cloudy": {
+      "rect": [
+        888,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.overdone": {
+      "rect": [
+        666,
+        2647,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.overdone.cloudy": {
+      "rect": [
+        888,
+        2647,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.pale": {
+      "rect": [
+        1110,
+        2647,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.onion.potato.pale.cloudy": {
+      "rect": [
+        0,
+        2798,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.golden": {
+      "rect": [
+        1110,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.golden.cloudy": {
+      "rect": [
+        0,
+        1891,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.overdone": {
+      "rect": [
+        222,
+        2798,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.overdone.cloudy": {
+      "rect": [
+        444,
+        2798,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.pale": {
+      "rect": [
+        666,
+        2798,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.beet.pale.cloudy": {
+      "rect": [
+        888,
+        2798,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.golden": {
+      "rect": [
+        1110,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.golden.cloudy": {
+      "rect": [
+        222,
+        1891,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.overdone": {
+      "rect": [
+        1110,
+        2798,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.overdone.cloudy": {
+      "rect": [
+        0,
+        2949,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.pale": {
+      "rect": [
+        222,
+        2949,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.carrot.pale.cloudy": {
+      "rect": [
+        444,
+        2949,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.burnt": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.burnt.cloudy": {
+      "rect": [
+        888,
+        1586,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.golden": {
+      "rect": [
+        1110,
+        1739,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.golden.cloudy": {
+      "rect": [
+        444,
+        1891,
+        222,
+        152
+      ],
+      "pivot": [
+        111,
+        88
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.overdone": {
+      "rect": [
+        666,
+        2949,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.overdone.cloudy": {
+      "rect": [
+        888,
+        2949,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.pale": {
+      "rect": [
+        1110,
+        2949,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.beet.depth.plain.potato.pale.cloudy": {
+      "rect": [
+        0,
+        3100,
+        222,
+        151
+      ],
+      "pivot": [
+        111,
+        87
+      ]
+    },
+    "serving.beet_soup.depth.plated.soup.foam_cap.pale": {
+      "rect": [
+        0,
+        3697,
+        95,
+        21
+      ],
+      "pivot": [
+        49,
+        25
+      ]
+    },
+    "serving.beet_soup.depth.plated.soup.foam_cap.golden": {
+      "rect": [
+        0,
+        3697,
+        95,
+        21
+      ],
+      "pivot": [
+        49,
+        25
+      ]
+    },
+    "serving.beet_soup.depth.plated.soup.foam_cap.overdone": {
+      "rect": [
+        0,
+        3697,
+        95,
+        21
+      ],
+      "pivot": [
+        49,
+        25
+      ]
+    },
+    "serving.beet_soup.depth.plated.soup.foam_cap.burnt": {
+      "rect": [
+        0,
+        3697,
+        95,
+        21
+      ],
+      "pivot": [
+        49,
+        -2
+      ]
+    },
+    "serving.semolina_porridge.depth.serve.soup.empty": {
+      "rect": [
+        444,
+        3100,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.burnt": {
+      "rect": [
+        444,
+        3400,
+        222,
+        148
+      ],
+      "pivot": [
+        111,
+        84
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.burnt.butter": {
+      "rect": [
+        666,
+        3400,
+        222,
+        148
+      ],
+      "pivot": [
+        111,
+        84
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.burnt.butter-jam": {
+      "rect": [
+        888,
+        3400,
+        222,
+        148
+      ],
+      "pivot": [
+        111,
+        84
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.burnt.jam": {
+      "rect": [
+        1110,
+        3400,
+        222,
+        148
+      ],
+      "pivot": [
+        111,
+        84
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.golden": {
+      "rect": [
+        666,
+        3100,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.golden.butter": {
+      "rect": [
+        888,
+        3100,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.golden.butter-jam": {
+      "rect": [
+        0,
+        3549,
+        222,
+        148
+      ],
+      "pivot": [
+        111,
+        84
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.golden.jam": {
+      "rect": [
+        1110,
+        3100,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.overdone": {
+      "rect": [
+        0,
+        3251,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.overdone.butter": {
+      "rect": [
+        222,
+        3251,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.overdone.butter-jam": {
+      "rect": [
+        444,
+        3251,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.overdone.jam": {
+      "rect": [
+        666,
+        3251,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.pale": {
+      "rect": [
+        888,
+        3251,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.pale.butter": {
+      "rect": [
+        1110,
+        3251,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.pale.butter-jam": {
+      "rect": [
+        0,
+        3400,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.semolina_porridge.depth.plated.porridge.pale.jam": {
+      "rect": [
+        222,
+        3400,
+        222,
+        149
+      ],
+      "pivot": [
+        111,
+        85
+      ]
+    },
+    "serving.moon_porridge.serve.moon_bowl": {
+      "rect": [
+        888,
+        0,
+        219,
+        163
+      ],
+      "pivot": [
+        109,
+        99
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.pale": {
+      "rect": [
+        1107,
+        0,
+        219,
+        163
+      ],
+      "pivot": [
+        109,
+        99
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.golden": {
+      "rect": [
+        0,
+        179,
+        219,
+        163
+      ],
+      "pivot": [
+        109,
+        99
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.overdone": {
+      "rect": [
+        219,
+        179,
+        219,
+        163
+      ],
+      "pivot": [
+        109,
+        99
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.burnt": {
+      "rect": [
+        438,
+        179,
+        219,
+        163
+      ],
+      "pivot": [
+        109,
+        99
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.pale.star_sugar": {
+      "rect": [
+        657,
+        179,
+        219,
+        163
+      ],
+      "pivot": [
+        109,
+        99
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.golden.star_sugar": {
+      "rect": [
+        1095,
+        179,
+        219,
+        162
+      ],
+      "pivot": [
+        109,
+        98
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.overdone.star_sugar": {
+      "rect": [
+        876,
+        179,
+        219,
+        163
+      ],
+      "pivot": [
+        109,
+        99
+      ]
+    },
+    "serving.moon_porridge.plated.moon_porridge.burnt.star_sugar": {
+      "rect": [
+        1314,
+        179,
+        219,
+        161
+      ],
+      "pivot": [
+        109,
+        97
+      ]
+    },
+    "serving.chicken_broth.depth.serve.soup.empty": {
+      "rect": [
+        222,
+        342,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.golden": {
+      "rect": [
+        444,
+        342,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.golden.herbs": {
+      "rect": [
+        0,
+        342,
+        222,
+        159
+      ],
+      "pivot": [
+        111,
+        95
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.golden": {
+      "rect": [
+        666,
+        342,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.golden.herbs": {
+      "rect": [
+        888,
+        342,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.pale": {
+      "rect": [
+        1110,
+        342,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.pale.herbs": {
+      "rect": [
+        0,
+        501,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.pale": {
+      "rect": [
+        222,
+        501,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.pale.herbs": {
+      "rect": [
+        444,
+        501,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.cloudy": {
+      "rect": [
+        666,
+        501,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.cloudy.herbs": {
+      "rect": [
+        888,
+        501,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.cloudy": {
+      "rect": [
+        1110,
+        501,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.cloudy.herbs": {
+      "rect": [
+        0,
+        659,
+        222,
+        158
+      ],
+      "pivot": [
+        111,
+        94
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.burnt": {
+      "rect": [
+        0,
+        0,
+        222,
+        179
+      ],
+      "pivot": [
+        111,
+        115
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.burnt.herbs": {
+      "rect": [
+        222,
+        0,
+        222,
+        179
+      ],
+      "pivot": [
+        111,
+        115
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.burnt": {
+      "rect": [
+        444,
+        0,
+        222,
+        179
+      ],
+      "pivot": [
+        111,
+        115
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.base.burnt.herbs": {
+      "rect": [
+        666,
+        0,
+        222,
+        179
+      ],
+      "pivot": [
+        111,
+        115
+      ]
+    },
+    "serving.chicken_broth.depth.plated.chicken_broth.foam": {
+      "rect": [
+        1327,
+        3549,
+        124,
+        24
+      ],
+      "pivot": [
+        63,
+        31
+      ]
+    },
+    "serving.glowcap_soup.serve.glowcap_bowl": {
+      "rect": [
+        222,
+        3549,
+        221,
+        145
+      ],
+      "pivot": [
+        110,
+        79
+      ]
+    },
+    "serving.glowcap_soup.plated.glowcap_soup.pale": {
+      "rect": [
+        885,
+        3549,
+        221,
+        144
+      ],
+      "pivot": [
+        110,
+        78
+      ]
+    },
+    "serving.glowcap_soup.plated.glowcap_soup.golden": {
+      "rect": [
+        1106,
+        3549,
+        221,
+        144
+      ],
+      "pivot": [
+        110,
+        78
+      ]
+    },
+    "serving.glowcap_soup.plated.glowcap_soup.overdone": {
+      "rect": [
+        443,
+        3549,
+        221,
+        145
+      ],
+      "pivot": [
+        110,
+        79
+      ]
+    },
+    "serving.glowcap_soup.plated.glowcap_soup.burnt": {
+      "rect": [
+        664,
+        3549,
+        221,
+        145
+      ],
+      "pivot": [
+        110,
+        79
+      ]
+    }
+  }
+}

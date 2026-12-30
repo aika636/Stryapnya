@@ -1,9 +1,12 @@
+import { OKROSHKA_TEXTURES, SOUP_LEVELS, thirteenDoses } from '../../data/party-thirteen-art.js?v=0.11.0';
+import { NEW_YEAR_DOSE } from '../../data/new-year-art.js?v=0.11.0';
 import { isCooked } from '../heat-timing.js?v=0.11.0';
 import { TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
 
 const rules = BALANCE.dose;
 const outcomes = ['low', 'exact', 'high', 'overflow'];
+export const MULLED_SCOOP_SEC = 0.36;
 
 export const doseTag = (source, outcome) => `dose_${source}_${outcome}`;
 export const doseWarning = state => state.amount >= rules.slowAt;
@@ -17,6 +20,7 @@ export function ramenLevel(amount) {
     if (amount >= rules.lowBelow) return RAMEN_FULL_LEVEL;
     return Math.min(RAMEN_FULL_LEVEL - 1, Math.ceil(amount * RAMEN_FULL_LEVEL));
 }
+
 
 const VESSEL_FRAMES = { mash: 'mix.bowl', cupcakes: 'serve.cupcakes_plate', doughnuts: 'serve.doughnuts_plate',
     cupcake_tin: 'dose.cupcake_tin', pan: 'turn.pan', pot: 'station.pot', glass: 'dose.glass', mug: 'dose.mug', trifle: 'serve.trifle_glass',
@@ -43,13 +47,16 @@ function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, 
         ? ['burnt', 'overdone', 'golden', 'pale'].find(outcome => inputs[0]?.tags.includes(outcome)) : undefined;
     const shawarma = source === 'mayonnaise' && inputs.some(input => input.id === 'lavash');
     const fillingTags = shawarma ? inputs.flatMap(input => input.tags) : undefined;
+    const scorchedPotato = source === 'mash_milk' && inputs[0]?.tags.some(tag => tag === 'burnt' || tag === 'monolith');
     const rice = inputs.some(input => input.id === 'moon_rice');
     const cherry = source === 'caesar_dressing' && inputs.some(input => input.id === 'cherry_tomato.cut');
     const stack = source === 'chocolate' ? trifleStackOutcome(inputs[0]?.tags) : undefined;
     const noodleStage = source === 'ramen_broth'
         ? ['burnt', 'overdone', 'golden', 'pale'].find(stage => inputs[0]?.tags.includes(stage)) : undefined;
+    const mulledHeat = source === 'mulled_ladle' ? inputs[0]?.outcome : null;
     const fault = source === 'latte_milk' ? latteFault(...inputs) : null;
-    return { source, vessel, perSec, doses, fillingTags, heat, rice, noodleStage, stack, cherry, ...(fault && { latteFault: fault }),
+    return { source, vessel, perSec, doses,
+        ...(thirteenDoses.includes(source) && { thirteenTags: inputs[0]?.tags ?? [] }), ...(source === 'mulled_ladle' && { mulledHeat, scoop: 0 }), fillingTags, heat, rice, ...(scorchedPotato && { scorchedPotato }), noodleStage, stack, cherry, ...(fault && { latteFault: fault }),
         used: 0, phase: 'dry', amount: 0, fastAmount: 0,
         fast: false, tilt: 0, flow: 0, drip: 0, events: [], result: null };
 }
@@ -81,7 +88,8 @@ function drip(state, dt) {
     const added = state.flow * (state.drip ** 2 - remaining ** 2) / (2 * rules.dripSec);
     const next = addAmount(state, added, state.fast);
     if (remaining > 0) return { ...next, drip: remaining };
-    return { ...next, phase: 'dry', drip: 0, tilt: 0, flow: 0, fast: false };
+    return { ...next, phase: 'dry', drip: 0, tilt: 0, flow: 0, fast: false,
+        ...(state.source === 'mulled_ladle' && { scoop: 0 }) };
 }
 
 function finish(state) {
@@ -91,6 +99,7 @@ function finish(state) {
     else if (amount >= rules.overFrom) outcome = 'overflow';
     else if (amount > rules.exactThrough) outcome = 'high';
     const tags = ['dose'];
+    if (state.mulledHeat === 'golden' && outcome === 'exact') tags.push('mulled_ready');
     if (!state.latteFault || outcome !== 'exact') tags.push(doseTag(source, outcome));
     if (isCooked(state.heat)) tags.push('cooked');
     if (source === 'milkshake' && outcome === 'low') tags.push(`shake_fill_${Math.round(amount * 100)}`);
@@ -114,7 +123,9 @@ function finish(state) {
 function step(state, dt, input = {}) {
     if (!(dt > 0) || !Number.isFinite(dt) || state.phase === 'done') return state;
     if (input.cancel) {
-        return state.phase === 'pouring' ? { ...state, phase: 'dry', tilt: 0, flow: 0, fast: false } : state;
+        if (state.phase !== 'pouring' && !state.scoop) return state;
+        return { ...state, phase: 'dry', tilt: 0, flow: 0, fast: false,
+            ...(state.source === 'mulled_ladle' && { scoop: 0 }) };
     }
     if (state.phase === 'pouring' && (input.release || input.done)) {
         const released = { ...state, phase: 'dripping', used: state.used + 1, drip: rules.dripSec, releasedAmount: state.amount };
@@ -125,8 +136,13 @@ function step(state, dt, input = {}) {
         return (input.done || next.used === next.doses && !next.drip) ? finish(next) : next;
     }
     if (input.done) return finish(state);
-    if (input.release) return state;
+    if (input.release) return state.scoop ? { ...state, scoop: 0 } : state;
     const tilt = Number.isFinite(input.tilt) ? Math.min(1, Math.max(0, input.tilt)) : 0;
+    if (tilt > 0 && state.scoop < MULLED_SCOOP_SEC) {
+        const scooping = Math.min(dt, MULLED_SCOOP_SEC - state.scoop);
+        const lifted = { ...state, scoop: state.scoop + scooping };
+        return dt > scooping ? pour(lifted, dt - scooping, tilt) : lifted;
+    }
     if (tilt > 0) return pour(state, dt, tilt);
     // Можно выпрямить ёмкость, не заканчивая дозу и не отпуская её.
     return state.tilt ? { ...state, tilt: 0, flow: 0 } : state;
@@ -136,8 +152,15 @@ export const dose = {
     id: 'dose', params: ['source', 'doses'], events: [],
     zoneFor: params => ['batter', 'pancake_batter', 'semolina'].includes(params?.source) ? 'heat' : 'table',
     estimateSec: state => rules.capacity / (state.perSec * rules.buttonTilt * rules.slowRate)
-        + state.doses * (rules.dripSec + BALANCE.recipe.actionSec),
+        + state.doses * (rules.dripSec + BALANCE.recipe.actionSec + (state.source === 'mulled_ladle' ? MULLED_SCOOP_SEC : 0)),
     framesFor(state, step) {
+        if (thirteenDoses.includes(state.source)) {
+            const key = state.source === 'kvass' ? 'kvass' : 'kefir';
+            return [`thirteen.raw.${state.source}`, ...SOUP_LEVELS.map(frame => `thirteen.${frame}`),
+                ...OKROSHKA_TEXTURES.flatMap(stage => [`thirteen.okroshka.dry.${stage}.7`,
+                    `thirteen.okroshka.${key}_low.${stage}`, `thirteen.okroshka.${key}.${stage}`])];
+        }
+        if (NEW_YEAR_DOSE[state.source]) return NEW_YEAR_DOSE[state.source];
         if (state.source === 'waffle_batter') {
             return ['dose.cupcake_batter', 'iron.base', 'iron.open', 'iron.pool', 'iron.batter', 'iron.spill'];
         }
@@ -148,7 +171,9 @@ export const dose = {
             return ['dose.latte_milk', 'dose.latte_milk.tilt', 'latte.cup.espresso', 'latte.cup.blended', 'latte.cup.full'];
         }
         if (state.source === 'milkshake') return ['dose.milkshake', 'milkshake.empty', 'milkshake.plain'];
-        const frames = [`dose.${state.source}`, VESSEL_FRAMES[state.vessel]];
+        const source = state.source === 'sugar' ? 'big.powdered_sugar' : `dose.${state.source}`;
+        const frames = [source, VESSEL_FRAMES[state.vessel]];
+        if (state.source === 'mash_milk') frames.push('mash_potato.scorched');
         if (step?.inputs?.includes('moon_rice')) frames.push('dose.moon_rice');
         if (state.vessel === 'pancakes') {
             for (const outcome of ['pale', 'golden', 'overdone', 'burnt']) frames.push(`plated.pancakes.${outcome}`);

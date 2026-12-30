@@ -1,8 +1,10 @@
 import { icon, portionFrame } from './portions.js?v=0.11.0';
-import { assignTablePlaces, drawTableProduct } from './fridge-table.js?v=0.11.0';
+import { assignTablePlaces, drawTableProduct, thirteenStockScale } from './fridge-table.js?v=0.11.0';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.11.0';
 import { PAL } from './atlas.js?v=0.11.0';
 import { STORAGE_PRODUCTS } from './atlas-sources.js?v=0.11.0';
 import { drawOpeningDoor, OPEN_SEC } from './fridge-door.js?v=0.11.0';
+import { drawStockFillingBowl } from './filling-bowls.js?v=0.11.0';
 
 const ROCK_SEC = 0.38;
 const ROCK_RADIANS = 0.105;
@@ -21,16 +23,22 @@ const SHELVES = [
     { y: 40, left: 33, right: 70 },
 ];
 const GROUP_OFFSETS = [-2, 0, 2];
+const ELEVEN_SHELF = ['baton', 'garlic', 'canned_fish', 'sprats', 'condensed_milk', 'ham_cheese'];
 const SHELF_PRODUCTS = new Set([
+    ...ELEVEN_SHELF,
     'tomato', 'cucumber', 'onion', 'carrot', 'potato', 'beet', 'cabbage', 'lettuce', 'cherry_tomato',
     'milk', 'peas', 'cocoa_powder', 'flour', 'sugar', 'spaghetti', 'cheese', 'egg',
 ]);
 const SHELF_SCALE = 0.5;
 const STORAGE_ICON_WIDTH = 30;
+const WINE_SHELF_HEIGHT = 28;
+const BATON_SHELF_HEIGHT = 19;
+const BATON_ICON_WIDTH = 30;
 const STORAGE_VARIANTS = { tom_yum: { shrimp: 'shrimp.tom_yum' }, chicken_broth: { chicken: 'chicken.broth' }, carbonara: { bacon: 'bacon.carbonara' } };
 const SHELF_LIGHT = { radiusX: 14, radiusY: 3 };
 const DROP_HIGHLIGHT = { x: 3, y: 168, width: 174, height: 47 };
-const TABLE_PRODUCTS = new Set(['lavash', 'strawberry', 'ice_cream', 'whipped_cream', 'buckwheat', 'flour', 'butter', 'sugar', 'egg', 'icing',
+const TABLE_PRODUCTS = new Set(['honey', 'ginger_spice', 'red_wine', 'orange', 'mulled_spices', 'lavash', 'strawberry', 'ice_cream', 'whipped_cream', 'buckwheat', 'flour', 'butter', 'sugar', 'egg', 'icing',
+    'sour_cream', 'jam', 'sushi_rice',
     'lemon', 'syrup', 'ice', 'mint', 'fireberries', 'moon_rice', 'star_sugar',
     'biscuit', 'cream', 'chocolate_syrup', 'berries', 'yeast', 'pepperoni', 'patty',
     'peas', 'mayonnaise', 'bologna', 'shrimp', 'baking_powder', 'maple_syrup', 'gravy', 'pickle', 'sour_cherry', 'fried_onion',
@@ -92,25 +100,31 @@ export function fridgeIcon(atlas, portion, recipe, stocks = true) {
         return icon(atlas, 'big.butter', recipe, productShelfScale(atlas, 'big.butter'));
     }
     const frame = stocks ? tableFrame(atlas, portion.id, recipe) : storageFrame(atlas, portion.id, recipe);
+    if (portion.id === 'baton' && atlas.has('big.baton')) {
+        return icon(atlas, 'big.baton', recipe, BATON_ICON_WIDTH / atlas.frameSize('big.baton').width);
+    }
     if (!frame || !/^(storage|shelf|big)\./.test(frame)) return icon(atlas, portion, recipe);
     return icon(atlas, frame, recipe, productShelfScale(atlas, frame));
 }
 
 function productShelfScale(atlas, frame) {
     if (frame.startsWith('shelf.')) return SHELF_SCALE;
-    if (frame.startsWith('storage.')) {
-        const { width, height } = atlas.frameSize(frame);
-        return Math.min(1, FRIDGE_SPRITE_HEIGHT / height, STORAGE_ICON_WIDTH / width);
+    if (frame.startsWith('storage.') || frame.startsWith('twelve.raw.')) {
+        const size = atlas.frameSize(frame);
+        return size ? Math.min(1, FRIDGE_SPRITE_HEIGHT / size.height, STORAGE_ICON_WIDTH / size.width) : 1;
     }
     const size = frame.startsWith('big.') ? atlas.frameSize?.(frame) : null;
-    return size ? Math.min(1, FRIDGE_SPRITE_HEIGHT / size.height) : 1;
+    const height = { 'big.red_wine': WINE_SHELF_HEIGHT, 'big.baton': BATON_SHELF_HEIGHT }[frame] ?? FRIDGE_SPRITE_HEIGHT;
+    return size ? Math.min(1, height / size.height) : 1;
 }
 
 function drawShelfProduct(ctx, atlas, id, recipe, x, y, rockAge = ROCK_SEC) {
     const frame = tableFrame(atlas, id, recipe);
-    const scale = productShelfScale(atlas, frame);
+    const scale = isThirteen(recipe) && id !== 'water'
+        ? thirteenStockScale(atlas, frame, 29, 26)
+        : productShelfScale(atlas, frame);
     if (scale === 1 && rockAge >= ROCK_SEC) {
-        atlas.draw(ctx, frame, x, y);
+        if (!drawStockFillingBowl(ctx, atlas, id, x, y, STORAGE_ICON_WIDTH)) atlas.draw(ctx, frame, x, y);
         return;
     }
     ctx.save();
@@ -120,8 +134,10 @@ function drawShelfProduct(ctx, atlas, id, recipe, x, y, rockAge = ROCK_SEC) {
         const tilt = ROCK_RADIANS * Math.sin(progress * Math.PI * 2) * (1 - progress);
         ctx.rotate(tilt);
     }
-    if (scale !== 1) ctx.scale(scale, scale);
-    atlas.draw(ctx, frame, 0, 0);
+    if (!drawStockFillingBowl(ctx, atlas, id, 0, 0, STORAGE_ICON_WIDTH)) {
+        if (scale !== 1) ctx.scale(scale, scale);
+        atlas.draw(ctx, frame, 0, 0);
+    }
     ctx.restore();
 }
 
@@ -142,12 +158,19 @@ function storageFrame(atlas, id, recipe) {
 }
 
 function tableFrame(atlas, id, recipe) {
+    if (isThirteen(recipe) && recipe.id === 'avocado_toast' && id === 'avocado') return 'thirteen.toast.avocado';
+    if (recipe?.id === 'spicy_cream_noodles' && id === 'cooking_cream') return 'thirteen.raw.cream_open';
+    if (id === 'bread' && atlas.has?.('big.bread_packaged')) return 'big.bread_packaged';
+    if (recipe?.id === 'medovik' && id === 'powdered_sugar') {
+        return `big.medovik.${id}`;
+    }
     const storage = storageFrame(atlas, id, recipe);
     if (storage) return storage;
     const shelf = shelfFrame(atlas, id);
-    if (shelf) return shelf;
+    if (shelf && !ELEVEN_SHELF.includes(id)) return shelf;
     const big = `big.${id}`;
-    if (TABLE_PRODUCTS.has(id) && atlas.has?.(big)) return big;
+    if ((TABLE_PRODUCTS.has(id) || ELEVEN_SHELF.includes(id)) && atlas.has?.(big)) return big;
+    if (shelf) return shelf;
     return portionFrame({ id });
 }
 
@@ -155,7 +178,8 @@ function drawTable(ctx, atlas, session, drops) {
     const products = assignTablePlaces(session, drops);
     products.sort((first, second) => first.place.y - second.place.y);
     for (const { id, place } of products) {
-        drawTableProduct(ctx, atlas, tableFrame(atlas, id, session.recipe), place);
+        if (drawStockFillingBowl(ctx, atlas, id, place.x, place.y, place.width)) continue;
+        drawTableProduct(ctx, atlas, tableFrame(atlas, id, session.recipe), place, isThirteen(session.recipe));
     }
 }
 

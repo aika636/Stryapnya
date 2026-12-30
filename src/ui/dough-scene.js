@@ -1,14 +1,25 @@
+import { thirteenHeatPortion } from '../data/party-thirteen-art.js?v=0.11.0';
+import { twelveOvenFrame } from '../data/party-twelve-art.js?v=0.11.0';
+import { drawElevenShape } from './party-eleven-scene.js?v=0.11.0';
+import { drawNewYearShape } from './new-year-scene.js?v=0.11.0';
+import { NEW_YEAR_OVEN } from '../data/new-year-art.js?v=0.11.0';
 import { POPULAR_TOPPINGS } from '../data/popular-frames.js?v=0.11.0';
 import { drawShawarma } from './shawarma.js?v=0.11.0';
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.11.0';
 import { COOKIE_FORMS, pelmeniSeal, pocketSeamOpen, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.11.0';
 import { depthFrame, PAL } from './atlas.js?v=0.11.0';
+import { roastStage } from './roast-form.js?v=0.11.0';
+import { drawBoardPiece } from './cut-board-fit.js?v=0.11.0';
+import { shashlikCutPieces } from './cut-art-geometry.js?v=0.11.0';
 
+const FORMED_LOAF = { x: SHAPE_BOARD.x, y: SHAPE_BOARD.y, width: 84, height: 32, angle: .19 };
 const PRESS_ANGLES = [-0.29, 0.24, -0.13, 0.19];
 const SAMPLE_ROW = { x: 90, y: 198, gap: 34, width: 30, height: 22 };
 const EAR_SAMPLE_WIDTH = 36;
 const PELMENI_WRAPPER = { width: 49, height: 38 };
+const CHERRY_FOLD_START = 0.24;
+const CHERRY_FOLD_TRAVEL_PX = 12;
 const PATTY_START = {
     syrniki: { width: 27, height: 25 },
     cutlet: { width: 48, height: 30 },
@@ -16,17 +27,18 @@ const PATTY_START = {
 const TRAY_BOUNDS = { x: -48.5, y: -26, w: 97, h: 42 };
 const CUPCAKE_TRAY = { x: -48.5, y: -22, w: 97, h: 38 };
 const CUPCAKE_ROWS = [{ columns: [-26, 0, 26], bottom: 6, width: 22, height: 22, shadow: false }];
-const PASTRY_ROWS = [
-    { columns: [0], bottom: -8, width: 23, height: 14, contact: -2 },
-    { columns: [-20, 20], bottom: 6, width: 26, height: 15, contact: -2 },
-];
+const PASTRY_PORTION_ON_TRAY = { x: -32, y: -31, w: 64, h: 38 };
+const PASTRY_FEET = [{ x: -16, y: -7 }, { x: 16, y: -7 }, { x: 0, y: 6 }];
+const PASTRY_FOOT_SIZE = { w: 25, h: 12 };
 const COOKIE_ROWS = [
     { columns: [0], bottom: -10, width: 17, height: 12 },
-    { columns: [-21, 21], bottom: 8, width: 18, height: 13 },
+    { columns: [-21, 21], bottom: 6, width: 18, height: 13 },
 ];
 const BOAT_ON_TRAY = { x: -37, y: -24, w: 74, h: 35 };
-// Дно формы остаётся за передней перекладиной, включая крайние углы поворота.
+const CHEESECAKE_SCALE = { inside: .62, extended: .86 };
 const LASAGNA_ON_RACK = { x: -37, y: -28, w: 74, h: 35 };
+const LASAGNA_RACK_POSE = { x: -6, y: -3, crossSlope: .26, depthSlope: -.58 };
+const MUSSELS_ON_RACK = { x: -50, y: -39, w: 100, h: 46 };
 const FONDANT_ON_RACK = { x: -23, y: -40, w: 46, h: 47 };
 const LOAF_ON_TRAY = { x: -33, y: -22, w: 66, h: 32 };
 const CAKE_ON_TRAY = { x: -30, y: -24, w: 60, h: 33 };
@@ -37,12 +49,16 @@ const FILLING_SIZE = { width: 21, height: 12 };
 const DOOR = { x: 23, y: 98, w: 134, h: 75 };
 const OPEN_DOOR = { x: 4, y: 96, w: 172, h: 115 };
 const RACK = { halfWidth: 51, frontY: 144, reach: 39, flare: 12, bars: 11 };
-const TRAY_INSIDE = { scaleX: 0.93, scaleY: 0.58 };
+const TRAY_INSIDE = { scaleX: 0.93, scaleY: 0.55 };
 const TRAY_EXTENDED = { scaleX: 1.18, scaleY: 1.04 };
 const SLIDE_SEC = 0.32;
 const TURN_TILT = 0.055;
 const WINDOW = { x: 32, y: 116, w: 116, h: 49 };
+const RACK_CONTACT_INSET_PX = 1.5;
 const PIZZA_TOPPING_SHADE = { raw: 0, pale: 0.1, golden: 0.15, overdone: 0.26, burnt: 0.69 };
+const CRUST_SHADE = '#813b15';
+const HOT_COOKIE_FILTER = 'brightness(.85) saturate(1.3)';
+const ovenPieceLayers = new WeakMap();
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 function box(ctx, atlas, frame, x, y, w, h) {
@@ -68,6 +84,18 @@ function drawContour(ctx, rx, ry, depth) {
     ctx.setLineDash([]);
 }
 
+function drawCherryFold(ctx, atlas, x, y, width, height, depth) {
+    box(ctx, atlas, 'shape.vareniki.cherry', x, y, width, height);
+    const fold = clamp((depth - CHERRY_FOLD_START) / (BALANCE.shape.evenMin - CHERRY_FOLD_START), 0, 1);
+    if (fold === 0) return;
+    const rise = (1 - fold) * CHERRY_FOLD_TRAVEL_PX;
+    const flapHeight = height * (0.55 + 0.45 * fold);
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, fold * 4);
+    box(ctx, atlas, 'shape.vareniki.cherry.flap', x, y - rise + (height - flapHeight) / 2, width, flapHeight);
+    ctx.restore();
+}
+
 function drawShapeSamples(ctx, atlas, state, inputs) {
     const { x, y } = SHAPE_BOARD;
     const { form, pressure, depth } = state;
@@ -91,10 +119,11 @@ function drawShapeSamples(ctx, atlas, state, inputs) {
         ctx.translate(x, y);
         let frame = sampleFrame(depth);
         if (depth < BALANCE.shape.underMax) {
-            if (wrapper) frame = `shape.${form}.${cherry ? 'cherry' : 'filled'}`;
+            if (wrapper) frame = `shape.${form}.filled`;
             else frame = cutlet ? 'shape.cutlet.raw' : 'big.curd';
         }
-        box(ctx, atlas, frame, 0, 0, width, height);
+        if (cherry && pelmeniSeal(depth) === 'open') drawCherryFold(ctx, atlas, 0, 0, width, height, depth);
+        else box(ctx, atlas, frame, 0, 0, width, height);
         drawContour(ctx, radiusX, radiusY, depth);
         ctx.restore();
     }
@@ -103,7 +132,9 @@ function drawShapeSamples(ctx, atlas, state, inputs) {
         const sampleX = SAMPLE_ROW.x + (index - (state.presses - 1) / 2) * SAMPLE_ROW.gap;
         const scale = pelmeni ? 1 : clamp(value, 0.6, 1.25);
         const sampleWidth = pelmeni && pelmeniSeal(value) === 'ear' ? EAR_SAMPLE_WIDTH : SAMPLE_ROW.width * scale;
-        box(ctx, atlas, sampleFrame(value), sampleX, rowY, sampleWidth, SAMPLE_ROW.height * scale);
+        const sampleHeight = SAMPLE_ROW.height * scale;
+        if (cherry && pelmeniSeal(value) === 'open') drawCherryFold(ctx, atlas, sampleX, rowY, sampleWidth, sampleHeight, value);
+        else box(ctx, atlas, sampleFrame(value), sampleX, rowY, sampleWidth, sampleHeight);
     }
 }
 
@@ -132,18 +163,30 @@ function drawCookieShape(ctx, atlas, { form, phase, depth, pressure, presses }) 
 }
 
 const SKEWER_STEPS = ['shape.shashlik.empty', 'shape.shashlik.1', 'shape.shashlik.2', 'shape.shashlik'];
-const SKEWER_PILE = { x: 90, bottom: 150, width: 40, height: 23 };
+const SKEWER_MEAT = [
+    { x: 47, y: 149, angle: -0.10 }, { x: 71, y: 146, angle: 0.13 },
+    { x: 95, y: 150, angle: 0.09 }, { x: 119, y: 148, angle: -0.13 },
+];
+const SKEWER_ONION = [
+    { x: 145, y: 142, angle: -0.11 }, { x: 154, y: 150, angle: 0.25 }, { x: 141, y: 153, angle: 0.12 },
+];
+const SKEWER_MEAT_TAKEN = [0, 1, 2];
+const SKEWER_ONION_TAKEN = [0, 0, 1];
+const SKEWER_FOOD_SHADOW = { rx: 9, ry: 2, opacity: 0.24 };
 const PRESSURE_METER = { x: 48, y: 189, width: 84, height: 4 };
 
-function drawSkewer(ctx, atlas, state) {
+function drawSkewer(ctx, atlas, state, cutState) {
     const done = state.phase === 'done';
     const count = done ? state.presses : state.pressure.length;
     if (!done) {
-        const { x, bottom, width, height } = SKEWER_PILE;
-        const scale = Math.sqrt((state.presses - count) / state.presses);
-        const w = width * scale;
-        const h = height * scale;
-        atlas.drawFrameBox(ctx, 'shashlik.cut', { x: x - w / 2, y: bottom - h, w, h });
+        const meat = shashlikCutPieces(cutState, 0, 'shashlik.meat');
+        const onion = shashlikCutPieces(cutState, 1, 'shashlik.onion');
+        for (let index = SKEWER_MEAT_TAKEN[count]; index < meat.length; index++) {
+            drawBoardPiece(ctx, atlas, meat[index], SKEWER_MEAT[index], { shadow: SKEWER_FOOD_SHADOW });
+        }
+        for (let index = SKEWER_ONION_TAKEN[count]; index < onion.length; index++) {
+            drawBoardPiece(ctx, atlas, onion[index], SKEWER_ONION[index], { shadow: SKEWER_FOOD_SHADOW });
+        }
     }
     atlas.draw(ctx, SKEWER_STEPS[count], SHAPE_BOARD.x, SHAPE_BOARD.y);
     if (!done) drawPressureMeter(ctx, state.depth);
@@ -244,8 +287,22 @@ function drawGnomePocketsShape(ctx, atlas, state) {
     if (state.phase !== 'done') drawPressureMeter(ctx, depth);
 }
 
-export function drawShape(ctx, atlas, state, inputs) {
-    atlas.draw(ctx, 'cut.board.wide', 24, 121);
+
+export function drawFormedLoaf(ctx, atlas) {
+    const { x, y, width, height, angle } = FORMED_LOAF;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    box(ctx, atlas, 'shape.loaf', 0, 0, width, height);
+    ctx.restore();
+}
+
+export function drawShape(ctx, atlas, state, inputs, recipe, shashlikCut) {
+    if (state.form !== 'mimosa_yolk') atlas.draw(ctx, 'cut.board.wide', 24, 121);
+    if (drawElevenShape(ctx, atlas, state, inputs, recipe) || drawNewYearShape(ctx, atlas, state, inputs)) {
+        if (state.phase !== 'done') drawPressureMeter(ctx, state.depth);
+        return;
+    }
     if (state.form === 'taco_shells') {
         const finished = state.phase === 'done';
         const frame = finished ? 'shape.taco_shells'
@@ -272,7 +329,7 @@ export function drawShape(ctx, atlas, state, inputs) {
         return;
     }
     if (state.form === 'shashlik') {
-        drawSkewer(ctx, atlas, state);
+        drawSkewer(ctx, atlas, state, shashlikCut);
         return;
     }
     if (COOKIE_FORMS.includes(state.form) || state.form === 'doughnut') {
@@ -284,6 +341,10 @@ export function drawShape(ctx, atlas, state, inputs) {
         return;
     }
     const finished = state.phase === 'done';
+    if (finished && state.form === 'loaf') {
+        drawFormedLoaf(ctx, atlas);
+        return;
+    }
     const depth = finished ? Math.max(...state.pressure) : state.depth;
     const [rx, ry] = SHAPE_SIZES[state.form];
     const spread = depth || state.pressure.at(-1) || 0;
@@ -335,22 +396,66 @@ function drawTrayShadow(ctx, { x, y, w, h }, footOffset = 0) {
 }
 
 function drawOvenPiece(ctx, atlas, frame, { x, y, w, h }, shade = 0) {
+    const owner = ctx.canvas?.ownerDocument;
+    if (!shade || !owner || !atlas.has(frame)) {
+        box(ctx, atlas, frame, x + w / 2, y + h / 2, w, h);
+        return;
+    }
+    let layer = ovenPieceLayers.get(ctx.canvas);
+    if (!layer) {
+        layer = owner.createElement('canvas').getContext('2d');
+        ovenPieceLayers.set(ctx.canvas, layer);
+    }
+    layer.canvas.width = Math.ceil(w * 2);
+    layer.canvas.height = Math.ceil(h * 2);
+    layer.scale(2, 2);
+    layer.imageSmoothingEnabled = false;
+    atlas.drawFrameBox(layer, frame, { x: 0, y: 0, w, h });
+    // Подрумянивание смешивается с цветом корки только внутри силуэта.
+    layer.globalCompositeOperation = 'source-atop';
+    layer.fillStyle = CRUST_SHADE;
+    layer.globalAlpha = shade;
+    layer.fillRect(0, 0, w, h);
+    ctx.drawImage(layer.canvas, x, y, w, h);
+}
+
+function drawTrayRows(ctx, atlas, frame, rows, hotSide, shade) {
+    for (const { columns, bottom, width, height, shadow = true, contact } of rows) {
+        for (const x of columns) {
+            const bounds = { x: x - width / 2, y: bottom - height, w: width, h: height };
+            const onHotSide = Math.sign(x) === hotSide;
+            if (shadow) drawTrayShadow(ctx, bounds, contact);
+            if (onHotSide && shade > 0 && rows === COOKIE_ROWS) {
+                ctx.save();
+                ctx.filter = HOT_COOKIE_FILTER;
+                drawOvenPiece(ctx, atlas, frame, bounds);
+                ctx.restore();
+            } else if (rows === CUPCAKE_ROWS) {
+                const hot = `${frame}.hot`;
+                drawOvenPiece(ctx, atlas, onHotSide && shade > 0 && atlas.has(hot) ? hot : frame, bounds);
+            } else drawOvenPiece(ctx, atlas, frame, bounds, onHotSide ? shade : 0);
+        }
+    }
+}
+
+function drawLasagnaOnRack(ctx, atlas, frame, hotSide, shade) {
+    const { x, y, crossSlope, depthSlope } = LASAGNA_RACK_POSE;
     ctx.save();
-    if (shade) ctx.filter = `brightness(${1 - shade})`;
-    box(ctx, atlas, frame, x + w / 2, y + h / 2, w, h);
+    ctx.translate(x, y);
+    drawTrayShadow(ctx, { x: -20, y: -8, w: 49, h: 13 });
+    // Поперечные края формы параллельны перекладинам, боковые идут вдоль прутьев.
+    ctx.transform(1, 0, depthSlope, 1, 0, 0);
+    ctx.transform(1, crossSlope, 0, 1, 0, 0);
+    drawLargeBake(ctx, atlas, frame, LASAGNA_ON_RACK, hotSide, shade, false);
     ctx.restore();
 }
 
-function drawTrayRows(ctx, atlas, frame, rows, hotSide, shade, frontFrame = frame) {
-    for (const [row, { columns, bottom, width, height, shadow = true, contact }] of rows.entries()) {
-        for (const [index, x] of columns.entries()) {
-            const bounds = { x: x - width / 2, y: bottom - height, w: width, h: height };
-            const onHotSide = Math.sign(x) === hotSide;
-            const piece = row === rows.length - 1 && index === 0 ? frontFrame : frame;
-            if (shadow) drawTrayShadow(ctx, bounds, contact);
-            drawOvenPiece(ctx, atlas, piece, bounds, onHotSide ? shade : 0);
-        }
+function drawPastriesOnTray(ctx, atlas, frame, hotSide, shade) {
+    const { w, h } = PASTRY_FOOT_SIZE;
+    for (const { x, y } of PASTRY_FEET) {
+        drawTrayShadow(ctx, { x: x - w / 2, y: y - h, w, h });
     }
+    drawLargeBake(ctx, atlas, frame, PASTRY_PORTION_ON_TRAY, hotSide, shade, false);
 }
 
 function drawLargeBake(ctx, atlas, frame, bounds, hotSide, shade, trayShadow = true) {
@@ -373,24 +478,62 @@ function drawLargeBake(ctx, atlas, frame, bounds, hotSide, shade, trayShadow = t
 
 function drawTray(ctx, atlas, state, extension, output, tilt, ingredients) {
     ctx.save();
-    const { inside, rest } = OVEN_TRAY;
-    const y = inside.y + (rest.y - inside.y) * extension;
+    const family = output.split('.')[0];
+    const rackY = RACK.frontY + RACK.reach * extension;
     const scaleX = TRAY_INSIDE.scaleX + (TRAY_EXTENDED.scaleX - TRAY_INSIDE.scaleX) * extension;
     const scaleY = TRAY_INSIDE.scaleY + (TRAY_EXTENDED.scaleY - TRAY_INSIDE.scaleY) * extension;
-    ctx.translate(inside.x, y);
+    let foot = TRAY_BOUNDS.y + TRAY_BOUNDS.h;
+    if (family === 'thirteen_cake') foot = 5;
+    else if (family === 'fondant' || family === 'mussels' || family === 'lasagna' ||
+        family === 'roast_chicken' || NEW_YEAR_OVEN.includes(family)) foot = LASAGNA_ON_RACK.y + LASAGNA_ON_RACK.h;
+    ctx.translate(OVEN_TRAY.inside.x, rackY - RACK_CONTACT_INSET_PX);
     ctx.scale(scaleX, scaleY);
     ctx.rotate(tilt);
-    const family = output.split('.')[0];
+    ctx.translate(0, -foot);
     const [left, right] = state.sideHeat;
     const hotSide = left >= right ? -1 : 1;
-    const shade = state.zone === 'burnt' ? 0 : Math.min(MAX_UNEVEN_SHADE, Math.abs(left - right) / state.center);
+    const showUneven = !['raw', 'pale', 'burnt'].includes(state.zone);
+    const shade = showUneven ? Math.min(MAX_UNEVEN_SHADE, Math.abs(left - right) / state.center) : 0;
+    const thirteen = thirteenHeatPortion(output, state.zone);
+    if (thirteen) {
+        const size = atlas.frameSize(thirteen);
+        let bounds = CAKE_ON_TRAY;
+        if (family === 'thirteen_cake' && size) {
+            const formScale = CHEESECAKE_SCALE.inside + (CHEESECAKE_SCALE.extended - CHEESECAKE_SCALE.inside) * extension;
+            const w = size.width * formScale;
+            const h = size.height * formScale;
+            bounds = { x: -w / 2, y: 5 - h, w, h };
+        }
+        drawTrayShadow(ctx, bounds);
+        drawOvenPiece(ctx, atlas, thirteen, bounds);
+        ctx.restore();
+        return;
+    }
+    if (family === 'mussels') {
+        drawOvenPiece(ctx, atlas, twelveOvenFrame(state.zone), MUSSELS_ON_RACK);
+        ctx.restore();
+        return;
+    }
+    if (NEW_YEAR_OVEN.includes(family)) {
+        const torn = state.tornCookies && ['raw', 'pale', 'golden'].includes(state.zone);
+        const stage = torn ? `torn.${state.zone}` : state.zone;
+        drawLargeBake(ctx, atlas, `oven.${family}.${stage}`, LASAGNA_ON_RACK, hotSide, shade, false);
+        ctx.restore();
+        return;
+    }
     if (family === 'fondant') {
         drawOvenPiece(ctx, atlas, `oven.fondant.${state.zone}`, FONDANT_ON_RACK);
         ctx.restore();
         return;
     }
-    if (family === 'lasagna' || family === 'roast_chicken') {
-        drawLargeBake(ctx, atlas, `oven.${family}.${state.zone}`, LASAGNA_ON_RACK, hotSide, shade, false);
+    if (family === 'roast_chicken') {
+        const uneven = state.result?.missed ?? (!state.rotated && state.t >= state.rotateAt);
+        drawOvenPiece(ctx, atlas, `oven.roast_chicken.${roastStage(state.zone, uneven)}`, LASAGNA_ON_RACK);
+        ctx.restore();
+        return;
+    }
+    if (family === 'lasagna') {
+        drawLasagnaOnRack(ctx, atlas, `oven.${family}.${state.zone}`, hotSide, shade);
         ctx.restore();
         return;
     }
@@ -422,11 +565,9 @@ function drawTray(ctx, atlas, state, extension, output, tilt, ingredients) {
         drawLargeBake(ctx, atlas, frame, CAKE_ON_TRAY, hotSide, shade);
     } else if (family === 'home_bread') {
         drawLargeBake(ctx, atlas, `oven.loaf.${stage}`, LOAF_ON_TRAY, hotSide, shade);
-    } else {
-        const frame = `oven.pirozhok.${stage}`;
-        const split = state.splitFilling && `oven.pirozhok.split.${state.splitFilling}.${stage}`;
-        const front = split && atlas.has(split) ? split : frame;
-        drawTrayRows(ctx, atlas, frame, PASTRY_ROWS, hotSide, shade, front);
+    } else if (family.startsWith('pirozhki_')) {
+        const portion = state.zone === 'raw' ? `oven.${family}.raw` : `table.${output}.${state.zone}`;
+        drawPastriesOnTray(ctx, atlas, portion, hotSide, shade);
     }
     atlas.drawFrameBox(ctx, `${tray}.front`, trayBounds);
     ctx.restore();

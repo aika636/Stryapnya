@@ -59,6 +59,7 @@ function fly(from, to, seconds, direction) {
 
 export function cutSpriteGeometry(state, pieces, age, reduce) {
     const plan = state.p.products[state.productIndex];
+    const { shift } = plan.stages[state.stage];
     const lastStage = plan.stages.at(-1);
     const finalStage = state.stage === plan.stages.length - 1;
     const vertical = lastStage.axis === 'x';
@@ -90,8 +91,8 @@ export function cutSpriteGeometry(state, pieces, age, reduce) {
         const launch = start.time > end.time ? start : end;
         const direction = launch === start ? 1 : -1;
         const from = {
-            x: CUT_BOARD.x + (vertical ? launch.at : piece.x + piece.w / 2) + piece.dx,
-            y: CUT_BOARD.y + (vertical ? piece.y + piece.h : launch.at) + piece.dy,
+            x: CUT_BOARD.x + shift.x + (vertical ? launch.at : piece.x + piece.w / 2) + piece.dx,
+            y: CUT_BOARD.y + shift.y + (vertical ? piece.y + piece.h : launch.at) + piece.dy,
         };
         const motion = reduce ? { ...resting, angle: 0, squash: 1 } : fly(from, resting, state.t + age - launch.time, direction);
         return { piece, face, widthClass, variant: index % VARIANTS, motion };

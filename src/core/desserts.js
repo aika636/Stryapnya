@@ -8,18 +8,26 @@ export const isDessert = layout => layout === 'waffles' || layout === 'sundae';
 const MAX_MARKS = 32;
 const MAX_COORDINATES = 440;
 const STACK = [{ x: 76, y: 157 }, { x: 104, y: 157 }, { x: 90, y: 137 }];
+const MELTED_STACK_TOP = { x: 90, y: 144 };
 const FALLEN = [{ x: 142, y: 175 }, { x: 38, y: 176 }, { x: 35, y: 146 }];
 const SCOOP_RADIUS = 15;
 const FRONT_RIM_Y = 162;
-const SCOOP_AREAS = [...STACK, ...FALLEN.map(point => ({ ...point, dropped: true }))];
+const SCOOP_AREAS = [...STACK, MELTED_STACK_TOP, ...FALLEN.map(point => ({ ...point, dropped: true }))];
 const WAFFLE_TOP = { x: 90, y: 154, halfWidth: 42, halfHeight: 20 };
 
 export const LATTE_SURFACE = { x: 84, y: 140, radiusX: 24, radiusY: 13 };
-export const isArtworkLayout = layout => isDessert(layout) || layout === 'latte';
-export const isStrokeTool = tool => tool === 'syrup' || tool === 'foam';
+export const GINGERBREAD_SURFACES = [
+    { x: 54, y: 146, radiusX: 13, radiusY: 17 },
+    { x: 89, y: 147, radiusX: 14, radiusY: 13 },
+    { x: 124, y: 145, radiusX: 12, radiusY: 17 },
+];
+const STROKE_LAYOUTS = { latte: 'foam', gingerbread: 'icing' };
+export const isStrokeLayout = layout => Object.hasOwn(STROKE_LAYOUTS, layout);
+export const isArtworkLayout = layout => isDessert(layout) || isStrokeLayout(layout);
+export const isStrokeTool = tool => tool === 'syrup' || tool === 'foam' || tool === 'icing';
 
 export function toolsForArtwork(layout) {
-    return layout === 'latte' ? ['foam'] : TOOLS;
+    return isStrokeLayout(layout) ? [STROKE_LAYOUTS[layout]] : TOOLS;
 }
 
 export function remainingFoamCoordinates(artwork) {
@@ -29,13 +37,15 @@ export function remainingFoamCoordinates(artwork) {
 
 export function scoopPositions(tags) {
     const positions = [];
+    const melted = tags.includes('melted');
     let stacked = 0;
     let fallen = 0;
     for (const tag of tags) {
         const [action, flavor] = tag.split('_');
         if (!FLAVORS.includes(flavor) || !['scoop', 'drop'].includes(action)) continue;
         const dropped = action === 'drop';
-        const point = dropped ? FALLEN[fallen] : STACK[stacked];
+        let point = dropped ? FALLEN[fallen] : STACK[stacked];
+        if (!dropped && melted && stacked === STACK.length - 1) point = MELTED_STACK_TOP;
         if (!point) continue;
         positions.push({ ...point, flavor, dropped });
         if (dropped) fallen++;
@@ -48,6 +58,10 @@ export function onDessert(layout, x, y, scoops = SCOOP_AREAS) {
     if (layout === 'latte') {
         const surface = LATTE_SURFACE;
         return ((x - surface.x) / surface.radiusX) ** 2 + ((y - surface.y) / surface.radiusY) ** 2 <= 1;
+    }
+    if (layout === 'gingerbread') {
+        return GINGERBREAD_SURFACES.some(surface =>
+            ((x - surface.x) / surface.radiusX) ** 2 + ((y - surface.y) / surface.radiusY) ** 2 <= 1);
     }
     if (layout === 'waffles') {
         return Math.abs(x - WAFFLE_TOP.x) <= WAFFLE_TOP.halfWidth && Math.abs(y - WAFFLE_TOP.y) <= WAFFLE_TOP.halfHeight;
@@ -75,6 +89,20 @@ export function cleanArtwork(layout, marks, scoops) {
     return clean;
 }
 
+export function icingOverflow(artwork = []) {
+    const { icingCellPx, icingFloodSamples } = BALANCE.assemble;
+    const density = new Map();
+    for (const { points } of artwork) {
+        for (let index = 0; index < points.length; index += 2) {
+            const cell = `${Math.floor(points[index] / icingCellPx)}:${Math.floor(points[index + 1] / icingCellPx)}`;
+            const count = (density.get(cell) ?? 0) + 1;
+            if (count >= icingFloodSamples) return true;
+            density.set(cell, count);
+        }
+    }
+    return false;
+}
+
 export function decorateDessert(state, input) {
     if (input.clear) return { ...state, artwork: [], full: false };
     if (input.undo) return { ...state, artwork: state.artwork.slice(0, -1), full: false };
@@ -82,7 +110,7 @@ export function decorateDessert(state, input) {
     if (!input.mark) return state;
     const artwork = cleanArtwork(state.layout, [...state.artwork, input.mark], state.surface);
     if (!artwork) return { ...state, full: true };
-    const full = state.layout === 'latte' ? remainingFoamCoordinates(artwork) === 0 : artwork.length === MAX_MARKS;
+    const full = isStrokeLayout(state.layout) ? remainingFoamCoordinates(artwork) === 0 : artwork.length === MAX_MARKS;
     return { ...state, artwork, tool: input.mark.tool, full };
 }
 

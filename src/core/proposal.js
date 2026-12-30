@@ -1,4 +1,12 @@
+import { servedName } from './noodle-toppings.js?v=0.11.0';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.11.0';
+import { thirteenOutcome } from '../data/party-thirteen-outcomes.js?v=0.11.0';
+import { twelveOutcome } from '../data/party-twelve-outcomes.js?v=0.11.0';
+import { elevenDishOutcome } from '../data/party-eleven-outcomes.js?v=0.11.0';
+import { NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.11.0';
+import { newYearOutcome } from '../data/new-year-art.js?v=0.11.0';
 import { RECIPES } from '../data/recipes.js?v=0.11.0';
+import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.11.0';
 import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.11.0';
 
 const MAX_SUMMARY_CHARS = 160;
@@ -9,6 +17,14 @@ export function createProposal({ chatKey, messageKey, match, selection }) {
     const proposal = { chatKey, messageKey, match: match ? structuredClone(match) : null };
     if (selection) proposal.selection = structuredClone(selection);
     return proposal;
+}
+
+const orderKey = recipe => (recipe?.order ?? []).map(item => `${item.ingredient}:${item.present}`).sort().join();
+
+/** Просили ли это блюдо: распознано в реплике или состав отличается от обычного. */
+export function hasRequest(recipe, source) {
+    if (source?.match && !source.match.unavailable) return true;
+    return Boolean(recipe.order?.length) && orderKey(recipe) !== orderKey(recipeForSelection(selectionFor(recipe.id)));
 }
 
 function stepFacts(output, result) {
@@ -73,19 +89,30 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     const missing = components.filter(component => component.required && !component.produced);
     const incomplete = early || missing.length > 0 ||
         recipe.steps.some(step => step.verb === 'assemble' && !result.assemblies.some(assembly => assembly.stepId === step.id));
-    const failed = components.some(component => component.critical || ['pale', 'lumpy', 'sour', 'sweet', 'diluted'].includes(component.result?.outcome));
-    const safeName = cleanSummaryName(name) || 'Блюдо';
-    const ready = !incomplete && !failed && READY_WORDS[recipe.id];
+    const newYearOutcomeKey = Object.hasOwn(NEW_YEAR_TITLES, recipe.id) && components[0]?.produced
+        ? newYearOutcome(recipe.id, components[0].tags) : null;
+    const icingRunny = result.assemblies.some(({ result }) => result.outcome === 'icing_runny');
+    const newYearFault = icingRunny || newYearOutcomeKey && newYearOutcomeKey !== 'golden';
+    const twelve = isThirteen(recipe) ? thirteenOutcome(recipe, components) : twelveOutcome(recipe.id, components);
+    const eleven = twelve ?? elevenDishOutcome(recipe, components);
+    const failed = eleven && eleven.stage !== 'golden' || newYearFault || components.some(component => component.critical || ['pale', 'lumpy', 'sour', 'sweet', 'diluted'].includes(component.result?.outcome));
+    const safeName = cleanSummaryName(servedName({ ...recipe, name }, result)) || 'Блюдо';
+    const ready = !incomplete && !failed && (isThirteen(recipe) ? null : READY_WORDS[recipe.id]);
     const heading = ready ? `${safeName} ${ready}` : safeName;
 
-    const properties = componentFacts(components, recipe);
+    const properties = eleven ? [eleven.fact] : componentFacts(components, recipe);
+    if (recipe.id === 'herring_coat' && newYearOutcomeKey !== 'golden') {
+        const neatFact = properties.indexOf(SUMMARY_OUTCOMES['herring_coat.layered'].neat);
+        if (neatFact !== -1) properties.splice(neatFact, 1);
+    }
     const plate = result.assemblies.flatMap(({ result: assembly }) => stepFacts(assembly.layout === 'khachapuri' ? 'khachapuri' : 'dish', assembly));
     const status = [];
     const missingAddition = MISSING_ADDITIONS[recipe.id];
     if (missingAddition && missing.some(component => component.role === 'addition')) status.push(missingAddition);
     if (incomplete) status.push('не всё готово');
     const orderFacts = facts.slice(0, Math.max(0, MAX_SUMMARY_FACTS - status.length - 1));
-    return formatSummary(heading, [...properties, ...plate], [...orderFacts, ...status], cleanSummaryName(recipient));
+    const details = newYearFault ? [...plate, ...properties] : [...properties, ...plate];
+    return formatSummary(heading, details, [...orderFacts, ...status], cleanSummaryName(recipient));
 }
 
 export function isSafeSummary(text) {

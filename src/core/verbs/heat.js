@@ -1,3 +1,8 @@
+import { thirteenHeatPortion } from '../../data/party-thirteen-art.js?v=0.11.0';
+import { TWELVE_HEAT_FRAMES } from '../../data/party-twelve-art.js?v=0.11.0';
+import { startTwelvePot, stepTwelvePot } from '../party-twelve-heat.js?v=0.11.0';
+import { ELEVEN_HEAT, ELEVEN_STEW_FRAMES } from '../../data/party-eleven-art.js?v=0.11.0';
+import { NEW_YEAR_HEAT, NEW_YEAR_OVEN, OVEN_STAGES } from '../../data/new-year-art.js?v=0.11.0';
 import { createFryer, stepFryer } from '../fryer.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
 import { createPot, stepPot } from '../pot.js?v=0.11.0';
@@ -5,6 +10,7 @@ import { createOven, stepOven } from '../oven.js?v=0.11.0';
 import { isCooked } from '../heat-timing.js?v=0.11.0';
 import { COOKIE_FORMS, KHINKALI_OPEN_TAGS, KHINKALI_SEAM_SUFFIXES, khinkaliSeamCount } from './shape.js?v=0.11.0';
 import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.11.0';
+
 
 const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven, waffle_iron: stepOven };
 const POT_EVENTS = ['glow', 'float', 'flare', 'skim', 'moon'];
@@ -58,12 +64,32 @@ export const heat = {
     outcomes: ['pale', 'golden', 'overdone', 'burnt', 'monolith'],
     estimateSec,
     framesFor: (state, step) => {
+        if (step.output.startsWith('thirteen_')) {
+            const station = step.id === 'avocado_toast_bread' ? ['bg.table', 'thirteen.toast.toaster', 'serve.bread_board'] :
+                state.vessel === 'oven' ? ['bg.oven', 'oven.door', 'oven.door.open'] :
+                ['depth.station.pot', 'depth.station.pot.front', 'thirteen.pot.water', 'thirteen.pot.vortex',
+                    ...(step.id === 'avocado_toast_poach' ? ['thirteen.pot.poach_raw', 'thirteen.pot.poach_cooking', 'thirteen.toast.slotted_spoon', 'serve.plate.ivory'] : [])];
+            if (step.id === 'okroshka_boil') {
+                for (const zone of ['raw', 'pale', 'golden', 'overdone']) station.push(`depth.pot.meatball_potato.${zone}`);
+                station.push('depth.pot.mash_potato.burnt');
+            }
+            return [...station, ...['raw', 'pale', 'golden', 'overdone', 'burnt'].map(zone => thirteenHeatPortion(step.output, zone))];
+        }
+        const twelve = TWELVE_HEAT_FRAMES[step.params.product];
+        if (twelve) {
+            const station = state.vessel === 'oven' ? ['bg.oven', 'oven.door', 'oven.door.open'] : [];
+            return [...station, ...twelve.map(frame => `twelve.${frame}`)];
+        }
         if (state.vessel === 'waffle_iron') {
             return ['iron.base', 'iron.open', 'iron.closed', 'waffles.pale', 'waffles.golden',
                 'waffles.overdone', 'waffles.burnt', 'waffles.overflow'];
         }
         if (state.vessel === 'oven') {
             const dish = step.output.split('.')[0];
+            if (NEW_YEAR_OVEN.includes(dish)) {
+                const variants = dish === 'gingerbread' ? ['raw', 'pale', 'golden'].map(stage => `oven.gingerbread.torn.${stage}`) : [];
+                return ['bg.oven', 'oven.door', 'oven.door.open', ...OVEN_STAGES.map(stage => `oven.${dish}.${stage}`), ...variants];
+            }
             if (dish === 'fondant') {
                 return ['bg.oven', 'oven.door', 'oven.door.open',
                     ...['raw', 'pale', 'golden', 'overdone', 'burnt'].map(stage => `oven.fondant.${stage}`)];
@@ -72,20 +98,24 @@ export const heat = {
                 return ['bg.oven', 'oven.tray', 'oven.door', 'oven.door.open', 'boat.filled',
                     'boat.pale', 'boat.golden', 'boat.overdone', 'boat.burnt', 'boat.split'];
             }
-            const family = dish === 'home_bread' ? 'loaf' : 'pirozhok';
+            if (dish.startsWith('pirozhki_')) {
+                return ['bg.oven', 'oven.tray', 'oven.tray.front', 'oven.door', 'oven.door.open', `oven.${dish}.raw`,
+                    ...OVEN_STAGES.slice(1).map(stage => `table.${step.output}.${stage}`)];
+            }
             const stages = ['charlotte', 'pizza', 'cupcakes', 'lasagna', 'wedges', 'roast_chicken'].includes(dish) || COOKIE_FORMS.includes(dish)
                 ? ['raw', 'pale', 'golden', 'overdone', 'burnt'].map(outcome => `oven.${dish}.${outcome}`)
-                : [`oven.${family}.raw`, `oven.${family}.golden`];
-            const filling = dish.startsWith('pirozhki_') && dish.slice('pirozhki_'.length);
-            const splitStages = filling
-                ? ['raw', 'golden', 'overdone', 'burnt'].map(outcome => `oven.pirozhok.split.${filling}.${outcome}`)
-                : [];
+                : ['oven.loaf.raw', 'oven.loaf.golden'];
+            if (dish === 'roast_chicken') stages.push('oven.roast_chicken.uneven');
+            if (dish === 'cupcakes') stages.push('oven.cupcakes.golden.hot', 'oven.cupcakes.overdone.hot');
             return ['bg.oven', 'oven.tray', 'oven.door', 'oven.door.open',
-                ...stages, ...splitStages,
+                ...stages,
                 ...['pale', 'golden', 'overdone', 'burnt'].map(outcome => `plated.${dish}.${outcome}`)];
         }
         if (state.vessel === 'pot') {
             const product = step.output.split('.')[0];
+            if (step.params.product === 'meatball_stew') return ELEVEN_STEW_FRAMES;
+            if (ELEVEN_HEAT[step.params.product]) return ELEVEN_HEAT[step.params.product];
+            if (NEW_YEAR_HEAT[step.output]) return NEW_YEAR_HEAT[step.output];
             if (step.params.product === 'fondant_chocolate') return ['fondant.bath.raw', 'fondant.bath.melted'];
             if (step.params.product === 'latte_milk') return ['latte.pitcher.milk'];
             if (step.params.product === 'latte_coffee') {
@@ -136,7 +166,10 @@ export const heat = {
             }
             validateTiming(params, BALANCE.heat);
             const state = createPot(params, seed);
-            if (params.product === 'tom_yum') return { ...state, undercookedIsCritical: true };
+            if (TWELVE_HEAT_FRAMES[params.product]) return startTwelvePot(state, params.product, inputs);
+            if (ELEVEN_HEAT[params.product]) return { ...state, elevenProduct: params.product, undercookedIsCritical: true,
+                elevenStewTags: params.product === 'meatball_stew' ? inputs[0]?.tags ?? [] : null };
+            if (['tom_yum', 'herring_coat'].includes(params.product)) return { ...state, undercookedIsCritical: true };
             if (params.product === 'khinkali') {
                 return { ...state, khinkaliOpenSeams: khinkaliSeamCount(inputs[0]?.tags) };
             }
@@ -158,12 +191,11 @@ export const heat = {
             }
             const state = createOven(params, seed);
             const tags = inputs[0]?.tags ?? [];
+            if (params.product === 'gingerbread') {
+                return { ...state, tornCookies: !tags.includes('gingerbread_stamp_even') || !tags.includes('gingerbread_roll_even') };
+            }
             if (params.product === 'khachapuri') {
                 return { ...state, splitBoat: tags.includes('underpressed') || tags.includes('overpressed') };
-            }
-            if (inputs[0]?.id === 'pirozhok.shaped' && tags.includes('overpressed')) {
-                const splitFilling = inputs[0].ingredients?.find(ingredient => ingredient === 'apple' || ingredient === 'cabbage');
-                return { ...state, splitFilling };
             }
             if (['roast_chicken', 'fondant'].includes(params.product)) return { ...state, undercookedIsCritical: true };
             if (params.product !== 'cupcakes') return state;
@@ -172,7 +204,8 @@ export const heat = {
         }
         throw new Error(`[heat] неподдерживаемая посуда «${vessel}»`);
     },
-    step: (state, dt, input) => VESSEL_STEPS[state.vessel ?? 'fryer'](state, dt, input),
+    step: (state, dt, input) => state.twelveProduct ? stepTwelvePot(state, dt, input) :
+        VESSEL_STEPS[state.vessel ?? 'fryer'](state, dt, input),
     isDone: state => state.phase === 'done',
     result(state) {
         const r = state.result;

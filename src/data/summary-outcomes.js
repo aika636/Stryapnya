@@ -1,4 +1,6 @@
 export const READY_WORDS = {
+    mimosa: 'готов', sprat_toasts: 'готовы', meatballs_mash: 'готовы',
+    herring_coat: 'готова', gingerbread: 'готовы', mulled_drink: 'готов', medovik: 'готов',
     fondant: 'готов', latte: 'готов',
     tacos: 'готовы', roast_chicken: 'готова', steak: 'готов', tom_yum: 'готов',
     lasagna: 'готова', khinkali: 'готовы', nuggets: 'готовы', wedges: 'готова',
@@ -56,6 +58,49 @@ const SOUP_FOAM = { cloudy: 'бульон мутный', foam_cap: 'пена п�
 const PANCAKES = { pale: 'бледные', golden: 'золотистые и пышные', overdone: 'резиновые', burnt: 'пригорели' };
 
 export const SUMMARY_OUTCOMES = {
+    'thirteen_noodles.boiled': {
+        pale: 'лапша недоварена', golden: 'лапша сварилась', overdone: 'лапша разварилась',
+        burnt: 'вода из-под лапши выкипела', monolith: 'вода из-под лапши выкипела',
+    },
+    'thirteen_cake.baked': {
+        pale: 'сырная начинка не схватилась', golden: 'сырная начинка схватилась',
+        overdone: 'верх чизкейка треснул', burnt: 'край чизкейка подгорел',
+    },
+    'thirteen_okroshka.potatoes': {
+        pale: 'картофель недоварен', golden: 'картофель сварился',
+    },
+    'thirteen_toast.toasted': {
+        pale: 'хлеб едва подсушен', golden: 'хлеб подрумянился',
+        overdone: 'хлеб пересох', burnt: 'хлеб подгорел',
+    },
+    'thirteen_toast.poached': {
+        pale: 'белок растёкся', golden: 'пашот с текучим желтком',
+        overdone: 'пашот сварен вкрутую', burnt: 'пашот переварен',
+    },
+    'mimosa.eggs': { pale: 'яйца недоварены', golden: 'яйца сварились',
+        overdone: 'желток посерел', burnt: 'вода выкипела', monolith: 'вода выкипела' },
+    'mimosa.layered': { neat: 'слои собраны', messy: 'слои съехали', scrambled: 'слои перепутались' },
+    'sprat_toast.fried': { pale: 'хлеб бледный', golden: 'гренки румяные', overdone: 'хлеб подгорел', burnt: 'хлеб подгорел' },
+    'sprat_toasts.lifted': { even: 'шпроты целые', crooked: 'шпроты развалились',
+        underpressed: 'шпроты развалились', overpressed: 'шпроты развалились' },
+    'meatballs_mash.shaped': { even: 'тефтели скатаны', crooked: 'тефтели развалились',
+        underpressed: 'тефтели развалились', overpressed: 'тефтели развалились' },
+    'meatballs_mash.stewed': { pale: 'тефтели недоготовлены', golden: 'тефтели потушились',
+        overdone: 'соус пригорел', burnt: 'соус пригорел', monolith: 'соус пригорел' },
+    'herring_coat.boiled': { pale: 'свёкла осталась сырой', golden: 'овощи сварились',
+        overdone: 'овощи разварились', burnt: 'вода выкипела', monolith: 'вода выкипела' },
+    'herring_coat.layered': { neat: 'слои выложены ровно', messy: 'полосы смазаны', scrambled: 'слои съехали' },
+    'gingerbread.dough': { smooth: 'медовое тесто замешано', lumpy: 'в медовом тесте остались комки' },
+    'gingerbread.cutouts': { underpressed: 'фигурка порвалась', overpressed: 'фигурка порвалась', crooked: 'неровная вырубка' },
+    'gingerbread.baked': { pale: 'пряники не допеклись', golden: 'пряники подрумянились', overdone: 'края подгорели', burnt: 'пряники пригорели' },
+    'mulled_drink.heated': { pale: 'вино недогрето', golden: 'вино прогрето со специями',
+        overdone: 'вино вскипело и помутнело', burnt: 'вино вскипело и помутнело', monolith: 'вино вскипело и помутнело' },
+    'mulled_drink.poured': { low: 'кружка неполная', high: 'налито до края', overflow: 'вино перелилось' },
+    'medovik.warmed': { pale: 'масло растаяло не до конца', golden: 'мёд и масло растоплены',
+        overdone: 'медовая смесь перегрелась', burnt: 'медовая смесь перегрелась', monolith: 'медовая смесь перегрелась' },
+    'medovik.baked': { pale: 'корж остался бледным', golden: 'тонкие румяные коржи', overdone: 'корж пригорел', burnt: 'корж пригорел' },
+    'medovik.cream': { lumpy: 'крем стёк' },
+    'medovik.stacked': { messy: 'торт перекосился', scrambled: 'торт перекосился' },
     'tacos.fried': { pale: 'фарш остался сыроватым', golden: 'фарш подрумянился',
         overdone: 'фарш пересох', burnt: 'фарш подгорел' },
     'tacos.toasted': { pale: 'лепёшки едва прогрелись', overdone: 'лепёшки пересохли', burnt: 'лепёшки подгорели' },
@@ -232,5 +277,10 @@ export const SUMMARY_OUTCOMES = {
     'toast.fried': { golden: 'хрустящая', pale: 'хлеб едва подрумянился', overdone: 'с подпалинами', burnt: 'сгорела' },
     'salad.mixed': { smooth: 'овощи перемешаны', lumpy: 'огурцы и помидоры остались по отдельности' },
     'sandwich.fried': { golden: 'хлеб румяный, сыр расплавился', pale: 'хлеб едва подрумянился', overdone: 'хлеб с подпалинами', burnt: 'сгорел' },
-    dish: { messy: 'порции разложены небрежно' },
+    dish: {
+        icing_runny: 'глазурь растеклась', icing_missing: 'без глазури', herring_coat_raw: 'свёкла осталась сырой',
+        herring_coat_smeared: 'полосы смазаны', herring_coat_slid: 'слои съехали',
+        gingerbread_torn: 'фигурка порвалась', gingerbread_burnt: 'пряники пригорели',
+        mulled_drink_cold: 'вино недогрето', mulled_drink_boiled: 'вино вскипело и помутнело',
+        medovik_burnt: 'корж пригорел', medovik_runny: 'крем стёк', medovik_crooked: 'торт перекосился', messy: 'порции разложены небрежно' },
 };

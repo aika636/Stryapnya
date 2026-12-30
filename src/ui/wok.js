@@ -1,8 +1,11 @@
 import { BALANCE } from '../core/balance.js?v=0.11.0';
 import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.11.0';
+import { clipVesselFood, vesselOpening, WOK_BOWL_OPENING, WOK_PAN_OPENING } from './dish-fit.js?v=0.11.0';
 
-const PAN = { width: 88, height: 38, depth: 31, rimX: 48, rimY: 20 };
-const BOWL = { width: 118, height: 51, depth: 7, rimX: 65, rimY: 19 };
+const PAN = { width: 101, height: 41, depth: 31, rimX: 48, rimY: 20 };
+const BOWL = { width: 129, height: 44, depth: 4, rimX: 62, rimY: 17 };
+const PAN_FRAME = { w: 132, h: 57, pivotX: 51, pivotY: 56 };
+const BOWL_FRAME = { w: 134, h: 58, pivotX: 67, pivotY: 29 };
 const TOSS = { rise: 44, travel: 12, tilt: 0.25, strongRise: 54 };
 const SOY = { x: 79, bottom: 205, landing: 166, rippleRadius: 4, markX: 168 };
 const CARRY = { scale: 0.48, bottom: 13 };
@@ -58,11 +61,17 @@ function wokStage(state) {
     return previous ?? current;
 }
 
+function drawRestingNoodles(ctx, atlas, stage, vessel, frame, profile, x, y, amount) {
+    const opening = vesselOpening({ x: x - frame.pivotX, y: y - frame.pivotY, w: frame.w, h: frame.h }, profile);
+    clipVesselFood(ctx, opening, () => drawNoodles(ctx, atlas, stage, vessel, opening.x, y - vessel.depth, amount));
+}
+
 export function drawWok(ctx, atlas, state, x, bottom, time, reduce) {
     const stage = wokStage(state);
     const flight = state.flight && !reduce ? state.flight.age / BALANCE.turn.flightSec : 0;
     atlas.draw(ctx, 'wok.pan', x, bottom);
-    drawNoodles(ctx, atlas, stage, PAN, x, bottom - PAN.depth, 0, flight, state.flight?.tossed);
+    if (flight) drawNoodles(ctx, atlas, stage, PAN, x, bottom - PAN.depth, 0, flight, state.flight?.tossed);
+    else drawRestingNoodles(ctx, atlas, stage, PAN, PAN_FRAME, WOK_PAN_OPENING, x, bottom, 0);
     if (stage === 'burnt' || !state.result && panWarning(state)) {
         atlas.draw(ctx, 'smoke', x, bottom - PAN.depth - SMOKE_RISE, reduce ? 0 : time);
     }
@@ -71,7 +80,7 @@ export function drawWok(ctx, atlas, state, x, bottom, time, reduce) {
 export function drawSoyDose(ctx, atlas, state) {
     const { x, bottom, landing, rippleRadius } = SOY;
     atlas.draw(ctx, 'wok.pan', x, bottom);
-    drawNoodles(ctx, atlas, state.heat ?? 'golden', PAN, x, bottom - PAN.depth, state.amount);
+    drawRestingNoodles(ctx, atlas, state.heat ?? 'golden', PAN, PAN_FRAME, WOK_PAN_OPENING, x, bottom, state.amount);
     return { x, y: landing, rippleRadius, markX: SOY.markX };
 }
 
@@ -84,7 +93,13 @@ function servedWok({ tags = [], outcome }) {
 
 export function drawWokPlate(ctx, atlas, portion, { x, y }) {
     atlas.draw(ctx, 'wok.bowl', x, y);
-    if (!portion) return;
+    if (portion) {
+        const { stage, amount } = servedWok(portion);
+        drawRestingNoodles(ctx, atlas, stage, BOWL, BOWL_FRAME, WOK_BOWL_OPENING, x, y, amount);
+    }
+}
+
+export function drawWokPortion(ctx, atlas, portion, { x, y }) {
     const { stage, amount } = servedWok(portion);
     drawNoodles(ctx, atlas, stage, BOWL, x, y - BOWL.depth, amount);
 }
@@ -95,6 +110,6 @@ export function drawWokSource(ctx, atlas, portion, { x, y }) {
     ctx.translate(x, y + CARRY.bottom);
     ctx.scale(CARRY.scale, CARRY.scale);
     atlas.draw(ctx, 'wok.pan', 0, 0);
-    drawNoodles(ctx, atlas, stage, PAN, 0, -PAN.depth, amount);
+    drawRestingNoodles(ctx, atlas, stage, PAN, PAN_FRAME, WOK_PAN_OPENING, 0, 0, amount);
     ctx.restore();
 }

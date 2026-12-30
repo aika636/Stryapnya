@@ -1,6 +1,8 @@
+import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.11.0';
 import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.11.0';
 import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.11.0';
 import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.11.0';
+import { servingHomeBounds } from './serving-carry.js?v=0.11.0';
 import { button, el, updateElement } from './dom.js?v=0.11.0';
 
 const TOUCH_RADIUS_CSS_PX = 24;
@@ -10,9 +12,9 @@ const GLASS_HALF_HEIGHT = 42;
 const SOURCE_HALF_WIDTH = 24;
 const SOURCE_HALF_HEIGHT = 18;
 
-function portionAt(point, state, scale) {
+function portionAt(point, state, scale, sprites) {
     const hit = TOUCH_RADIUS_CSS_PX / scale;
-    const { homes } = PLATE_LAYOUTS[state.layout];
+    const { homes, sourceGrab } = PLATE_LAYOUTS[state.layout];
     let closest = null;
     let distance = Infinity;
     for (const [index, portion] of state.portions.entries()) {
@@ -20,7 +22,12 @@ function portionAt(point, state, scale) {
         const { x, y } = homes[index];
         const horizontal = Math.abs(point.x - x);
         const vertical = Math.abs(point.y - y);
-        if (horizontal > Math.max(hit, SOURCE_HALF_WIDTH) || vertical > Math.max(hit, SOURCE_HALF_HEIGHT)) continue;
+        const nearHome = horizontal <= Math.max(hit, SOURCE_HALF_WIDTH) && vertical <= Math.max(hit, SOURCE_HALF_HEIGHT);
+        const sprite = sprites[index] && servingHomeBounds(sprites[index]);
+        const overSprite = sprite && point.x >= sprite.x && point.x <= sprite.x + sprite.w &&
+            point.y >= sprite.y && point.y <= sprite.y + sprite.h;
+        const overVessel = sourceGrab && horizontal <= sourceGrab.halfWidth && point.y <= y && point.y >= y - sourceGrab.above;
+        if (!nearHome && !overSprite && !overVessel) continue;
         const gap = Math.hypot(horizontal, vertical);
         if (gap >= distance) continue;
         closest = portion;
@@ -35,8 +42,8 @@ export function createPlateControls(action) {
     let grabbed = null;
     let carry = null;
     const autoButton = button('str-btn str-btn-alt str-plate-auto', 'Подать блюдо', () => {
-        release();
-        action({ auto: true });
+        // Отложенное нажатие не должно снимать то, что сейчас в руке.
+        if (!action({ auto: true })) release();
     });
     const clearButton = button('str-btn str-btn-alt', 'Снять всё', () => {
         release();
@@ -61,21 +68,29 @@ export function createPlateControls(action) {
     return {
         row, release,
         get selected() { return selected; },
+        get grabbed() { return grabbed; },
         get targetPortion() { return grabbed ?? selected; },
         get carry() { return carry; },
-        down(point, state, scale) {
-            if (state.phase === 'opening') return hitsPlate(point);
+        down(point, state, scale, serving, sprites = []) {
+            if (state.phase === 'opening') return hitsPlate(point, state.layout);
             if (state.artwork) {
                 stroke = beginDecoration(point, state);
                 return Boolean(stroke);
+            }
+            if (state.toppings) {
+                topping = trayItemAt(point, state.toppings);
+                if (topping) carry = { ...point, topping: topping.id };
+                return Boolean(topping);
             }
             if (state.phase === 'decorating') {
                 if (Math.abs(point.y - TOPPING_Y) > TOPPING_RADIUS) return false;
                 topping = SHAKE_TOPPINGS.find(item => Math.abs(point.x - item.x) <= TOPPING_RADIUS);
                 return Boolean(topping);
             }
-            grabbed = portionAt(point, state, scale);
-            return Boolean(grabbed || selected && hitsPlate(point));
+            if (selected && hitsPlate(point, state.layout)) return true;
+            grabbed = portionAt(point, state, scale, sprites);
+            if (serving && grabbed) carry = { ...point, origin: point, portion: grabbed };
+            return Boolean(grabbed);
         },
         move(point, tap) {
             if (stroke && !tap) {
@@ -83,11 +98,11 @@ export function createPlateControls(action) {
                 carry = { ...point, stroke };
             }
             if (topping && !tap) carry = { ...point, topping: topping.id };
-            if (grabbed && !tap) carry = { ...point, portion: grabbed };
+            if (grabbed && !tap) carry = { ...point, origin: carry?.origin, portion: grabbed };
         },
-        up(point, tap, gestureToken, state) {
+        up(point, tap, gestureToken, state, placementStart) {
             if (state?.phase === 'opening') {
-                if (tap && hitsPlate(point)) action({ auto: true }, gestureToken);
+                if (tap && hitsPlate(point, state.layout)) action({ auto: true }, gestureToken);
                 return;
             }
             if (stroke) {
@@ -99,8 +114,12 @@ export function createPlateControls(action) {
                 return;
             }
             if (topping) {
-                const garnish = topping.id;
+                const { id: garnish } = topping;
                 release();
+                if (state.toppings) {
+                    if (!tap && hitsNoodleSurface(point)) action({ garnish, point }, gestureToken);
+                    return;
+                }
                 if (tap) action({ garnish }, gestureToken);
                 else if (Math.abs(point.x - PLATE.x) <= GLASS_HALF_WIDTH && Math.abs(point.y - PLATE.y) <= GLASS_HALF_HEIGHT) {
                     const side = point.x < PLATE.x ? -1 : 1;
@@ -109,24 +128,27 @@ export function createPlateControls(action) {
                 return;
             }
             const portion = tap ? selected : grabbed;
-            if (portion && hitsPlate(point) && (!tap || !grabbed)) {
+            if (portion && hitsPlate(point, state.layout) && (!tap || !grabbed)) {
                 release();
-                action({ place: { ...point, portion } }, gestureToken);
+                const input = { place: { ...point, portion } };
+                if (placementStart) input.placementStart = placementStart;
+                action(input, gestureToken);
                 return;
             }
             if (tap && grabbed) selected = grabbed;
             grabbed = carry = null;
         },
-        refresh(state, paused) {
+        refresh(state, paused, clearing, replaying) {
             updateElement(row, { hidden: !state });
+            row.style.visibility = clearing ? 'hidden' : '';
             if (!state) return;
             const { label, labels } = PLATE_LAYOUTS[state.layout];
             const decorating = state.phase === 'decorating';
-            const disabled = paused || Boolean(carry);
+            const disabled = paused || Boolean(carry) && !replaying;
             const next = labels?.[state.placements.indexOf(null)] ?? label;
             updateElement(undoButton, { hidden: !state.artwork, disabled: disabled || !state.artwork?.length });
-            updateElement(clearButton, { hidden: !decorating, disabled });
-            updateElement(autoButton, { textContent: decorating ? 'Подать' : state.phase === 'opening' ? 'Раскрыть фондан' : next, disabled });
+            updateElement(clearButton, { hidden: !decorating || state.toppings?.length === 0, disabled });
+            updateElement(autoButton, { textContent: decorating ? 'Подать' : state.phase === 'opening' ? (PLATE_LAYOUTS[state.layout].finishAction ?? 'Раскрыть фондан') : next, disabled });
         },
     };
 }

@@ -1,6 +1,7 @@
 import { servingFrame } from './serving-palette.js?v=0.11.0';
 import { VERSION } from '../version.js?v=0.11.0';
-import { DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.11.0';
+import { BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.11.0';
+import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.11.0';
 
 export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.11.0';
 
@@ -19,7 +20,7 @@ const FB = {
     'fries.raw': [24, 16, PAL.cream], 'fries.pale': [24, 16, PAL.sand], 'fries.golden': [24, 16, PAL.gold],
     'fries.overdone': [24, 16, PAL.brown], 'fries.burnt': [24, 16, PAL.dark], 'fries.clump': [24, 16, PAL.yellow],
     'fries.monolith': [24, 20, PAL.ink], 'potato.raw': [16, 16, PAL.tan], plate: [48, 12, PAL.cream],
-    'knife.up': [48, 20, PAL.sand], 'knife.down': [48, 20, PAL.cream], chop: [12, 8, PAL.tan],
+    chop: [12, 8, PAL.tan],
     'big.meat': [96, 64, PAL.red], 'big.potato': [96, 64, PAL.tan],
     'big.carrot': [96, 64, PAL.orange], 'big.onion': [96, 64, PAL.cream], 'big.tomato': [96, 64, PAL.red],
     'turn.pan': [88, 38, PAL.slate], 'turn.pan.tilt': [88, 38, PAL.mid], 'meat.puck': [24, 16, PAL.ink],
@@ -40,11 +41,22 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 41;
+const ART_REVISION = 85;
 
 export function sourcesForRecipe(recipe) {
     const sources = DISH_SOURCES[recipe.id] ?? MENU_SOURCES;
-    return recipe.ingredients?.some(id => STORAGE_PRODUCTS.has(id)) ? [...sources, 'protein-storage'] : sources;
+    const serving = SERVING_ART[recipe.id];
+    const storage = recipe.ingredients?.some(id => STORAGE_PRODUCTS.has(id));
+    const pantry = recipe.ingredients?.some(id => ['jam', 'sour_cream', 'bread'].includes(id));
+    const bowlFills = recipe.steps?.some(step => step.verb === 'mix' && BOWL_FILL_PRODUCTS.has(step.params?.product)
+        || step.verb === 'dose' && step.params?.source === 'sushi_rice');
+    const sugarDose = recipe.steps?.some(step => step.verb === 'dose' && step.params?.source === 'sugar');
+    return [...sources, ...(serving ? [serving] : []),
+        ...(SERVING_FINISH_RECIPES.has(recipe.id) ? [SERVING_FINISH_SOURCE] : []),
+        ...(LAYERED_RECIPES.has(recipe.id) ? [SERVING_PORTION_SOURCE] : []), ...(storage ? ['protein-storage'] : []),
+        ...(TRANSFER_RECIPES.has(recipe.id) ? [SERVING_TRANSFER_SOURCE] : []),
+        ...(pantry && !sources.includes('pantry') ? ['pantry'] : []), ...(bowlFills ? ['bowl-fills'] : []),
+        ...(sugarDose && !sources.includes('doughnuts') ? ['doughnuts'] : [])];
 }
 
 export function depthFrame(atlas, frame) {
@@ -73,10 +85,71 @@ function loadImage(url, signal) {
 function frameDrawing({ img, scale }, frame) {
     const rect = frame.rect || frame;
     const [left, top, width, height] = Array.isArray(rect) ? rect : [rect.x, rect.y, rect.w, rect.h];
+    if (left + width > img.naturalWidth || top + height > img.naturalHeight) return null;
     const pivot = frame.pivot;
     const pivotX = pivot ? pivot[0] ?? pivot.x : width >> 1;
     const pivotY = pivot ? pivot[1] ?? pivot.y : height;
     return { img, scale, left, top, width, height, pivotX, pivotY };
+}
+
+const CONTACT_ALPHA = 192;
+const CONTACT_ROW_PIXELS = 3;
+
+function findFrameContact({ img, left, top, width, height }) {
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, left, top, width, height, 0, 0, width, height);
+        const { data } = ctx.getImageData(0, 0, width, height);
+        for (let y = height - 1; y >= 0; y--) {
+            let count = 0;
+            let center = 0;
+            for (let x = 0; x < width; x++) {
+                if (data[(y * width + x) * 4 + 3] < CONTACT_ALPHA) continue;
+                center += x;
+                count++;
+            }
+            if (count >= CONTACT_ROW_PIXELS) return { x: center / count / width - 0.5, y: (y + 1) / height - 1 };
+        }
+    } catch {
+        // Если браузер закрыл чтение пикселей, используем нижний край кадра.
+    }
+    return null;
+}
+
+function findFrameOutline({ img, left, top, width, height }) {
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, left, top, width, height, 0, 0, width, height);
+        const { data } = ctx.getImageData(0, 0, width, height);
+        const rows = [];
+        for (let y = 0; y < height; y++) {
+            let first = 0;
+            while (first < width && !data[(y * width + first) * 4 + 3]) first++;
+            if (first === width) continue;
+            let last = width - 1;
+            while (!data[(y * width + last) * 4 + 3]) last--;
+            const solid = [];
+            let start = -1;
+            for (let x = first; x <= last + 1; x++) {
+                const opaque = x <= last && data[(y * width + x) * 4 + 3] >= CONTACT_ALPHA;
+                if (opaque && start < 0) start = x;
+                if (!opaque && start >= 0) {
+                    if (x - start >= CONTACT_ROW_PIXELS) solid.push([start, x]);
+                    start = -1;
+                }
+            }
+            rows.push({ y, left: first, right: last + 1, solid });
+        }
+        return rows;
+    } catch {
+        return null;
+    }
 }
 
 function fallback(ctx, key, x, y) {
@@ -86,6 +159,13 @@ function fallback(ctx, key, x, y) {
         if (key === 'bg.fridge') for (const sy of [40, 85, 130]) {
             ctx.fillStyle = PAL.cream; ctx.fillRect(x + 12, y + sy, 156, 4);
         }
+        return;
+    }
+    if (key === 'knife.topdown') {
+        ctx.fillStyle = PAL.slate;
+        ctx.fillRect(x - 34, y, 47, 3);
+        ctx.fillStyle = PAL.choc;
+        ctx.fillRect(x + 13, y - 2, 30, 7);
         return;
     }
     let d = FB[key] || FB[key.slice(0, key.lastIndexOf('.'))] || FB[key.split('.')[0]];
@@ -118,6 +198,7 @@ function fallback(ctx, key, x, y) {
 export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl) {
     const sources = new Map(), loading = new Map();
     const frames = new Map(), animations = new Map();
+    const contacts = new WeakMap(), outlines = new WeakMap();
     async function loadOne(name) {
         if (sources.has(name)) return true;
         if (loading.has(name)) return loading.get(name);
@@ -163,7 +244,9 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
             const source = sources.get(name);
             const entry = source?.[field]?.[key];
             if (!entry) continue;
-            const found = field === 'frames' ? servingFrame(name, key, frameDrawing(source, entry)) : entry;
+            const drawing = field === 'frames' ? frameDrawing(source, entry) : entry;
+            if (!drawing) continue;
+            const found = field === 'frames' ? servingFrame(name, key, drawing) : drawing;
             cache.set(key, found);
             return found;
         }
@@ -179,10 +262,38 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
             return names.filter((_, index) => !results[index]);
         },
         has: name => !!find('frames', name),
+        findServingFrame(recipeId, name) {
+            const key = `serving.${recipeId}.${name}`;
+            return find('frames', key) ? key : name;
+        },
         frameSize(name) {
             const frame = find('frames', name);
             if (!frame) return null;
             return { width: frame.width / frame.scale, height: frame.height / frame.scale };
+        },
+        frameContact(name) {
+            const frame = find('frames', name);
+            if (!frame) return null;
+            if (!contacts.has(frame)) contacts.set(frame, findFrameContact(frame));
+            return contacts.get(frame);
+        },
+        frameOutline(name) {
+            const frame = find('frames', name);
+            if (!frame) return null;
+            if (!outlines.has(frame)) outlines.set(frame, findFrameOutline(frame));
+            const { width, height, pivotX, pivotY, scale } = frame;
+            return { width, height, pivotX, pivotY, scale, rows: outlines.get(frame) };
+        },
+        frameFootprint(name, x, y, box) {
+            const frame = find('frames', name);
+            if (!frame) return null;
+            const contact = atlas.frameContact(name);
+            const { width, height, pivotX, pivotY, scale } = frame;
+            const w = box?.w ?? width / scale;
+            const h = box?.h ?? height / scale;
+            const left = box?.x ?? x - pivotX / scale;
+            const bottom = box ? box.y + h : y + (height - pivotY) / scale;
+            return { x: left + w * (0.5 + (contact?.x ?? 0)), y: bottom + h * (contact?.y ?? 0), width: w };
         },
         /** Целый кадр в заданных границах сцены, без вырезки из исходника. */
         drawFrameBox(ctx, name, { x, y, w, h }) {

@@ -6,6 +6,8 @@ import { snapToScenePixel } from './scene-canvas.js?v=0.11.0';
 
 const TRIFLE_DOSING_GLASS_FOOT_PX = 25.5;
 export const TRIFLE_GLASS_FOOT_PX = 24;
+export const TRIFLE_LAYER_BOTTOM = 176;
+export const TRIFLE_LAYER_PX = 10;
 const TRIFLE_BISCUIT_TOP_Y = -5;
 const TRIFLE_FULL_TOP_Y = -17;
 // Сечение стекла между передним ободком и основанием в координатах спрайта.

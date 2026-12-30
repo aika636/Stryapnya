@@ -1,9 +1,15 @@
+import { CAESAR_BOWL_OPENING, clipVesselFood, drawSeatedFood, vesselOpening } from './dish-fit.js?v=0.11.0';
+import { drawFillingLayer } from './filling-bowls.js?v=0.11.0';
+import { drawContactShade } from './mix-art.js?v=0.11.0';
+import { withServingSize } from './serving-size.js?v=0.11.0';
+import { drawPizzaBoard } from './pizza-slice.js?v=0.11.0';
 import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.11.0';
 import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.11.0';
 import { drawWokPlate } from './wok.js?v=0.11.0';
+import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.11.0';
 import { drawDecorations, drawLowDecorations } from './shake-art.js?v=0.11.0';
 import { RAMEN_FULL_LEVEL } from '../core/verbs/dose.js?v=0.11.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.11.0';
+import { PLATE, PLATE_LAYOUTS, SHAKE_CREAM_GUIDE, SHAKE_SAUCER, SHAKE_SAUCER_GUIDE } from '../data/plate-layouts.js?v=0.11.0';
 import { mashPlateOutcome, popularDish, popularOutcome, toppingSuffix } from '../data/popular-frames.js?v=0.11.0';
 import { BURGER_LAYER_RISE, burgerLayerBottom, burgerLayerFrame, drawBurgerLayer, drawBurgerLayers, portionFrame } from './portions.js?v=0.11.0';
 
@@ -14,6 +20,7 @@ const BURGER_SOURCE_BOTTOM = 4;
 const BURGER_APPROACH_RADIUS = 1.45;
 const BURGER_SOURCE_BASELINE = { cheese: 1, extra_cheese: 4, 'burger.vegetables': 4 };
 const BURGER_SOURCE_PRODUCTS = new Set(['bun_bottom', 'lettuce', 'extra_cheese', 'bacon', 'burger_sauce', 'bun_top']);
+const BURGER_SOURCE_SHADE = { bun_bottom: 11, bun_top: 11, lettuce: 10, cheese: 10, 'burger.vegetables': 12 };
 
 function burgerPlateDistance({ x, y }) {
     return Math.hypot((x - PLATE.x) / PLATE.radiusX, (y - PLATE.y) / PLATE.radiusY);
@@ -29,7 +36,7 @@ function drawBurgerShadow(ctx, x, y, width, depth) {
 export function drawBurgerSource(ctx, atlas, portion, { x, y }, resting) {
     const bottom = y + BURGER_SOURCE_BOTTOM;
     const baseline = (BURGER_SOURCE_BASELINE[portion.id] ?? 0) * BURGER_SOURCE_SCALE / 2;
-    if (resting) drawBurgerShadow(ctx, x, bottom - 0.5, 9.5, 1.25);
+    if (resting) drawContactShade(ctx, x, bottom, BURGER_SOURCE_SHADE[portion.id] ?? 10, 2.4, .36);
     ctx.save();
     ctx.translate(x, bottom + baseline);
     ctx.scale(BURGER_SOURCE_SCALE, BURGER_SOURCE_SCALE);
@@ -77,18 +84,59 @@ function drawBurgerStack(ctx, atlas, layers, bottom) {
     drawBurgerLayers(ctx, atlas, layers, PLATE.x, bottom);
 }
 
-function outline(ctx, target) {
+function outline(ctx, target, layout, { x, y, radiusX, radiusY } = PLATE) {
     if (!target) return;
-    const { x, y, radiusX, radiusY } = PLATE;
     ctx.beginPath();
-    ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+    withServingSize(ctx, layout, () => ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2));
     ctx.strokeStyle = '#FFF1D2';
     ctx.stroke();
 }
 
 const COCOA_BOTTOM = PLATE.y + 31;
 
-function classicPlateFrame(layout, portion) {
+const CLASSIC_EMPTY_DISHES = {
+    chebureki: 'serve.chebureki.empty',
+    pilaf: 'serve.pilaf.empty',
+    ramen: 'ramen.level.0',
+    tiramisu: 'serve.tiramisu.empty',
+};
+
+// Для цельных старых кадров берём ту же порцию из атласа переноса.
+const SEPARATED_PLATES = {
+    chebureki: { dish: 'serve.chebureki.empty', dishScale: 1, foodScale: .81, foodY: 5 },
+    pilaf: { dish: 'serve.pilaf.empty', dishScale: 1, foodScale: .92, foodY: 4 },
+    shawarma: { dish: 'serve.plate', dishScale: 1.18, dishY: 28, foodScale: .91, foodY: -1 },
+    doughnuts: { dish: 'serve.doughnuts_plate', dishScale: 1.18, foodScale: .90, foodY: 1 },
+    cupcakes: { dish: 'serve.cupcakes_plate', dishScale: 1.16, foodScale: .76, foodY: 3 },
+    caesar: { dish: 'serve.caesar_bowl', dishScale: 1.27, foodScale: 1.22, foodY: 1,
+        opening: CAESAR_BOWL_OPENING },
+};
+
+function drawSeparatedServing(ctx, atlas, family, frame) {
+    const profile = SEPARATED_PLATES[family];
+    if (!profile || !atlas.has?.(profile.dish)) return false;
+    const { dish, dishScale, dishY = 0, foodScale, foodY, opening } = profile;
+    const prefix = family === 'cupcakes' || family === 'shawarma' ? `transfer.serving.${family}.` : 'transfer.';
+    const foodFrame = prefix + frame;
+    if (frame && !atlas.has(foodFrame)) return false;
+    const dishCenter = { x: PLATE.x, y: PLATE.y + dishY };
+    if (family === 'cupcakes') drawServingShadow(ctx, atlas, dishCenter.x, dishCenter.y + 32, 79);
+    drawSeatedFood(ctx, PLATE, dishCenter, dishScale,
+        () => atlas.draw(ctx, dish, PLATE.x, PLATE.y));
+    if (frame) {
+        const draw = () => drawSeatedFood(ctx, PLATE, { x: PLATE.x, y: PLATE.y + foodY }, foodScale,
+            () => atlas.draw(ctx, foodFrame, PLATE.x, PLATE.y));
+        if (opening) {
+            const size = atlas.frameSize?.(dish) ?? { width: 85, height: 58 };
+            const w = size.width * dishScale;
+            const h = size.height * dishScale;
+            clipVesselFood(ctx, vesselOpening({ x: dishCenter.x - w / 2, y: dishCenter.y - h / 2, w, h }, opening), draw);
+        } else draw();
+    }
+    return true;
+}
+
+export function classicPlateFrame(layout, portion) {
     const { outcome, tags = [] } = portion;
     if (layout === 'chebureki') {
         const stage = ['burnt', 'pale', 'overdone'].find(value => value === outcome || tags.includes(value)) ?? 'final';
@@ -96,17 +144,17 @@ function classicPlateFrame(layout, portion) {
         return `chebureki${seam}.${stage}`;
     }
     if (layout === 'shawarma') {
-        const stage = outcome ?? tags.find(tag => tag.startsWith('shawarma_'))?.slice('shawarma_'.length);
-        if (!stage || stage === 'even') return 'shawarma.final';
+        const stage = outcome ?? tags.findLast(tag => tag.startsWith('shawarma_'))?.slice('shawarma_'.length);
+        if (!stage || stage === 'even' || stage === 'golden') return 'shawarma.final';
         if (['crooked', 'overpressed', 'underpressed'].includes(stage)) return 'shawarma.loose';
         return `shawarma.${stage}`;
     }
     if (layout === 'cocoa') {
-        const failed = ['pale', 'burnt', 'overdone', 'lumpy'].includes(outcome);
+        const failed = ['pale', 'burnt', 'overdone', 'lumpy'].some(stage => stage === outcome || !outcome && tags.includes(stage));
         return failed ? 'cocoa.bad' : 'cocoa.final';
     }
     if (layout === 'tiramisu') {
-        const failed = ['low', 'high', 'overflow', 'scrambled'].includes(outcome);
+        const failed = ['low', 'high', 'overflow', 'scrambled'].some(stage => stage === outcome || !outcome && tags.includes(stage));
         return failed ? 'tiramisu.bad' : 'tiramisu.final';
     }
     for (const stage of ['burnt', 'pale', 'overdone']) {
@@ -116,11 +164,13 @@ function classicPlateFrame(layout, portion) {
 }
 
 const RAMEN_LEVEL_TAG = 'broth_level_';
+const RAMEN_DRY_LEVEL = 2;
+const RAMEN_DRY_SEAT = { scale: .85, floorOffsetY: 10, levelRiseY: 2 };
+const RAMEN_OPENING = { x: PLATE.x, w: 91, y: PLATE.y - 11, front: PLATE.y + 7 };
 
 const SHAKE_FILL_TAG = 'shake_fill_';
 const SHAKE_BOTTOM = PLATE.y + 22;
 const SHAKE_DEPTH = 41;
-
 function drawMilkshake(ctx, atlas, portion, decorated, decorations) {
     const { x, y } = PLATE;
     const fill = portion.tags?.find(tag => tag.startsWith(SHAKE_FILL_TAG));
@@ -149,40 +199,65 @@ function drawMilkshake(ctx, atlas, portion, decorated, decorations) {
     atlas.draw(ctx, frame, x, y);
 }
 
-function drawRamen(ctx, atlas, portion, placements) {
+export function drawRamen(ctx, atlas, portion, placements) {
     const stage = ['burnt', 'overdone', 'pale'].find(tag => portion.tags?.includes(tag)) ?? 'golden';
     const broth = portion.tags?.find(tag => tag.startsWith(RAMEN_LEVEL_TAG));
     const level = broth ? Number(broth.slice(RAMEN_LEVEL_TAG.length)) : RAMEN_FULL_LEVEL;
     if (stage === 'golden' && level === RAMEN_FULL_LEVEL && placements[1] && placements[2]) {
+        drawVesselShadow(ctx, atlas, 'ramen.final', PLATE.x, PLATE.y);
         atlas.draw(ctx, 'ramen.final', PLATE.x, PLATE.y);
         return;
     }
-    atlas.draw(ctx, `ramen.level.${level}`, PLATE.x, PLATE.y);
-    atlas.draw(ctx, `ramen.strands.${stage}`, PLATE.x, PLATE.y);
-    if (placements[1]) atlas.draw(ctx, 'ramen.chashu', PLATE.x, PLATE.y);
-    if (placements[2]) atlas.draw(ctx, 'ramen.ajitama', PLATE.x, PLATE.y);
+    const bowl = `ramen.level.${level}`;
+    drawVesselShadow(ctx, atlas, bowl, PLATE.x, PLATE.y);
+    atlas.draw(ctx, bowl, PLATE.x, PLATE.y);
+    const drawContents = () => {
+        atlas.draw(ctx, `ramen.strands.${stage}`, PLATE.x, PLATE.y);
+        if (placements[1]) atlas.draw(ctx, 'ramen.chashu', PLATE.x, PLATE.y);
+        if (placements[2]) atlas.draw(ctx, 'ramen.ajitama', PLATE.x, PLATE.y);
+    };
+    if (ctx && stage === 'burnt' && level <= RAMEN_DRY_LEVEL) {
+        const seat = { x: PLATE.x, y: PLATE.y + RAMEN_DRY_SEAT.floorOffsetY - level * RAMEN_DRY_SEAT.levelRiseY };
+        clipVesselFood(ctx, RAMEN_OPENING, () => drawSeatedFood(ctx, PLATE, seat, RAMEN_DRY_SEAT.scale, drawContents));
+    } else drawContents();
 }
 
-export function drawClassicPlate(ctx, atlas, { layout, placements, decorations }, portion, preparing, target) {
+export function drawClassicPlate(ctx, atlas, { layout, placements, decorations }, portion, preparing, target, foodOnly) {
     if (layout === 'wok') {
         drawWokPlate(ctx, atlas, placements[0] && portion, PLATE);
     } else if (layout === 'gnome_pockets') {
-        atlas.draw(ctx, 'serve.plate', PLATE.x, PLATE.y + PLATE.radiusY);
-        if (placements[0] && portion) atlas.draw(ctx, portionFrame(portion), PLATE.x, PLATE.y);
-    } else if (!placements[0] || !portion) {
-        atlas.draw(ctx, 'serve.plate', PLATE.x, PLATE.y + PLATE.radiusY);
+        if (!foodOnly) atlas.draw(ctx, 'serve.plate', PLATE.x, PLATE.y + PLATE.radiusY);
+        if (placements[0] && portion) {
+            const frame = portionFrame({ ...portion, outcome: portion.outcome ?? 'golden' });
+            atlas.draw(ctx, frame, PLATE.x, PLATE.y);
+        }
     } else if (layout === 'milkshake') {
-        drawMilkshake(ctx, atlas, portion, placements[1], decorations);
+        atlas.drawFrameBox(ctx, 'serve.plate', SHAKE_SAUCER);
+        if (placements[0] && portion) drawMilkshake(ctx, atlas, portion, placements[1], decorations);
+        outline(ctx, target, atlas.servingLayout, placements[0] ? SHAKE_CREAM_GUIDE : SHAKE_SAUCER_GUIDE);
+        return;
+    } else if (!placements[0] || !portion) {
+        const matching = CLASSIC_EMPTY_DISHES[layout];
+        if (drawSeparatedServing(ctx, atlas, layout)) {
+            outline(ctx, target, atlas.servingLayout);
+            return;
+        }
+        if (matching && atlas.has(matching)) {
+            if (layout === 'ramen') drawVesselShadow(ctx, atlas, matching, PLATE.x, PLATE.y);
+            atlas.draw(ctx, matching, PLATE.x, PLATE.y);
+        }
+        else atlas.draw(ctx, 'serve.plate', PLATE.x, PLATE.y + PLATE.radiusY);
     } else if (layout === 'ramen') {
         drawRamen(ctx, atlas, portion, placements);
     } else if (layout === 'cocoa' && preparing) {
-        let frame = portion.outcome === 'lumpy' ? 'cocoa.mix.patches' : 'cocoa.mix.smooth';
+        let frame = portion.outcome === 'lumpy' || portion.tags?.includes('lumpy') ? 'cocoa.mix.patches' : 'cocoa.mix.smooth';
         if (placements[1]) frame = 'cocoa.top';
         atlas.draw(ctx, frame, PLATE.x, COCOA_BOTTOM);
     } else {
-        atlas.draw(ctx, classicPlateFrame(layout, portion), PLATE.x, PLATE.y);
+        const frame = classicPlateFrame(layout, portion);
+        if (!drawSeparatedServing(ctx, atlas, layout, frame)) atlas.draw(ctx, frame, PLATE.x, PLATE.y);
     }
-    outline(ctx, target);
+    outline(ctx, target, atlas.servingLayout);
 }
 
 const SERVED_BURGER_BOTTOM = PLATE.y + 28;
@@ -190,7 +265,11 @@ const BURGER_FLAG = { height: 10, width: 15, offsetY: 36.5 };
 const BUN_CAP_HEIGHT = 23;
 
 function drawServedBurger(ctx, atlas, layers) {
-    atlas.draw(ctx, 'serve.burger_board', PLATE.x, BURGER_BASE_Y);
+    const board = 'serve.burger_board';
+    const scale = 1.36;
+    const boardCenter = { x: PLATE.x, y: BURGER_BASE_Y + 2 };
+    drawSeatedFood(ctx, boardCenter, boardCenter, scale,
+        () => atlas.draw(ctx, board, boardCenter.x, boardCenter.y));
     drawBurgerStack(ctx, atlas, layers, SERVED_BURGER_BOTTOM);
     if (layers.at(-1).id !== 'bun_top') return;
 
@@ -215,33 +294,46 @@ function drawMashPlate(ctx, atlas, portions, placements, frame, target) {
         atlas.draw(ctx, frame, PLATE.x, PLATE.y);
         if (main && placements[0]) atlas.draw(ctx, `serve.${portionFrame(main)}`, PLATE.x - 19, PLATE.y + 13);
     }
-    outline(ctx, target);
+    outline(ctx, target, atlas.servingLayout);
 }
 
-export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placements, target, ingredients) {
+// У этих цельных кадров pivot отсчитывается от середины, у пустой тарелки — от низа.
+const SNACK_PLATE_FOOT_OFFSET = 26;
+const FRIED_POTATOES_GUIDE = { ...PLATE, y: PLATE.y + 5, radiusX: 45, radiusY: 22 };
+const SNACK_PLATES = new Set(['lasagna', 'khinkali', 'nuggets', 'wedges']);
+
+export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placements, target, ingredients, pizzaSlice) {
     const { family } = popularDish(mainId);
     if (family === 'mashed_potatoes') {
         drawMashPlate(ctx, atlas, portions, placements, frame, target);
         return;
     }
     const [main] = portions;
+    if (family === 'fried_potatoes') {
+        const heat = main && placements[0] && popularOutcome(mainId, main.outcome, main.tags, main.critical);
+        const dill = placements[1]?.portion === 'dill' ? '.dill' : '';
+        const frame = heat ? `plated.fried_potatoes.${heat}${dill}` : 'serve.fried_potatoes_pan.empty';
+        atlas.draw(ctx, frame, PLATE.x, PLATE.y);
+        outline(ctx, target, atlas.servingLayout, FRIED_POTATOES_GUIDE);
+        return;
+    }
     if (main && placements[0]) {
         const outcome = popularOutcome(mainId, main.outcome, main.tags, main.critical);
         const maple = mainId === 'pancakes.syrup' && main.tags?.includes('maple_poured') ? ['maple_syrup'] : [];
         const placed = placements.slice(1).filter(Boolean).map(item => item.portion);
         let toppings = ingredients ?? main.ingredients ?? [];
         if (family === 'pancakes') toppings = [...maple, ...placed];
-        if (['carbonara', 'fried_potatoes', 'doughnuts', 'cupcakes'].includes(family)) toppings = placed;
+        if (['carbonara', 'doughnuts', 'cupcakes'].includes(family)) toppings = placed;
         if (family === 'vareniki') {
             const cherry = main.ingredients?.includes('sour_cherry') ? '.cherry' : '';
             const garnish = placements[2] ? '' : placements[1] ? '.cream' : '.plain';
             atlas.draw(ctx, `plated.vareniki.${outcome}${cherry}${garnish}`, PLATE.x, PLATE.y);
-            outline(ctx, target);
+            outline(ctx, target, atlas.servingLayout);
             return;
         }
         if (family === 'burger' && main.burgerLayers && (outcome === 'scrambled' || toppingSuffix(family, toppings))) {
             drawServedBurger(ctx, atlas, main.burgerLayers);
-            outline(ctx, target);
+            outline(ctx, target, atlas.servingLayout);
             return;
         }
         const stage = family === 'roast_chicken' && outcome === 'golden' && main.tags?.includes('uneven_crust')
@@ -254,7 +346,7 @@ export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placem
                 const heat = vegetables?.outcome ?? kitchenHeat(vegetables?.tags);
                 atlas.draw(ctx, `plated.steak.garnish.${heat}`, PLATE.x + 24, PLATE.y + 1);
             }
-            outline(ctx, target);
+            outline(ctx, target, atlas.servingLayout);
             return;
         }
         const crust = family === 'tacos' ? tacoCrustSuffix(kitchenHeat(main.tags, 'taco_shells_')) : '';
@@ -266,21 +358,32 @@ export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placem
                 const zone = PLATE_LAYOUTS.nuggets.zones[index + 1];
                 if (placements[index + 1]) atlas.draw(ctx, `${sauce}.raw`, zone.x, zone.y);
             }
-            outline(ctx, target);
+            outline(ctx, target, atlas.servingLayout);
             return;
         }
         if (family === 'khinkali') {
             atlas.draw(ctx, base + khinkaliSeamSuffix(main.tags), PLATE.x, PLATE.y);
-            outline(ctx, target);
+            outline(ctx, target, atlas.servingLayout);
             return;
         }
         const key = base + toppingSuffix(family, toppings);
-        atlas.draw(ctx, key !== base && !atlas.has(key) ? base : key, PLATE.x, PLATE.y);
-    } else atlas.draw(ctx, frame, PLATE.x, PLATE.y);
-    outline(ctx, target);
+        const plated = key !== base && !atlas.has(key) ? base : key;
+        if (family === 'tom_yum') drawVesselShadow(ctx, atlas, plated, PLATE.x, PLATE.y);
+        if (family === 'rolls' && atlas.has('serve.rolls_board.garnished') && atlas.has(`transfer.${plated}`)) {
+            atlas.draw(ctx, 'serve.rolls_board.garnished', PLATE.x, PLATE.y);
+            atlas.draw(ctx, `transfer.${plated}`, PLATE.x, PLATE.y);
+        } else if (family === 'pizza') drawPizzaBoard(ctx, atlas, plated, pizzaSlice);
+        else if (!drawSeparatedServing(ctx, atlas, family, plated)) atlas.draw(ctx, plated, PLATE.x, PLATE.y);
+    } else {
+        const foot = SNACK_PLATES.has(family) ? PLATE.y + SNACK_PLATE_FOOT_OFFSET : PLATE.y;
+        const board = family === 'rolls' && atlas.has('serve.rolls_board.garnished') ? 'serve.rolls_board.garnished' : frame;
+        if (family === 'tom_yum') drawVesselShadow(ctx, atlas, board, PLATE.x, foot);
+        if (!drawSeparatedServing(ctx, atlas, family)) atlas.draw(ctx, board, PLATE.x, foot);
+    }
+    outline(ctx, target, atlas.servingLayout);
 }
 
-export function drawPopularAssembly(ctx, atlas, layout, state, portions, target) {
+export function drawPopularAssembly(ctx, atlas, layout, state, portions, target, filling) {
     const pizza = state.layout.startsWith('pizza_build_');
     const rolls = state.layout.startsWith('rolls_build_');
     const boardY = pizza || rolls ? PLATE.y : BURGER_BOARD_Y;
@@ -288,11 +391,14 @@ export function drawPopularAssembly(ctx, atlas, layout, state, portions, target)
     if (pizza || rolls) {
         const family = rolls ? 'rolls' : 'pizza';
         for (const [index, portion] of portions.entries()) {
-            if (state.placements[index]) atlas.draw(ctx, `${family}.layer.${portion.id}`, PLATE.x, PLATE.y);
+            if (!state.placements[index]) continue;
+            const drawLayer = () => atlas.draw(ctx, `${family}.layer.${portion.id}`, PLATE.x, PLATE.y);
+            if (index === filling?.index) drawFillingLayer(ctx, filling, null, drawLayer);
+            else drawLayer();
         }
     } else {
         const layers = state.layerOrder.map(index => portions[index]);
         drawBurgerStack(ctx, atlas, layers, BURGER_BASE_Y);
     }
-    outline(ctx, target);
+    outline(ctx, target, atlas.servingLayout);
 }

@@ -160,10 +160,17 @@ export function panUp(grip, point, time, canRemove) {
 
 export const POT = {
     rest: { x: 40, y: 162 },
+    stoveRest: { x: 64, y: 171 },
     burner: { x: 90, y: 190 },
     width: 56,
     height: 44,
     surface: { rise: 34, radiusX: 22, radiusY: 12 },
+};
+export const WIDE_STIR_PAN = {
+    rest: { x: 41, y: 213 },
+    width: 76,
+    height: 72,
+    surface: { rise: 34, radiusX: 26, radiusY: 15 },
 };
 
 export const SKIM = {
@@ -177,11 +184,24 @@ export const SKIM = {
 };
 
 const potRules = BALANCE.gesture.pot;
-const potBase = phase => phase === 'ready' ? POT.rest : POT.burner;
+const potBase = (phase, stirPan, rest = POT.rest) => phase === 'ready' ? (stirPan ? WIDE_STIR_PAN.rest : rest) : POT.burner;
 const distance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
 
-function stirPoint(point) {
-    const { rise, radiusX, radiusY } = POT.surface;
+const COUNTER_POTS = new Set(['thirteen_noodles_boil', 'thirteen_okroshka_boil',
+    'thirteen_okroshka_boil_egg', 'thirteen_avocado_toast_poach', 'meatball_stew',
+    'meatball_rice', 'sprat_egg', 'noodles_boil', 'noodles_sauce', 'noodles_toss']);
+
+export function potUsesCounter(step, recipeId) {
+    return COUNTER_POTS.has(step?.params.product) ||
+        recipeId === 'meatballs_mash' && step?.id === 'boil_mash_potatoes';
+}
+
+export function potRest(step, recipeId) {
+    return potUsesCounter(step, recipeId) ? POT.rest : POT.stoveRest;
+}
+
+function stirPoint(point, vessel) {
+    const { rise, radiusX, radiusY } = vessel.surface;
     return { x: (point.x - POT.burner.x) / radiusX, y: (point.y - POT.burner.y + rise) / radiusY };
 }
 
@@ -194,19 +214,35 @@ function hitsSkimmer(point) {
     return overSurface || overHandle;
 }
 
-export function potDown(point, phase, skim = false) {
-    const base = potBase(phase);
+function insidePot(point, base, vessel, margin = 0) {
+    return Math.abs(point.x - base.x) <= vessel.width / 2 + margin
+        && point.y >= base.y - vessel.height - margin && point.y <= base.y + margin;
+}
+
+function clampStir(point) {
+    const radius = Math.max(1, Math.hypot(point.x, point.y));
+    return { x: point.x / radius, y: point.y / radius };
+}
+
+const STIR_PAN_MARGIN_PX = 5;
+const STIR_PAN_TRAVEL_PX = 40;
+
+export function potDown(point, phase, skim = false, stirPan = false, readyOnBurner = false, rest) {
+    const base = readyOnBurner ? POT.burner : potBase(phase, stirPan, rest);
     if (phase === 'frying' && skim && hitsSkimmer(point)) return { mode: 'skim', point };
-    if (Math.abs(point.x - base.x) > POT.width / 2 || point.y < base.y - POT.height || point.y > base.y) return null;
-    const relative = stirPoint(point);
+    if (phase === 'frying' && stirPan && insidePot(point, base, WIDE_STIR_PAN, STIR_PAN_MARGIN_PX)) {
+        return { mode: 'stir', start: point, last: clampStir(stirPoint(point, WIDE_STIR_PAN)), sweep: 0, stirPan };
+    }
+    if (!insidePot(point, base, stirPan ? WIDE_STIR_PAN : POT)) return null;
+    const relative = stirPoint(point, POT);
     if (phase === 'frying' && Math.hypot(relative.x, relative.y) <= 1) {
         return { mode: 'stir', start: point, last: relative, sweep: 0 };
     }
-    return { mode: 'drag', phase, start: point, position: base };
+    return { mode: 'drag', phase, start: point, position: base, stirPan, base };
 }
 
-export function potPosition(grip, phase) {
-    if (grip?.mode !== 'drag') return potBase(phase);
+export function potPosition(grip, phase, stirPan = false, rest) {
+    if (grip?.mode !== 'drag') return potBase(phase, stirPan, rest);
     if (grip.phase === 'ready' && distance(grip.position, POT.burner) <= potRules.snapPx) return POT.burner;
     return grip.position;
 }
@@ -222,7 +258,7 @@ function stirArc(grip, point) {
 }
 
 function dragPot(grip, point) {
-    const base = potBase(grip.phase);
+    const base = grip.base ?? POT.burner;
     return { ...grip, position: { x: base.x + point.x - grip.start.x, y: base.y + point.y - grip.start.y } };
 }
 
@@ -232,9 +268,19 @@ export function potMove(grip, point) {
         if (point.x === grip.point.x && point.y === grip.point.y) return [grip, {}];
         return [{ ...grip, point }, { skimStroke: [grip.point, point] }];
     }
-    const last = stirPoint(point);
-    if (Math.hypot(last.x, last.y) > potRules.stirExitRadius && distance(grip.start, point) >= potRules.stirExitTravelPx) {
+    const relative = stirPoint(point, grip.stirPan ? WIDE_STIR_PAN : POT);
+    const outside = grip.stirPan ? !insidePot(point, POT.burner, WIDE_STIR_PAN, STIR_PAN_MARGIN_PX)
+        : Math.hypot(relative.x, relative.y) > potRules.stirExitRadius;
+    if (outside && distance(grip.start, point) >= potRules.stirExitTravelPx) {
         return [dragPot({ mode: 'drag', phase: 'frying', start: grip.start }, point), {}];
+    }
+    const last = grip.stirPan ? clampStir(relative) : relative;
+    if (grip.stirPan) {
+        const { radiusX, radiusY } = WIDE_STIR_PAN.surface;
+        const travel = Math.hypot((last.x - grip.last.x) * radiusX, (last.y - grip.last.y) * radiusY);
+        const sweep = grip.sweep + travel;
+        const stir = sweep >= STIR_PAN_TRAVEL_PX;
+        return [{ ...grip, last, sweep: stir ? 0 : sweep }, stir ? { stir: true } : {}];
     }
     const arc = stirArc(grip, last);
     const sweep = arc === null ? 0 : grip.sweep + arc;

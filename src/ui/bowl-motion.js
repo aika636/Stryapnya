@@ -1,3 +1,4 @@
+import { SALAD_PIECES } from './salad-pieces.js?v=0.11.0';
 import { MIX_BOWL, MIX_CLUMPS } from '../core/mix.js?v=0.11.0';
 
 export const WAKE_SEC = 0.44;
@@ -15,11 +16,6 @@ const COAST_RATE = 8;
 const BLEND_RATE = 13;
 const ICE_COAST_RATE = 3.8;
 const PIECE_GRAVITY_PX_SEC2 = 400;
-const SALAD_STARTS = [
-    [-16, -12], [2, -13], [17, -9], [-27, -5], [-6, -3],
-    [26, -2], [-19, 5], [7, 3], [21, 8], [-9, 11], [5, 12],
-];
-
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const makePiece = (x, y) => ({ x, y, startX: x, startY: y, vx: 0, vy: 0 });
 
@@ -29,7 +25,7 @@ export function createBowlMotion(product) {
         wake: Array.from({ length: WAKE_COUNT }, () => ({ age: WAKE_SEC, x: 0, y: 0, dx: 0, dy: 0 })),
         nextWake: 0, rock: 0, rockPeak: 0, rockAge: 0, progress: 0,
         clumps: MIX_CLUMPS.map(({ x, y }) => ({ ...makePiece(x, y), stretch: 0 })),
-        salad: SALAD_STARTS.map(([x, y]) => ({ ...makePiece(MIX_BOWL.x + x, MIX_BOWL.y + y), z: 0, vz: 0 })),
+        salad: SALAD_PIECES.map(({ x, y }) => ({ ...makePiece(MIX_BOWL.x + x, MIX_BOWL.y + y), z: 0, vz: 0 })),
         sweep: { x: MIX_BOWL.x, y: MIX_BOWL.y, age: BUTTON_STIR_SEC, direction: -1, pose: 'level' },
         sweepFrom: { x: 0, y: 0 },
     };

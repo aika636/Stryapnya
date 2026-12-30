@@ -1,7 +1,7 @@
 {
   "size": [
-    1024,
-    2568
+    1115,
+    2928
   ],
   "scale": 2,
   "frames": {
@@ -149,28 +149,16 @@
         64
       ]
     },
-    "roast_chicken.arrange.chicken": {
+    "oven.roast_chicken.raw": {
       "rect": [
-        3,
-        113,
+        2,
+        2661,
         148,
-        67
+        70
       ],
       "pivot": [
         74,
-        64
-      ]
-    },
-    "oven.roast_chicken.raw": {
-      "rect": [
-        154,
-        113,
-        130,
-        76
-      ],
-      "pivot": [
-        65,
-        73
+        67
       ]
     },
     "world.plate": {
@@ -331,26 +319,26 @@
     },
     "oven.roast_chicken.pale": {
       "rect": [
-        845,
-        228,
-        131,
-        76
+        153,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "roast_chicken.baked.pale": {
       "rect": [
-        845,
-        228,
-        131,
-        76
+        153,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "plated.roast_chicken.pale": {
@@ -367,14 +355,14 @@
     },
     "roast_chicken.transfer.pale": {
       "rect": [
-        204,
-        343,
-        108,
-        58
+        444,
+        2778,
+        148,
+        67
       ],
       "pivot": [
-        54,
-        55
+        74,
+        64
       ]
     },
     "turn.steak.pale": {
@@ -511,26 +499,26 @@
     },
     "oven.roast_chicken.golden": {
       "rect": [
-        452,
-        458,
-        131,
-        76
+        304,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "roast_chicken.baked.golden": {
       "rect": [
-        452,
-        458,
-        131,
-        76
+        304,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "plated.roast_chicken.golden": {
@@ -547,26 +535,26 @@
     },
     "depth.roast_chicken.thumb": {
       "rect": [
-        452,
-        458,
-        131,
-        76
+        304,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "roast_chicken.transfer.golden": {
       "rect": [
-        787,
-        458,
-        108,
-        58
+        595,
+        2778,
+        148,
+        67
       ],
       "pivot": [
-        54,
-        55
+        74,
+        64
       ]
     },
     "turn.steak.golden": {
@@ -715,26 +703,26 @@
     },
     "oven.roast_chicken.overdone": {
       "rect": [
-        321,
-        688,
-        131,
-        76
+        455,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "roast_chicken.baked.overdone": {
       "rect": [
-        321,
-        688,
-        131,
-        76
+        455,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "plated.roast_chicken.overdone": {
@@ -751,14 +739,14 @@
     },
     "roast_chicken.transfer.overdone": {
       "rect": [
-        656,
-        688,
-        108,
-        58
+        746,
+        2778,
+        148,
+        67
       ],
       "pivot": [
-        54,
-        55
+        74,
+        64
       ]
     },
     "turn.steak.overdone": {
@@ -883,26 +871,26 @@
     },
     "oven.roast_chicken.burnt": {
       "rect": [
-        3,
-        918,
-        131,
-        76
+        606,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "roast_chicken.baked.burnt": {
       "rect": [
-        3,
-        918,
-        131,
-        76
+        606,
+        2661,
+        148,
+        70
       ],
       "pivot": [
-        65,
-        73
+        74,
+        67
       ]
     },
     "plated.roast_chicken.burnt": {
@@ -919,14 +907,14 @@
     },
     "roast_chicken.transfer.burnt": {
       "rect": [
-        338,
-        918,
-        108,
-        58
+        897,
+        2778,
+        148,
+        67
       ],
       "pivot": [
-        54,
-        55
+        74,
+        64
       ]
     },
     "turn.steak.burnt": {
@@ -2391,6 +2379,126 @@
       "pivot": [
         88,
         56
+      ]
+    },
+    "transfer.chicken_drumsticks": {
+      "rect": [
+        1026,
+        2,
+        87,
+        56
+      ],
+      "pivot": [
+        43,
+        52
+      ]
+    },
+    "roast_chicken.arrange.front": {
+      "rect": [
+        3,
+        2778,
+        148,
+        67
+      ],
+      "pivot": [
+        74,
+        64
+      ]
+    },
+    "roast_chicken.leg.0": {
+      "rect": [
+        154,
+        2778,
+        68,
+        40
+      ],
+      "pivot": [
+        34,
+        20
+      ]
+    },
+    "roast_chicken.leg.1": {
+      "rect": [
+        225,
+        2778,
+        68,
+        40
+      ],
+      "pivot": [
+        34,
+        20
+      ]
+    },
+    "roast_chicken.wedge.0": {
+      "rect": [
+        296,
+        2778,
+        34,
+        24
+      ],
+      "pivot": [
+        17,
+        12
+      ]
+    },
+    "roast_chicken.wedge.1": {
+      "rect": [
+        333,
+        2778,
+        34,
+        24
+      ],
+      "pivot": [
+        17,
+        12
+      ]
+    },
+    "roast_chicken.wedge.2": {
+      "rect": [
+        370,
+        2778,
+        34,
+        24
+      ],
+      "pivot": [
+        17,
+        12
+      ]
+    },
+    "roast_chicken.wedge.3": {
+      "rect": [
+        407,
+        2778,
+        34,
+        24
+      ],
+      "pivot": [
+        17,
+        12
+      ]
+    },
+    "oven.roast_chicken.uneven": {
+      "rect": [
+        3,
+        2848,
+        148,
+        70
+      ],
+      "pivot": [
+        74,
+        67
+      ]
+    },
+    "roast_chicken.cut.board": {
+      "rect": [
+        154,
+        2848,
+        148,
+        77
+      ],
+      "pivot": [
+        74,
+        68
       ]
     }
   }

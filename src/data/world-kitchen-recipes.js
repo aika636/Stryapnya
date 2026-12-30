@@ -17,8 +17,14 @@ const toastShells = {
     ...turn('toast_tacos_shells', 'Поджарить лепёшки на сухой сковороде', 'taco_shells', tacoShells.output, BALANCE.tacos.shellPan),
     output: 'tacos.toasted',
 };
-const cutTacoTomato = cutGroup('cut_tacos_tomato', 'Нарезать помидор кубиками', ['tomato'], 'tacos.tomato', [['tomato', 'dice']]);
-const minceTacoBeef = cutGroup('cut_tacos_beef', 'Мелко порубить говядину', ['taco_beef'], 'tacos.minced', [['taco_beef', 'chop']]);
+const cutTacoTomato = {
+    ...cutGroup('cut_tacos_tomato', 'Нарезать помидор кубиками', ['tomato'], 'tacos.tomato', [['tomato', 'dice']]),
+    after: toastShells.id,
+};
+const minceTacoBeef = {
+    ...cutGroup('cut_tacos_beef', 'Мелко порубить говядину', ['taco_beef'], 'tacos.minced', [['taco_beef', 'chop']]),
+    after: toastShells.id,
+};
 const fryTacos = turn('fry_tacos', 'Обжарить фарш', 'tacos', minceTacoBeef.output, BALANCE.tacos.pan);
 const fillTacos = assemble('fill_tacos', 'Наполнить кукурузные лепёшки', 'tacos_fill',
     [toastShells.output, fryTacos.output, cutTacoTomato.output, 'lettuce'], 'tacos.filled');

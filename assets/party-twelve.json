@@ -1,0 +1,1869 @@
+{
+  "size": [
+    1140,
+    4692
+  ],
+  "scale": 2,
+  "frames": {
+    "twelve.spicy_cream_noodles.serve.golden": {
+      "rect": [
+        0,
+        0,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.spicy_cream_noodles.serve.soft": {
+      "rect": [
+        190,
+        0,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.spicy_cream_noodles.serve.burnt": {
+      "rect": [
+        380,
+        0,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.spicy_cream_noodles.serve.soft_burnt": {
+      "rect": [
+        570,
+        0,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.baked_mussels.serve.golden": {
+      "rect": [
+        760,
+        0,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.baked_mussels.serve.pale": {
+      "rect": [
+        950,
+        0,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.baked_mussels.serve.burnt": {
+      "rect": [
+        0,
+        160,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.baked_mussels.serve.dry": {
+      "rect": [
+        190,
+        160,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.serve.golden": {
+      "rect": [
+        380,
+        160,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.serve.wet": {
+      "rect": [
+        570,
+        160,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.serve.stuck": {
+      "rect": [
+        760,
+        160,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.serve.dry": {
+      "rect": [
+        950,
+        160,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.popcorn.serve.golden": {
+      "rect": [
+        0,
+        320,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.popcorn.serve.kernels": {
+      "rect": [
+        190,
+        320,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.popcorn.serve.burnt": {
+      "rect": [
+        380,
+        320,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.popcorn.serve.burnt_kernels": {
+      "rect": [
+        570,
+        320,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.raw.wheat_noodle_cake": {
+      "rect": [
+        760,
+        320,
+        166,
+        133
+      ],
+      "pivot": [
+        83,
+        130
+      ]
+    },
+    "twelve.raw.cooking_cream": {
+      "rect": [
+        950,
+        320,
+        161,
+        152
+      ],
+      "pivot": [
+        80,
+        149
+      ]
+    },
+    "twelve.raw.hot_chili_sauce": {
+      "rect": [
+        0,
+        480,
+        145,
+        152
+      ],
+      "pivot": [
+        72,
+        149
+      ]
+    },
+    "twelve.raw.sesame_scallion": {
+      "rect": [
+        190,
+        480,
+        166,
+        121
+      ],
+      "pivot": [
+        83,
+        118
+      ]
+    },
+    "twelve.noodles.pot.pale": {
+      "rect": [
+        380,
+        480,
+        166,
+        145
+      ],
+      "pivot": [
+        83,
+        142
+      ]
+    },
+    "twelve.noodles.pot.golden": {
+      "rect": [
+        570,
+        480,
+        166,
+        145
+      ],
+      "pivot": [
+        83,
+        142
+      ]
+    },
+    "twelve.noodles.pot.soft": {
+      "rect": [
+        760,
+        480,
+        166,
+        145
+      ],
+      "pivot": [
+        83,
+        142
+      ]
+    },
+    "twelve.noodles.drain.golden": {
+      "rect": [
+        950,
+        480,
+        166,
+        140
+      ],
+      "pivot": [
+        83,
+        137
+      ]
+    },
+    "twelve.noodles.drain.soft": {
+      "rect": [
+        0,
+        640,
+        166,
+        140
+      ],
+      "pivot": [
+        83,
+        137
+      ]
+    },
+    "twelve.noodles.sauce.golden": {
+      "rect": [
+        190,
+        640,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.sauce.burnt": {
+      "rect": [
+        380,
+        640,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.pan.golden": {
+      "rect": [
+        570,
+        640,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.pan.soft": {
+      "rect": [
+        760,
+        640,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.pan.burnt": {
+      "rect": [
+        950,
+        640,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.pan.soft_burnt": {
+      "rect": [
+        0,
+        800,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.raw.garlic_cream_sauce": {
+      "rect": [
+        190,
+        800,
+        166,
+        141
+      ],
+      "pivot": [
+        83,
+        138
+      ]
+    },
+    "twelve.raw.grated_parmesan": {
+      "rect": [
+        380,
+        800,
+        166,
+        125
+      ],
+      "pivot": [
+        83,
+        122
+      ]
+    },
+    "twelve.raw.lemon_wedge": {
+      "rect": [
+        570,
+        800,
+        47,
+        23
+      ],
+      "pivot": [
+        23,
+        21
+      ]
+    },
+    "twelve.mussels.tray.raw": {
+      "rect": [
+        760,
+        800,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.tray.one": {
+      "rect": [
+        950,
+        800,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.tray.sauce": {
+      "rect": [
+        0,
+        960,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.tray.cheese": {
+      "rect": [
+        190,
+        960,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.baked.golden": {
+      "rect": [
+        380,
+        960,
+        176,
+        134
+      ],
+      "pivot": [
+        88,
+        131
+      ]
+    },
+    "twelve.mussels.baked.burnt": {
+      "rect": [
+        570,
+        960,
+        176,
+        134
+      ],
+      "pivot": [
+        88,
+        131
+      ]
+    },
+    "twelve.mussels.baked.dry": {
+      "rect": [
+        760,
+        960,
+        176,
+        134
+      ],
+      "pivot": [
+        88,
+        131
+      ]
+    },
+    "twelve.mussels.spoon": {
+      "rect": [
+        950,
+        960,
+        126,
+        108
+      ],
+      "pivot": [
+        63,
+        105
+      ]
+    },
+    "twelve.raw.arborio_rice": {
+      "rect": [
+        0,
+        3360,
+        114,
+        73
+      ],
+      "pivot": [
+        57,
+        70
+      ]
+    },
+    "twelve.risotto.onion.cut": {
+      "rect": [
+        190,
+        1120,
+        166,
+        122
+      ],
+      "pivot": [
+        83,
+        119
+      ]
+    },
+    "twelve.raw.hot_stock": {
+      "rect": [
+        380,
+        1120,
+        166,
+        134
+      ],
+      "pivot": [
+        83,
+        131
+      ]
+    },
+    "twelve.risotto.pan.onion": {
+      "rect": [
+        380,
+        1280,
+        161,
+        152
+      ],
+      "pivot": [
+        80,
+        149
+      ]
+    },
+    "twelve.risotto.pan.toast": {
+      "rect": [
+        2,
+        3713,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.pan.wet": {
+      "rect": [
+        147,
+        3713,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.pan.stirred": {
+      "rect": [
+        292,
+        3713,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.finish.golden": {
+      "rect": [
+        437,
+        3713,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.pan.stuck": {
+      "rect": [
+        582,
+        3713,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.pan.dry": {
+      "rect": [
+        727,
+        3713,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.raw.popcorn_oil_bottle": {
+      "rect": [
+        570,
+        1440,
+        114,
+        152
+      ],
+      "pivot": [
+        57,
+        149
+      ]
+    },
+    "twelve.raw.popping_corn": {
+      "rect": [
+        760,
+        1440,
+        166,
+        152
+      ],
+      "pivot": [
+        83,
+        149
+      ]
+    },
+    "twelve.raw.fine_salt": {
+      "rect": [
+        950,
+        1440,
+        166,
+        145
+      ],
+      "pivot": [
+        83,
+        142
+      ]
+    },
+    "twelve.popcorn.lid": {
+      "rect": [
+        0,
+        1600,
+        166,
+        103
+      ],
+      "pivot": [
+        83,
+        100
+      ]
+    },
+    "twelve.popcorn.pot.oil": {
+      "rect": [
+        190,
+        1600,
+        166,
+        118
+      ],
+      "pivot": [
+        83,
+        115
+      ]
+    },
+    "twelve.popcorn.pot.kernels_raw": {
+      "rect": [
+        380,
+        1600,
+        166,
+        118
+      ],
+      "pivot": [
+        83,
+        115
+      ]
+    },
+    "twelve.popcorn.pot.closed": {
+      "rect": [
+        570,
+        1600,
+        166,
+        118
+      ],
+      "pivot": [
+        83,
+        115
+      ]
+    },
+    "twelve.popcorn.pot.first": {
+      "rect": [
+        760,
+        1600,
+        166,
+        125
+      ],
+      "pivot": [
+        83,
+        122
+      ]
+    },
+    "twelve.popcorn.pot.popping": {
+      "rect": [
+        950,
+        1600,
+        166,
+        131
+      ],
+      "pivot": [
+        83,
+        128
+      ]
+    },
+    "twelve.popcorn.pot.golden": {
+      "rect": [
+        0,
+        1760,
+        166,
+        117
+      ],
+      "pivot": [
+        83,
+        114
+      ]
+    },
+    "twelve.popcorn.pot.kernels": {
+      "rect": [
+        190,
+        1760,
+        166,
+        117
+      ],
+      "pivot": [
+        83,
+        114
+      ]
+    },
+    "twelve.popcorn.pot.burnt": {
+      "rect": [
+        380,
+        1760,
+        166,
+        116
+      ],
+      "pivot": [
+        83,
+        113
+      ]
+    },
+    "twelve.popcorn.pot.burnt_kernels": {
+      "rect": [
+        570,
+        1760,
+        166,
+        117
+      ],
+      "pivot": [
+        83,
+        114
+      ]
+    },
+    "twelve.popcorn.pot.empty": {
+      "rect": [
+        760,
+        1760,
+        166,
+        118
+      ],
+      "pivot": [
+        83,
+        115
+      ]
+    },
+    "twelve.noodles.bowl.golden": {
+      "rect": [
+        950,
+        1760,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.noodles.bowl.soft": {
+      "rect": [
+        0,
+        1920,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.noodles.bowl.burnt": {
+      "rect": [
+        190,
+        1920,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.noodles.bowl.soft_burnt": {
+      "rect": [
+        380,
+        1920,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.mussels.plate.golden": {
+      "rect": [
+        570,
+        1920,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.mussels.plate.pale": {
+      "rect": [
+        760,
+        1920,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.mussels.plate.burnt": {
+      "rect": [
+        950,
+        1920,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.mussels.plate.dry": {
+      "rect": [
+        0,
+        2080,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.noodles.sauce.cream": {
+      "rect": [
+        190,
+        2080,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.sauce.marbled": {
+      "rect": [
+        380,
+        2080,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.pot.empty": {
+      "rect": [
+        570,
+        2080,
+        166,
+        138
+      ],
+      "pivot": [
+        83,
+        135
+      ]
+    },
+    "twelve.noodles.bowl.empty": {
+      "rect": [
+        760,
+        2080,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.plate.empty": {
+      "rect": [
+        950,
+        2080,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.spatula": {
+      "rect": [
+        380,
+        2240,
+        126,
+        126
+      ],
+      "pivot": [
+        63,
+        123
+      ]
+    },
+    "twelve.risotto.pan.empty": {
+      "rect": [
+        570,
+        2240,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.noodles.pan.empty": {
+      "rect": [
+        760,
+        2240,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.spicy_cream_noodles.serve.pale": {
+      "rect": [
+        0,
+        2400,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.raw.mussel_halves": {
+      "rect": [
+        190,
+        2400,
+        166,
+        123
+      ],
+      "pivot": [
+        83,
+        120
+      ]
+    },
+    "twelve.mussels.tray.empty": {
+      "rect": [
+        380,
+        2400,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.popcorn.bowl.empty": {
+      "rect": [
+        570,
+        2400,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.popcorn.oil.pour": {
+      "rect": [
+        760,
+        2400,
+        115,
+        152
+      ],
+      "pivot": [
+        57,
+        149
+      ]
+    },
+    "twelve.mussels.tray.two": {
+      "rect": [
+        950,
+        2400,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.tray.three": {
+      "rect": [
+        0,
+        2560,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.noodles.drain.pale": {
+      "rect": [
+        190,
+        2560,
+        166,
+        140
+      ],
+      "pivot": [
+        83,
+        137
+      ]
+    },
+    "twelve.noodles.pan.pale": {
+      "rect": [
+        380,
+        2560,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.bowl.pale": {
+      "rect": [
+        570,
+        2560,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.noodles.loaded.golden": {
+      "rect": [
+        760,
+        2560,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.loaded.soft": {
+      "rect": [
+        950,
+        2560,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.loaded.burnt": {
+      "rect": [
+        0,
+        2720,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.loaded.soft_burnt": {
+      "rect": [
+        190,
+        2720,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.cheese.golden": {
+      "rect": [
+        380,
+        2720,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.cheese.soft": {
+      "rect": [
+        570,
+        2720,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.cheese.burnt": {
+      "rect": [
+        760,
+        2720,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.noodles.cheese.soft_burnt": {
+      "rect": [
+        950,
+        2720,
+        157,
+        152
+      ],
+      "pivot": [
+        78,
+        149
+      ]
+    },
+    "twelve.risotto.cheese.golden": {
+      "rect": [
+        872,
+        3713,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.cheese.wet": {
+      "rect": [
+        2,
+        3867,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.cheese.stuck": {
+      "rect": [
+        147,
+        3867,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.cheese.dry": {
+      "rect": [
+        292,
+        3867,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.popcorn.grain": {
+      "rect": [
+        760,
+        2880,
+        18,
+        17
+      ],
+      "pivot": [
+        9,
+        14
+      ]
+    },
+    "twelve.popcorn.flake": {
+      "rect": [
+        950,
+        2880,
+        15,
+        18
+      ],
+      "pivot": [
+        7,
+        15
+      ]
+    },
+    "twelve.popcorn.oil.open": {
+      "rect": [
+        0,
+        3040,
+        89,
+        152
+      ],
+      "pivot": [
+        44,
+        149
+      ]
+    },
+    "twelve.mussels.plate.empty": {
+      "rect": [
+        950,
+        2080,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.onion.diced": {
+      "rect": [
+        190,
+        3040,
+        166,
+        104
+      ],
+      "pivot": [
+        83,
+        101
+      ]
+    },
+    "twelve.risotto.finish_pan.golden": {
+      "rect": [
+        437,
+        3867,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.finish_pan.wet": {
+      "rect": [
+        582,
+        3867,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.finish_pan.stuck": {
+      "rect": [
+        727,
+        3867,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.finish_pan.dry": {
+      "rect": [
+        872,
+        3867,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.popcorn.flake.burnt": {
+      "rect": [
+        0,
+        3200,
+        15,
+        18
+      ],
+      "pivot": [
+        7,
+        15
+      ]
+    },
+    "twelve.risotto.pan.wet.stuck": {
+      "rect": [
+        2,
+        4021,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.pan.stirred.stuck": {
+      "rect": [
+        147,
+        4021,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.mussels.baked.pale": {
+      "rect": [
+        0,
+        3435,
+        176,
+        134
+      ],
+      "pivot": [
+        88,
+        131
+      ]
+    },
+    "twelve.risotto.pan.golden": {
+      "rect": [
+        292,
+        4021,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.finish.wet": {
+      "rect": [
+        437,
+        4021,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.finish.stuck": {
+      "rect": [
+        582,
+        4021,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.risotto.finish.dry": {
+      "rect": [
+        727,
+        4021,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.raw.risotto_oil": {
+      "rect": [
+        570,
+        1440,
+        114,
+        152
+      ],
+      "pivot": [
+        57,
+        149
+      ]
+    },
+    "twelve.risotto.pan.reduced": {
+      "rect": [
+        872,
+        4021,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.noodles.loaded.pale": {
+      "rect": [
+        510,
+        3435,
+        161,
+        156
+      ],
+      "pivot": [
+        80,
+        151
+      ]
+    },
+    "twelve.noodles.bowl.unmixed": {
+      "rect": [
+        673,
+        3435,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.spicy_cream_noodles.serve.unmixed": {
+      "rect": [
+        857,
+        3435,
+        182,
+        126
+      ],
+      "pivot": [
+        91,
+        123
+      ]
+    },
+    "twelve.risotto.broth.jug": {
+      "rect": [
+        0,
+        3593,
+        109,
+        118
+      ],
+      "pivot": [
+        54,
+        116
+      ]
+    },
+    "twelve.mussels.transfer.0": {
+      "rect": [
+        0,
+        4178,
+        45,
+        47
+      ],
+      "pivot": [
+        22,
+        23
+      ]
+    },
+    "twelve.mussels.transfer.1": {
+      "rect": [
+        45,
+        4178,
+        44,
+        47
+      ],
+      "pivot": [
+        22,
+        23
+      ]
+    },
+    "twelve.mussels.transfer.2": {
+      "rect": [
+        89,
+        4178,
+        44,
+        47
+      ],
+      "pivot": [
+        22,
+        23
+      ]
+    },
+    "twelve.mussels.transfer.3": {
+      "rect": [
+        133,
+        4178,
+        44,
+        47
+      ],
+      "pivot": [
+        22,
+        23
+      ]
+    },
+    "twelve.mussels.transfer.4": {
+      "rect": [
+        177,
+        4178,
+        44,
+        44
+      ],
+      "pivot": [
+        22,
+        22
+      ]
+    },
+    "twelve.mussels.transfer.5": {
+      "rect": [
+        221,
+        4178,
+        43,
+        44
+      ],
+      "pivot": [
+        21,
+        22
+      ]
+    },
+    "twelve.mussels.transfer.6": {
+      "rect": [
+        264,
+        4178,
+        44,
+        44
+      ],
+      "pivot": [
+        22,
+        22
+      ]
+    },
+    "twelve.mussels.transfer.7": {
+      "rect": [
+        308,
+        4178,
+        44,
+        44
+      ],
+      "pivot": [
+        22,
+        22
+      ]
+    },
+    "twelve.mussels.tray.fill_1": {
+      "rect": [
+        2,
+        4227,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.tray.fill_3": {
+      "rect": [
+        182,
+        4227,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.tray.fill_5": {
+      "rect": [
+        362,
+        4227,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.mussels.tray.fill_7": {
+      "rect": [
+        542,
+        4227,
+        176,
+        133
+      ],
+      "pivot": [
+        88,
+        130
+      ]
+    },
+    "twelve.cream.open": {
+      "rect": [
+        2,
+        4364,
+        161,
+        152
+      ],
+      "pivot": [
+        80,
+        149
+      ]
+    },
+    "twelve.risotto.stock.onion.empty": {
+      "rect": [
+        165,
+        4364,
+        114,
+        73
+      ],
+      "pivot": [
+        57,
+        70
+      ]
+    },
+    "twelve.risotto.stock.rice.empty": {
+      "rect": [
+        281,
+        4364,
+        114,
+        73
+      ],
+      "pivot": [
+        57,
+        70
+      ]
+    },
+    "twelve.risotto.pan.oil": {
+      "rect": [
+        397,
+        4364,
+        143,
+        152
+      ],
+      "pivot": [
+        71,
+        149
+      ]
+    },
+    "twelve.noodles.drain.empty": {
+      "rect": [
+        2,
+        4520,
+        166,
+        140
+      ],
+      "pivot": [
+        83,
+        137
+      ]
+    },
+    "twelve.noodles.transfer": {
+      "rect": [
+        170,
+        4520,
+        102,
+        53
+      ],
+      "pivot": [
+        51,
+        26
+      ]
+    },
+    "twelve.parmesan.empty": {
+      "rect": [
+        274,
+        4520,
+        166,
+        125
+      ],
+      "pivot": [
+        83,
+        122
+      ]
+    },
+    "twelve.noodle_garnish.empty": {
+      "rect": [
+        442,
+        4520,
+        166,
+        121
+      ],
+      "pivot": [
+        83,
+        118
+      ]
+    },
+    "twelve.mussels.garnish.full": {
+      "rect": [
+        610,
+        4520,
+        107,
+        63
+      ],
+      "pivot": [
+        53,
+        59
+      ]
+    },
+    "twelve.mussels.garnish.greens": {
+      "rect": [
+        719,
+        4520,
+        107,
+        63
+      ],
+      "pivot": [
+        53,
+        59
+      ]
+    },
+    "twelve.mussels.garnish.empty": {
+      "rect": [
+        828,
+        4520,
+        107,
+        63
+      ],
+      "pivot": [
+        53,
+        59
+      ]
+    },
+    "twelve.popcorn.grain.burnt": {
+      "rect": [
+        780,
+        2880,
+        18,
+        17
+      ],
+      "pivot": [
+        9,
+        14
+      ]
+    },
+    "twelve.popcorn.flake.golden.0": {
+      "rect": [
+        1,
+        4663,
+        28,
+        27
+      ],
+      "pivot": [
+        14,
+        25
+      ]
+    },
+    "twelve.popcorn.flake.golden.1": {
+      "rect": [
+        31,
+        4663,
+        28,
+        27
+      ],
+      "pivot": [
+        14,
+        25
+      ]
+    },
+    "twelve.popcorn.flake.golden.2": {
+      "rect": [
+        61,
+        4663,
+        28,
+        27
+      ],
+      "pivot": [
+        14,
+        25
+      ]
+    },
+    "twelve.popcorn.flake.golden.3": {
+      "rect": [
+        91,
+        4663,
+        28,
+        27
+      ],
+      "pivot": [
+        14,
+        25
+      ]
+    }
+  }
+}

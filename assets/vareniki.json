@@ -1,7 +1,7 @@
 {
   "size": [
     1536,
-    534
+    610
   ],
   "scale": 2,
   "frames": {
@@ -807,6 +807,18 @@
       "pivot": [
         58,
         88
+      ]
+    },
+    "shape.vareniki.cherry.flap": {
+      "rect": [
+        0,
+        534,
+        91,
+        76
+      ],
+      "pivot": [
+        45,
+        73
       ]
     }
   },

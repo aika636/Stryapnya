@@ -1,1 +1,129 @@
-{"size":[152,222],"scale":2,"frames":{"cut.onion.party":{"rect":[0,88,118,66],"pivot":[59,65]},"cut.onion.piece.plain.0":{"rect":[0,154,76,34],"pivot":[38,33]},"cut.onion.piece.plain.1":{"rect":[76,154,76,34],"pivot":[38,33]},"cut.onion.piece.thick":{"rect":[0,188,76,34],"pivot":[38,33]},"cut.onion.stock":{"rect":[0,0,132,88],"pivot":[66,87]}}}
+{
+  "size": [
+    288,
+    324
+  ],
+  "scale": 2,
+  "frames": {
+    "cut.onion.party": {
+      "rect": [
+        0,
+        88,
+        118,
+        66
+      ],
+      "pivot": [
+        59,
+        65
+      ]
+    },
+    "cut.onion.piece.plain.0": {
+      "rect": [
+        0,
+        154,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        33
+      ]
+    },
+    "cut.onion.piece.plain.1": {
+      "rect": [
+        76,
+        154,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        33
+      ]
+    },
+    "cut.onion.piece.thick": {
+      "rect": [
+        0,
+        188,
+        76,
+        34
+      ],
+      "pivot": [
+        38,
+        33
+      ]
+    },
+    "cut.onion.stock": {
+      "rect": [
+        0,
+        0,
+        132,
+        88
+      ],
+      "pivot": [
+        66,
+        87
+      ]
+    },
+    "mimosa.cut.onion.stock": {
+      "rect": [
+        154,
+        2,
+        132,
+        88
+      ],
+      "pivot": [
+        66,
+        84
+      ]
+    },
+    "mimosa.cut.onion.piece.plain.0": {
+      "rect": [
+        154,
+        94,
+        82,
+        54
+      ],
+      "pivot": [
+        41,
+        50
+      ]
+    },
+    "mimosa.cut.onion.piece.plain.1": {
+      "rect": [
+        154,
+        152,
+        82,
+        54
+      ],
+      "pivot": [
+        41,
+        50
+      ]
+    },
+    "mimosa.cut.onion.piece.thick": {
+      "rect": [
+        154,
+        210,
+        82,
+        54
+      ],
+      "pivot": [
+        41,
+        50
+      ]
+    },
+    "mimosa.cut.onion.party": {
+      "rect": [
+        154,
+        268,
+        82,
+        54
+      ],
+      "pivot": [
+        41,
+        50
+      ]
+    }
+  }
+}

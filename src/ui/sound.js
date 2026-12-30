@@ -24,6 +24,7 @@ const EFFECTS = {
     ],
     flip: [{ filter: 'bandpass', hz: 2300, endHz: 920, gain: 0.57, seconds: 0.19 }],
     basket: [{ filter: 'highpass', hz: 2550, endHz: 3600, gain: 0.105, seconds: 0.21 }],
+    pop: [{ filter: 'bandpass', hz: 1550, endHz: 450, gain: 0.16, seconds: 0.055 }],
     bubble: [{ hz: 270, endHz: 455, gain: 0.105, seconds: 0.12, decayGain: 0.008 }],
     whisk: [
         { filter: 'bandpass', q: 1.8, hz: 1120, endHz: 520, gain: 0.41, seconds: 0.15, decayGain: 0.09 },
@@ -205,6 +206,7 @@ export function playStepSound(step, before, state) {
         if (state.product === 'lemonade') play('ice');
     }
     if (step.verb === 'turn' && state.events.some(event => event.type === 'flip')) play('flip');
+    if (state.events.some(event => event.type === 'pop')) play('pop', { pitch: variedPitch(BUBBLE_PITCH_VARIATION) });
     if (step.params.vessel === 'fryer' && before.phase === 'ready' && state.phase === 'frying') play('basket');
     if (['oven', 'waffle_iron'].includes(step.params.vessel)) {
         const started = before.phase === 'ready' && state.phase === 'frying';
@@ -236,7 +238,7 @@ function updateLoop(name, level) {
 export function updateStationSound(step, state) {
     if (!canPlay()) return;
     const frying = state.phase === 'frying';
-    const bubbling = frying && ['pot', 'fryer'].includes(step.params.vessel);
+    const bubbling = frying && step.params.product !== 'popcorn_pop' && ['pot', 'fryer'].includes(step.params.vessel);
     if (bubbling) {
         const now = audioContext.currentTime;
         if (now >= nextBubbleAt) {

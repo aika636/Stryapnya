@@ -4,10 +4,22 @@ import { button, el, updateElement } from './dom.js?v=0.11.0';
 
 const rules = BALANCE.dose;
 export const DOSE_GRIP = { x: 56, y: 117, width: 64, height: 48 };
-const BATTER_GRIP = { right: 88, bottom: 158 };
+const OKROSHKA_GRIP = { x: 43, y: 177, width: 44, height: 46 };
+export const WINE_GRIP = { x: 48, y: 163, width: 36, height: 52 };
+const LOW_VESSEL_GRIPS = new Set(['cupcake_batter', 'waffle_batter', 'pancake_batter', 'caesar_dressing', 'donut_glaze',
+    'punch', 'milk', 'coffee', 'ramen_broth', 'milkshake', 'syrup', 'water', 'peas', 'sushi_rice', 'semolina', 'sugar',
+    'mayonnaise', 'buttercream', 'maple', 'soy_sauce', 'batter']);
+const LOW_VESSEL_BOUNDS = { left: 7, right: 88, top: 93, bottom: 202 };
+const MASH_MILK_GRIP = { x: 54, y: 170, width: 56, height: 45 };
 const MOON_MILK_GRIP = { right: 96, bottom: 156 };
 const TRIFLE_SYRUP_GRIP = { right: 110, bottom: 148 };
+const OKROSHKA_LABELS = { kvass: 'Влить квас', kefir: 'Влить кефир', mineral_water: 'Добавить минералку' };
 const SOURCE_HINT = {
+    kvass: 'Наклони бутылку с квасом и лей до метки',
+    kefir: 'Наклони пачку с кефиром и лей до метки',
+    mineral_water: 'Добавь минеральную воду до метки',
+    red_wine: 'Наклони открытую бутылку над кастрюлей и лей до метки',
+    mulled_ladle: 'Потяни половник вниз · зачерпни и лей до метки',
     fondant_batter: 'Наклони миску и заполни форму до метки',
     latte_milk: 'Наклони питчер и оставь немного пены для рисунка',
     soy_sauce: 'Наклони бутылку · лей соевый соус до метки',
@@ -34,14 +46,19 @@ const SOURCE_HINT = {
 };
 
 export function hitsDoseSource(point, { source, rice, vessel } = {}) {
+    if (LOW_VESSEL_GRIPS.has(source) && !rice) {
+        const { left, right, top, bottom } = LOW_VESSEL_BOUNDS;
+        return point.x >= left && point.x <= right && point.y >= top && point.y <= bottom;
+    }
+    const grip = Object.hasOwn(OKROSHKA_LABELS, source) ? OKROSHKA_GRIP
+        : { red_wine: WINE_GRIP, mash_milk: MASH_MILK_GRIP }[source] ?? DOSE_GRIP;
     let bounds;
-    if (source === 'batter') bounds = BATTER_GRIP;
     if (source === 'milk' && rice) bounds = MOON_MILK_GRIP;
     if (source === 'chocolate' && vessel === 'trifle') bounds = TRIFLE_SYRUP_GRIP;
-    const top = DOSE_GRIP.y - DOSE_GRIP.height / 2;
-    const left = DOSE_GRIP.x - DOSE_GRIP.width / 2;
-    const right = bounds?.right ?? DOSE_GRIP.x + DOSE_GRIP.width / 2;
-    const bottom = bounds?.bottom ?? DOSE_GRIP.y + DOSE_GRIP.height / 2;
+    const top = grip.y - grip.height / 2;
+    const left = grip.x - grip.width / 2;
+    const right = bounds?.right ?? grip.x + grip.width / 2;
+    const bottom = bounds?.bottom ?? grip.y + grip.height / 2;
     return point.x >= left && point.x <= right &&
         point.y >= top && point.y <= bottom;
 }
@@ -57,7 +74,7 @@ export function doseHint(state) {
     if (state.amount > rules.exactThrough) return 'Выше метки · отпусти';
     if (state.amount >= rules.lowBelow) return 'У метки · отпусти';
     if (doseWarning(state)) return 'Струя слабеет · метка близко';
-    if (state.used) return 'Можно долить или нажать «Готово»';
+    if (state.used) return 'Можно долить или закончить наливать';
     return SOURCE_HINT[state.source];
 }
 
@@ -112,11 +129,14 @@ export function createDoseControls(canHold, finish, cancel, onHold) {
     return {
         row, status, release,
         get held() { return pointer !== null || key !== null; },
-        refresh(state, paused) {
+        refresh(state, paused, stepId) {
             updateElement(row, { hidden: !state });
             updateElement(status, { hidden: !state });
             updateElement(hold, { disabled: paused || !state || state.phase === 'dripping' });
-            updateElement(done, { disabled: paused || !state || this.held || state.phase !== 'dry' });
+            const pourLabel = stepId === 'pour_blini' ? 'Налить тесто' : OKROSHKA_LABELS[state?.source] ?? 'Лить';
+            const finishLabel = stepId === 'pour_blini' ? 'Закончить наливать тесто' : 'Готово';
+            updateElement(hold, { textContent: pourLabel });
+            updateElement(done, { textContent: finishLabel, disabled: paused || !state || this.held || state.phase !== 'dry' });
             if (state) {
                 const count = state.used + Number(state.phase !== 'dripping');
                 const text = `Доза ${count} из ${state.doses}`;

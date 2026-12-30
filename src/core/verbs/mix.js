@@ -1,5 +1,7 @@
+import { THIRTEEN_MIXES, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.11.0';
+import { NEW_YEAR_MIX } from '../../data/new-year-art.js?v=0.11.0';
 import { BALANCE } from '../balance.js?v=0.11.0';
-import { measureMixPass, MIX_CLUMPS, mixTool } from '../mix.js?v=0.11.0';
+import { measureMixPass, MIX_CLUMPS, mixBowl, mixTool } from '../mix.js?v=0.11.0';
 import { doseTag } from './dose.js?v=0.11.0';
 
 const rules = BALANCE.mix;
@@ -71,7 +73,7 @@ function caesarOutcome(tags, smooth) {
     return 'juicy';
 }
 
-function mashOutcome(state, smooth) {
+export function mashOutcome(state, smooth = state.uniformity >= state.targetUniformity) {
     const tags = state.mashTags;
     if (state.work >= state.passes + BALANCE.mashedPotatoes.glueyPasses) return 'gluey';
     if (!smooth || tags.includes('pale') || tags.includes('monolith') || tags.includes('burnt') ||
@@ -120,12 +122,17 @@ export const mix = {
     },
     framesFor: ({ product }) => {
         const tool = mixTool(product);
-        const poses = ['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`);
+        const poses = tool === 'whisk' ? [] : ['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`);
+        if (THIRTEEN_MIXES[product]) {
+            const tools = product === 'thirteen_avocado' ? ['thirteen.toast.fork'] : poses;
+            return [...tools, ...THIRTEEN_MIXES[product].map(thirteenFrame)];
+        }
+        if (NEW_YEAR_MIX[product]) return [...poses, ...NEW_YEAR_MIX[product]];
         if (product === 'fondant_eggs' || product === 'fondant_batter') {
             const mixture = product === 'fondant_eggs' ? 'fondant.eggs' : 'fondant.batter';
             return [...poses, ...['raw', 'ribbons', 'smooth'].map(stage => `${mixture}.${stage}`)];
         }
-        if (product === 'latte_foam') return [...poses, 'latte.pitcher.milk', 'latte.pitcher.coarse', 'latte.pitcher.foam'];
+        if (product === 'latte_foam') return ['mix.whisk.foam', 'latte.pitcher.milk', 'latte.pitcher.coarse', 'latte.pitcher.foam'];
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         const pot = ['porridge', 'moon_porridge'].includes(product);
         const textures = ['patches', 'ribbons', 'smooth'];
@@ -134,15 +141,20 @@ export const mix = {
         if (product === 'caesar') textures.push('dry_chicken', 'juicy', 'wilted', 'burnt_croutons');
         if (pot) textures.push('pale', 'golden', 'overdone', 'burnt');
         if (product === 'cocoa' || product === 'milkshake') {
-            return [...textures.map(texture => `${product}.mix.${texture}`), ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`)];
+            const drink = [...textures.map(texture => `${product}.mix.${texture}`), 'mix.spoon.bar'];
+            if (product === 'milkshake') drink.push('milkshake.mix.front');
+            return drink;
         }
         if (product === 'lemonade') {
             return ['mix.lemonade.pitcher', 'mix.lemonade.ice', 'mix.lemonade.lemon', ...textures.map(texture => `mix.lemonade.${texture}`),
-                ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`)];
+                'mix.spoon.bar'];
         }
         const vessel = product === 'carbonara' ? 'mix.carbonara.pan' : pot ? 'station.pot' : 'mix.bowl';
-        return [vessel, ...textures.map(texture => `mix.${product}.${texture}`),
-            ...['up', 'level', 'down'].map(pose => `mix.${tool}.${pose}`), ...[0, 1, 2].map(index => `${splash}.${index}`)];
+        const frames = [vessel, ...textures.map(texture => `mix.${product}.${texture}`),
+            ...poses, ...[0, 1, 2].map(index => `${splash}.${index}`)];
+        if (product === 'potato_mash') frames.push('mash_potato.scorched', 'mash_potato.scorched_lumpy');
+        if (product === 'porridge') frames.push('depth.mix.porridge.front');
+        return frames;
     },
     outcomes: ['smooth', 'lumpy', 'sour', 'balanced', 'sweet', 'diluted'],
     id: 'mix', stub: false, events: [],
@@ -157,6 +169,7 @@ export const mix = {
         const lemonadeTags = product === 'lemonade' ? inputs.flatMap(input => input.tags) : null;
         const olivierTags = product === 'olivier' ? inputs.flatMap(input => input.tags) : null;
         const mashTags = product === 'potato_mash' ? inputs.flatMap(input => input.tags) : null;
+        const milkAmount = mashTags ? inputs.find(input => input.id === 'mash_potato.milk')?.milkAmount : undefined;
         const caesarTags = product === 'caesar' ? inputs.flatMap(input => input.tags) : null;
         const milkTags = product === 'cocoa' && inputs.find(input => input.id === 'cocoa_milk.heated')?.tags;
         const cocoaHeat = ['burnt', 'overdone', 'pale', 'golden'].find(outcome => milkTags && milkTags.includes(outcome));
@@ -170,7 +183,9 @@ export const mix = {
         const extraPasses = porridgeTags?.includes(doseTag('semolina', 'fast')) ? BALANCE.porridge.extraPasses : 0;
         return {
             phase: 'mixing', product, passes: passes + extraPasses, targetUniformity, clumps, porridgeTags, moonTags, lemonadeTags, olivierTags, work: 0, uniformity: 0,
+            ...(THIRTEEN_MIXES[product] && { thirteenTags: inputs.flatMap(input => input.tags) }),
             clumpIndex: 0, splashes: 0, splash: null, events: [], result: null, caesarTags, mashTags,
+            ...(milkAmount !== undefined && { milkAmount }),
             ...(product === 'cocoa' ? { cocoaHeat } : {}), ...(latteMilkHeat && { latteMilkHeat }), ...carbonara,
         };
     },
@@ -186,7 +201,7 @@ export const mix = {
             if (fire !== state.fire || hotSec !== state.hotSec) next = { ...next, fire, hotSec };
         }
         if (input.pass) return applyPass(next, { hitsClump: true, rushed: false });
-        const pass = measureMixPass(input.stroke, mixClump(next));
+        const pass = measureMixPass(input.stroke, mixClump(next), mixBowl(state.product));
         return pass ? applyPass(next, pass) : next;
     },
     isDone: state => state.phase === 'done',

@@ -1,8 +1,10 @@
+import { servedName } from '../core/noodle-toppings.js?v=0.11.0';
 import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.11.0';
 import { starsText } from '../core/score.js?v=0.11.0';
 import { titlesForRecipe } from '../core/titles.js?v=0.11.0';
 import { FAMILIES } from '../data/catalog.js?v=0.11.0';
 import { selectionFor } from '../data/catalog-selection.js?v=0.11.0';
+import { cakeState, isThirteen, toastState } from '../data/party-thirteen-art.js?v=0.11.0';
 import { button, el } from './dom.js?v=0.11.0';
 import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.11.0';
 import { drawFinale, finalePlate } from './finale.js?v=0.11.0';
@@ -64,6 +66,24 @@ function drawThumbnail(atlas, slot, id) {
     slot.append(canvas);
 }
 
+function needsResultThumbnail(recipe, card) {
+    if (!card) return false;
+    if (recipe.id === 'meat_with_fries') return true;
+    if ((recipe.id === 'omelette' || recipe.id === 'omelette_plain') && recipe.ingredients.includes('tomato')) return true;
+    const { picture } = card;
+    if (recipe.id === 'sprat_toasts') {
+        return picture.components.some(component => component.tags.some(tag =>
+            /^sprat_toasts_fry_(burnt|monolith)$/.test(tag)));
+    }
+    if (!isThirteen(recipe)) return false;
+    if (recipe.id === 'spicy_cream_noodles') return Boolean(picture.thirteenPreview || picture.plate?.toppings?.length);
+    const tags = picture.components.flatMap(component => component.tags);
+    if (recipe.id === 'cheesecake') return cakeState(tags) === 'runny';
+    return recipe.id === 'avocado_toast' && (toastState(tags) === 'spread' ||
+        tags.includes('avocado_toast_bread_pale') || tags.includes('avocado_toast_poach_pale') ||
+        tags.includes('avocado_toast_vortex_lumpy'));
+}
+
 function resultCard(card, titles) {
     const info = el('div', 'str-card str-album-result');
     info.append(el('div', 'str-ctitle', cardTitle(card, titles)), starsNode(card.stars));
@@ -109,7 +129,24 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
     async function drawGridIcons(grid, icons) {
         await atlas.load(ALBUM_THUMB_SOURCES);
         if (!grid.isConnected) return;
-        for (const { slot, id } of icons) drawThumbnail(atlas, slot, id);
+        for (const { slot, id, recipe, card } of icons) {
+            if (!needsResultThumbnail(recipe, card)) {
+                drawThumbnail(atlas, slot, id);
+                continue;
+            }
+            void atlas.load(sourcesForRecipe(recipe)).then(failed => {
+                if (!slot.isConnected) return;
+                if (failed.length) {
+                    drawThumbnail(atlas, slot, id);
+                    return;
+                }
+                const dish = dishFromAlbumCard(card, recipe);
+                const canvas = finalePlate(servedName(recipe, dish));
+                canvas.classList.add('str-icon');
+                showPicture(atlas, recipe, dish, canvas);
+                slot.append(canvas);
+            });
+        }
     }
 
     function showGrid(returnVariant) {
@@ -138,7 +175,7 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
                 else tile.append(el('span', 'str-album-note', entry ? 'Нет результата' : 'Ещё не готовили'));
                 tile.append(el('span', 'str-album-count', `${entry?.titles.length ?? 0} из ${total} титулов`));
                 grid.append(tile);
-                icons.push({ slot: art, id: variant.id });
+                icons.push({ slot: art, id: variant.id, recipe, card: entry?.best });
                 if (variant.id === returnVariant?.id) returnButton = tile;
             }
         }
@@ -149,8 +186,8 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
     }
 
     function addPicture(container, recipe, card, afterDraw) {
-        const canvas = finalePlate(recipe.name);
         const dish = dishFromAlbumCard(card, recipe);
+        const canvas = finalePlate(servedName(recipe, dish));
         container.prepend(canvas);
         const paint = () => {
             showPicture(atlas, recipe, dish, canvas);
@@ -184,7 +221,9 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
             });
             tile.dataset.strAlbumCard = albumCardId(card);
             grid.append(tile);
-            tile.append(el('span', 'str-album-tile-name', cardTitle(card, titles)), starsNode(card.stars));
+            const label = card.picture.plate?.toppings?.length
+                ? servedName(variant.recipe, dishFromAlbumCard(card, variant.recipe)) : cardTitle(card, titles);
+            tile.append(el('span', 'str-album-tile-name', label), starsNode(card.stars));
             addPicture(tile, variant.recipe, card);
         }
         section.append(grid);
@@ -195,9 +234,9 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
         activeVariant = variant;
         activeFavorite = null;
         const { recipe } = variant;
-        const heading = reset(recipe.name);
-        const titles = titlesForRecipe(recipe);
         const entry = albumEntry(store.read(), variant);
+        const heading = reset(entry?.best ? servedName(recipe, dishFromAlbumCard(entry.best, recipe)) : recipe.name);
+        const titles = titlesForRecipe(recipe);
         const note = variantNote(variant);
         if (note) page.append(el('div', 'str-album-note', note));
         if (entry?.best) {
@@ -219,7 +258,7 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
     function showFavorite(variant, card) {
         activeFavorite = card;
         const { recipe } = variant;
-        const heading = reset(recipe.name);
+        const heading = reset(servedName(recipe, dishFromAlbumCard(card, recipe)));
         const artwork = el('div', 'str-album-artwork');
         const titles = titlesForRecipe(recipe);
         let dish;
