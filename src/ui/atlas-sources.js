@@ -1,5 +1,5 @@
-import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.12.0';
-import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.12.0';
+import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.12.1';
+import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.12.1';
 export const ALBUM_THUMB_SOURCES = [
     'party-thirteen-thumbs',
     'party-twelve-thumbs',
@@ -170,7 +170,7 @@ export const DISH_SOURCES = {
     ...Object.fromEntries(Object.keys(TWELVE_DISHES).map(id => [id, PARTY_TWELVE])),
     spicy_cream_noodles: PARTY_THIRTEEN_LAYERS,
     cheesecake: PARTY_THIRTEEN_LAYERS,
-    okroshka: [...PARTY_THIRTEEN_LAYERS, 'mashed-potatoes'],
+    okroshka: [...PARTY_THIRTEEN_LAYERS, 'cut-cucumber', 'mashed-potatoes'],
     avocado_toast: PARTY_THIRTEEN_LAYERS,
     risotto: [...PARTY_TWELVE, 'mashed-potatoes'],
     mimosa: PARTY_ELEVEN,

@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.12.0';
-import { clipVesselFood, vesselOpening, WOK_BOWL_OPENING, WOK_PAN_OPENING } from './dish-fit.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.12.1';
+import { clipVesselFood, vesselOpening, WOK_BOWL_OPENING, WOK_PAN_OPENING } from './dish-fit.js?v=0.12.1';
 
 const PAN = { width: 101, height: 41, depth: 31, rimX: 48, rimY: 20 };
 const BOWL = { width: 129, height: 44, depth: 4, rimX: 62, rimY: 17 };
@@ -8,7 +8,7 @@ const PAN_FRAME = { w: 132, h: 57, pivotX: 51, pivotY: 56 };
 const BOWL_FRAME = { w: 134, h: 58, pivotX: 67, pivotY: 29 };
 const TOSS = { rise: 44, travel: 12, tilt: 0.25, strongRise: 54 };
 const SOY = { x: 79, bottom: 205, landing: 166, rippleRadius: 4, markX: 168 };
-const CARRY = { scale: 0.48, bottom: 13 };
+const CARRY = { scale: .83, bottom: 13 };
 const SMOKE_RISE = 16;
 const SAUCE_OPACITY = 0.75;
 const SAUCE_PATHS = [

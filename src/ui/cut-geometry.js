@@ -1,4 +1,4 @@
-import { CUT_BOARD, cutSourcePosition } from '../data/cut-plans.js?v=0.12.0';
+import { CUT_BOARD, cutSourcePosition } from '../data/cut-plans.js?v=0.12.1';
 
 const THIN_LIMIT = 0.75;
 const THICK_LIMIT = 1.25;
@@ -10,8 +10,6 @@ const SLICE_ROW_Y = 200;
 const HOP_HEIGHT_PX = 12;
 const HOP_ANGLE = 0.18;
 const HOP_SEC = 0.24;
-const LANDING_SEC = 1 / 60;
-const LANDING_SQUASH = 0.91;
 
 export const CUT_CLASSES = ['thin', 'mid', 'thick'];
 export const CUT_VARIANTS = Array.from({ length: VARIANTS }, (_, index) => index);
@@ -45,7 +43,7 @@ function restingPoint(column, row, columns, rows) {
 
 function fly(from, to, seconds, direction) {
     if (seconds >= HOP_SEC) {
-        return { ...to, angle: 0, squash: seconds < HOP_SEC + LANDING_SEC ? LANDING_SQUASH : 1 };
+        return { ...to, angle: 0 };
     }
     const progress = Math.max(0, seconds / HOP_SEC);
     const arc = 4 * progress * (1 - progress);
@@ -53,7 +51,6 @@ function fly(from, to, seconds, direction) {
         x: from.x + (to.x - from.x) * progress,
         y: from.y + (to.y - from.y) * progress - HOP_HEIGHT_PX * arc,
         angle: direction * HOP_ANGLE * arc,
-        squash: 1,
     };
 }
 
@@ -94,7 +91,7 @@ export function cutSpriteGeometry(state, pieces, age, reduce) {
             x: CUT_BOARD.x + shift.x + (vertical ? launch.at : piece.x + piece.w / 2) + piece.dx,
             y: CUT_BOARD.y + shift.y + (vertical ? piece.y + piece.h : launch.at) + piece.dy,
         };
-        const motion = reduce ? { ...resting, angle: 0, squash: 1 } : fly(from, resting, state.t + age - launch.time, direction);
+        const motion = reduce ? { ...resting, angle: 0 } : fly(from, resting, state.t + age - launch.time, direction);
         return { piece, face, widthClass, variant: index % VARIANTS, motion };
     });
 }

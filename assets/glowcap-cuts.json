@@ -1,1 +1,14 @@
-{"size":[464,196],"scale":2,"frames":{"big.glowcap":{"rect":[0,0,192,128],"pivot":[0,0]},"cut.glowcap.sliced.face":{"rect":[332,0,36,80],"pivot":[18,80]},"cut.glowcap.sliced.flat":{"rect":[78,128,66,38],"pivot":[33,38]},"cut.glowcap.sliced.party":{"rect":[192,80,153,66],"pivot":[76,35]},"cut.glowcap.sliced.piece.plain.0":{"rect":[345,80,38,48],"pivot":[19,48]},"cut.glowcap.sliced.piece.plain.1":{"rect":[40,128,38,48],"pivot":[19,48]},"cut.glowcap.sliced.piece.thick":{"rect":[0,128,40,50],"pivot":[20,50]},"cut.glowcap.stock":{"rect":[192,0,140,80],"pivot":[70,80]},"glowcap.raw":{"rect":[345,128,32,32],"pivot":[16,31]},"glowcap.sliced":{"rect":[144,128,48,32],"pivot":[24,32]},"pot.glowcap_soup.burnt":{"rect":[192,146,77,25],"pivot":[38,21]},"pot.glowcap_soup.golden":{"rect":[269,160,77,25],"pivot":[38,21]},"pot.glowcap_soup.overdone":{"rect":[78,166,77,25],"pivot":[38,21]},"pot.glowcap_soup.pale":{"rect":[383,0,81,29],"pivot":[40,23]},"pot.glowcap_soup.raw":{"rect":[383,0,81,29],"pivot":[40,23]}}}
+{"size":[464, 438],"scale":2,"frames":{
+    "serve.pot.glowcap.pale":{"rect":[0,314,150,62],"pivot":[75,31]},
+    "serve.scoop.glowcap.pale":{"rect":[316,282,28,20],"pivot":[14,10]},
+    "serve.pot.glowcap.golden":{"rect":[150,314,150,62],"pivot":[75,31]},
+    "serve.scoop.glowcap.golden":{"rect":[344,282,28,20],"pivot":[14,10]},
+    "serve.pot.glowcap.overdone":{"rect":[0,376,150,62],"pivot":[75,31]},
+    "serve.scoop.glowcap.overdone":{"rect":[372,282,28,20],"pivot":[14,10]},
+    "serve.pot.glowcap.burnt":{"rect":[150,376,150,62],"pivot":[75,31]},
+    "serve.scoop.glowcap.burnt":{"rect":[400,282,28,20],"pivot":[14,10]},
+
+
+
+
+    "stock.glowcap": {"rect": [0, 196, 54, 54], "pivot": [27, 51]},"big.glowcap":{"rect":[0,0,192,128],"pivot":[0,0]},"cut.glowcap.sliced.flat":{"rect":[78,128,66,38],"pivot":[33,38]},"cut.glowcap.sliced.party":{"rect":[192,80,153,66],"pivot":[76,35]},"cut.glowcap.sliced.piece.plain.0":{"rect":[345,80,38,48],"pivot":[19,48]},"cut.glowcap.sliced.piece.plain.1":{"rect":[40,128,38,48],"pivot":[19,48]},"cut.glowcap.sliced.piece.thick":{"rect":[0,128,40,50],"pivot":[20,50]},"cut.glowcap.stock":{"rect":[192,0,140,80],"pivot":[70,80]},"glowcap.raw":{"rect":[345,128,32,32],"pivot":[16,31]},"glowcap.sliced":{"rect":[144,128,48,32],"pivot":[24,32]},"pot.glowcap_soup.burnt":{"rect":[234,282,78,32],"pivot":[39,16]},"pot.glowcap_soup.golden":{"rect":[78,282,78,32],"pivot":[39,16]},"pot.glowcap_soup.overdone":{"rect":[156,282,78,32],"pivot":[39,16]},"pot.glowcap_soup.pale":{"rect":[0,282,78,32],"pivot":[39,16]},"pot.glowcap_soup.raw":{"rect":[0,282,78,32],"pivot":[39,16]}}}

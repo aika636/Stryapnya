@@ -1,7 +1,8 @@
-import { cutStock, fixedCutPieceFrame, pieceProgress, potatoStickFrame, restingCutPiece } from './cut-art-geometry.js?v=0.12.0';
-import { cutWidthClass } from './cut-geometry.js?v=0.12.0';
-import { drawBoardPiece, drawCutStockShadow } from './cut-board-fit.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { unscaleCutPoint } from './cut-product-scale.js?v=0.12.1';
+import { cutStock, fixedCutPieceFrame, pieceProgress, potatoStickFrame, restingCutPiece } from './cut-art-geometry.js?v=0.12.1';
+import { cutWidthClass } from './cut-geometry.js?v=0.12.1';
+import { drawBoardPiece, drawCutStockShadow, drawUniformFrameBox } from './cut-board-fit.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
 
 const POTATO_FACE_PX = 2.5;
 const STOCK_SHADOW = { rx: 15, ry: 2.5, opacity: 0.28 };
@@ -12,6 +13,7 @@ const TOMATO_FLAT_HEIGHT = 19;
 const TOMATO_OUTER_SCALE = 0.83;
 const TOMATO_THICKNESS_SCALE = 0.38;
 const SLIDE_ARC_PX = 8;
+const SLIDE_CORNER = 0.42;
 const CHEESE_SLICE_WIDTH = 28;
 const CHEESE_SLICE_HEIGHT = 12;
 const CHEESE_THICKNESS_SCALE = 0.35;
@@ -22,8 +24,6 @@ const FAN_STEP_PX = 23;
 const FAN_STAGGER_PX = [0, -5, 2, -3];
 const FAN_TILT_RAD = -0.17;
 const FAN_TURN_RAD = 0.11;
-const FLAT_FAN = { x: 69, y: 185, stepX: 14, stepY: 3, angle: -0.40, turn: 0.23 };
-const ROLL_ROWS = { columns: 4, x: 45, y: 170, gapX: 29, gapY: 22, tilt: 0.1 };
 const ROW_TILT_RAD = 1.24;
 const CAESAR_SLICE_ORDER = [0, 0, 2, 1];
 const NATURAL_CUT_ARC_PX = 3;
@@ -42,9 +42,9 @@ const MIN_CUT_EDGE_PX = 4;
 const MIN_POTATO_STICK_PX = 3;
 const MIN_RESTING_SLICE_RATIO = 0.64;
 const STICK_PILE = [
-    { x: 82, y: 160, angle: -0.34 }, { x: 109, y: 161, angle: 0.25 },
-    { x: 97, y: 169, angle: -0.14 }, { x: 108, y: 178, angle: 0.07 },
-    { x: 79, y: 179, angle: 0.14 },
+    { x: 82, y: 157, angle: -0.36 }, { x: 111, y: 162, angle: 0.33 },
+    { x: 92, y: 170, angle: -0.22 }, { x: 112, y: 181, angle: 0.13 },
+    { x: 81, y: 181, angle: 0.21 },
 ];
 const DICE_PILE = [
     { x: 72, y: 174, angle: -0.12 }, { x: 91, y: 173, angle: 0.13 },
@@ -63,7 +63,6 @@ const CONTACT_SHADOWS = {
     apple: { opacity: 0.27, width: 0.43, height: 0.17 },
     beet: { opacity: 0.32, width: 0.47, height: 0.24 },
 };
-const BEET_LAY_FLAT = 0.72;
 const BEET_GROUP_SIZE = { w: 34, h: 21, thicknessScale: 0.4 };
 const LOOSE_SPOTS = [
     { x: 54, y: 179 }, { x: 81, y: 190 }, { x: 112, y: 181 }, { x: 140, y: 191 },
@@ -77,6 +76,7 @@ const FLAT_PILE = [
 ];
 const LOOSE_STAGGER_PX = [-5, 4, -4, 3];
 const PILE_REVEAL = { start: 0.14, end: 0.68 };
+const LOWER_PILE_REVEAL = { start: 0.38, end: 0.74 };
 
 function roughIncision(cut) {
     if (!cut) return false;
@@ -92,14 +92,35 @@ function loosePieceStyle(state, index) {
     return 'even';
 }
 
-function drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { spread = 0, scale = 1, shadow } = {}) {
+function restingPosition(target, geometry) {
+    if (!geometry) return target;
+    // Место для кучки задаётся на доске, независимо от сдвига целой заготовки.
+    return { ...target, ...unscaleCutPoint(target, geometry) };
+}
+
+function slideFraction(progress, slideBelow) {
+    if (!slideBelow) return { x: progress, y: progress };
+    return {
+        x: Math.max(0, (progress - SLIDE_CORNER) / (1 - SLIDE_CORNER)),
+        y: Math.min(1, progress / SLIDE_CORNER),
+    };
+}
+
+function poseBetween(start, end, progress) {
+    const eased = progress * progress * (3 - 2 * progress);
+    return start + (end - start) * eased;
+}
+
+function drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { spread = 0, scale = 1, shadow, geometry, box } = {}) {
+    target = restingPosition(target, geometry);
     const eased = progress * progress * (3 - 2 * progress);
     const x = piece.x + piece.w / 2;
     const y = board.y + board.h / 2;
-    const pileX = x + (target.x - x) * eased;
-    const pileY = y + (target.y + LOOSE_STAGGER_PX[index % LOOSE_STAGGER_PX.length] * spread - y) * eased;
+    const motion = slideFraction(eased, art.slideBelow);
+    const pileX = x + (target.x - x) * motion.x;
+    const pileY = y + (target.y + LOOSE_STAGGER_PX[index % LOOSE_STAGGER_PX.length] * spread - y) * motion.y;
     const pose = { x: pileX, y: pileY, angle: (target.angle ?? 0) * eased };
-    const reveal = pileReveal(progress);
+    const reveal = pileReveal(progress, art.slideBelow ? LOWER_PILE_REVEAL : PILE_REVEAL);
     if (reveal < 1) {
         ctx.save();
         ctx.globalAlpha *= 1 - reveal;
@@ -107,17 +128,17 @@ function drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame,
         ctx.restore();
     }
     if (reveal === 1) {
-        drawBoardPiece(ctx, atlas, frame, pose, { scale, shadow });
+        drawBoardPiece(ctx, atlas, frame, pose, { scale, shadow, geometry, box });
     } else if (reveal > 0) {
         ctx.save();
         ctx.globalAlpha *= reveal;
-        drawBoardPiece(ctx, atlas, frame, pose, { scale, shadow });
+        drawBoardPiece(ctx, atlas, frame, pose, { scale, shadow, geometry, box });
         ctx.restore();
     }
 }
 
-function pileReveal(progress) {
-    return Math.min(1, Math.max(0, (progress - PILE_REVEAL.start) / (PILE_REVEAL.end - PILE_REVEAL.start)));
+function pileReveal(progress, { start, end } = PILE_REVEAL) {
+    return Math.min(1, Math.max(0, (progress - start) / (end - start)));
 }
 
 function drawLoosePiece(ctx, atlas, art, board, piece, index, progress, width, style) {
@@ -127,7 +148,8 @@ function drawLoosePiece(ctx, atlas, art, board, piece, index, progress, width, s
     const spread = style === 'wild' ? 1 : 0.35;
     const { x, y, angle } = spots[index];
     const target = { x, y, angle: art.dicePile && !art.boardPile ? angle : 0 };
-    drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { spread });
+    const scale = 1 + ((art.pileScale ?? 1) - 1) * progress;
+    drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { spread, scale, geometry: art.geometry });
     return true;
 }
 
@@ -140,37 +162,25 @@ function cutShadow(product, w, h, progress) {
     };
 }
 
-function drawStockSpan(ctx, atlas, frame, board, start, width, x, targetWidth) {
-    ctx.save();
-    ctx.translate(x, board.y);
-    ctx.scale(targetWidth / width, 1);
-    atlas.drawRegion(ctx, frame, { x: start, y: 0, w: width, h: board.h }, 0, 0);
-    ctx.restore();
-}
-
 function drawPreparedRest(ctx, atlas, art, board, rest, piece = rest) {
-    const drawSpan = (frame, sourceX, sourceWidth, start, width) => {
+    const drawSpan = (frame, sourceX, start, width) => {
         const left = Math.max(start, piece.x);
         const right = Math.min(start + width, piece.x + piece.w);
         if (right <= left) return;
-        const sourceScale = sourceWidth / width;
-        drawStockSpan(ctx, atlas, frame, board, sourceX + (left - start) * sourceScale,
-            (right - left) * sourceScale, left, right - left);
+        atlas.drawRegion(ctx, frame, { x: sourceX + left - start, y: 0, w: right - left, h: board.h }, left, board.y);
     };
     const face = Math.min(art.faceWidth, rest.w);
-    drawSpan(art.face ?? art.stock, 0, art.faceWidth, rest.x, face);
+    drawSpan(art.face ?? art.stock, 0, rest.x, face);
     const body = rest.w - face;
     if (body <= 0) return;
     const tip = Math.min(STOCK_TIP_PX, body / 2);
     const center = body - tip;
-    drawSpan(art.stock, art.faceWidth, board.w - art.faceWidth - STOCK_TIP_PX,
-        rest.x + face, center);
-    drawSpan(art.stock, board.w - STOCK_TIP_PX, STOCK_TIP_PX,
-        rest.x + face + center, tip);
+    drawSpan(art.stock, board.w - tip - center, rest.x + face, center);
+    drawSpan(art.stock, board.w - tip, rest.x + face + center, tip);
 }
 
 function drawStockFragment(ctx, atlas, art, board, piece, x, y) {
-    if (art.party && !art.natural && !art.stockInsetX && piece.stockX > board.x) {
+    if (art.party && !art.natural && !art.keepStockShape && !art.stockInsetX && piece.stockX > board.x) {
         // Оба куска выходят из той заготовки, которая лежала на доске перед резом.
         const rest = { x: piece.stockX, w: board.x + board.w - piece.stockX };
         ctx.save();
@@ -180,7 +190,7 @@ function drawStockFragment(ctx, atlas, art, board, piece, x, y) {
         return;
     }
     const sourceX = (art.stockInsetX ?? 0) + piece.x - board.x;
-    if (art.sticks) drawCutStockShadow(ctx, atlas, art.stock, { ...board, x, y, w: piece.w }, sourceX, STOCK_SHADOW);
+    if (art.sticks) drawCutStockShadow(ctx, atlas, art.stock, { ...board, x, y, w: piece.w }, sourceX, STOCK_SHADOW, art.geometry);
     atlas.drawRegion(ctx, art.stock, { x: sourceX, y: 0, w: piece.w, h: board.h }, x, y);
 }
 
@@ -189,7 +199,7 @@ function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
     if (product === 'potato' || product === 'pepperoni') {
         const sourceX = (art.stockInsetX ?? 0) + rest.x - board.x;
         if (!art.party || art.stockInsetX || rest.x === board.x) {
-            drawCutStockShadow(ctx, atlas, art.stock, { ...board, ...rest }, sourceX, STOCK_SHADOW);
+            drawCutStockShadow(ctx, atlas, art.stock, { ...board, ...rest }, sourceX, STOCK_SHADOW, art.geometry);
         }
     }
     if (art.stockInsetX) {
@@ -198,10 +208,10 @@ function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
         return;
     }
     if (rest.x === board.x) {
-        atlas.drawFrameBox(ctx, art.stock, board);
+        drawUniformFrameBox(ctx, atlas, art.stock, board);
         return;
     }
-    if (art.natural) {
+    if (art.natural || art.keepStockShape) {
         atlas.drawRegion(ctx, art.stock, { x: rest.x - board.x, y: 0, w: rest.w, h: board.h }, rest.x, board.y);
         return;
     }
@@ -210,11 +220,11 @@ function drawStock(ctx, atlas, art, product, board, rest, cutCount) {
         return;
     }
     if (art.remainders) {
-        atlas.drawFrameBox(ctx, art.remainders[cutCount - 1], board);
+        drawUniformFrameBox(ctx, atlas, art.remainders[cutCount - 1], board);
         return;
     }
     if (product === 'cheese') {
-        atlas.drawFrameBox(ctx, art.face, { ...board, ...rest });
+        atlas.drawRegion(ctx, art.face, { x: 0, y: 0, w: rest.w, h: board.h }, rest.x, board.y);
         return;
     }
     atlas.drawRegion(ctx, art.stock, { x: rest.x - board.x, y: 0, w: rest.w, h: board.h }, rest.x, board.y);
@@ -237,31 +247,22 @@ function preparedTarget(art, product, index) {
             y: y + Math.floor(index / columns) * gapY + FAN_STAGGER_PX[index % columns] * 0.45,
             angle: index % 2 ? FAN_TURN_RAD : -FAN_TURN_RAD };
     }
-    if (art.kind === 'roll') {
-        return { x: ROLL_ROWS.x + index % ROLL_ROWS.columns * ROLL_ROWS.gapX,
-            y: ROLL_ROWS.y + Math.floor(index / ROLL_ROWS.columns) * ROLL_ROWS.gapY,
-            angle: index % 2 ? ROLL_ROWS.tilt : -ROLL_ROWS.tilt };
-    }
     const angle = art.kind === 'row' ? ROW_TILT_RAD : FAN_TILT_RAD + index * FAN_TURN_RAD;
     return { x: FAN_START_X + index * FAN_STEP_PX, y: PARTY_Y + FAN_STAGGER_PX[index], angle };
 }
 
-function cutPiecePose(art, product, board, piece, index, progress, flatSlice) {
-    let target = art.party ? preparedTarget(art, product, index) : restingCutPiece(product, index);
-    if (flatSlice) {
-        target = {
-            x: FLAT_FAN.x + index * FLAT_FAN.stepX, y: FLAT_FAN.y + index * FLAT_FAN.stepY,
-            angle: FLAT_FAN.angle + index * FLAT_FAN.turn,
-        };
-    }
+function cutPiecePose(art, product, board, piece, index, progress) {
+    const resting = art.party ? preparedTarget(art, product, index) : restingCutPiece(product, index);
+    const target = restingPosition(resting, art.geometry);
     const eased = progress * progress * (3 - 2 * progress);
     const sourceX = piece.x + piece.w / 2;
     const sourceY = board.y + board.h / 2;
     const arcHeight = art.natural ? NATURAL_CUT_ARC_PX : SLIDE_ARC_PX;
-    const arc = product === 'potato' ? 0 : arcHeight * 4 * eased * (1 - eased);
+    const arc = product === 'potato' || art.slideBelow ? 0 : arcHeight * 4 * eased * (1 - eased);
+    const motion = slideFraction(eased, art.slideBelow);
     return {
-        x: sourceX + (target.x - sourceX) * eased,
-        y: sourceY + (target.y - sourceY) * eased - arc,
+        x: sourceX + (target.x - sourceX) * motion.x,
+        y: sourceY + (target.y - sourceY) * motion.y - arc,
         angle: art.kind === 'row' ? Math.PI / 2 + (target.angle - Math.PI / 2) * eased : target.angle * eased,
     };
 }
@@ -305,8 +306,7 @@ function preparedPiece(atlas, art, board, piece, index, progress, equalWidth) {
     return { frame, w: edgeWidth + (art.width - edgeWidth) * progress, h: board.h + (height - board.h) * progress };
 }
 
-function restingBeetGroup(atlas, art, index, piece, equalWidth, progress) {
-    if (progress < BEET_LAY_FLAT) return null;
+function restingBeetGroup(atlas, art, index, piece, equalWidth) {
     const widthClass = cutWidthClass(piece.w, equalWidth);
     const frame = art.restingPieces[widthClass === 'thick' ? 2 : index % 2];
     if (!atlas.has(frame)) return null;
@@ -331,7 +331,8 @@ function pieceFrame(atlas, art, product, board, piece, index, progress, equalWid
 function drawPotatoStick(ctx, atlas, art, board, piece, index, progress, equalWidth) {
     const frame = potatoStickFrame(piece, index, equalWidth);
     const target = (art.boardPile ?? STICK_PILE)[index];
-    drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { shadow: STICK_SHADOW });
+    const options = { scale: art.pileScale, shadow: STICK_SHADOW, geometry: art.geometry };
+    drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, options);
 }
 
 function batonSlice(piece, index, incision) {
@@ -339,26 +340,43 @@ function batonSlice(piece, index, incision) {
     return { ...piece, w, x: index === 0 ? incision.at - w : incision.at };
 }
 
-export function drawCutArt(ctx, atlas, art, state, age, reduce) {
+export function drawCutArt(ctx, atlas, art, state, age, reduce, geometry) {
+    if (geometry) art = { ...art, geometry };
     const { product, stages } = state.p.products[state.productIndex];
     const { board, pieces, rest } = cutStock(state);
     const equalWidth = board.w / (stages[0].positions.length + 1);
     const batonCut = product === 'baton' ? state.cuts[0] : null;
     if (batonCut) {
         const { pose, box, shadow } = BATON_REST;
-        drawBoardPiece(ctx, atlas, art.stock, pose, { box, shadow });
+        drawBoardPiece(ctx, atlas, art.stock, restingPosition(pose, geometry), { box, shadow, geometry });
     } else {
         drawStock(ctx, atlas, art, product, board, rest, state.cuts.length);
     }
-    const flatSlice = art.settledSlice && atlas.has(art.settledSlice.frame) ? art.settledSlice : null;
     let looseFromCut = false;
     for (const [index, span] of pieces.entries()) {
         const stockX = !rest && index === pieces.length - 1 ? pieces[index - 1].x : span.x;
         const piece = batonCut ? batonSlice(span, index, batonCut) : { ...span, stockX };
         const progress = pieceProgress(state, piece, age, reduce);
         const width = cutWidthClass(piece.w, equalWidth);
+        const beetGroup = art.restingPieces && restingBeetGroup(atlas, art, index, piece, equalWidth);
+        if (beetGroup) {
+            const { frame, w, h } = beetGroup;
+            const box = { x: -w / 2, y: -h / 2, w, h };
+            const shadow = cutShadow(product, w, h, progress);
+            drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame,
+                art.restingPile[index], { box, shadow, geometry });
+            continue;
+        }
         if (art.sticks) {
             drawPotatoStick(ctx, atlas, art, board, piece, index, progress, equalWidth);
+            continue;
+        }
+        if (art.piecesInOrder) {
+            const portion = Math.sqrt(Math.max(MIN_RESTING_SLICE_RATIO, piece.w / equalWidth));
+            const scale = portion * art.pileScale;
+            const options = { scale, shadow: LAYERED_PILE_SHADOW, geometry };
+            drawSettlingPile(ctx, atlas, art, board, piece, index, progress,
+                art.piecesInOrder[index], art.boardPile[index], options);
             continue;
         }
         if (art.loose) {
@@ -373,32 +391,43 @@ export function drawCutArt(ctx, atlas, art, state, age, reduce) {
                 ? fixedCutPieceFrame(art, index, width)
                 : art.pieces[width === 'thick' ? 2 : index % 2];
             const target = (art.boardPile ?? art.loosePile ?? FLAT_PILE)[index];
-            const scale = art.fixedPieceScale ? 1 : Math.sqrt(Math.max(MIN_RESTING_SLICE_RATIO, piece.w / equalWidth));
+            const portion = art.fixedPieceScale ? 1 : Math.sqrt(Math.max(MIN_RESTING_SLICE_RATIO, piece.w / equalWidth));
+            const scale = portion * (1 + ((art.pileScale ?? 1) - 1) * progress);
             const shadow = art.fixedPieceScale && !art.bakedContact ? LAYERED_PILE_SHADOW : null;
-            drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { scale, shadow });
+            drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { scale, shadow, geometry });
+            const extra = art.extraPieces?.[index];
+            if (extra && progress > 0) {
+                const settled = restingPosition(extra, geometry);
+                const x = poseBetween(piece.x + piece.w / 2, settled.x, progress);
+                const y = poseBetween(board.y + board.h / 2, settled.y, progress);
+                ctx.save();
+                ctx.globalAlpha *= pileReveal(progress);
+                drawBoardPiece(ctx, atlas, art.pieces[1], { x, y, angle: extra.angle }, { scale: extra.scale, shadow, geometry });
+                ctx.restore();
+            }
             continue;
         }
-        const flat = flatSlice && !rest && progress === 1;
-        const pose = cutPiecePose(art, product, board, piece, index, progress, flat);
+        const pose = cutPiecePose(art, product, board, piece, index, progress);
         if (art.natural) {
-            const scale = product === 'taco_beef' ? Math.sqrt(Math.max(MIN_RESTING_SLICE_RATIO, piece.w / equalWidth)) : 1;
-            drawBoardPiece(ctx, atlas, art.pieces[index], pose, { scale });
+            const portion = product === 'taco_beef' ? Math.sqrt(Math.max(MIN_RESTING_SLICE_RATIO, piece.w / equalWidth)) : 1;
+            const scale = portion * (1 + ((art.pileScale ?? 1) - 1) * progress);
+            drawBoardPiece(ctx, atlas, art.pieces[index], pose, { scale, geometry });
+            continue;
+        }
+        if (art.slideBelow) {
+            const target = preparedTarget(art, product, index);
+            const { frame, w, h } = pieceFrame(atlas, art, product, board, piece, index, 1, equalWidth);
+            const box = { x: -w / 2, y: -h / 2, w, h };
+            const scale = 1 + ((art.pileScale ?? 1) - 1) * progress;
+            drawSettlingPile(ctx, atlas, art, board, piece, index, progress, frame, target, { scale, geometry, box });
             continue;
         }
         const normalWidth = batonCut ? BATON_SLICE_PX : equalWidth;
-        let sprite = pieceFrame(atlas, art, product, board, piece, index, progress, normalWidth);
-        if (art.restingPieces) {
-            sprite = restingBeetGroup(atlas, art, index, piece, equalWidth, progress) ?? sprite;
-        }
-        if (flat) {
-            const height = flatSlice.h + (piece.w - equalWidth) * SLICE_THICKNESS_SCALE;
-            sprite = { frame: flatSlice.frame, w: piece.w + (flatSlice.w - piece.w) * progress,
-                h: board.h + (height - board.h) * progress };
-        }
-        const { frame, w, h, mirror } = sprite;
+        const { frame, w, h, mirror } = pieceFrame(atlas, art, product, board, piece, index, progress, normalWidth);
         const shadowProgress = art.kind === 'row' ? progress : Math.max(0, (progress - 0.5) * 2);
         const shadow = cutShadow(product, w, h, shadowProgress);
         const reveal = art.restingPieces ? pileReveal(progress) : 1;
+        const scale = 1 + ((art.pileScale ?? 1) - 1) * progress;
         if (reveal < 1) {
             ctx.save();
             ctx.globalAlpha *= 1 - reveal;
@@ -408,7 +437,7 @@ export function drawCutArt(ctx, atlas, art, state, age, reduce) {
         if (reveal === 0) continue;
         ctx.save();
         ctx.globalAlpha *= reveal;
-        drawBoardPiece(ctx, atlas, frame, pose, { box: { x: -w / 2, y: -h / 2, w, h }, mirror, shadow });
+        drawBoardPiece(ctx, atlas, frame, pose, { box: { x: -w / 2, y: -h / 2, w, h }, mirror, shadow, scale, geometry });
         ctx.restore();
     }
 }

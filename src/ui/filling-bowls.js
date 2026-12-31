@@ -1,11 +1,12 @@
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.0';
-import { hasRawBeet } from '../data/new-year-art.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
-import { drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip, SOURCE_BOWL_FOOT_Y } from './mix-art.js?v=0.12.0';
-import { drawPortion, portionFrame } from './portions.js?v=0.12.0';
-import { drawDeposit } from './pour-effects.js?v=0.12.0';
-import { TRIFLE_LAYER_BOTTOM, TRIFLE_LAYER_PX } from './trifle-scene.js?v=0.12.0';
-import { drawRoastPiece, roastPieceProgress, ROAST_CHICKEN, ROAST_FORM_BOTTOM_PX, ROAST_WEDGES } from './roast-form.js?v=0.12.0';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.1';
+import { hasRawBeet } from '../data/new-year-art.js?v=0.12.1';
+import { PRODUCT_SIZES, SIZE_POWER } from '../data/product-sizes.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.1';
+import { drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip, SOURCE_BOWL_FOOT_Y, SOURCE_BOWL_FRAME_WIDTH } from './mix-art.js?v=0.12.1';
+import { drawPortion, portionFrame } from './portions.js?v=0.12.1';
+import { drawDeposit } from './pour-effects.js?v=0.12.1';
+import { TRIFLE_LAYER_BOTTOM, TRIFLE_LAYER_PX } from './trifle-scene.js?v=0.12.1';
+import { drawRoastPiece, roastPieceProgress, ROAST_CHICKEN, ROAST_FORM_BOTTOM_PX, ROAST_WEDGES } from './roast-form.js?v=0.12.1';
 
 export const FILLING_POUR_SEC = .95;
 const LIFT_END = .28;
@@ -22,10 +23,21 @@ const SHADOW_Y_PX = 9;
 const ROLL_FOOD_DEPTH_PX = 4;
 const READY_SOURCE_STROKE = '#f6dda4';
 
-const TACO_FOOD = { w: 34, h: 23, depth: 4 };
+const BOWL_DIAMETER_CM = 18;
+const BOWL_OPENING_SHARE = .88;
+const SCALED_FOOD = {
+    'tacos.fried': 'taco_beef', 'tacos.tomato': 'tomato', 'shelf.lettuce': 'lettuce',
+    'herring.cut': 18, 'herring.onion': 'onion', 'herring.potato': 'potato',
+    'herring.carrot': 'carrot', 'herring.beet': 'beet', 'herring.beet.raw': 'beet',
+    'mimosa.onion': 'onion', 'mimosa.potato': 'potato', 'mimosa.carrot': 'carrot', 'mimosa.white': 6,
+    'sushi_rice.boiled': 'sushi_rice', 'rolls.cucumber.cut': 'cucumber',
+    'avocado.cut': 'avocado', 'salmon.cut': 'salmon',
+};
+const TACO_FOOD = { depth: 4 };
+const ROLL_FOOD = { depth: ROLL_FOOD_DEPTH_PX };
 const BLINI_FOOD = { w: 42, h: 31, depth: 7 };
-const HERRING_FOOD = { w: 43, h: 35, depth: 5, maxScale: 1 };
-const MIMOSA_FOOD = { w: 35, h: 19, depth: 4 };
+const HERRING_FOOD = { depth: 5 };
+const MIMOSA_FOOD = { depth: 4 };
 const TRIFLE_FOOD = { w: 31, h: 22, depth: 6 };
 const TRIFLE_CREAM_DROP = { w: 20, h: 12, landStart: .42, landEnd: .54 };
 const CREAM_FOOD = { w: 34, h: 18, depth: 4 };
@@ -42,7 +54,7 @@ const TOPPINGS = {
         frames: { biscuit: 'table.biscuit.raw', 'cream.whipped': 'cream.whipped' } },
     tacos_fill: { width: 42, surfaceY: 151, food: TACO_FOOD,
         frames: { 1: 'tacos.fried', 2: 'tacos.tomato', 3: 'shelf.lettuce' } },
-    rolls: { width: 35, surfaceY: 154, frames: {
+    rolls: { width: 35, surfaceY: 154, food: ROLL_FOOD, frames: {
         'sushi_rice.boiled': 'sushi_rice.boiled', 'cucumber.cut': 'rolls.cucumber.cut',
         'avocado.cut': 'avocado.cut', 'salmon.cut': 'salmon.cut',
     } },
@@ -150,10 +162,30 @@ function crumbSuffix(portion) {
     return stage ? `.${stage}` : '';
 }
 
+export function fillingFoodCm(frame) {
+    const stock = frame.replace(/\.(golden|pale|overdone|burnt)$/, '');
+    const product = frame.startsWith('turn.tacos.') ? 'taco_beef' : SCALED_FOOD[stock];
+    if (!product) return null;
+    return typeof product === 'number' ? product : Math.max(...PRODUCT_SIZES[product]);
+}
+
+function bowlFoodZoom(atlas, frame, food, bowlWidth) {
+    const size = atlas.frameSize(frame);
+    if (!size) return 0;
+    const cm = fillingFoodCm(frame);
+    const bounds = cm && atlas.frameBounds?.(frame);
+    if (bounds?.w && bounds.h && bowlWidth) {
+        const diameter = bowlWidth * (cm / BOWL_DIAMETER_CM) ** SIZE_POWER;
+        const fit = bowlWidth * BOWL_OPENING_SHARE;
+        return Math.min(diameter / Math.max(bounds.w, bounds.h), fit / bounds.w);
+    }
+    return Math.min((food.w ?? bowlWidth) / size.width, (food.h ?? bowlWidth) / size.height);
+}
+
 function drawBowlFood(ctx, atlas, frame, food, x, y, amount, bowlWidth = 0, angle = 0) {
     const size = atlas.frameSize(frame);
     if (!size) return;
-    const scale = Math.min(food.w / size.width, food.h / size.height, food.maxScale ?? Infinity) * Math.sqrt(amount);
+    const scale = bowlFoodZoom(atlas, frame, food, bowlWidth) * Math.sqrt(amount);
     const w = size.width * scale;
     const h = size.height * scale;
     const offset = ingredientBowlFoodOffset(bowlWidth, w, angle);
@@ -167,11 +199,24 @@ const STOCK_FILLINGS = {
     parmesan: 'big.parmesan',
     ramen_noodles: 'big.ramen_noodles',
 };
-const STOCK_BOWL_MAX_WIDTH_PX = 44;
+export const STOCK_BOWL_MAX_WIDTH_PX = 44;
+
+export function stockFillingFrame(atlas, product) {
+    const frame = product === 'curd' && atlas.has?.('stock.curd') ? 'stock.curd' : STOCK_FILLINGS[product];
+    return frame && atlas.has?.(frame) && atlas.has?.('depth.mix.bowl') ? frame : null;
+}
+
+/** Габарит миски с припасом при её наибольшей ширине. */
+export function stockBowlBounds(atlas) {
+    const bowl = atlas.frameBounds?.('depth.mix.bowl');
+    if (!bowl) return null;
+    const scale = STOCK_BOWL_MAX_WIDTH_PX / SOURCE_BOWL_FRAME_WIDTH;
+    return { x: bowl.x * scale, y: bowl.y * scale, w: bowl.w * scale, h: bowl.h * scale };
+}
 
 export function drawStockFillingBowl(ctx, atlas, product, x, foot, maxWidth) {
-    const frame = STOCK_FILLINGS[product];
-    if (!frame || !atlas.has(frame) || !atlas.has('depth.mix.bowl')) return false;
+    const frame = stockFillingFrame(atlas, product);
+    if (!frame) return false;
     const width = Math.min(maxWidth, STOCK_BOWL_MAX_WIDTH_PX);
     const scale = width / STOCK_BOWL_MAX_WIDTH_PX;
     ctx.save();
@@ -357,7 +402,8 @@ export function drawFillingBowls(ctx, atlas, state, inputs, recipe, controls, fi
     for (const [index, id] of portions.entries()) {
         if (!isFillingBowl(layout, index, id)) continue;
         const portion = inputs[layers?.[index] ?? index];
-        const frame = fillingFrame(bowl, index, portion, recipe);
+        let frame = fillingFrame(bowl, index, portion, recipe);
+        if (frame === 'curd.raw' && atlas.has('stock.curd')) frame = 'stock.curd';
         const home = homes[index];
         const placed = Boolean(placements[index]);
         const available = acceptsPortion(state, index);

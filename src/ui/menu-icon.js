@@ -1,4 +1,4 @@
-import { el } from './dom.js?v=0.12.0';
+import { el } from './dom.js?v=0.12.1';
 
 const THUMB_WIDTH = 180;
 const THUMB_HEIGHT = 100;

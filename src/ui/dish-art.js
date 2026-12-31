@@ -1,11 +1,11 @@
-import { drawSaladPile } from './salad-pieces.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { BAKED_PORTIONS, LEMONADE_OUTCOMES, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes } from '../data/portion-frames.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS, servingScale } from '../data/plate-layouts.js?v=0.12.0';
-import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.12.0';
-import { withServingSize } from './serving-size.js?v=0.12.0';
-import { depthFrame } from './atlas.js?v=0.12.0';
-import { drawTrifleGlass, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.12.0';
+import { drawSaladPile } from './salad-pieces.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { BAKED_PORTIONS, LEMONADE_OUTCOMES, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes } from '../data/portion-frames.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.12.1';
+import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.12.1';
+import { withServingSize } from './serving-size.js?v=0.12.1';
+import { depthFrame } from './atlas.js?v=0.12.1';
+import { drawTrifleGlass, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.12.1';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const TOMATO = 'tomato';
@@ -27,9 +27,9 @@ const MELTED_CHEESE = { x: PLATE.x - 18, y: PLATE.y + 4, w: 28, h: 7 };
 const HERB_EDGE_PX = 0.5;
 const SALAD_WELL_SCALE = 0.74;
 const SALAD_WELL_LIFT_PX = 5;
-const SALAD_SOURCE_SCALE = { x: 1.06, y: 0.82 };
-const SALAD_SOURCE_Y_PX = 5;
-const SALAD_SOURCE_FILL_Y = -33;
+const SALAD_SOURCE_SCALE = { x: 1.12, y: .92 };
+const SALAD_SOURCE_Y_PX = 8;
+const SALAD_SOURCE_FILL_Y = -34;
 const SALAD_TRANSFER_LIFT_PX = 9;
 const SALAD_SERVING_BOWL = 'serving.veg_salad.depth.serve.bowl.plated';
 const SALAD_BOWL_SIZE = { w: 121, h: 78, pivotY: 42 };
@@ -38,6 +38,7 @@ const PLATING_DASH_PX = [3, 2];
 const PASTA_CHEESE_SLICES = [
     { x: -10, y: -1, angle: -.25 }, { x: 8, y: -5, angle: .14 }, { x: 1, y: 4, angle: -.17 },
 ];
+const PASTA_CHEESE_PORTION_SCALE = 1.17;
 const CHEESE_SLICE = { width: 23, height: 12 };
 const CHEESE_SOFTEN_AFTER = .14;
 const CHEESE_SOFTEN_SPAN = .76;
@@ -80,7 +81,7 @@ function heatOutcome(portion) {
     return portion.outcome ?? breakfastOutcome(portion) ?? ['monolith', ...HEATS, 'cloudy'].find(heat => portion.tags?.includes(heat));
 }
 
-function heatOf(portion) {
+export function heatOf(portion) {
     const heat = heatOutcome(portion);
     if (heat === 'monolith' || !heat && portion.critical) return 'burnt';
     return HEATS.includes(heat) ? heat : 'golden';
@@ -270,15 +271,16 @@ export function drawSaladSource(ctx, atlas, portion, x, y, empty = false) {
 }
 
 function saladTransferScale() {
-    return SALAD_WELL_SCALE * servingScale('salad');
+    return SALAD_WELL_SCALE * servingScale('salad') * tableSetting('salad').scale;
 }
 
 export function drawSaladCarry(ctx, atlas, portion, carry, home) {
     const start = carry.origin ?? home;
     const travel = Math.hypot(carry.x - start.x, carry.y - start.y);
-    const remaining = Math.hypot(carry.x - PLATE.x, carry.y - PLATE.y);
+    const target = tableSetting('salad');
+    const remaining = Math.hypot(carry.x - PLATE.x - target.x, carry.y - PLATE.y - target.y);
     const progress = travel / (travel + remaining || 1);
-    const platingScale = servingScale('salad');
+    const platingScale = servingScale('salad') * tableSetting('salad').scale;
     const scale = saladTransferScale();
     const sourceY = home.y + SALAD_SOURCE_Y_PX + SALAD_SOURCE_FILL_Y * SALAD_SOURCE_SCALE.y;
     const startY = sourceY - start.y;
@@ -433,7 +435,8 @@ export function hasPlatedArt(atlas, mainId) {
 export function drawPastaCheese(ctx, atlas, x, y, scale = 1, melt = 0) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(scale, scale);
+    const portionScale = scale * PASTA_CHEESE_PORTION_SCALE;
+    ctx.scale(portionScale, portionScale);
     ctx.globalAlpha *= 1 - melt;
     const w = CHEESE_SLICE.width * (1 + melt * .33);
     const h = CHEESE_SLICE.height * (1 - melt * .44);

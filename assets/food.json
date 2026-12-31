@@ -1,10 +1,10 @@
 {
-  "size": [
-    320,
-    1219
-  ],
+  "size": [320, 1274],
   "scale": 2,
   "frames": {
+    "stock.mushroom": {"rect": [0, 1219, 58, 53], "pivot": [29, 50]},
+    "stock.apple": {"rect": [58, 1219, 61, 55], "pivot": [30, 52]},
+    "stock.herbs": {"rect": [119, 1219, 54, 42], "pivot": [27, 39]},
     "apple.cut": {
       "rect": [
         234,

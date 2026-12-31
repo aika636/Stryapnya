@@ -1,4 +1,4 @@
-import { PLATE, SHAKE_RIM_Y as RIM_Y, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.0';
+import { PLATE, SHAKE_RIM_Y as RIM_Y, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.1';
 
 const STICK_CLIP_SIZE = 30;
 const CREAM_OVERLAP_Y = RIM_Y - 3;

@@ -1,5 +1,5 @@
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { assemble, cutGroup, dish, serve } from './popular-recipe-parts.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { assemble, cutGroup, dish, serve } from './popular-recipe-parts.js?v=0.12.1';
 
 function heatDish(id, label, vessel, inputs, output, options = {}) {
     return { id, label, verb: 'heat', zone: 'heat', inputs, output,

@@ -1,19 +1,20 @@
-import { drawVesselShadow } from './serving-support.js?v=0.12.0';
-import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { GINGERBREAD_SURFACES, icingOverflow } from '../core/desserts.js?v=0.12.0';
-import { POT } from '../core/gesture.js?v=0.12.0';
-import { mixBowl, mixSurface, mixTool } from '../core/mix.js?v=0.12.0';
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.0';
-import { MULLED_SCOOP_SEC } from '../core/verbs/dose.js?v=0.12.0';
-import { shapeInTarget, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
+import { drawWineScoop } from './serving-ladle.js?v=0.12.1';
+import { drawVesselShadow } from './serving-support.js?v=0.12.1';
+import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { GINGERBREAD_SURFACES, icingOverflow } from '../core/desserts.js?v=0.12.1';
+import { POT } from '../core/gesture.js?v=0.12.1';
+import { mixBowl, mixSurface, mixTool } from '../core/mix.js?v=0.12.1';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.1';
+import { MULLED_SCOOP_SEC } from '../core/verbs/dose.js?v=0.12.1';
+import { shapeInTarget, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.1';
 import { GINGERBREAD_PUDDLES, gingerbreadServingFrame, hasRawBeet, medovikBakeFrame, medovikBakeStage, mulledMug,
-    NEW_YEAR_DOSE, NEW_YEAR_MIX, NEW_YEAR_PLATES, NEW_YEAR_SHAPES, newYearHeatFrame, newYearOutcome } from '../data/new-year-art.js?v=0.12.0';
-import { drawLiquidStream, drawPourImpact, drawReleasingStream } from './pour-effects.js?v=0.12.0';
-import { drawPortionKnife } from './cut-knife.js?v=0.12.0';
-import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.12.0';
-import { drawMixFold, drawMixStages, mixToolPoint } from './mix-art.js?v=0.12.0';
+    NEW_YEAR_DOSE, NEW_YEAR_MIX, NEW_YEAR_PLATES, NEW_YEAR_SHAPES, newYearHeatFrame, newYearOutcome } from '../data/new-year-art.js?v=0.12.1';
+import { drawLiquidStream, drawPourImpact, drawReleasingStream } from './pour-effects.js?v=0.12.1';
+import { drawPortionKnife } from './cut-knife.js?v=0.12.1';
+import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.12.1';
+import { drawMixFold, drawMixStages, mixToolPoint } from './mix-art.js?v=0.12.1';
 
 export const NEW_YEAR_SERVING_SEC = 0.65;
 export const MULLED_ADDITION_SEC = 0.62;
@@ -23,7 +24,7 @@ const PLATE_FOOT = 179;
 const HOLIDAY_PLATE_WIDTH = 130;
 const HOLIDAY_SOURCE = { w: 62, h: 48 };
 const ASSEMBLY_SOURCE = { w: 43, h: 35 };
-const GINGER_PLATTER = { x: 10, y: 101, w: 160, h: 95 };
+const GINGER_PLATTER = { x: 17, y: 105, w: 146, h: 87 };
 const RING = { x: 90, y: 169, w: 86, h: 85, lift: 88, exitX: 225, liftedAt: 0.43, offscreenAt: 0.72, cutAt: 0.86 };
 const ORANGE_HOME = { x: 139, y: 207 };
 const ORANGE_RIM = { x: 102, y: 151 };
@@ -55,11 +56,11 @@ const DISK_PLATE_WIDTH_PX = 94;
 const DISK_FOOT_INSET_PX = 11;
 const MEDOVIK_LAYER_RISE_PX = 5;
 const ORANGE_SAUCER_WIDTH_PX = 46;
-const MULLED_POT = { x: 42, y: 170, frontY: 151 };
+const MULLED_POT = { x: 42, y: 170, rimY: 150 };
 const MULLED_MUG = { x: 118, y: 180, insideX: 111, markX: 167 };
 const MUG_LEVELS = { empty: 169, low: 157, full: 143, cloudyLow: 156, cloudyFull: 140 };
 const LADLE = {
-    rest: { x: 58, y: 135 }, dip: { x: 54, y: 147 }, lift: { x: 58, y: 115 }, pour: { x: 108, y: 112 },
+    rest: { x: 58, y: 146 }, dip: { x: 54, y: 147 }, lift: { x: 58, y: 115 }, pour: { x: 108, y: 112 },
     dipAt: 0.26, liftAt: 0.57, tipRad: 0.56, releaseLift: 7, releaseReach: 10,
 };
 const POT_RECEIVER = { x: 119, y: 186 };
@@ -251,15 +252,15 @@ function drawMulledLadle(ctx, atlas, state, time, reduce, resultAge) {
 
     ctx.save();
     ctx.translate(lip.x, lip.y);
-    ctx.rotate(LADLE.tipRad * state.tilt * (1 - release));
-    let frame = 'mulled.ladle.empty';
-    if (progress >= LADLE.dipAt && release === 0) frame = cloudy ? 'mulled.ladle.cloudy' : 'mulled.ladle';
-    atlas.draw(ctx, frame, 0, 0);
+    const tilt = LADLE.tipRad * state.tilt * (1 - release);
+    ctx.rotate(tilt);
+    const loaded = progress >= LADLE.dipAt && !returning;
+    drawWineScoop(ctx, atlas, colors, loaded ? 1 - release : 0, tilt);
     ctx.restore();
     if (progress < LADLE.liftAt && !returning) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(MULLED_POT.x - 30, MULLED_POT.frontY, 60, MULLED_POT.y - MULLED_POT.frontY);
+        ctx.rect(MULLED_POT.x - 30, MULLED_POT.rimY, 60, MULLED_POT.y - MULLED_POT.rimY);
         ctx.clip();
         atlas.draw(ctx, potFrame, MULLED_POT.x, MULLED_POT.y);
         ctx.restore();

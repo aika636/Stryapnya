@@ -1,21 +1,23 @@
-import { brothHerbContact, brothServingStage } from './serving-additions.js?v=0.12.0';
-import { LAYERED_RECIPES, SERVING_PORTION_SOURCE } from '../data/serving-art.js?v=0.12.0';
-import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
-import { bliniFoldedFrame, elevenStewFrame, mimosaStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.12.0';
-import { medovikBakeFrame, medovikBakeStage, mulledMug, newYearOutcome } from '../data/new-year-art.js?v=0.12.0';
-import { mashPlateOutcome, popularOutcome } from '../data/popular-frames.js?v=0.12.0';
-import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.12.0';
-import { noodleActions, NOODLE_GARNISH_LANDINGS, twelveStage } from '../data/party-twelve-art.js?v=0.12.0';
-import { MIX_BOWL_FRONT_WITH_RIM, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.12.0';
-import { ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.12.0';
-import { MIXING_BOWL_OPENING, clipVesselFood, vesselOpening } from './dish-fit.js?v=0.12.0';
-import { drawVesselShadow } from './serving-support.js?v=0.12.0';
+import { brothHerbContact, brothServingStage } from './serving-additions.js?v=0.12.1';
+import { LAYERED_RECIPES, SERVING_PORTION_SOURCE } from '../data/serving-art.js?v=0.12.1';
+import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, tableSetting } from '../data/plate-layouts.js?v=0.12.1';
+import { bliniFoldedFrame, elevenStewFrame, mimosaStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.12.1';
+import { medovikBakeFrame, medovikBakeStage, mulledMug, newYearOutcome } from '../data/new-year-art.js?v=0.12.1';
+import { mashPlateOutcome, popularOutcome } from '../data/popular-frames.js?v=0.12.1';
+import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.12.1';
+import { noodleActions, NOODLE_GARNISH_LANDINGS, twelveStage } from '../data/party-twelve-art.js?v=0.12.1';
+import { MIX_BOWL_FRONT_WITH_RIM, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.12.1';
+import { ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.12.1';
+import { MIXING_BOWL_OPENING, clipVesselFood, vesselOpening } from './dish-fit.js?v=0.12.1';
+import { drawVesselShadow } from './serving-support.js?v=0.12.1';
 
-import { drawMedovikKnife, MEDOVIK_SLICE_REVEAL } from './new-year-scene.js?v=0.12.0';
+import { drawMedovikKnife, MEDOVIK_SLICE_REVEAL } from './new-year-scene.js?v=0.12.1';
 
 const HOLIDAY_FOOT_Y = 179;
 const ELEVEN_FOOT_Y = 187;
+const FOLDED_BLINI_PLATE = { width: 104, y: ELEVEN_FOOT_Y - 4 };
+const HAM_BLINI_PLATE_WIDTH_PX = 119;
 const SPRAT_PLATE_PIVOT_OFFSET = 1.5;
 const TWELVE_FOOT_Y = 173;
 const MUSSEL_PLATE_FOOT_Y = 182;
@@ -29,18 +31,19 @@ const HERRING_RING_WIDTH_PX = 80;
 const HERRING_RING_OPENING = { x: PLATE.x, y: 113, front: 138, w: 76 };
 const SKEWER_ON_PLATE = { y: PLATE.y - 13, width: 112, rotation: -0.28 };
 const SKEWER_GARNISH = { x: PLATE.x + 14, y: PLATE.y - 2, width: 47 };
+const MULLED_CUP_SCALE = 1.16;
 const ORANGE_HOME = { x: 139, y: 207 };
 const ORANGE_RIM = { x: 102, y: 151 };
 const ORANGE_SAUCER_WIDTH_PX = 46;
 const STEW_PAN_FOOT_Y = 231;
 const MASH_BOWL_FOOT_Y = 228;
-const STEW_PAN_WIDTH = 111;
+const STEW_PAN_WIDTH = 94;
 const ROAST_CHICKEN_SERVING = { plateWidth: 96, plateFoot: 176, foodFoot: 170 };
-const MASH_BOWL_WIDTH = 54;
+const MASH_BOWL_WIDTH = 68;
 const STEW_HANDLE_OFFSET_X = -12;
 const STEW_SOURCE_FOOD_OFFSET = { x: -5, y: 1 };
-const MASH_SOURCE_WIDTH_PX = 47;
 const MASH_SPRITE_PIVOT_OFFSET = { x: 46.5 / 99, y: 25 / 99 };
+const MASH_SOURCE_RIM_INSET_PX = 4;
 const MIXING_BOWL_RATIO = 134 / 198;
 const MIXING_BOWL_FOOT_RATIO = 129 / 134;
 const MASH_TEXTURE = { lumpy_mash: 'lumpy', gluey: 'gluey' };
@@ -157,7 +160,7 @@ function finishHerringRing(whole, intact, open, wall, progress) {
     return [intact, surface, lifted];
 }
 
-function holiday(layout, state, tags, progress) {
+function holiday(atlas, layout, state, tags, progress) {
     const outcome = newYearOutcome(layout, tags);
     const opening = state.phase === 'opening' || state.phase === 'plating';
     if (layout === 'herring_coat') {
@@ -178,10 +181,14 @@ function holiday(layout, state, tags, progress) {
         const knifeProgress = state.phase === 'opening' ? 0 : opening ? 1 : progress;
         return { plate: [holidayPlate()], portions: [[whole]], finish, knifeProgress };
     }
-    const cup = layer(mulledMug(outcome), PLATE.x, HOLIDAY_FOOT_Y);
+    const cupFrame = mulledMug(outcome);
+    const cupSize = atlas.frameSize?.(cupFrame);
+    const cup = layer(cupFrame, PLATE.x, HOLIDAY_FOOT_Y, cupSize && cupSize.width * MULLED_CUP_SCALE);
+    const rim = { x: PLATE.x + (ORANGE_RIM.x - PLATE.x) * MULLED_CUP_SCALE,
+        y: HOLIDAY_FOOT_Y + (ORANGE_RIM.y - HOLIDAY_FOOT_Y) * MULLED_CUP_SCALE };
     const orange = {
-        x: ORANGE_HOME.x + (ORANGE_RIM.x - ORANGE_HOME.x) * progress,
-        y: ORANGE_HOME.y + (ORANGE_RIM.y - ORANGE_HOME.y) * progress - Math.sin(Math.PI * progress) * 18,
+        x: ORANGE_HOME.x + (rim.x - ORANGE_HOME.x) * progress,
+        y: ORANGE_HOME.y + (rim.y - ORANGE_HOME.y) * progress - Math.sin(Math.PI * progress) * 18,
     };
     return {
         plate: [],
@@ -224,14 +231,17 @@ function meatballsDinner([stew, mash], tags) {
     const filter = scorched ? SCORCHED_MASH_FILTER : undefined;
     const platedMash = mashTexture === 'lumpy' ? 'lumpy' : 'golden';
     const mashOnPlate = { ...food(`meatballs.serve.${platedMash}.mash`, ELEVEN_FOOT_Y - 8, 43), x: PLATE.x - 4, filter };
+    const fit = tableSetting('meatballs_mash').scale;
+    const mashWidth = mashOnPlate.width * fit;
     const bowlHeight = MASH_BOWL_WIDTH * MIXING_BOWL_RATIO;
     const opening = vesselOpening({ x: bowlHome.x - MASH_BOWL_WIDTH / 2,
         y: MASH_BOWL_FOOT_Y - bowlHeight * MIXING_BOWL_FOOT_RATIO, w: MASH_BOWL_WIDTH, h: bowlHeight }, MIXING_BOWL_OPENING);
-    const mashInBowl = { ...mashOnPlate, x: bowlHome.x + MASH_SOURCE_WIDTH_PX * MASH_SPRITE_PIVOT_OFFSET.x,
-        width: MASH_SOURCE_WIDTH_PX, y: opening.front + MASH_SOURCE_WIDTH_PX * MASH_SPRITE_PIVOT_OFFSET.y + 3, opening };
+    const mashInBowl = { ...mashOnPlate, x: bowlHome.x + mashWidth * MASH_SPRITE_PIVOT_OFFSET.x,
+        width: mashWidth, y: opening.front + mashWidth * MASH_SPRITE_PIVOT_OFFSET.y - MASH_SOURCE_RIM_INSET_PX, opening };
     const stewOnPlate = layer(frame, PLATE.x + 6, ELEVEN_FOOT_Y - 9, 69);
     const stewInPan = { ...stewOnPlate, x: panHome.x + STEW_SOURCE_FOOD_OFFSET.x,
         y: STEW_PAN_FOOT_Y + STEW_SOURCE_FOOD_OFFSET.y };
+    stewInPan.width *= fit;
     const emptyPan = pan('eleven.pot.meatball_stew.empty');
     return {
         plate: [layer('serve.plate.ivory', PLATE.x, ELEVEN_FOOT_Y + 4, 140)],
@@ -556,6 +566,7 @@ function bliniStack(portions) {
 }
 
 const WORLD_PLATES = new Set(['tacos', 'roast_chicken', 'steak']);
+const STEAK_PLATE_SCALE = .90;
 
 function worldPlate(atlas, recipe, [main, side]) {
     if (!main) return null;
@@ -576,7 +587,9 @@ function worldPlate(atlas, recipe, [main, side]) {
     }
     const vegetables = side?.outcome ?? kitchenHeat(side?.tags);
     const garnish = atlas.findServingFrame(recipe.id, `plated.steak.garnish.${vegetables}`);
-    const mainLayers = [food(`plated.steak.base.${stage}`)];
+    const steak = `serve.layer.plated.steak.base.${stage}`;
+    const width = atlas.frameSize?.(steak)?.width;
+    const mainLayers = [layer(steak, PLATE.x, PLATE.y, width && width * STEAK_PLATE_SCALE)];
     const sideLayers = [layer(garnish, PLATE.x + 33, PLATE.y + 1.5)];
     if (!side && main.ingredients?.includes('bell_pepper')) mainLayers.push(...sideLayers);
     return { plate: [layer(plate)], portions: [mainLayers, sideLayers] };
@@ -595,7 +608,7 @@ export function servingLayers(atlas, state, portions, recipe, progress = 1, moti
     if (!LAYERED_RECIPES.has(recipe.id) || !atlas.hasSources?.([SERVING_PORTION_SOURCE])) return null;
     const { layout } = state;
     const tags = portions.flatMap(portion => portion?.tags ?? []);
-    if (['herring_coat', 'medovik', 'mulled_drink'].includes(layout)) return holiday(layout, state, tags, progress);
+    if (['herring_coat', 'medovik', 'mulled_drink'].includes(layout)) return holiday(atlas, layout, state, tags, progress);
     if (layout === 'mimosa') return mimosa(state, tags, progress);
     if (layout === 'meatballs_mash') return meatballsDinner(portions, tags);
     if (layout.startsWith('mashed_potatoes_') || layout === 'vareniki') {
@@ -609,8 +622,12 @@ export function servingLayers(atlas, state, portions, recipe, progress = 1, moti
     if (layout === 'blini' || ['blini_topped', 'blini_both'].includes(layout)) return bliniStack(portions);
     if (layout.startsWith('chicken_broth')) return broth(atlas, layout, portions[0], motion, state.placements[2]);
     if (layout.startsWith('blini_serve_')) {
-        const frame = bliniFoldedFrame(layout.slice('blini_serve_'.length), tags);
-        return { plate: [layer('serve.plate.ivory', PLATE.x, ELEVEN_FOOT_Y, 119)],
+        const filling = layout.slice('blini_serve_'.length);
+        const frame = bliniFoldedFrame(filling, tags);
+        const { y, width } = filling === 'ham_cheese'
+            ? { y: ELEVEN_FOOT_Y, width: HAM_BLINI_PLATE_WIDTH_PX }
+            : FOLDED_BLINI_PLATE;
+        return { plate: [layer('serve.plate.ivory', PLATE.x, y, width)],
             portions: [[{ ...food(frame, ELEVEN_FOOT_Y - 10), depth: .61 }]] };
     }
     if (layout.startsWith('sprat_serve_')) {

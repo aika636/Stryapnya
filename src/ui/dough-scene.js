@@ -1,19 +1,19 @@
-import { thirteenHeatPortion } from '../data/party-thirteen-art.js?v=0.12.0';
-import { twelveOvenFrame } from '../data/party-twelve-art.js?v=0.12.0';
-import { drawElevenShape } from './party-eleven-scene.js?v=0.12.0';
-import { drawNewYearShape } from './new-year-scene.js?v=0.12.0';
-import { NEW_YEAR_OVEN } from '../data/new-year-art.js?v=0.12.0';
-import { POPULAR_TOPPINGS } from '../data/popular-frames.js?v=0.12.0';
-import { drawShawarma } from './shawarma.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.12.0';
-import { COOKIE_FORMS, pelmeniSeal, pocketSeamOpen, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.12.0';
-import { depthFrame, PAL } from './atlas.js?v=0.12.0';
-import { roastStage } from './roast-form.js?v=0.12.0';
-import { drawBoardPiece } from './cut-board-fit.js?v=0.12.0';
-import { shashlikCutPieces } from './cut-art-geometry.js?v=0.12.0';
+import { thirteenHeatPortion } from '../data/party-thirteen-art.js?v=0.12.1';
+import { twelveOvenFrame } from '../data/party-twelve-art.js?v=0.12.1';
+import { drawElevenShape } from './party-eleven-scene.js?v=0.12.1';
+import { drawNewYearShape } from './new-year-scene.js?v=0.12.1';
+import { NEW_YEAR_OVEN } from '../data/new-year-art.js?v=0.12.1';
+import { POPULAR_TOPPINGS } from '../data/popular-frames.js?v=0.12.1';
+import { drawShawarma } from './shawarma.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.12.1';
+import { COOKIE_FORMS, pelmeniSeal, pocketSeamOpen, shapeInTarget, SHAPE_BOARD, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.12.1';
+import { depthFrame, PAL } from './atlas.js?v=0.12.1';
+import { roastStage } from './roast-form.js?v=0.12.1';
+import { drawBoardPiece, drawUniformFrameBox } from './cut-board-fit.js?v=0.12.1';
+import { shashlikCutPieces } from './cut-art-geometry.js?v=0.12.1';
 
-const FORMED_LOAF = { x: SHAPE_BOARD.x, y: SHAPE_BOARD.y, width: 84, height: 32, angle: .19 };
+const FORMED_LOAF = { x: SHAPE_BOARD.x, y: SHAPE_BOARD.y, width: 89, height: 24.5, angle: .19 };
 const PRESS_ANGLES = [-0.29, 0.24, -0.13, 0.19];
 const SAMPLE_ROW = { x: 90, y: 198, gap: 34, width: 30, height: 22 };
 const EAR_SAMPLE_WIDTH = 36;
@@ -293,7 +293,7 @@ export function drawFormedLoaf(ctx, atlas) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
-    box(ctx, atlas, 'shape.loaf', 0, 0, width, height);
+    drawUniformFrameBox(ctx, atlas, 'shape.loaf', { x: -width / 2, y: -height / 2, w: width, h: height });
     ctx.restore();
 }
 

@@ -1,10 +1,22 @@
 {
   "size": [
     1536,
-    1578
+    1657
   ],
   "scale": 2,
   "frames": {
+    "stock.avocado": {
+      "rect": [
+        0,
+        1578,
+        49,
+        41
+      ],
+      "pivot": [
+        24,
+        38
+      ]
+    },
     "big.avocado": {
       "rect": [
         2,
@@ -679,14 +691,14 @@
     },
     "cut.sushi_roll.piece.plain.0": {
       "rect": [
-        490,
-        852,
-        32,
-        37
+        0,
+        1621,
+        45,
+        29
       ],
       "pivot": [
-        16,
-        37
+        22,
+        14
       ]
     },
     "avocado.cut": {
@@ -1015,38 +1027,38 @@
     },
     "cut.sushi_roll.salmon.piece.plain.0": {
       "rect": [
-        640,
-        977,
-        32,
-        37
+        141,
+        1621,
+        45,
+        29
       ],
       "pivot": [
-        16,
-        37
+        22,
+        14
       ]
     },
     "cut.sushi_roll.salmon.piece.plain.1": {
       "rect": [
-        674,
-        977,
-        32,
-        37
+        188,
+        1621,
+        45,
+        29
       ],
       "pivot": [
-        16,
-        37
+        22,
+        14
       ]
     },
     "cut.sushi_roll.salmon.piece.thick": {
       "rect": [
-        708,
-        977,
-        32,
-        37
+        235,
+        1621,
+        45,
+        29
       ],
       "pivot": [
-        16,
-        37
+        22,
+        14
       ]
     },
     "shape.sushi_roll.salmon": {
@@ -1063,26 +1075,26 @@
     },
     "cut.sushi_roll.piece.plain.1": {
       "rect": [
-        918,
-        977,
-        32,
-        37
+        47,
+        1621,
+        45,
+        29
       ],
       "pivot": [
-        16,
-        37
+        22,
+        14
       ]
     },
     "cut.sushi_roll.piece.thick": {
       "rect": [
-        952,
-        977,
-        32,
-        37
+        94,
+        1621,
+        45,
+        29
       ],
       "pivot": [
-        16,
-        37
+        22,
+        14
       ]
     },
     "cut.salmon.piece.plain.1": {

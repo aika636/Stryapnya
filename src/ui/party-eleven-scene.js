@@ -1,14 +1,14 @@
 import { ELEVEN_SHAPES, bliniFillStage, bliniFoldedFrame, bliniHeatStage, elevenPortion, elevenStewFrame, meatballStage, mimosaStage,
-    spratLidStuck, spratBreadFrameStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.12.0';
-import { BLINI_FILLINGS } from '../data/party-eleven-recipes.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.0';
-import { shapeInTarget } from '../core/verbs/shape.js?v=0.12.0';
-import { PAL } from './atlas.js?v=0.12.0';
-import { portionFrame } from './portions.js?v=0.12.0';
-import { drawDoseStream } from './pour-effects.js?v=0.12.0';
-import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.12.0';
-import { drawMinceInclusions } from './mix-art.js?v=0.12.0';
-import { W } from './scene.js?v=0.12.0';
+    spratLidStuck, spratBreadFrameStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.12.1';
+import { BLINI_FILLINGS } from '../data/party-eleven-recipes.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.1';
+import { shapeInTarget } from '../core/verbs/shape.js?v=0.12.1';
+import { PAL } from './atlas.js?v=0.12.1';
+import { portionFrame } from './portions.js?v=0.12.1';
+import { drawDoseStream } from './pour-effects.js?v=0.12.1';
+import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.12.1';
+import { drawMinceInclusions } from './mix-art.js?v=0.12.1';
+import { W } from './scene.js?v=0.12.1';
 
 const PLATE_FOOT = PLATE.y + 31;
 const BOARD_FOOT = 185;

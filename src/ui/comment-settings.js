@@ -1,6 +1,6 @@
-import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.12.0';
-import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.12.0';
-import { el } from './dom.js?v=0.12.0';
+import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.12.1';
+import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.12.1';
+import { el } from './dom.js?v=0.12.1';
 
 export function createCommentSettings(getContext, getSettings, cancelPending) {
     const panel = el('div', 'str-comment-settings');

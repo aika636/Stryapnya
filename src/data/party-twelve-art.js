@@ -1,4 +1,4 @@
-import { INGREDIENTS } from './ingredients.js?v=0.12.0';
+import { INGREDIENTS } from './ingredients.js?v=0.12.1';
 
 export const TWELVE_DISHES = {
     spicy_cream_noodles: ['golden', 'soft', 'burnt', 'soft_burnt', 'pale', 'unmixed'],

@@ -1,14 +1,14 @@
-import { validNoodleToppings } from '../noodle-toppings.js?v=0.12.0';
-import { thirteenAssemblyFrames } from '../../data/party-thirteen-art.js?v=0.12.0';
-import { TWELVE_PLATES } from '../../data/party-twelve-art.js?v=0.12.0';
-import { elevenPlateFrames } from '../../data/party-eleven-art.js?v=0.12.0';
-import { decorateDessert, FLAVORS, isArtworkLayout, isDessert, icingOverflow, scoopPositions, scoopResult, toolsForArtwork, TOOLS } from '../desserts.js?v=0.12.0';
-import { doseTag } from './dose.js?v=0.12.0';
-import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../../data/world-kitchen-art.js?v=0.12.0';
-import { NEW_YEAR_PLATES, newYearOutcome } from '../../data/new-year-art.js?v=0.12.0';
-import { BALANCE } from '../balance.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, servingPlateOffset, servingScale } from '../../data/plate-layouts.js?v=0.12.0';
-import { CHICKEN_BROTH_OUTCOMES, TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.12.0';
+import { validNoodleToppings } from '../noodle-toppings.js?v=0.12.1';
+import { thirteenAssemblyFrames } from '../../data/party-thirteen-art.js?v=0.12.1';
+import { TWELVE_PLATES } from '../../data/party-twelve-art.js?v=0.12.1';
+import { elevenPlateFrames } from '../../data/party-eleven-art.js?v=0.12.1';
+import { decorateDessert, FLAVORS, isArtworkLayout, isDessert, icingOverflow, scoopPositions, scoopResult, toolsForArtwork, TOOLS } from '../desserts.js?v=0.12.1';
+import { doseTag } from './dose.js?v=0.12.1';
+import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../../data/world-kitchen-art.js?v=0.12.1';
+import { NEW_YEAR_PLATES, newYearOutcome } from '../../data/new-year-art.js?v=0.12.1';
+import { BALANCE } from '../balance.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, servingPlateOffset, servingScale } from '../../data/plate-layouts.js?v=0.12.1';
+import { CHICKEN_BROTH_OUTCOMES, TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.12.1';
 
 const rules = BALANCE.assemble;
 const HEAT_SEVERITY = ['golden', 'overdone', 'pale', 'burnt'];
@@ -24,6 +24,14 @@ function platePoint(point, layout) {
 
 export const hitsPlate = (point, layout = '') =>
     inside(platePoint(point, layout), PLATE_LAYOUTS[layout]?.surface ?? PLATE);
+// След на посуде не выходит за область раскладки, даже если порцию приняли у самого края рисунка.
+function withinArea(point, { x, y, radiusX, radiusY }) {
+    const reach = Math.hypot((point.x - x) / radiusX, (point.y - y) / radiusY);
+    if (reach <= 1) return point;
+    // Чуть внутрь, чтобы после округления точка осталась в области.
+    const pull = .97 / reach;
+    return { x: x + (point.x - x) * pull, y: y + (point.y - y) * pull };
+}
 const ready = placements => placements.every(Boolean);
 
 export function acceptsPortion(state, index) {
@@ -142,13 +150,15 @@ function atTarget(portion, { x, y, id: zone }, quality) {
 function place(state, point) {
     const index = state.portions.findIndex((portion, slot) => portion === point.portion && acceptsPortion(state, slot));
     const { zones, preplaced = 0 } = PLATE_LAYOUTS[state.layout];
-    if (!acceptsPortion(state, index) || !hitsPlate(point, state.layout)) return state;
+    // Приём по нарисованной посуде решает сцена; область раскладки остаётся для подачи без неё.
+    if (!acceptsPortion(state, index) || !(point.onDish || hitsPlate(point, state.layout))) return state;
     const local = platePoint(point, state.layout);
     const target = zones[index];
     const neat = inside(local, target);
     const other = zones.find((zone, zoneIndex) => zoneIndex >= preplaced && inside(local, zone));
     const zone = neat ? target.id : other?.id ?? 'rim';
-    const position = neat && state.snap && target.snap !== false ? target : local;
+    const position = neat && state.snap && target.snap !== false ? target
+        : withinArea(local, PLATE_LAYOUTS[state.layout].surface ?? PLATE);
     const placements = [...state.placements];
     // Положение отпускания нужно для следа на посуде. Блюдо всегда собирается по рисунку.
     placements[index] = {

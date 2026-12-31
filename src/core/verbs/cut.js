@@ -1,8 +1,8 @@
-import { THIRTEEN_CUTS, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.12.0';
-import { doseTag } from './dose.js?v=0.12.0';
-import { BALANCE } from '../balance.js?v=0.12.0';
-import { CUT_ART } from '../../data/cut-art.js?v=0.12.0';
-import { CUT_BOARD, cutPlan, cutSourcePosition, cutStockKey } from '../../data/cut-plans.js?v=0.12.0';
+import { THIRTEEN_CUTS, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.12.1';
+import { doseTag } from './dose.js?v=0.12.1';
+import { BALANCE } from '../balance.js?v=0.12.1';
+import { CUT_ART } from '../../data/cut-art.js?v=0.12.1';
+import { CUT_BOARD, cutPlan, cutSourcePosition, cutStockKey } from '../../data/cut-plans.js?v=0.12.1';
 
 const B = BALANCE.cut;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -197,10 +197,10 @@ export const cut = {
         if (product === 'beet') return ['big.beet', ...CUT_ART.beet.restingPieces];
         if (!['cabbage', 'glowcap', 'pepperoni', 'boiled_egg', 'bologna', 'sushi_roll', 'salmon', 'avocado',
             'caesar_chicken', 'romaine', 'cherry_tomato'].includes(product)) return [`big.${product}`];
-        const { stock, face, pieces, party, settledSlice, tip } = CUT_ART[cutStockKey(product, mode)];
+        const { stock, face, pieces, piecesInOrder, party, tip } = CUT_ART[cutStockKey(product, mode)];
         const portion = product === 'glowcap' ? 'glowcap.sliced' : `${product}.cut`;
         const separatePortion = ['sushi_roll', 'caesar_chicken', 'romaine'].includes(product) ? null : portion;
-        const frames = [`big.${product}`, stock, face, ...pieces, party, settledSlice?.frame, separatePortion, tip].filter(Boolean);
+        const frames = [`big.${product}`, stock, face, ...(piecesInOrder ?? pieces), party, separatePortion, tip].filter(Boolean);
         if (product === 'boiled_egg' && mode === 'slices') {
             const gray = CUT_ART['boiled_egg.slices.gray'];
             frames.push(gray.stock, ...gray.pieces, gray.party);

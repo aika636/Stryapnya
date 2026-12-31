@@ -1,15 +1,15 @@
-import { thirteenHeatPortion } from '../../data/party-thirteen-art.js?v=0.12.0';
-import { TWELVE_HEAT_FRAMES } from '../../data/party-twelve-art.js?v=0.12.0';
-import { startTwelvePot, stepTwelvePot } from '../party-twelve-heat.js?v=0.12.0';
-import { ELEVEN_HEAT, ELEVEN_STEW_FRAMES } from '../../data/party-eleven-art.js?v=0.12.0';
-import { NEW_YEAR_HEAT, NEW_YEAR_OVEN, OVEN_STAGES } from '../../data/new-year-art.js?v=0.12.0';
-import { createFryer, stepFryer } from '../fryer.js?v=0.12.0';
-import { BALANCE } from '../balance.js?v=0.12.0';
-import { createPot, stepPot } from '../pot.js?v=0.12.0';
-import { createOven, stepOven } from '../oven.js?v=0.12.0';
-import { isCooked } from '../heat-timing.js?v=0.12.0';
-import { COOKIE_FORMS, KHINKALI_OPEN_TAGS, KHINKALI_SEAM_SUFFIXES, khinkaliSeamCount } from './shape.js?v=0.12.0';
-import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.12.0';
+import { thirteenHeatPortion } from '../../data/party-thirteen-art.js?v=0.12.1';
+import { TWELVE_HEAT_FRAMES } from '../../data/party-twelve-art.js?v=0.12.1';
+import { startTwelvePot, stepTwelvePot } from '../party-twelve-heat.js?v=0.12.1';
+import { ELEVEN_HEAT, ELEVEN_STEW_FRAMES } from '../../data/party-eleven-art.js?v=0.12.1';
+import { NEW_YEAR_HEAT, NEW_YEAR_OVEN, OVEN_STAGES } from '../../data/new-year-art.js?v=0.12.1';
+import { createFryer, stepFryer } from '../fryer.js?v=0.12.1';
+import { BALANCE } from '../balance.js?v=0.12.1';
+import { createPot, stepPot } from '../pot.js?v=0.12.1';
+import { createOven, stepOven } from '../oven.js?v=0.12.1';
+import { isCooked } from '../heat-timing.js?v=0.12.1';
+import { COOKIE_FORMS, KHINKALI_OPEN_TAGS, KHINKALI_SEAM_SUFFIXES, khinkaliSeamCount } from './shape.js?v=0.12.1';
+import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.12.1';
 
 
 const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven, waffle_iron: stepOven };

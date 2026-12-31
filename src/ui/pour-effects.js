@@ -1,5 +1,5 @@
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
 
 const PIXEL = 0.5;
 
@@ -27,14 +27,15 @@ export function vesselLevelFrame(frame, amount) {
 export function drawRecessedSurface(ctx, x, y, radiusX, radiusY, colors) {
     ctx.fillStyle = colors.body;
     for (let offset = -radiusY; offset < radiusY; offset += PIXEL) {
-        const depth = (offset + PIXEL / 2) / radiusY;
+        const height = Math.min(PIXEL, radiusY - offset);
+        const depth = (offset + height / 2) / radiusY;
         const halfWidth = snapToScenePixel(radiusX * Math.sqrt(1 - depth ** 2));
-        ctx.fillRect(x - halfWidth, y + offset, 2 * halfWidth, PIXEL);
+        ctx.fillRect(x - halfWidth, y + offset, 2 * halfWidth, height);
         if (depth > 0) continue;
         const contact = depth < -0.8 ? 2 * halfWidth : PIXEL;
         ctx.fillStyle = colors.edge;
-        ctx.fillRect(x - halfWidth, y + offset, contact, PIXEL);
-        ctx.fillRect(x + halfWidth - contact, y + offset, contact, PIXEL);
+        ctx.fillRect(x - halfWidth, y + offset, contact, height);
+        ctx.fillRect(x + halfWidth - contact, y + offset, contact, height);
         ctx.fillStyle = colors.body;
     }
     ctx.fillStyle = colors.light;

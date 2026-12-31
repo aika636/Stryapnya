@@ -1,5 +1,5 @@
-import { PLATE, servingScale, servingTableFit } from '../data/plate-layouts.js?v=0.12.0';
-import { SERVING_ART } from '../data/serving-art.js?v=0.12.0';
+import { PLATE, servingScale, servingTableFit } from '../data/plate-layouts.js?v=0.12.1';
+import { SERVING_ART } from '../data/serving-art.js?v=0.12.1';
 
 const TABLE_DETAILS = new Set(['serve.shadow', 'serve.spill', 'plated.crumbs']);
 

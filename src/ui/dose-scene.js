@@ -1,21 +1,22 @@
-import { drawThirteenDose } from './party-thirteen-scene.js?v=0.12.0';
-import { drawNewYearDose } from './new-year-scene.js?v=0.12.0';
-import { drawSoyDose } from './wok.js?v=0.12.0';
-import { RAMEN_FULL_LEVEL, ramenLevel } from '../core/verbs/dose.js?v=0.12.0';
-import { drawFilledIron } from './waffles.js?v=0.12.0';
-import { drawShawarma } from './shawarma.js?v=0.12.0';
-import { drawFondantLatteDose } from './fondant-latte-scene.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { depthFrame, PAL } from './atlas.js?v=0.12.0';
-import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.12.0';
-import { drawDoseStream, drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.12.0';
-import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.12.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
-import { drawTrifleContents, drawTrifleDoseResult } from './trifle-scene.js?v=0.12.0';
-import { drawContactShade, drawScorchedPotato, MIX_BOWL_FRONT_WITH_RIM } from './mix-art.js?v=0.12.0';
+import { clipPot, STEEL_WELL } from './pot-opening.js?v=0.12.1';
+import { drawThirteenDose } from './party-thirteen-scene.js?v=0.12.1';
+import { drawNewYearDose } from './new-year-scene.js?v=0.12.1';
+import { drawSoyDose } from './wok.js?v=0.12.1';
+import { RAMEN_FULL_LEVEL, ramenLevel } from '../core/verbs/dose.js?v=0.12.1';
+import { drawFilledIron } from './waffles.js?v=0.12.1';
+import { drawShawarma } from './shawarma.js?v=0.12.1';
+import { drawFondantLatteDose } from './fondant-latte-scene.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { depthFrame, PAL } from './atlas.js?v=0.12.1';
+import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.12.1';
+import { drawDoseStream, drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.12.1';
+import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.12.1';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
+import { drawTrifleContents, drawTrifleDoseResult } from './trifle-scene.js?v=0.12.1';
+import { drawContactShade, drawScorchedPotato, MIX_BOWL_FRONT_WITH_RIM } from './mix-art.js?v=0.12.1';
 
 const rules = BALANCE.dose;
-const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 6, radiusX: 18, radiusY: 7 };
+const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 7, radiusX: 18, radiusY: 7 };
 const PAN = { frame: 'turn.pan', x: 102, y: 192, centerX: 90, emptyY: 177, rise: 5, radiusX: 28, radiusY: 10 };
 const GLASS = { frame: 'dose.glass', x: 113, y: 198, centerX: 113, emptyY: 187, rise: 28,
     radiusX: 15, radiusY: 3, markX: 142, scale: 0.69 };
@@ -65,8 +66,6 @@ function cupFillY(amount, excess) {
     return CUPCAKE_TIN.emptyFillY - CUPCAKE_TIN.fillRise * amount - CUPCAKE_TIN.excessRise * excess;
 }
 
-const MOON_POT = 'dose.moon_pot';
-const MOON_MILK = 'depth.dose.moon_milk';
 
 function drawSurface(ctx, centerX, levelY, radiusX, radiusY, body, light, edge) {
     for (let offset = -radiusY; offset <= radiusY; offset++) {
@@ -195,7 +194,7 @@ function drawContents(ctx, atlas, state, vessel, colors, time = 0, reduce = fals
     const levelY = Math.round(emptyY - rise * Math.min(state.amount, MAX_VISIBLE_LEVEL));
     const glass = state.vessel === 'glass';
     const layeredGlass = glass && atlas.has('pour.glass.back');
-    const recessed = vessel === PAN || vessel === RICE_BOWL || state.vessel === 'mug';
+    const recessed = vessel === POT || vessel === PAN || vessel === RICE_BOWL || state.vessel === 'mug';
     const atRest = state.source === 'semolina' ? targetY + 1 : levelY;
     const impactX = centerX - 2;
     let impactY = atRest;
@@ -204,8 +203,7 @@ function drawContents(ctx, atlas, state, vessel, colors, time = 0, reduce = fals
     }
     if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'back');
     else {
-        const frame = state.rice && atlas.has(MOON_POT) ? MOON_POT : depthFrame(atlas, vessel.frame);
-        atlas.draw(ctx, frame, vessel.x, vessel.y);
+        atlas.draw(ctx, depthFrame(atlas, vessel.frame), vessel.x, vessel.y);
     }
 
     if (glass) {
@@ -215,6 +213,10 @@ function drawContents(ctx, atlas, state, vessel, colors, time = 0, reduce = fals
         }
         drawGlassSlice(ctx, atlas, vessel, levelY);
     } else {
+        if (vessel === POT) {
+            ctx.save();
+            clipPot(ctx, centerX, vessel.y);
+        }
         const spread = Math.min(1, 0.46 + state.amount / 1.6);
         const width = Math.round(radiusX * spread);
         const height = Math.max(2, Math.round(radiusY * spread));
@@ -225,16 +227,17 @@ function drawContents(ctx, atlas, state, vessel, colors, time = 0, reduce = fals
             impactY = drawRiceHeap(ctx, atlas, impactX, state.amount);
         } else if (state.amount > 0 && colors.grains) {
             impactY = drawGrainPile(ctx, impactX, atRest, state.amount, colors, state.flow > 0);
-        } else if (state.amount > 0 && state.rice && atlas.has(MOON_MILK)) {
-            atlas.drawFrameBox(ctx, MOON_MILK,
-                { x: centerX - width, y: levelY - height, w: 2 * width, h: 2 * height });
+        } else if (vessel === POT && state.amount > 0) {
+            drawSurface(ctx, centerX, levelY, STEEL_WELL.radiusX, STEEL_WELL.radiusY, colors.body, colors.light, colors.edge);
         } else if (state.amount > 0) {
             if (recessed) drawRecessedSurface(ctx, centerX, levelY, width, height, colors);
             else drawSurface(ctx, centerX, levelY, width, height, colors.body, colors.light, colors.edge);
         }
-        if (state.rice && (state.amount === 0 || !atlas.has(MOON_MILK))) {
-            atlas.draw(ctx, depthFrame(atlas, 'dose.moon_rice'), centerX, levelY);
+        if (state.rice) {
+            ctx.globalAlpha *= 1 - .8 * Math.min(1, state.amount);
+            atlas.draw(ctx, depthFrame(atlas, 'dose.moon_rice'), centerX, levelY + 4);
         }
+        if (vessel === POT) ctx.restore();
     }
     return { x: impactX, y: impactY, vessel, targetY, levelY, layeredGlass,
         rippleRadius: Math.max(3, Math.min(9, radiusX * (state.amount + 0.35))) };
@@ -251,9 +254,7 @@ function finishContents(ctx, atlas, state, target) {
     }
     if (vessel === RICE_BOWL) atlas.draw(ctx, 'dose.rice_bowl.front', vessel.x, vessel.y);
     if (vessel === POT && depthFrame(atlas, 'station.pot.front') !== 'station.pot.front') {
-        const moonFront = 'pot.moon_rice.front';
-        const frame = state.rice && atlas.has(moonFront) ? moonFront : 'depth.station.pot.front';
-        atlas.draw(ctx, frame, vessel.x, vessel.y);
+        atlas.draw(ctx, 'depth.station.pot.front', vessel.x, vessel.y);
     }
     drawDoseMark(ctx, state, vessel.markX ?? vessel.centerX + vessel.radiusX, targetY - vessel.radiusY,
         vessel.emptyY + vessel.radiusY, targetY, levelY);

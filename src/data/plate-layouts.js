@@ -49,11 +49,21 @@ function plateToppings(main, toppingHint, secondTopping) {
         hints.push(secondTopping.hint);
         tools.push(null);
     }
+    if (tools[0] === 'ladle') {
+        homes[0] = LADLE_HOME;
+        homes[1] = { x: 161, y: 205 };
+        if (secondTopping) homes[2] = { x: 161, y: 160 };
+    }
     return { ...main, ordered: true, zones, homes, tools, labels, hints };
 }
 
-const porridge = single('serve.bowl.plated', 'ladle', 'Налить кашу', 'Перенеси кашу в глубокую тарелку');
-const moonPorridge = single('serve.moon_bowl', 'ladle', 'Налить кашу', 'Перенеси кашу в тёмную миску');
+const LADLE_HOME = { x: 62, y: 170 };
+function ladleDish(frame, label, hint) {
+    return { ...single(frame, 'ladle', label, hint), homes: [LADLE_HOME], sourceGrab: { halfWidth: 43, above: 42 } };
+}
+
+const porridge = ladleDish('serve.bowl.plated', 'Налить кашу', 'Перенеси кашу в глубокую тарелку');
+const moonPorridge = ladleDish('serve.moon_bowl', 'Налить кашу', 'Перенеси кашу в тёмную миску');
 const TRIFLE_HOME_Y = 191;
 const trifle = {
     ...single('serve.trifle_glass', null, 'Подать десерт', 'Поставь стакан с десертом на стол'),
@@ -78,7 +88,7 @@ const lemonade = {
     zones: [{ ...MAIN, y: 145, radiusX: 24, radiusY: 28 }],
 };
 const dragonPunch = {
-    ...single('serve.punch_mug', 'ladle', 'Подать пунш', 'Перенеси пунш в кружку'),
+    ...ladleDish('serve.punch_mug', 'Подать пунш', 'Перенеси пунш в кружку'),
     zones: [{ ...MAIN, y: 149, radiusX: 29, radiusY: 23 }],
 };
 const chickenBroth = {
@@ -133,7 +143,7 @@ const friedPotatoes = {
 const HOMESTYLE_HOME_X = [30, 70, 110, 150];
 const WIDE_PLATE_HOME_X = [22, 55, 89, 123, 154];
 const MASH_SERVING_HOMES = [
-    { ...HOME, x: 43 }, { ...HOME, x: 104 }, { ...HOME, x: 153 },
+    { ...HOME, x: 38 }, { ...HOME, x: 108 }, { ...HOME, x: 153 },
     { x: 154, y: 180 }, { x: 28, y: 179 },
 ];
 const VARENIKI_SERVING_HOMES = [{ ...HOME, x: 47 }, { ...HOME, x: 101 }, { ...HOME, x: 151 }];
@@ -196,7 +206,7 @@ const arrangeRoast = {
 const steakPlate = {
     ...plateToppings(single('world.plate', 'meat', 'Выложить стейк', 'Перенеси стейк на тарелку'),
         'Добавь перец и спаржу рядом со стейком'),
-    homes: [{ ...WORLD_SERVING_HOME, x: 52 }, { ...WORLD_SERVING_HOME, x: 128 }],
+    homes: [{ ...WORLD_SERVING_HOME, x: 38 }, { ...WORLD_SERVING_HOME, x: 125 }],
     zones: [{ ...MAIN, id: 'meat', x: 78 }, { ...MAIN, id: 'vegetables', x: 110, radiusX: 19, radiusY: 16 }],
 };
 
@@ -253,9 +263,10 @@ const filledBlini = pancakeFill('Выложить начинку');
 const sourCreamBlini = pancakeFill('Положить сметану');
 const foldedBlini = { ...single('serve.plate', null, 'Подать блин', 'Переложи свёрнутый блин на тарелку'),
     homes: [{ x: LAYER_HOMES[0].x, y: FOLDED_BLINI_HOME_Y }] };
-const STEW_HOME = { x: 69, y: 203 };
+const STEW_HOME = { x: 61, y: 203 };
 const meatballsMash = withTopping('Подать тефтели', 'Выложи тефтели и пюре рядом');
 meatballsMash.homes[0] = STEW_HOME;
+meatballsMash.homes[1] = { x: 139, y: 203 };
 meatballsMash.labels = ['Переложить тефтели с соусом', 'Выложить картофельное пюре'];
 meatballsMash.zones = [{ ...MAIN, id: 'meatballs', x: 106, radiusX: 22 },
     { ...MAIN, id: 'mash', x: 72, radiusX: 22 }];
@@ -350,7 +361,7 @@ export const PLATE_LAYOUTS = {
         homes: [NOODLE_POT_HOME, { x: 76, y: 219 }, { x: 113, y: 219 }, { x: 153, y: 219 }] },
     thirteen_noodles_serve: {
         ...toBowl(['Переложить лапшу в миску подачи'], 'serve'),
-        homes: [{ x: 48, y: 223 }],
+        homes: [{ x: 53, y: 228 }],
         zones: [{ ...MAIN, id: 'portion_0', y: PLATE.y - 9, radiusY: 15 }],
     },
     cheesecake_press: { ...toTin(['Пересыпать и утрамбовать крошку']), homes: [{ x: 43, y: 205 }],
@@ -422,7 +433,7 @@ export const PLATE_LAYOUTS = {
     roast_chicken: { ...single('world.plate', null, 'Подать курицу', 'Перенеси курицу с картошкой на тарелку'), homes: [WORLD_SERVING_HOME] },
     steak: steakPlate,
     tom_yum: { ...single('world.tom_yum.bowl', null, 'Подать том-ям', 'Перенеси суп в глубокую миску'),
-        homes: [{ x: 54, y: 211 }], sourceGrab: { halfWidth: 47, above: 67 } },
+        homes: [{ x: 56, y: 214 }], sourceGrab: { halfWidth: 47, above: 67 } },
     lasagna_layers: {
         zone: 'table', frame: 'lasagna.layer.0', layers: LASAGNA_LAYERS, ordered: true,
         label: 'Собрать слои', hint: 'Чередуй листы и мясной соус, сверху добавь сыр',
@@ -601,15 +612,15 @@ export const PLATE_LAYOUTS = {
     pasta: withTopping('Подать макароны с сыром', 'Выложи макароны и сыр на тарелку'),
     fried_egg: single(dinnerPlate, null, 'Переложить глазунью', 'Перенеси глазунью на тарелку'),
     dragon_egg: single(dinnerPlate, null, 'Подать драконью яичницу', 'Перенеси драконью яичницу на большую тарелку'),
-    soup: single(bowl, 'ladle', 'Налить суп', 'Перенеси половник к миске'),
-    glowcap_soup: single('serve.glowcap_bowl', 'ladle', 'Налить светосуп', 'Перенеси половник к миске'),
+    soup: ladleDish(bowl, 'Налить суп', 'Перенеси половник к миске'),
+    glowcap_soup: ladleDish('serve.glowcap_bowl', 'Налить светосуп', 'Перенеси половник к миске'),
     salad: { ...single(bowl, 'salad', 'Выложить салат', 'Перенеси салат в миску'), homes: [SALAD_HOME] },
     toast: { ...single(plate, 'bread', 'Подать гренки', 'Перенеси гренки со сковороды на тарелку'), homes: [WORLD_SERVING_HOME] },
     sandwich: { ...single(plate, 'bread', 'Подать бутерброд', 'Перенеси готовый бутерброд на тарелку'), homes: [BREAD_HOME] },
     compote: {
-        ...single(null, 'ladle', 'Налить компот', 'Перенеси половник к стакану'),
-        zones: [{ ...MAIN, y: 151, radiusX: 25, radiusY: 23 }],
-        homes: [{ x: 52, y: 209 }],
+        ...ladleDish(null, 'Налить компот', 'Перенеси половник к стакану'),
+        zones: [{ ...MAIN, y: 153, radiusX: 25, radiusY: 23 }],
+        homes: [LADLE_HOME],
     },
 };
 
@@ -623,6 +634,15 @@ export const SHAKE_TOPPINGS = [
 export const TOPPING_Y = 211;
 
 // Прежняя сетка зон подачи. Позиции жестов и сохранённой раскладки используют её и с новыми кадрами.
+const SMALL_SERVING_SCALE = {
+    burger: 1.48,
+    sundae: 1.06,
+    lemonade: 1.32,
+    lemonade_mint: 1.32,
+    cookie_trifle: 1.14,
+    cookie_trifle_topped: 1.14,
+};
+
 const COMPACT_SERVING_WIDTH = {
     tacos: 82,
     steak: 78,
@@ -649,20 +669,82 @@ const SERVING_TABLE_FIT = {
     pizza: .78, cupcakes: .76, pancakes: .83, olivier: .88, caesar: .92, popcorn_serve: .88, tom_yum: .9,
 };
 const OVEN_PLATE_OFFSET = { x: 20, y: -11 };
+const PIZZA_PLATE_OFFSET = { x: 20, y: -28 };
+const OKROSHKA_PLATE_OFFSET = { x: 20, y: -20 };
 const TALL_PORTION_PLATE_OFFSET = { x: 14, y: -9 };
-const SOUP_PLATE_OFFSET = { x: 27, y: -14 };
 const POPCORN_PLATE_OFFSET = { x: 37, y: 23 };
 const PIROZHKI_PLATE_OFFSET = { x: 0, y: -11 };
 const CENTERED_PLATE_OFFSET = { x: 0, y: 0 };
 const servingFamily = layout => layout.replace(/^cupcakes_\d+$/, 'cupcakes').replace(/^pancakes_topped_\d+$/, 'pancakes');
 
+// Место под полную посуду на столе сборки. Альбом и итоговый кадр используют размер порции.
+const TABLE_SETTING = {
+    soup: [.79, 45, -35],
+    glowcap_soup: [.79, 45, -35],
+    porridge: [.79, 45, -37],
+    moon_porridge: [.79, 45, -37],
+    dragon_punch: [1.02, 46, -26],
+    compote: [1, 51, -21],
+    tom_yum: [.8, 42, -24],
+    salad: [.8, 0, -34],
+    pasta: [.83, 9, -35],
+    omelette_single: [.8, 0, -31],
+    fried_egg: [.82, 0, -32],
+    dragon_egg: [.8, 0, -33],
+    meat: [.8, 0, -34],
+    meat_with_fries: [.8, 0, -34],
+    steak: [.8, 0, -35],
+    burger: [1, 13, -35],
+    toast: [.96, 0, -32],
+    wok: [.8, 0, -34],
+    caesar: [.87, 0, -32],
+    olivier: [.87, 0, -32],
+    pilaf: [.84, 0, -31],
+    meatballs_mash: [.8, 0, -33],
+    waffles: [.83, 0, -18],
+    shawarma: [.93, 0, -20],
+    thirteen_noodles_serve: [.78, 0, -30],
+    popcorn_serve: [.81, 43, -9],
+};
+
+// Здесь посуда во время подачи стоит на своём месте, а настройка стола применяется только к готовому блюду.
+const PLATED_IN_PLACE = new Set(['thirteen_noodles_serve']);
+
+function plateTransform(layout) {
+    return PLATED_IN_PLACE.has(layout) ? { ...servingPlateOffset(layout), scale: 1 } : tableSetting(layout);
+}
+
+/** Точка сетки тарелки, в которой работает глагол, → точка сцены. */
+export function tableScenePoint(layout, point) {
+    const { x, y, scale } = plateTransform(layout);
+    const offset = servingPlateOffset(layout);
+    return { x: PLATE.x + x + (point.x - PLATE.x - offset.x) * scale,
+        y: PLATE.y + y + (point.y - PLATE.y - offset.y) * scale };
+}
+
+/** Точка сцены под пальцем → сетка тарелки: обратное к tableScenePoint. */
+export function tableInputPoint(layout, point) {
+    const { x, y, scale } = plateTransform(layout);
+    const offset = servingPlateOffset(layout);
+    return { x: PLATE.x + offset.x + (point.x - PLATE.x - x) / scale,
+        y: PLATE.y + offset.y + (point.y - PLATE.y - y) / scale };
+}
+
+export function tableSetting(layout) {
+    const family = servingFamily(layout).replace(/^(moon_porridge|porridge)_(topped|both)$/, '$1');
+    if (!TABLE_SETTING[family]) return { ...servingPlateOffset(layout), scale: 1 };
+    const [scale, x, y] = TABLE_SETTING[family];
+    return { scale, x, y };
+}
+
 export function servingPlateOffset(layout = '') {
     const family = servingFamily(layout);
-    if (family === 'pizza' || family === 'cupcakes') return OVEN_PLATE_OFFSET;
+    if (family === 'pizza') return PIZZA_PLATE_OFFSET;
+    if (family === 'cupcakes') return OVEN_PLATE_OFFSET;
+    if (family.startsWith('thirteen_okroshka_')) return OKROSHKA_PLATE_OFFSET;
     if (['pancakes', 'tiramisu', 'caesar', 'olivier'].includes(family)) return TALL_PORTION_PLATE_OFFSET;
     if (family === 'popcorn_serve') return POPCORN_PLATE_OFFSET;
     if (family === 'pirozhki') return PIROZHKI_PLATE_OFFSET;
-    if (family === 'tom_yum') return SOUP_PLATE_OFFSET;
     return CENTERED_PLATE_OFFSET;
 }
 
@@ -671,6 +753,7 @@ export function servingTableFit(layout) {
 }
 
 export function servingScale(layout = '') {
+    if (SMALL_SERVING_SCALE[layout]) return SMALL_SERVING_SCALE[layout];
     const width = COMPACT_SERVING_WIDTH[servingFamily(layout)];
     const plateScale = width ? Math.min(MAX_PLATE_SCALE, COMPACT_PLATE_TARGET_PX / width) : 1;
     return plateScale * servingTableFit(layout);

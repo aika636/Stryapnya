@@ -1,7 +1,7 @@
-import { BALANCE } from './balance.js?v=0.12.0';
-import { summaryLine } from './proposal.js?v=0.12.0';
-import { scoreDish } from './score.js?v=0.12.0';
-import { templateBase, TEMPLATES } from '../data/templates.js?v=0.12.0';
+import { BALANCE } from './balance.js?v=0.12.1';
+import { summaryLine } from './proposal.js?v=0.12.1';
+import { scoreDish } from './score.js?v=0.12.1';
+import { templateBase, TEMPLATES } from '../data/templates.js?v=0.12.1';
 
 export const { waitingLimit: WAITING_ORDER_LIMIT, maxPortions: MAX_ORDER_PORTIONS,
     recipientChars: MAX_RECIPIENT_CHARS } = BALANCE.restaurant;

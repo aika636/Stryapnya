@@ -1,10 +1,22 @@
 {
   "size": [
     1024,
-    7132
+    7177
   ],
   "scale": 2,
   "frames": {
+    "stock.sesame_chili": {
+      "rect": [
+        0,
+        7132,
+        52,
+        45
+      ],
+      "pivot": [
+        26,
+        42
+      ]
+    },
     "thirteen.noodles.brick": {
       "rect": [
         0,
@@ -1305,12 +1317,12 @@
       "rect": [
         669,
         1874,
-        163,
-        141
+        150,
+        126
       ],
       "pivot": [
-        81,
-        136
+        75,
+        121
       ]
     },
     "thirteen.cake.slice.golden": {

@@ -1,20 +1,21 @@
-import { drawThirteenPot } from './party-thirteen-scene.js?v=0.12.0';
-import { drawTwelvePot } from './party-twelve-scene.js?v=0.12.0';
-import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.12.0';
-import { POT, SKIM } from '../core/gesture.js?v=0.12.0';
-import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.12.0';
-import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.12.0';
-import { drawGarnishes } from './portions.js?v=0.12.0';
-import { depthFrame, PAL } from './atlas.js?v=0.12.0';
-import { drawSoupGlow } from './soup-glow.js?v=0.12.0';
-import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.12.0';
-import { drawElevenPot } from './party-eleven-scene.js?v=0.12.0';
-import { drawNewYearHeat } from './new-year-scene.js?v=0.12.0';
-import { drawVesselShadow } from './serving-support.js?v=0.12.0';
+import { drawLiquidTexture, ladleLiquid } from './serving-liquid.js?v=0.12.1';
+import { COPPER_WELL, STEEL_WELL, drawBoilBubble, drawOpenPot, drawPotSurface } from './pot-opening.js?v=0.12.1';
+import { drawThirteenPot } from './party-thirteen-scene.js?v=0.12.1';
+import { drawTwelvePot } from './party-twelve-scene.js?v=0.12.1';
+import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.12.1';
+import { POT, SKIM } from '../core/gesture.js?v=0.12.1';
+import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.12.1';
+import { drawGarnishes } from './portions.js?v=0.12.1';
+import { depthFrame, PAL } from './atlas.js?v=0.12.1';
+import { drawSoupGlow } from './soup-glow.js?v=0.12.1';
+import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.12.1';
+import { drawElevenPot } from './party-eleven-scene.js?v=0.12.1';
+import { drawNewYearHeat } from './new-year-scene.js?v=0.12.1';
+import { drawVesselShadow } from './serving-support.js?v=0.12.1';
+import { drawCompoteSurface } from './compote-scene.js?v=0.12.1';
 
-const BROTH_COLORS = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown, burnt: PAL.dark, monolith: PAL.ink };
-const BEET_BROTH_COLORS = { ...BROTH_COLORS, raw: PAL.pink, pale: PAL.pink, golden: PAL.red, overdone: PAL.wine };
-const COMPOTE_COLORS = { ...BROTH_COLORS, raw: PAL.gold, pale: PAL.tan, golden: PAL.orange };
+const BROTH = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown,
+    burnt: PAL.dark, monolith: PAL.ink };
 const BUBBLES = [[83, 157], [98, 158], [90, 154], [76, 157], [104, 157]];
 const SMOKE_POSITIONS = [[90, 149], [81, 145], [99, 143], [88, 139]];
 const SPAGHETTI_FOAM = [[75, 156, 3], [78, 159, 2], [81, 160, 3], [100, 152, 2], [104, 155, 3], [102, 158, 2]];
@@ -26,14 +27,13 @@ const MOON_SURFACE_Y = 159;
 const MOON_RIPPLE_WIDTH = 18;
 // Сечение находится за передним ободком и движется вместе с корпусом.
 const PILAF_SURFACE_LIFT = 25;
-const POT_FOOD_BOTTOM = 161;
 const TOM_YUM_SURFACE_INSET = { base: 23, mushroom: 23, raw: 23, pale: 23, golden: 23, overdone: 22, burnt: 22 };
-const TOM_YUM_SERVING_POT = { scaleX: 1.75, scaleY: 1.83, bottom: 12 };
+const TOM_YUM_SERVING_POT = { scaleX: 1.95, scaleY: 1.95, bottom: 12 };
 const SPAGHETTI_SOFTEN_AFTER = 0.18;
 const SPAGHETTI_TIP_TOP_PX = 44;
 const SPAGHETTI_SINK_PX = 13;
 const SPAGHETTI_POT_DRAW_SIZE = { width: 60, height: 54 };
-const GLOW_SURFACE = { x: POT.burner.x, y: 155, radiusX: 22, radiusY: 7 };
+const GLOW_SURFACE = { x: POT.burner.x, y: POT.burner.y + STEEL_WELL.y, radiusX: 17, radiusY: 6 };
 const PUNCH_SPICES = { x: 147, y: 189 };
 const COMPOTE_RIPPLES = [[78, 156], [99, 155], [90, 158], [85, 153], [103, 158]];
 const COMPOTE_SIMMER_RATE = 1.65;
@@ -126,7 +126,7 @@ function drawBoil(ctx, atlas, state, time, { burnt, reduce, paintedSurface }) {
     if (!paintedSurface) {
         for (const [index, [x, y]] of BUBBLES.entries()) {
             if (index >= BUBBLES.length * strength) break;
-            atlas.draw(ctx, 'bubble', x, y, animation * (0.45 + strength) + index * 0.13);
+            drawBoilBubble(ctx, x, y + 2, animation * (0.45 + strength) + index * 0.23);
         }
     }
     if (!burnt) return;
@@ -216,9 +216,6 @@ function drawSkimFoam(ctx, atlas, state, time) {
     }
 }
 
-const PELMENI_WATER = '#C2C5C6';
-const PELMENI_SUBMERGED_PX = 4;
-const PELMENI_SURFACE_BOTTOM = 160;
 const PELMENI_VISIBLE_RISE = 0.5;
 
 function potFrame(atlas, frame, phase, state) {
@@ -235,15 +232,6 @@ function cloudyPotFrame(atlas, product, phase, state) {
     const frame = `pot.${product}.cloudy`;
     const recessed = depthFrame(atlas, frame);
     return recessed !== frame ? recessed : null;
-}
-
-function drawPelmeni(ctx, atlas, state, frame, x) {
-    const lift = potRise(state);
-    ctx.save();
-    ctx.globalAlpha *= 0.42 + 0.58 * lift;
-    const depth = Math.round((1 - lift) * PELMENI_SUBMERGED_PX);
-    atlas.draw(ctx, frame, x, PELMENI_SURFACE_BOTTOM + depth);
-    ctx.restore();
 }
 
 function drawSofteningSpaghetti(ctx, atlas, state, raw, x, y) {
@@ -275,27 +263,28 @@ function drawMoonRipples(ctx, state, x) {
     const width = Math.round(MOON_RIPPLE_WIDTH * wave);
     ctx.save();
     ctx.globalAlpha *= (1 - wave) * 0.6;
-    ctx.fillStyle = '#E5EBFF';
+    ctx.fillStyle = '#FFF8EA';
     ctx.fillRect(x - width, MOON_SURFACE_Y - 2, width, 1);
     ctx.fillRect(x + 2, MOON_SURFACE_Y + 2, width, 1);
     ctx.restore();
 }
 
 export function drawTomYumPot(ctx, atlas, stage, x, y, amount = 1) {
-    atlas.draw(ctx, depthFrame(atlas, 'station.pot'), x, y);
-    if (stage && amount > 0) {
-        ctx.save();
-        if (amount < 1) {
-            const surface = y - TOM_YUM_SURFACE_INSET[stage];
-            const radius = 22;
-            ctx.beginPath();
-            ctx.rect(x + radius - 2 * radius * amount, surface - 22, 2 * radius * amount, 24);
-            ctx.clip();
+    drawOpenPot(ctx, atlas, x, y, () => {
+        if (stage && amount > 0) {
+            ctx.save();
+            if (amount < 1) {
+                const surface = y - TOM_YUM_SURFACE_INSET[stage];
+                const radius = 22;
+                ctx.beginPath();
+                ctx.rect(x + radius - 2 * radius * amount, surface - 22, 2 * radius * amount, 24);
+                ctx.clip();
+            }
+            atlas.draw(ctx, `pot.tom_yum.${stage}`, x, y - TOM_YUM_SURFACE_INSET[stage]);
+            ctx.restore();
         }
-        atlas.draw(ctx, `pot.tom_yum.${stage}`, x, y - TOM_YUM_SURFACE_INSET[stage]);
-        ctx.restore();
-    }
-    atlas.draw(ctx, 'depth.station.pot.front', x, y);
+    });
+
 }
 
 export function drawTomYumSource(ctx, atlas, stage, { x, y }, amount, resting = false) {
@@ -338,23 +327,18 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     if (output === 'khinkali.boiled') {
         const stage = state.zone === 'monolith' ? 'burnt' : state.zone;
         const seam = KHINKALI_SEAM_SUFFIXES[state.khinkaliOpenSeams];
-        atlas.draw(ctx, depthFrame(atlas, 'station.pot'), x, y);
-        atlas.draw(ctx, `pot.khinkali.${stage}${seam}`, x, y);
-        if (state.phase === 'frying') {
-            if (stage !== 'burnt' && !reduce) drawKhinkaliRipples(ctx, stage, Math.min(1, state.t / state.ws), time);
-            drawBoil(ctx, atlas, state, time, { burnt: stage === 'burnt', reduce, paintedSurface: true });
-        }
-        atlas.draw(ctx, 'depth.station.pot.front', x, y);
+        drawOpenPot(ctx, atlas, x, y, () => {
+            atlas.draw(ctx, `pot.khinkali.${stage}${seam}`, x, y + 4);
+            if (state.phase === 'frying') {
+                if (stage !== 'burnt' && !reduce) drawKhinkaliRipples(ctx, stage, Math.min(1, state.t / state.ws), time);
+                drawBoil(ctx, atlas, state, time, { burnt: stage === 'burnt', reduce, paintedSurface: true });
+            }
+        });
+
         ctx.restore();
         return;
     }
     const compote = output === 'compote.boiled';
-    let colors = BROTH_COLORS;
-    if (compote) colors = COMPOTE_COLORS;
-    else if (output === 'beet_soup.boiled') colors = BEET_BROTH_COLORS;
-    let vessel = 'station.pot';
-    if (compote) vessel = 'station.compote';
-    if (state.flares) vessel = 'station.cauldron';
     let potOutput = output;
     if (output === 'cocoa_milk.heated') potOutput = 'milk.heated';
     if (meatballRice) potOutput = 'sushi_rice.boiled';
@@ -362,7 +346,7 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         ? 'soup' : potOutput?.split('.')[0];
     const phase = state.moon ? moonPhase(state) : state.zone;
     const burnt = state.zone === 'burnt' || state.zone === 'monolith';
-    const soup = product === 'chicken_broth' || product === 'soup';
+    const soup = ['chicken_broth', 'soup', 'beet_soup'].includes(product);
     const drySoup = soup && burnt;
     const vareniki = product === 'vareniki';
     const layeredBatch = ['mash_potato', 'vareniki_potato', 'spaghetti', 'sushi_rice'].includes(product);
@@ -373,55 +357,58 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     const frame = `pot.${product}.${frameStage}${cherry}`;
     const rising = vareniki && stage === 'pale' && potRise(state) >= PELMENI_VISIBLE_RISE;
     const varenikiSurface = rising ? `${frame}.rising` : frame;
-    const paintedVareniki = vareniki && atlas.has(varenikiSurface);
-    const paintedCompote = compote && atlas.has(frame);
-    const paintedSurface = ['olivier_veg', 'pilaf', 'ramen_noodles'].includes(product) && atlas.has(frame);
-    const cloudy = soup && !burnt ? cloudyPotFrame(atlas, product, phase, state) : null;
+    const cloudy = soup && product !== 'beet_soup' && !burnt ? cloudyPotFrame(atlas, product, phase, state) : null;
     const meatballPotatoes = recipeId === 'meatballs_mash' && product === 'mash_potato';
     const potatoFrame = `depth.pot.meatball_potato.${phase}`;
-    const recessed = paintedVareniki ? varenikiSurface : cloudy ??
-        (meatballPotatoes && !burnt && atlas.has(potatoFrame) ? potatoFrame : potFrame(atlas, frame, phase, state));
+    let recessed = frame;
+    if (cloudy) recessed = cloudy;
+    else if (meatballPotatoes && !burnt && atlas.has(potatoFrame)) recessed = potatoFrame;
+    else if (!vareniki) recessed = potFrame(atlas, frame, phase, state);
     const paintedBatch = layeredBatch && recessed !== frame;
-    const contained = paintedSurface || paintedVareniki || recessed !== frame;
     const punchFrame = `station.cauldron.${phase}`;
     const paintedPunch = state.flares && atlas.has(punchFrame);
-    if (paintedPunch) vessel = punchFrame;
-    const separateFood = layeredBatch || vareniki || paintedSurface;
-    if (separateFood) vessel = depthFrame(atlas, vessel);
-    const hasSoupArt = Boolean(DISH_OUTCOMES.pot[product] && atlas.has(frame));
-    const paintedContents = paintedSurface || paintedVareniki;
-    if (product === 'spaghetti' && paintedBatch && phase === 'raw' && state.phase === 'frying') {
-        drawSofteningSpaghetti(ctx, atlas, state, recessed, x, y);
-    } else atlas.draw(ctx, contained && !paintedContents ? recessed : vessel, x, y);
-    if (paintedContents) atlas.draw(ctx, recessed, x, product === 'pilaf' ? y - PILAF_SURFACE_LIFT : y);
-    if (paintedCompote) atlas.draw(ctx, frame, x, y);
-    else if (!contained && !paintedPunch && (!hasSoupArt || !state.glows && !state.flares && !state.moon && product !== 'milk')) {
-        ctx.fillStyle = state.floats ? PELMENI_WATER : colors[state.zone];
-        ctx.fillRect(77, 151, 26, 10);
-        ctx.fillRect(73, 153, 34, 6);
+    const well = state.flares ? COPPER_WELL : STEEL_WELL;
+    const simmering = state.phase === 'frying' && !state.flares;
+    const glowcap = product === 'glowcap_soup';
+    const finishedSoup = state.phase === 'done' && ['pale', 'golden', 'overdone'].includes(stage)
+        && (product === 'beet_soup' || product === 'soup');
+    drawOpenPot(ctx, atlas, x, y, () => {
+        if (!recessed.startsWith('depth.') && !paintedPunch && !atlas.drawFrameBox && !atlas.has) {
+            ctx.fillStyle = BROTH[state.zone];
+            ctx.fillRect(x - 13, y - 39, 26, 15);
+            return;
+        }
+        if (glowcap) {
+            atlas.draw(ctx, `pot.glowcap_soup.${burnt ? 'burnt' : stage}`, x, y + well.y + 1.5);
+        } else if (finishedSoup) {
+            const { texture, colors } = ladleLiquid({ id: `${product}.boiled`, tags: state.result?.labels }, stage);
+            drawLiquidTexture(ctx, atlas, { ...well, x, y: y + well.y + 1.5 }, texture, colors);
+        } else if (paintedPunch) atlas.draw(ctx, punchFrame, x, y);
+        else if (product === 'spaghetti' && paintedBatch && phase === 'raw' && simmering) {
+            drawSofteningSpaghetti(ctx, atlas, state, recessed, x, y);
+        } else if (compote) drawCompoteSurface(ctx, atlas, x, y, frameStage);
+        else if (recessed !== frame) atlas.draw(ctx, recessed, x, y);
+        else if (vareniki) atlas.draw(ctx, varenikiSurface, x, y + 3);
+        else if (product === 'pilaf') atlas.draw(ctx, frame, x, y - PILAF_SURFACE_LIFT);
+        else if (product === 'olivier_veg') atlas.draw(ctx, frame, x, y);
+        else drawPotSurface(ctx, atlas, frame, x, y);
+
+        if (output === 'cocoa_milk.heated') drawMilkSurface(ctx, stage, reduce ? 0 : time);
+        if (state.moon && !reduce) drawMoonRipples(ctx, state, x);
+        if (!burnt && !compote) drawGarnishes(ctx, atlas, output, ingredients, x, y + STEEL_WELL.y, .78);
+        drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);
+        if (simmering) {
+            if (compote && !burnt) drawCompoteRipples(ctx, state, time, reduce);
+            const dry = burnt && !state.glows && !state.floats;
+            drawBoil(ctx, atlas, state, time, {
+                burnt: false, reduce, paintedSurface: dry || paintedBatch || product === 'pilaf',
+            });
+        }
+    }, well);
+    if (simmering && burnt && !state.glows && !state.floats) {
+        drawBoil(ctx, atlas, state, time, { burnt: true, reduce, paintedSurface: true });
     }
-    if (hasSoupArt && !contained && !paintedPunch) {
-        if (state.floats) drawPelmeni(ctx, atlas, state, frame, x);
-        else atlas.draw(ctx, frame, x, separateFood ? POT_FOOD_BOTTOM : 159);
-    }
-    if (output === 'cocoa_milk.heated') drawMilkSurface(ctx, stage, reduce ? 0 : time);
-    if (state.moon && !reduce) drawMoonRipples(ctx, state, x);
-    if (!burnt && !paintedCompote) drawGarnishes(ctx, atlas, output, ingredients, x, 159);
-    if (state.phase === 'frying' && !state.flares) {
-        if (paintedCompote && !burnt) drawCompoteRipples(ctx, state, time, reduce);
-        drawBoil(ctx, atlas, state, time, {
-            burnt: burnt && !state.glows && !state.floats,
-            reduce,
-            paintedSurface: paintedCompote || paintedSurface || paintedVareniki || paintedBatch ||
-                contained && product === 'buckwheat' && (phase === 'golden' || phase === 'overdone'),
-        });
-    }
-    if (!paintedBatch && (contained || separateFood)) {
-        const moonFront = 'pot.moon_rice.front';
-        const front = state.moon && atlas.has(moonFront) ? moonFront : 'depth.station.pot.front';
-        atlas.draw(ctx, front, x, y);
-    }
-    if (!compote && product !== 'buckwheat' && !(product === 'sushi_rice' && paintedBatch) && potHasFoam(state)) {
+    if (!compote && !drySoup && product !== 'buckwheat' && !(product === 'sushi_rice' && paintedBatch) && potHasFoam(state)) {
         const foamTime = reduce ? 0 : time;
         if (meatballPotatoes) atlas.draw(ctx, 'depth.pot.mash_potato.foam', x, y);
         else if (output === 'cocoa_milk.heated') drawCocoaMilkOverflow(ctx, foamTime);
@@ -429,7 +416,6 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         else if (!burnt) drawSpaghettiFoam(ctx, foamTime);
     }
     if (state.skim && !drySoup) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
-    drawSoupGlow(ctx, GLOW_SURFACE, potGlow(state), reduce ? undefined : time);
     // В уменьшенном движении отметка остаётся видимой в течение всего окна готовности.
     const flame = reduce && state.flares && state.zone === 'golden' ? 1 : potFlame(state);
     if (flame) {

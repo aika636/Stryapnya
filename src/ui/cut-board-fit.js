@@ -3,6 +3,16 @@
 const BOARD_SURFACE = { left: 35, right: 165, top: 125.5, bottom: 202 };
 const CONTACT_INSET_PX = 0.5;
 
+function surfaceBeforeScaling(geometry) {
+    if (!geometry) return BOARD_SURFACE;
+    return {
+        left: (BOARD_SURFACE.left - geometry.x) / geometry.scaleX,
+        right: (BOARD_SURFACE.right - geometry.x) / geometry.scaleX,
+        top: (BOARD_SURFACE.top - geometry.y) / geometry.scaleY,
+        bottom: (BOARD_SURFACE.bottom - geometry.y) / geometry.scaleY,
+    };
+}
+
 function frameContactShadow(outline, box, shadow, first = 0, last = outline?.width) {
     if (!outline?.rows) return null;
     for (let index = outline.rows.length - 1; index >= 0; index--) {
@@ -24,15 +34,16 @@ function frameContactShadow(outline, box, shadow, first = 0, last = outline?.wid
     return null;
 }
 
-export function drawCutStockShadow(ctx, atlas, name, stock, sourceX, style) {
+export function drawCutStockShadow(ctx, atlas, name, stock, sourceX, style, geometry) {
     const outline = atlas.frameOutline?.(name);
     if (!outline) return;
     const first = sourceX * outline.scale;
     const last = first + stock.w * outline.scale;
     const shadow = frameContactShadow(outline, stock, style, first, last);
     if (!shadow) return;
-    shadow.rx = Math.min(shadow.rx, shadow.x - BOARD_SURFACE.left, BOARD_SURFACE.right - shadow.x);
-    shadow.ry = Math.min(shadow.ry, BOARD_SURFACE.bottom - shadow.y);
+    const surface = surfaceBeforeScaling(geometry);
+    shadow.rx = Math.min(shadow.rx, shadow.x - surface.left, surface.right - shadow.x);
+    shadow.ry = Math.min(shadow.ry, surface.bottom - shadow.y);
     if (shadow.rx > CONTACT_INSET_PX && shadow.ry > CONTACT_INSET_PX) softContactShadow(ctx, shadow);
 }
 
@@ -69,7 +80,7 @@ function shadowBounds(shadow, angle) {
     return { left: centerX - width, right: centerX + width, top: centerY - height, bottom: centerY + height };
 }
 
-function fitCutPiece(outline, pose, box, shadow) {
+function fitCutPiece(outline, pose, box, shadow, surface) {
     const { x, y, angle = 0 } = pose;
     const frame = frameBounds(outline, box, angle);
     if (shadow) {
@@ -80,8 +91,8 @@ function fitCutPiece(outline, pose, box, shadow) {
         frame.bottom = Math.max(frame.bottom, bounds.bottom);
     }
     return {
-        x: Math.min(BOARD_SURFACE.right - frame.right, Math.max(x, BOARD_SURFACE.left - frame.left)),
-        y: Math.min(BOARD_SURFACE.bottom - frame.bottom, Math.max(y, BOARD_SURFACE.top - frame.top)),
+        x: Math.min(surface.right - frame.right, Math.max(x, surface.left - frame.left)),
+        y: Math.min(surface.bottom - frame.bottom, Math.max(y, surface.top - frame.top)),
     };
 }
 
@@ -98,24 +109,51 @@ function softContactShadow(ctx, { x, y, rx, ry, opacity }) {
     ctx.restore();
 }
 
-export function drawBoardPiece(ctx, atlas, name, pose, { box, mirror = false, shadow, scale = 1, squash = 1 } = {}) {
+export function uniformFrameBox(atlas, name, { x, y, w, h }) {
+    const size = atlas.frameSize?.(name);
+    if (!size) return { x, y, w, h };
+    const scale = Math.sqrt(w * h / (size.width * size.height));
+    const width = size.width * scale;
+    const height = size.height * scale;
+    return { x: x + (w - width) / 2, y: y + (h - height) / 2, scale };
+}
+
+export function drawUniformFrameBox(ctx, atlas, name, box) {
+    const frame = uniformFrameBox(atlas, name, box);
+    if (frame.scale === undefined) {
+        atlas.drawFrameBox(ctx, name, box);
+        return;
+    }
+    const size = atlas.frameSize(name);
+    ctx.save();
+    ctx.translate(frame.x, frame.y);
+    ctx.scale(frame.scale, frame.scale);
+    atlas.drawFrameBox(ctx, name, { x: 0, y: 0, w: size.width, h: size.height });
+    ctx.restore();
+}
+
+export function drawBoardPiece(ctx, atlas, name, pose, { box, mirror = false, shadow, scale = 1, geometry } = {}) {
     const outline = atlas.frameOutline?.(name);
+    if (box) {
+        const uniform = uniformFrameBox(atlas, name, box);
+        const size = atlas.frameSize?.(name);
+        if (size) box = { x: uniform.x, y: uniform.y, w: size.width * uniform.scale, h: size.height * uniform.scale };
+    }
     const angle = pose.angle ?? 0;
     let { x, y } = pose;
     if (outline) {
         const { width, height, pivotX, pivotY, scale: sourceScale } = outline;
-        const snap = value => Math.round(value * sourceScale) / sourceScale;
-        const left = box ? snap(box.x) : -pivotX / sourceScale;
-        const top = box ? snap(box.y) : -pivotY / sourceScale;
-        const w = box ? snap(box.x + box.w) - left : width / sourceScale;
-        const h = box ? snap(box.y + box.h) - top : height / sourceScale;
+        const left = box ? box.x : -pivotX / sourceScale;
+        const top = box ? box.y : -pivotY / sourceScale;
+        const w = box ? box.w : width / sourceScale;
+        const h = box ? box.h : height / sourceScale;
         const rendered = {
-            x: (mirror ? -left : left) * scale, y: top * scale * squash,
-            w: (mirror ? -w : w) * scale, h: h * scale * squash,
+            x: (mirror ? -left : left) * scale, y: top * scale,
+            w: (mirror ? -w : w) * scale, h: h * scale,
         };
         if (shadow) shadow = frameContactShadow(outline, rendered, shadow);
-        const position = fitCutPiece(outline, pose, rendered, shadow);
-        if (!angle && !box && scale === 1 && squash === 1) {
+        const position = fitCutPiece(outline, pose, rendered, shadow, surfaceBeforeScaling(geometry));
+        if (!angle && !box && scale === 1) {
             // atlas.draw округляет начало кадра. Округление внутрь сохраняет зазор.
             x = position.x < x ? Math.floor(position.x * sourceScale) / sourceScale
                 : Math.ceil(position.x * sourceScale) / sourceScale;
@@ -126,8 +164,8 @@ export function drawBoardPiece(ctx, atlas, name, pose, { box, mirror = false, sh
             y = position.y;
         }
     } else shadow = null;
-    if (!angle && !mirror && !shadow && scale === 1 && squash === 1) {
-        if (box) atlas.drawFrameBox(ctx, name, { ...box, x: x + box.x, y: y + box.y });
+    if (!angle && !mirror && !shadow && scale === 1) {
+        if (box) drawUniformFrameBox(ctx, atlas, name, { ...box, x: x + box.x, y: y + box.y });
         else atlas.draw(ctx, name, x, y);
         return;
     }
@@ -135,8 +173,8 @@ export function drawBoardPiece(ctx, atlas, name, pose, { box, mirror = false, sh
     ctx.translate(x, y);
     ctx.rotate(angle);
     if (shadow) softContactShadow(ctx, shadow);
-    if (mirror || scale !== 1 || squash !== 1) ctx.scale(mirror ? -scale : scale, scale * squash);
-    if (box) atlas.drawFrameBox(ctx, name, box);
+    if (mirror || scale !== 1) ctx.scale(mirror ? -scale : scale, scale);
+    if (box) drawUniformFrameBox(ctx, atlas, name, box);
     else atlas.draw(ctx, name, 0, 0);
     ctx.restore();
 }

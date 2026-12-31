@@ -1,12 +1,10 @@
-import { icon, portionFrame } from './portions.js?v=0.12.0';
-import { assignTablePlaces, drawTableProduct, thirteenStockScale } from './fridge-table.js?v=0.12.0';
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.0';
-import { PAL } from './atlas.js?v=0.12.0';
-import { STORAGE_PRODUCTS } from './atlas-sources.js?v=0.12.0';
-import { drawOpeningDoor, OPEN_SEC } from './fridge-door.js?v=0.12.0';
-import { drawStockFillingBowl } from './filling-bowls.js?v=0.12.0';
+import { icon } from './portions.js?v=0.12.1';
+import { assignTablePlaces, drawProduct, drawTableProduct, SHELF_BOX, shelfZoom, storageFrame, tableFrame, tableLayout } from './fridge-table.js?v=0.12.1';
+import { PAL } from './atlas.js?v=0.12.1';
+import { drawOpeningDoor, OPEN_SEC } from './fridge-door.js?v=0.12.1';
 
 const ROCK_SEC = 0.38;
+const FLIGHT_SEC = 0.15;
 const ROCK_RADIANS = 0.105;
 const PACKAGES = new Set([
     'soy_sauce', 'milk', 'water', 'cream', 'sour_cream', 'jam', 'mayonnaise', 'peas', 'tomato_sauce',
@@ -23,30 +21,15 @@ const SHELVES = [
     { y: 40, left: 33, right: 70 },
 ];
 const GROUP_OFFSETS = [-2, 0, 2];
-const ELEVEN_SHELF = ['baton', 'garlic', 'canned_fish', 'sprats', 'condensed_milk', 'ham_cheese'];
-const SHELF_PRODUCTS = new Set([
-    ...ELEVEN_SHELF,
-    'tomato', 'cucumber', 'onion', 'carrot', 'potato', 'beet', 'cabbage', 'lettuce', 'cherry_tomato',
-    'milk', 'peas', 'cocoa_powder', 'flour', 'sugar', 'spaghetti', 'cheese', 'egg',
-]);
+const FRIDGE_WALL_X = 18;
+const FRIDGE_CEILING_Y = 14;
 const SHELF_SCALE = 0.5;
 const STORAGE_ICON_WIDTH = 30;
 const WINE_SHELF_HEIGHT = 28;
 const BATON_SHELF_HEIGHT = 19;
 const BATON_ICON_WIDTH = 30;
-const STORAGE_VARIANTS = { tom_yum: { shrimp: 'shrimp.tom_yum' }, chicken_broth: { chicken: 'chicken.broth' }, carbonara: { bacon: 'bacon.carbonara' } };
 const SHELF_LIGHT = { radiusX: 14, radiusY: 3 };
 const DROP_HIGHLIGHT = { x: 3, y: 168, width: 174, height: 47 };
-const TABLE_PRODUCTS = new Set(['honey', 'ginger_spice', 'red_wine', 'orange', 'mulled_spices', 'lavash', 'strawberry', 'ice_cream', 'whipped_cream', 'buckwheat', 'flour', 'butter', 'sugar', 'egg', 'icing',
-    'sour_cream', 'jam', 'sushi_rice',
-    'lemon', 'syrup', 'ice', 'mint', 'fireberries', 'moon_rice', 'star_sugar',
-    'biscuit', 'cream', 'chocolate_syrup', 'berries', 'yeast', 'pepperoni', 'patty',
-    'peas', 'mayonnaise', 'bologna', 'shrimp', 'baking_powder', 'maple_syrup', 'gravy', 'pickle', 'sour_cherry', 'fried_onion',
-    'mince', 'mushroom', 'nori', 'spaghetti', 'bacon', 'parmesan', 'black_pepper',
-    'cocoa_powder', 'marshmallow', 'savoiardi', 'coffee', 'ground_coffee', 'mascarpone', 'long_grain_rice',
-    'bell_pepper', 'egg_noodles', 'chicken_strips', 'soy_sauce',
-    'ramen_noodles', 'ramen_broth', 'chashu', 'ajitama',
-    'donut_glaze', 'powdered_sugar', 'dark_chocolate', 'sprinkles', 'buttercream', 'raspberry']);
 export const FRIDGE_SPRITE_HEIGHT = 16;
 
 export function fridgeSlots(recipe, used, viewTop) {
@@ -56,7 +39,7 @@ export function fridgeSlots(recipe, used, viewTop) {
         const offset = GROUP_OFFSETS[(recipe.ingredients.length + index) % GROUP_OFFSETS.length];
         for (const x of [shelf.left + offset, shelf.right - offset]) {
             if (visible.length === recipe.ingredients.length) break;
-            visible.push({ id: recipe.ingredients[visible.length], x, y: shelf.y });
+            visible.push({ id: recipe.ingredients[visible.length], x, y: shelf.y, viewTop });
         }
     }
     const reserve = recipe.ingredients.slice(visible.length);
@@ -86,15 +69,6 @@ function drawDropHighlight(ctx, hovering) {
     ctx.restore();
 }
 
-function shelfFrame(atlas, id) {
-    if (id === 'water' || id === 'meat' || id.endsWith('_ice')) {
-        const big = `big.${id}`;
-        if (atlas.has?.(big)) return big;
-    }
-    const frame = `shelf.${id}`;
-    return SHELF_PRODUCTS.has(id) && atlas.has?.(frame) ? frame : null;
-}
-
 export function fridgeIcon(atlas, portion, recipe, stocks = true) {
     if (recipe?.id === 'fondant' && portion.id === 'butter' && atlas.has('big.butter')) {
         return icon(atlas, 'big.butter', recipe, productShelfScale(atlas, 'big.butter'));
@@ -118,26 +92,24 @@ function productShelfScale(atlas, frame) {
     return size ? Math.min(1, height / size.height) : 1;
 }
 
-function drawShelfProduct(ctx, atlas, id, recipe, x, y, rockAge = ROCK_SEC) {
-    const frame = tableFrame(atlas, id, recipe);
-    const scale = isThirteen(recipe) && id !== 'water'
-        ? thirteenStockScale(atlas, frame, 29, 26)
-        : productShelfScale(atlas, frame);
-    if (scale === 1 && rockAge >= ROCK_SEC) {
-        if (!drawStockFillingBowl(ctx, atlas, id, x, y, STORAGE_ICON_WIDTH)) atlas.draw(ctx, frame, x, y);
+// Крупное на полке поджимается под стенки и потолок камеры, а по пути к столу растёт без скачка.
+function shelfFit(atlas, id, recipe, slot) {
+    return shelfZoom(atlas, id, recipe, Math.min(SHELF_BOX.width, 2 * (slot.x - FRIDGE_WALL_X)),
+        Math.min(SHELF_BOX.height, slot.y - Math.max(FRIDGE_CEILING_Y, slot.viewTop)));
+}
+
+function drawShelfProduct(ctx, atlas, id, recipe, slot, { x = slot.x, y = slot.y, rockAge = ROCK_SEC } = {}) {
+    const { item, zoom } = shelfFit(atlas, id, recipe, slot);
+    if (rockAge >= ROCK_SEC) {
+        const carried = clamp((y - slot.y) / (DROP_HIGHLIGHT.y - slot.y), 0, 1);
+        drawProduct(ctx, atlas, item, x, y, zoom + (item.zoom - zoom) * carried);
         return;
     }
+    const progress = rockAge / ROCK_SEC;
     ctx.save();
     ctx.translate(x, y);
-    if (rockAge < ROCK_SEC) {
-        const progress = rockAge / ROCK_SEC;
-        const tilt = ROCK_RADIANS * Math.sin(progress * Math.PI * 2) * (1 - progress);
-        ctx.rotate(tilt);
-    }
-    if (!drawStockFillingBowl(ctx, atlas, id, 0, 0, STORAGE_ICON_WIDTH)) {
-        if (scale !== 1) ctx.scale(scale, scale);
-        atlas.draw(ctx, frame, 0, 0);
-    }
+    ctx.rotate(ROCK_RADIANS * Math.sin(progress * Math.PI * 2) * (1 - progress));
+    drawProduct(ctx, atlas, item, 0, 0, zoom);
     ctx.restore();
 }
 
@@ -150,36 +122,21 @@ function drawShelfLight(ctx, x, y) {
     ctx.restore();
 }
 
-function storageFrame(atlas, id, recipe) {
-    if (!STORAGE_PRODUCTS.has(id)) return null;
-    const product = STORAGE_VARIANTS[recipe?.id]?.[id] ?? id;
-    const frame = `storage.${product}`;
-    return atlas.has?.(frame) ? frame : null;
-}
-
-function tableFrame(atlas, id, recipe) {
-    if (isThirteen(recipe) && recipe.id === 'avocado_toast' && id === 'avocado') return 'thirteen.toast.avocado';
-    if (recipe?.id === 'spicy_cream_noodles' && id === 'cooking_cream') return 'thirteen.raw.cream_open';
-    if (id === 'bread' && atlas.has?.('big.bread_packaged')) return 'big.bread_packaged';
-    if (recipe?.id === 'medovik' && id === 'powdered_sugar') {
-        return `big.medovik.${id}`;
-    }
-    const storage = storageFrame(atlas, id, recipe);
-    if (storage) return storage;
-    const shelf = shelfFrame(atlas, id);
-    if (shelf && !ELEVEN_SHELF.includes(id)) return shelf;
-    const big = `big.${id}`;
-    if ((TABLE_PRODUCTS.has(id) || ELEVEN_SHELF.includes(id)) && atlas.has?.(big)) return big;
-    if (shelf) return shelf;
-    return portionFrame({ id });
-}
-
-function drawTable(ctx, atlas, session, drops) {
-    const products = assignTablePlaces(session, drops);
+function drawTable(ctx, atlas, session, drops, flights) {
+    const products = assignTablePlaces(atlas, session, drops);
     products.sort((first, second) => first.place.y - second.place.y);
-    for (const { id, place } of products) {
-        if (drawStockFillingBowl(ctx, atlas, id, place.x, place.y, place.width)) continue;
-        drawTableProduct(ctx, atlas, tableFrame(atlas, id, session.recipe), place, isThirteen(session.recipe));
+    const { scale } = tableLayout(atlas, session.recipe);
+    for (const { id, item, place } of products) {
+        if (!flights.has(id)) drawTableProduct(ctx, atlas, item, place, scale);
+    }
+    // Взятое касанием долетает от полки, вырастая по пути.
+    for (const { id, item, place } of products) {
+        const flight = flights.get(id);
+        if (!flight) continue;
+        const { zoom } = shelfFit(atlas, id, session.recipe, flight.slot);
+        const k = 1 - (1 - flight.age / FLIGHT_SEC) ** 2;
+        const mix = (from, to) => from + (to - from) * k;
+        drawProduct(ctx, atlas, item, mix(flight.slot.x, place.x), mix(flight.slot.y, place.y), mix(zoom, item.zoom));
     }
 }
 
@@ -187,14 +144,16 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
     let doorAge = reduce ? OPEN_SEC : 0;
     let rockAge = ROCK_SEC;
     const drops = new Map();
-    let selected = null, drag = null, returning = null;
+    const flights = new Map();
+    let selected = null, selectedSlot = null, drag = null, returning = null;
     return {
         get selected() { return selected; },
         get animating() {
-            return doorAge < OPEN_SEC || rockAge < ROCK_SEC || Boolean(returning);
+            return doorAge < OPEN_SEC || rockAge < ROCK_SEC || Boolean(returning) || flights.size > 0;
         },
         reset() {
             drops.clear();
+            flights.clear();
             selected = drag = returning = null;
             doorAge = reduce ? OPEN_SEC : 0;
             rockAge = ROCK_SEC;
@@ -202,10 +161,17 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
         down(p, session, scale, viewTop = 0) {
             doorAge = OPEN_SEC;
             const hit = Math.max(12, 24 / scale);
-            const slot = fridgeSlots(session.recipe, session.used, viewTop).find(slot =>
-                Math.abs(p.x - slot.x) <= hit && Math.abs(p.y - (slot.y - FRIDGE_SPRITE_HEIGHT / 2)) <= hit);
+            // Зона касания не меньше прежней и накрывает весь нарисованный продукт.
+            const slot = fridgeSlots(session.recipe, session.used, viewTop).find(slot => {
+                const { item, zoom } = shelfFit(atlas, slot.id, session.recipe, slot);
+                const grow = zoom / item.zoom;
+                return Math.abs(p.x - slot.x) <= Math.max(hit, item.width * grow / 2) &&
+                    p.y >= slot.y - Math.max(FRIDGE_SPRITE_HEIGHT / 2 + hit, item.height * grow) &&
+                    p.y <= slot.y - FRIDGE_SPRITE_HEIGHT / 2 + hit;
+            });
             if (!slot) return false;
             selected = slot.id;
+            selectedSlot = slot;
             rockAge = !reduce && PACKAGES.has(selected) ? 0 : ROCK_SEC;
             returning = null;
             drag = { id: slot.id, home: slot, start: p, x: p.x, y: p.y, moved: false };
@@ -222,14 +188,15 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
                 return;
             }
             const d = drag; drag = null;
-            if (!cancelled && d.moved && inDrop(p)) this.takeSelected(p);
+            if (!cancelled && d.moved && inDrop(p)) this.takeSelected(p, true);
             else if (d.moved || cancelled) returning = { ...d, age: 0 };
         },
         cancel() { if (drag) this.up({ x: drag.x, y: drag.y }, true); },
-        takeSelected(point) {
+        takeSelected(point, carried = false) {
             if (!selected) return;
             const id = selected;
             if (point) drops.set(id, { x: point.x, y: point.y });
+            if (!carried && !reduce) flights.set(id, { slot: selectedSlot, age: 0 });
             selected = drag = returning = null;
             rockAge = ROCK_SEC;
             take(id);
@@ -238,26 +205,28 @@ export function createFridge(atlas, take, { reduce = false } = {}) {
             doorAge = Math.min(OPEN_SEC, doorAge + dt);
             rockAge = Math.min(ROCK_SEC, rockAge + dt);
             if (returning && (returning.age += dt) >= 0.25) returning = null;
+            for (const [id, flight] of flights) if ((flight.age += dt) >= FLIGHT_SEC) flights.delete(id);
         },
         draw(ctx, session, time, viewTop = 0, background = true) {
             if (background) atlas.draw(ctx, 'bg.fridge', 0, 0);
             if (selected) drawDropHighlight(ctx, drag && inDrop(drag));
-            for (const { id, x, y } of fridgeSlots(session.recipe, session.used, viewTop)) {
+            for (const slot of fridgeSlots(session.recipe, session.used, viewTop)) {
+                const { id, x, y } = slot;
                 if ((drag?.moved && drag.id === id) || returning?.id === id) continue;
                 if (selected === id) drawShelfLight(ctx, x, y);
                 atlas.draw(ctx, 'shelf.slot', x, y + 1);
-                drawShelfProduct(ctx, atlas, id, session.recipe, x, y, selected === id ? rockAge : ROCK_SEC);
+                drawShelfProduct(ctx, atlas, id, session.recipe, slot, { rockAge: selected === id ? rockAge : ROCK_SEC });
             }
             drawOpeningDoor(ctx, atlas, doorAge);
-            drawTable(ctx, atlas, session, drops);
+            drawTable(ctx, atlas, session, drops, flights);
             if (drag?.moved) {
-                const y = inDrop(drag) ? Math.max(165, drag.y - 18) : drag.y - 18;
-                drawShelfProduct(ctx, atlas, drag.id, session.recipe, drag.x, y);
+                const y = inDrop(drag) ? Math.max(DROP_HIGHLIGHT.y, drag.y - 18) : drag.y - 18;
+                drawShelfProduct(ctx, atlas, drag.id, session.recipe, drag.home, { x: drag.x, y });
             }
             if (returning) {
                 const d = returning, k = reduce ? 1 : 1 - (1 - d.age / 0.25) ** 3;
-                drawShelfProduct(ctx, atlas, d.id, session.recipe,
-                    d.x + (d.home.x - d.x) * k, d.y - 18 + (d.home.y - d.y + 18) * k);
+                drawShelfProduct(ctx, atlas, d.id, session.recipe, d.home,
+                    { x: d.x + (d.home.x - d.x) * k, y: d.y - 18 + (d.home.y - d.y + 18) * k });
             }
         },
     };

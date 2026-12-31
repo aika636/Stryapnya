@@ -1,12 +1,12 @@
-import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.12.0';
-import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.12.0';
-import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.12.0';
-import { portionFrame } from './portions.js?v=0.12.0';
-import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.12.0';
-import { servingArtwork, withServingSize } from './serving-size.js?v=0.12.0';
-import { drawVesselShadow } from './serving-support.js?v=0.12.0';
-import { W } from './scene.js?v=0.12.0';
+import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.12.1';
+import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.12.1';
+import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.12.1';
+import { portionFrame } from './portions.js?v=0.12.1';
+import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.12.1';
+import { servingArtwork, withServingSize } from './serving-size.js?v=0.12.1';
+import { drawVesselShadow } from './serving-support.js?v=0.12.1';
+import { W } from './scene.js?v=0.12.1';
 
 const PLATE_FOOT = 173;
 const COUNTER_FOOT = 232;
@@ -114,6 +114,7 @@ const POT_CARRY_SIZE = { w: 120, h: 86 };
 const POT_LIP = { x: 0.31, y: -0.065 };
 const POT_TIP_RAD = 0.73;
 const POT_SCENE_MARGIN_PX = 2;
+const POPCORN_MIN_LIP_CLEARANCE = 12;
 // Внешняя огибающая спрайтов кастрюли с ручками в долях кадра.
 const POT_OUTLINE = [
     { x: -.48, y: -.22 }, { x: -.44, y: -.28 }, { x: -.22, y: -.44 }, { x: -.07, y: -.48 },
@@ -282,18 +283,23 @@ function keepPotInScene(pose, { w, h }, viewTop) {
 function potCarryPose(atlas, frame, target, home, gesture, tilt, viewTop) {
     const size = fittedSize(atlas, frame, POT_CARRY_SIZE);
     const carry = plateCarryPose(home, gesture, size.h, tilt, POT_TIP_RAD);
-    const lip = rotatedMouth(POT_LIP, size, carry.angle);
+    const lipAtFullSize = rotatedMouth(POT_LIP, size, carry.angle);
+    const top = Math.min(...POT_OUTLINE.map(point => rotatedMouth(point, size, carry.angle).y));
+    const headroom = target.y - viewTop - POT_SCENE_MARGIN_PX - POPCORN_MIN_LIP_CLEARANCE;
+    const scale = lerp(1, clamp(headroom / (lipAtFullSize.y - top), .5, 1), tilt);
+    const fitted = { w: size.w * scale, h: size.h * scale };
+    const lip = rotatedMouth(POT_LIP, fitted, carry.angle);
     return keepPotInScene({
         x: lerp(carry.x, target.x - lip.x, tilt),
         y: lerp(carry.y, target.y - target.lift - lip.y, tilt),
-        angle: carry.angle,
-    }, size, viewTop);
+        angle: carry.angle, size: fitted,
+    }, fitted, viewTop);
 }
 
 function potTransferTarget(layout) {
     const target = POT_TRANSFERS[layout];
-    const scale = servingScale(layout);
-    const offset = servingPlateOffset(layout);
+    const scale = servingScale(layout) * tableSetting(layout).scale;
+    const offset = tableSetting(layout);
     return {
         ...target,
         x: PLATE.x + offset.x + (target.x - PLATE.x) * scale,
@@ -372,7 +378,7 @@ function drawRemainingFlakes(ctx, atlas, box, remaining) {
 
 function drawEmptyingPopcornPot(ctx, atlas, source, empty, pose, progress) {
     const remaining = clamp(1 - progress / POPCORN_LAST_LAUNCH, 0, 1);
-    const { w, h } = fittedSize(atlas, source, POT_CARRY_SIZE);
+    const { w, h } = pose.size ?? fittedSize(atlas, source, POT_CARRY_SIZE);
     const box = { x: -w / 2, y: -h / 2, w, h };
     ctx.save();
     ctx.translate(pose.x, pose.y);
@@ -415,15 +421,17 @@ function drawPotTransfer(ctx, atlas, layout, portion, recipe, home, motion, prog
     if (tapped) progress = (progress - POPCORN_TAP_LIFT) / (1 - POPCORN_TAP_LIFT);
     const pose = potCarryPose(atlas, source, target, home, gesture, 1, viewTop);
     const clearing = clamp((progress - POT_SETTLED_AT) / (1 - POT_SETTLED_AT), 0, 1);
+    const fullSize = fittedSize(atlas, source, POT_CARRY_SIZE);
     const emptyHeight = fittedSize(atlas, target.empty, POT_CARRY_SIZE).h;
     pose.x = lerp(pose.x, home.x, clearing);
     pose.y = lerp(pose.y, home.y + 13 - emptyHeight / 2, clearing);
     pose.angle *= 1 - clearing;
-    keepPotInScene(pose, fittedSize(atlas, source, POT_CARRY_SIZE), viewTop);
+    pose.size = { w: lerp(pose.size.w, fullSize.w, clearing), h: lerp(pose.size.h, fullSize.h, clearing) };
+    keepPotInScene(pose, pose.size, viewTop);
     const lip = drawEmptyingPopcornPot(ctx, atlas, source, target.empty, pose, progress);
     if (!clearing) {
-        const scale = servingScale(layout);
-        const offset = servingPlateOffset(layout);
+        const scale = servingScale(layout) * tableSetting(layout).scale;
+        const offset = tableSetting(layout);
         const opening = {
             x: PLATE.x + (lip.x - PLATE.x - offset.x) / scale,
             y: PLATE.y + (lip.y - PLATE.y - offset.y) / scale,
@@ -680,10 +688,12 @@ export function drawTwelvePlate(ctx, atlas, state, portions, recipe, controls, p
         }
     };
     const shifted = potTarget && (controls || transferring);
-    const offset = servingPlateOffset(layout);
+    const offset = tableSetting(layout);
     if (shifted) {
         ctx.save();
-        ctx.translate(offset.x, offset.y);
+        ctx.translate(PLATE.x + offset.x, PLATE.y + offset.y);
+        ctx.scale(offset.scale, offset.scale);
+        ctx.translate(-PLATE.x, -PLATE.y);
     }
     if (artwork.servingLayout) drawServing();
     else withServingSize(ctx, layout, drawServing);
@@ -738,7 +748,7 @@ export function drawTwelvePlate(ctx, atlas, state, portions, recipe, controls, p
         else if (pour && tilt > 0) pose = platePourPose(atlas, layout, slot, homes[slot], gesture, tilt);
         if (potTarget && frame === POPCORN_FULL_POT) {
             drawEmptyingPopcornPot(ctx, atlas, frame, potTarget.empty, pose, 0);
-        } else drawTilted(ctx, atlas, frame, pose, box);
+        } else drawTilted(ctx, atlas, frame, pose, pose.size ?? box);
     });
     if (pouring) drawPlatePour(ctx, atlas, layout, motion.release, motion.time);
     if (cheeseAdded) {

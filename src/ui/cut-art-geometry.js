@@ -1,11 +1,11 @@
-import { CUT_ART } from '../data/cut-art.js?v=0.12.0';
-import { cutWidthClass } from './cut-geometry.js?v=0.12.0';
-import { cutStockKey } from '../data/cut-plans.js?v=0.12.0';
+import { CUT_ART } from '../data/cut-art.js?v=0.12.1';
+import { cutWidthClass } from './cut-geometry.js?v=0.12.1';
+import { cutStockKey } from '../data/cut-plans.js?v=0.12.1';
 
 export const CUT_ART_TIMING = { settleSec: 0.39, resultMotionSec: 0.65 };
 const SLICE_PILES = {
     tomato: { x: 41, y: 189, stepX: 12, stepY: 3, angle: -0.21, turn: 0.13 },
-    cheese: { x: 43, y: 181, stepX: 18, stepY: 6, angle: -0.29, turn: 0.07 },
+    cheese: { x: 49, y: 175, stepX: 25, stepY: 6, angle: -0.19, turn: 0.10 },
 };
 
 export function resolveCutArt(plan, has, stockKey = cutStockKey(plan.product, plan.mode)) {
@@ -14,7 +14,8 @@ export function resolveCutArt(plan, has, stockKey = cutStockKey(plan.product, pl
     if (!art) return null;
     const slices = art.slices?.flatMap(slice => [slice.edge, slice.flat]) ?? [];
     const frames = [art.stock, art.face, art.slice, art.party, art.tip,
-        ...(art.remainders ?? []), ...(art.pieces ?? []), ...Object.values(art.sticks ?? {}).flat(), ...slices];
+        ...(art.remainders ?? []), ...(art.piecesInOrder ?? art.pieces ?? []),
+        ...Object.values(art.sticks ?? {}).flat(), ...slices];
     if (!frames.filter(Boolean).every(has)) return null;
     return art.sparse && !has(art.sparse) ? { ...art, sparse: undefined } : art;
 }

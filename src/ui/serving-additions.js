@@ -1,10 +1,12 @@
-import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.12.0';
-import { breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.0';
-import { drawContactShade, drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip } from './mix-art.js?v=0.12.0';
-import { drawDoseStream } from './pour-effects.js?v=0.12.0';
+import { drawSauceSpoon } from './serving-ladle.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, tableSetting, servingScale } from '../data/plate-layouts.js?v=0.12.1';
+import { breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.1';
+import { drawContactShade, drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip } from './mix-art.js?v=0.12.1';
+import { drawDoseStream } from './pour-effects.js?v=0.12.1';
 
 export const CONDIMENT_TRANSFER_SEC = .92;
-const BOWL_WIDTH = 30;
+const PREP_BOWL_WIDTH_PX = 30;
+const SERVING_BOWL_WIDTH_PX = 37;
 const SAUCER_FOOT_PX = 8;
 const SAUCER_SHADOW_DEPTH_PX = 3.5;
 const CARRY_RISE = 17;
@@ -16,6 +18,7 @@ const SPOON = { x: -5, y: -3, w: 22, h: 10, tilt: -.29 };
 const SOUP_CREAM_CARRY_RISE_PX = 67;
 const BOWL_FILL = { width: 24, height: 11, centerY: 0 };
 const BOWL_WELL = { y: -3, radiusX: 13, radiusY: 7 };
+const BOWL_TEXTURE_SCALE = { min: .75, max: 1.4 };
 const PIZZA_SAUCE_TEXTURE = { x: 9, y: 13, w: 27, h: 9 };
 const BROTH_HERB_SURFACE = { y: 145, radiusX: 30, radiusY: 10 };
 const DRY_BROTH_HERB_SURFACE = { y: 160, radiusX: 13, radiusY: 2 };
@@ -112,16 +115,7 @@ export function condimentTransfer(state, motion) {
     return { spec, release, age, landed: clamp((age - .42) / .22), time: motion.time };
 }
 
-function drawSauceInBowl(ctx, atlas, spec, x, y, width, height) {
-    ctx.beginPath();
-    ctx.ellipse(x, y, width / 2, height / 2, 0, 0, 2 * Math.PI);
-    ctx.clip();
-    ctx.translate(x - width / 2, y - height / 2);
-    ctx.scale(width / spec.region.w, height / spec.region.h);
-    atlas.drawRegion(ctx, spec.frame, spec.region, 0, 0);
-}
-
-function drawContents(ctx, atlas, spec, x, y, amount, saucer = false, angle = 0) {
+function drawContents(ctx, atlas, spec, x, y, amount, saucer, angle, bowlWidth) {
     const size = atlas.frameSize(spec.frame);
     if (size && amount > 0) {
         ctx.save();
@@ -130,38 +124,44 @@ function drawContents(ctx, atlas, spec, x, y, amount, saucer = false, angle = 0)
             ctx.ellipse(x, y + BOWL_WELL.y, BOWL_WELL.radiusX, BOWL_WELL.radiusY, 0, 0, 2 * Math.PI);
             ctx.clip();
         }
-        const shrink = Math.sqrt(amount);
-        const w = BOWL_FILL.width * shrink;
-        const aspect = spec.region ? spec.region.h / spec.region.w : size.height / size.width;
-        const h = Math.min(BOWL_FILL.height, BOWL_FILL.width * aspect) * shrink;
-        const offset = ingredientBowlFoodOffset(BOWL_WIDTH, w, angle);
+        const { width, height } = spec.region ? { width: spec.region.w, height: spec.region.h } : size;
+        const fit = Math.min(BOWL_FILL.width / width, BOWL_FILL.height / height) * Math.sqrt(amount);
+        const scale = Math.max(BOWL_TEXTURE_SCALE.min, Math.min(BOWL_TEXTURE_SCALE.max, fit));
+        const offset = ingredientBowlFoodOffset(bowlWidth, width * fit, angle);
         const centerX = x + offset.x;
         const centerY = y + offset.y + BOWL_FILL.centerY;
-        if (spec.region) drawSauceInBowl(ctx, atlas, spec, centerX, centerY, w, h);
-        else atlas.drawFrameBox(ctx, spec.frame, { x: centerX - w / 2, y: centerY - h / 2, w, h });
+        if (spec.region || scale > fit) {
+            ctx.beginPath();
+            ctx.ellipse(centerX, centerY, width * fit / 2, height * fit / 2, 0, 0, 2 * Math.PI);
+            ctx.clip();
+        }
+        ctx.translate(centerX, centerY);
+        ctx.scale(scale, scale);
+        if (spec.region) atlas.drawRegion(ctx, spec.frame, spec.region, -width / 2, -height / 2);
+        else atlas.drawFrameBox(ctx, spec.frame, { x: -width / 2, y: -height / 2, w: width, h: height });
         ctx.restore();
     }
     if (spec.spoon) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(SPOON.tilt);
-        atlas.drawFrameBox(ctx, 'mix.spoon.level', SPOON);
+        drawSauceSpoon(ctx, atlas, SPOON, spec.colors, amount);
         ctx.restore();
     }
 }
 
-function drawBowl(ctx, atlas, spec, point, angle, amount) {
+function drawBowl(ctx, atlas, spec, point, angle, amount, width) {
     if (spec.saucer) {
         ctx.save();
         ctx.translate(point.x, point.y);
         ctx.rotate(angle);
-        atlas.drawFrameBox(ctx, 'serve.plate', { x: -BOWL_WIDTH / 2, y: -7, w: BOWL_WIDTH, h: 16 });
-        drawContents(ctx, atlas, spec, 0, 2, amount, true, angle);
+        atlas.drawFrameBox(ctx, 'serve.plate', { x: -width / 2, y: -7, w: width, h: 16 });
+        drawContents(ctx, atlas, spec, 0, 2, amount, true, angle, width);
         ctx.restore();
         return;
     }
-    drawIngredientBowl(ctx, atlas, point, BOWL_WIDTH,
-        (x, y) => drawContents(ctx, atlas, spec, x, y, amount, false, angle), angle);
+    drawIngredientBowl(ctx, atlas, point, width,
+        (x, y) => drawContents(ctx, atlas, spec, x, y, amount, false, angle, width), angle);
 }
 
 function carriedPoint(carry, home, carryRise = CARRY_RISE) {
@@ -186,14 +186,14 @@ export function brothHerbContact(point, stage) {
     return { x: PLATE.x + dx / limit * radiusX, y: y + dy / limit * radiusY };
 }
 
-function drawTransfer(ctx, atlas, home, contact, flow) {
+function drawTransfer(ctx, atlas, home, contact, flow, width) {
     const { spec, age, release, time } = flow;
     const fall = clamp((age - POUR_START) / (POUR_END - POUR_START));
     const direction = home.x < contact.x ? 1 : -1;
     const tip = BOWL_TIP * direction;
     const lipOffset = spec.saucer
-        ? { x: direction * BOWL_WIDTH * .45 * Math.cos(tip), y: BOWL_WIDTH * .45 * Math.sin(BOWL_TIP) }
-        : ingredientBowlLip(BOWL_WIDTH, direction, tip);
+        ? { x: direction * width * .45 * Math.cos(tip), y: width * .45 * Math.sin(BOWL_TIP) }
+        : ingredientBowlLip(width, direction, tip);
     const tipped = { x: contact.x - lipOffset.x, y: contact.y - lipOffset.y - CARRY_RISE };
     const start = release.start ? carriedPoint({ ...release.point, origin: release.start }, home, spec.carryRise) : home;
     const origin = age < POUR_START ? start : home;
@@ -201,10 +201,10 @@ function drawTransfer(ctx, atlas, home, contact, flow) {
     const point = { x: lerp(origin.x, tipped.x, approach), y: lerp(origin.y, tipped.y, approach) };
     const remaining = 1 - clamp(fall / .8);
     if (spec.tableShadow) {
-        drawContactShade(ctx, home.x, home.y + SAUCER_FOOT_PX, BOWL_WIDTH / 2.2, SAUCER_SHADOW_DEPTH_PX,
+        drawContactShade(ctx, home.x, home.y + SAUCER_FOOT_PX, width / 2.2, SAUCER_SHADOW_DEPTH_PX,
             (1 - approach) * .32);
     }
-    drawBowl(ctx, atlas, spec, point, tip * approach, remaining);
+    drawBowl(ctx, atlas, spec, point, tip * approach, remaining, width);
     if (fall <= 0 || fall >= 1) return;
     const lip = { x: tipped.x + lipOffset.x, y: tipped.y + lipOffset.y, arc: true };
     if (spec.followsDrop || !spec.colors) {
@@ -217,11 +217,12 @@ function drawTransfer(ctx, atlas, home, contact, flow) {
             let frame = spec.fallFrame ?? spec.frame;
             if (spec.followsDrop) frame = `serve.condiment.herbs.leaf.${index}`;
             if (spec.particle) frame = `${spec.particle}.${index}`;
-            let width = spec.pieces === 1 ? 14 : 8;
-            if (spec.followsDrop || spec.particle) width = 3.5;
-            width = spec.pieceWidth ?? width;
-            const height = spec.followsDrop || spec.particle ? 3 : width * .55;
-            atlas.drawFrameBox(ctx, atlas.has(frame) ? frame : spec.frame, { x: x - width / 2, y: y - height, w: width, h: height });
+            let pieceWidth = spec.pieces === 1 ? 14 : 8;
+            if (spec.followsDrop || spec.particle) pieceWidth = 3.5;
+            pieceWidth = spec.pieceWidth ?? pieceWidth;
+            const height = spec.followsDrop || spec.particle ? 3 : pieceWidth * .55;
+            atlas.drawFrameBox(ctx, atlas.has(frame) ? frame : spec.frame,
+                { x: x - pieceWidth / 2, y: y - height, w: pieceWidth, h: height });
         }
         return;
     }
@@ -229,10 +230,11 @@ function drawTransfer(ctx, atlas, home, contact, flow) {
         1 - clamp((fall - .64) / .36) * .85);
 }
 
-export function drawServingCondiments(ctx, atlas, state, controls, flow, main) {
+export function drawServingCondiments(ctx, atlas, state, controls, flow, main, serving) {
+    const width = serving ? SERVING_BOWL_WIDTH_PX : PREP_BOWL_WIDTH_PX;
     const { homes, zones } = PLATE_LAYOUTS[state.layout];
-    const scale = servingScale(state.layout);
-    const offset = servingPlateOffset(state.layout);
+    const offset = tableSetting(state.layout);
+    const scale = servingScale(state.layout) * offset.scale;
     const pizza = state.layout.startsWith('pizza_build_');
     for (const [index, product] of state.portions.entries()) {
         const spec = condiment(state.layout, index, product);
@@ -248,14 +250,14 @@ export function drawServingCondiments(ctx, atlas, state, controls, flow, main) {
                 : { x: PLATE.x + offset.x + (landing.x - PLATE.x) * scale,
                     y: PLATE.y + offset.y + (landing.y - PLATE.y) * scale };
             const transfer = pizza ? { ...flow, spec: { ...spec, tableShadow: true } } : flow;
-            drawTransfer(ctx, atlas, home, target, transfer);
+            drawTransfer(ctx, atlas, home, target, transfer, width);
             continue;
         }
         const carry = controls.carry?.portion === product ? controls.carry : null;
         const point = carry ? carriedPoint(carry, home, spec.carryRise) : home;
         if (pizza && point.y === home.y) {
-            drawContactShade(ctx, point.x, point.y + SAUCER_FOOT_PX, BOWL_WIDTH / 2.2, SAUCER_SHADOW_DEPTH_PX, .32);
+            drawContactShade(ctx, point.x, point.y + SAUCER_FOOT_PX, width / 2.2, SAUCER_SHADOW_DEPTH_PX, .32);
         }
-        drawBowl(ctx, atlas, spec, point, 0, state.placements[index] ? 0 : 1);
+        drawBowl(ctx, atlas, spec, point, 0, state.placements[index] ? 0 : 1, width);
     }
 }

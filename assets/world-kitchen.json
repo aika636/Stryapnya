@@ -965,6 +965,18 @@
         27
       ]
     },
+    "tom_yum.burnt.scraps": {
+      "rect": [
+        759,
+        918,
+        57,
+        30
+      ],
+      "pivot": [
+        28,
+        27
+      ]
+    },
     "plated.roast_chicken.uneven": {
       "rect": [
         819,

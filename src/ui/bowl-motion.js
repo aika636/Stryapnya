@@ -1,5 +1,5 @@
-import { SALAD_PIECES } from './salad-pieces.js?v=0.12.0';
-import { MIX_BOWL, MIX_CLUMPS } from '../core/mix.js?v=0.12.0';
+import { SALAD_PIECES } from './salad-pieces.js?v=0.12.1';
+import { MIX_BOWL, MIX_CLUMPS } from '../core/mix.js?v=0.12.1';
 
 export const WAKE_SEC = 0.44;
 export const BUTTON_STIR_SEC = 0.28;

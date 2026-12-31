@@ -1,9 +1,9 @@
-import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.12.0';
-import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.12.0';
-import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.0';
-import { servingHomeBounds } from './serving-carry.js?v=0.12.0';
-import { button, el, updateElement } from './dom.js?v=0.12.0';
+import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.12.1';
+import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.12.1';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, tableInputPoint, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.1';
+import { servingHomeBounds } from './serving-carry.js?v=0.12.1';
+import { button, el, updateElement } from './dom.js?v=0.12.1';
 
 const TOUCH_RADIUS_CSS_PX = 24;
 const TOPPING_RADIUS = 16;
@@ -51,6 +51,7 @@ export function createPlateControls(action) {
     });
     let topping = null;
     let stroke = null;
+    let area = null;
     const undoButton = button('str-btn str-btn-alt', 'Отменить', () => {
         release();
         action({ undo: true });
@@ -65,14 +66,20 @@ export function createPlateControls(action) {
         topping = null;
     }
 
+    // Пока сцена не нарисована или посуды под целью нет, приём идёт по области раскладки.
+    const onDish = (point, layout) => area?.layout === layout && area.accepts
+        ? area.accepts(point) : hitsPlate(tableInputPoint(layout, point), layout);
+
     return {
-        row, release,
+        row, release, onDish,
+        get area() { return area; },
+        setArea(next) { area = next; },
         get selected() { return selected; },
         get grabbed() { return grabbed; },
         get targetPortion() { return grabbed ?? selected; },
         get carry() { return carry; },
         down(point, state, scale, serving, sprites = []) {
-            if (state.phase === 'opening') return hitsPlate(point, state.layout);
+            if (state.phase === 'opening') return onDish(point, state.layout);
             if (state.artwork) {
                 stroke = beginDecoration(point, state);
                 return Boolean(stroke);
@@ -87,7 +94,7 @@ export function createPlateControls(action) {
                 topping = SHAKE_TOPPINGS.find(item => Math.abs(point.x - item.x) <= TOPPING_RADIUS);
                 return Boolean(topping);
             }
-            if (selected && hitsPlate(point, state.layout)) return true;
+            if (selected && onDish(point, state.layout)) return true;
             grabbed = portionAt(point, state, scale, sprites);
             if (serving && grabbed) carry = { ...point, origin: point, portion: grabbed };
             return Boolean(grabbed);
@@ -102,7 +109,7 @@ export function createPlateControls(action) {
         },
         up(point, tap, gestureToken, state, placementStart) {
             if (state?.phase === 'opening') {
-                if (tap && hitsPlate(point, state.layout)) action({ auto: true }, gestureToken);
+                if (tap && onDish(point, state.layout)) action({ auto: true }, gestureToken);
                 return;
             }
             if (stroke) {
@@ -128,9 +135,9 @@ export function createPlateControls(action) {
                 return;
             }
             const portion = tap ? selected : grabbed;
-            if (portion && hitsPlate(point, state.layout) && (!tap || !grabbed)) {
+            if (portion && onDish(point, state.layout) && (!tap || !grabbed)) {
                 release();
-                const input = { place: { ...point, portion } };
+                const input = { place: { ...tableInputPoint(state.layout, point), portion, onDish: true } };
                 if (placementStart) input.placementStart = placementStart;
                 action(input, gestureToken);
                 return;

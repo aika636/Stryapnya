@@ -1,12 +1,16 @@
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { FLAVORS, scoopPositions } from '../core/desserts.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.0';
-import { palette } from './dessert-controls.js?v=0.12.0';
-import { drawServingSupport } from './serving-support.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { FLAVORS, scoopPositions, WAFFLE_TOP } from '../core/desserts.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, tableSetting, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.1';
+import { withServingSize } from './serving-size.js?v=0.12.1';
+import { palette, waffleMarkArea } from './dessert-controls.js?v=0.12.1';
+import { drawServingSupport } from './serving-support.js?v=0.12.1';
 
-const PLATTER = { x: 12, y: 108, w: 156, h: 102 };
-const SERVED_WAFFLES = { x: 36, y: 126, w: 108, h: 58 };
-const WAFFLE_SOURCE = { w: 61, h: 33 };
+const WAFFLE_PLATE = { x: 35, y: 120, w: 110, h: 72 };
+const WAFFLE_SOURCE = { w: 67, h: 36 };
+const WAFFLE_PLATE_CENTER = { x: 90, y: 155 };
+const WAFFLE_REPEAT_TOLERANCE_PX = 2;
+const WAFFLE_STAMP_GAP_PX = 15;
+const WAFFLE_STAMP_STEP_PX = 2;
 const TUB_BASE = 15;
 const PALETTE_RADIUS = 14;
 const WARNING_FRACTION = 0.25;
@@ -94,19 +98,73 @@ function drawMark(ctx, atlas, { tool, points }, scoops) {
     ctx.restore();
 }
 
-export function drawDessert(ctx, atlas, state, portion) {
+function waffleStampPoint(x, y, area, placed) {
+    let best = { x, y };
+    const clearance = (x, y) => Math.min(...placed.map(point => Math.hypot(point.x - x, point.y - y)));
+    let bestClearance = clearance(x, y);
+    if (bestClearance > WAFFLE_REPEAT_TOLERANCE_PX) return best;
+    let shortest = Infinity;
+    for (let row = -area.halfHeight; row <= area.halfHeight; row += WAFFLE_STAMP_STEP_PX) {
+        for (let column = -area.halfWidth; column <= area.halfWidth; column += WAFFLE_STAMP_STEP_PX) {
+            const candidate = { x: WAFFLE_TOP.x + column, y: WAFFLE_TOP.y + row };
+            const distance = Math.hypot(candidate.x - x, candidate.y - y);
+            const gap = Math.min(WAFFLE_STAMP_GAP_PX, clearance(candidate.x, candidate.y));
+            if (gap < bestClearance || gap === bestClearance && distance >= shortest) continue;
+            best = candidate;
+            bestClearance = gap;
+            shortest = distance;
+        }
+    }
+    return best;
+}
+
+function drawWaffleMarks(ctx, atlas, artwork, preview) {
+    const placed = [];
+    for (const mark of preview ? [...artwork, preview] : artwork) {
+        if (!mark.points.length) continue;
+        const area = waffleMarkArea(mark.tool);
+        const points = mark.points.map((value, index) => {
+            if (index % 2 === 0) return WAFFLE_TOP.x + (value - WAFFLE_TOP.x) * area.halfWidth / WAFFLE_TOP.halfWidth;
+            return WAFFLE_TOP.y + (value - WAFFLE_TOP.y) * area.halfHeight / WAFFLE_TOP.halfHeight;
+        });
+        if (points.length === 2) {
+            const spot = waffleStampPoint(...points, area, placed);
+            placed.push(spot);
+            drawMark(ctx, atlas, { tool: mark.tool, points: [spot.x, spot.y] });
+        } else drawMark(ctx, atlas, { tool: mark.tool, points });
+    }
+}
+
+export function drawDessert(ctx, atlas, state, portion, preview) {
     if (state.layout === 'waffles') {
-        atlas.drawFrameBox(ctx, 'serve.plate', PLATTER);
-        if (state.placements[0] && portion) atlas.drawFrameBox(ctx, waffleFrame(portion), SERVED_WAFFLES);
-    } else drawSundae(ctx, atlas, portion?.tags ?? []);
-    const scoops = state.layout === 'sundae' ? scoopPositions(portion?.tags ?? []) : null;
+        atlas.drawFrameBox(ctx, 'serve.plate', WAFFLE_PLATE);
+        if (state.placements[0] && portion) {
+            const { scale } = tableSetting(state.layout);
+            const w = WAFFLE_SOURCE.w / scale;
+            const h = WAFFLE_SOURCE.h / scale;
+            atlas.drawFrameBox(ctx, waffleFrame(portion), {
+                x: WAFFLE_PLATE_CENTER.x - w / 2, y: WAFFLE_PLATE_CENTER.y - h / 2, w, h,
+            });
+            drawWaffleMarks(ctx, atlas, state.artwork ?? [], preview);
+        }
+        return;
+    }
+    const tags = portion?.tags ?? [];
+    drawSundae(ctx, atlas, tags);
+    const scoops = scoopPositions(tags);
     for (const mark of state.artwork ?? []) drawMark(ctx, atlas, mark, scoops);
 }
 
 export function drawDessertStation(ctx, atlas, state, portion, controls) {
     if (state.scoops) return drawScooping(ctx, atlas, state, controls);
-    drawDessert(ctx, atlas, state, portion);
     const { carry } = controls;
+    const { x, y, scale } = tableSetting(state.layout);
+    ctx.save();
+    ctx.translate(PLATE.x + x, PLATE.y + y);
+    ctx.scale(scale, scale);
+    ctx.translate(-PLATE.x, -PLATE.y);
+    withServingSize(ctx, state.layout, () => drawDessert(ctx, atlas, state, portion, carry?.stroke));
+    ctx.restore();
     if (!state.placements[0]) {
         if (controls.hideCarry || controls.hiddenSources?.has(0)) return;
         const [home] = PLATE_LAYOUTS.waffles.homes;
@@ -134,5 +192,5 @@ export function drawDessertPalette(ctx, atlas, state, carry) {
         atlas.draw(ctx, `dessert.${tool}`, x, TOPPING_Y);
     }
     ctx.restore();
-    if (carry?.stroke) drawMark(ctx, atlas, carry.stroke, carry.stroke.surface);
+    if (state.layout === 'sundae' && carry?.stroke) drawMark(ctx, atlas, carry.stroke, carry.stroke.surface);
 }

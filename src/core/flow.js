@@ -1,5 +1,5 @@
-import { INGREDIENTS } from '../data/ingredients.js?v=0.12.0';
-import { isStepReady, takeIngredient } from './session.js?v=0.12.0';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.12.1';
+import { isStepReady, takeIngredient } from './session.js?v=0.12.1';
 
 export const ZONES = { stocks: 'Запасы', table: 'Стол', heat: 'Огонь', serve: 'Подача' };
 

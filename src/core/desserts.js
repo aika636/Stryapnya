@@ -1,4 +1,4 @@
-import { BALANCE } from './balance.js?v=0.12.0';
+import { BALANCE } from './balance.js?v=0.12.1';
 
 export const FLAVORS = ['vanilla', 'chocolate', 'strawberry'];
 export const TOOLS = ['berry', 'cream', 'nuts', 'sprinkles', 'syrup'];
@@ -13,7 +13,7 @@ const FALLEN = [{ x: 142, y: 175 }, { x: 38, y: 176 }, { x: 35, y: 146 }];
 const SCOOP_RADIUS = 15;
 const FRONT_RIM_Y = 162;
 const SCOOP_AREAS = [...STACK, MELTED_STACK_TOP, ...FALLEN.map(point => ({ ...point, dropped: true }))];
-const WAFFLE_TOP = { x: 90, y: 154, halfWidth: 42, halfHeight: 20 };
+export const WAFFLE_TOP = { x: 90, y: 154, halfWidth: 42, halfHeight: 20 };
 
 export const LATTE_SURFACE = { x: 84, y: 140, radiusX: 24, radiusY: 13 };
 export const GINGERBREAD_SURFACES = [

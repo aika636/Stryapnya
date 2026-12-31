@@ -59,7 +59,7 @@
 .str-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .str-art-status { flex: none; padding: 6px 12px; color: var(--str-gold); font-size: 13px; }
 .str-now-row { flex: none; height: 32px; position: relative; z-index: 2; }
-.str-now { position: absolute; inset: 0 0 auto; width: 100%; height: 48px; padding: 8px 8px 24px; line-height: 16px; border: 0; background: transparent; color: var(--str-text); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.str-now { position: absolute; inset: 0 0 auto; width: 100%; height: calc(32px + var(--str-frame-edge)); padding: 8px 8px var(--str-frame-edge); line-height: 16px; border: 0; background: transparent; color: var(--str-text); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .str-stage {
     position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--str-bg);
 }
@@ -370,16 +370,23 @@
 .str-order-controls .str-btn { font-size: 14px; padding: 6px 8px; }
 .str-order-nav { display: grid; flex: none; grid-template-columns: 1fr 1.6fr; }
 .str-order-nav .str-btn { font-size: 15px; padding: 4px; }
-.str-restaurant .str-now { padding: 0 8px 16px; }
+.str-restaurant .str-now { padding: 0 8px var(--str-frame-edge); }
 .str-order-heading, .str-order-now { display: block; overflow: hidden; text-overflow: ellipsis; }
 .str-order-heading { color: var(--str-gold); }
 .str-final-recipient { color: var(--str-gold); overflow-wrap: anywhere; }
+/* На низком экране кнопки и поднос ниже: сцене достаётся больше высоты. */
 @media (max-height: 700px) {
-    .str-restaurant :is(.str-act, .str-pan-actions, .str-mix-actions, .str-dose-actions, .str-plate-actions, .str-cut-result-avocado) { height: 48px; }
-    .str-restaurant .str-tray { height: 56px; }
-    .str-restaurant .str-portion { height: 48px; }
-    .str-restaurant .str-portion .str-icon { height: 28px; }
+    .str-win :is(.str-act, .str-pan-actions, .str-mix-actions, .str-dose-actions, .str-plate-actions, .str-cut-result-avocado) { height: 48px; }
+    .str-win .str-tray { height: 56px; }
+    .str-win .str-portion { height: 48px; }
+    .str-win .str-portion .str-icon { height: 28px; }
 }
+/* Длинная подпись кнопки действия переносится на две строки и помещается в 48 px целиком. */
+.str-win :is(.str-station-actions, .str-pan-actions, .str-mix-actions, .str-dose-actions, .str-plate-actions) button {
+    padding: 2px 4px; font-size: 16px; line-height: 18px;
+}
+/* Рядом с соседней кнопкой главному действию достаётся две трети ряда. */
+.str-win .str-station-actions .str-act { flex-grow: 2; }
 
 .str-act.str-shape-press { touch-action: none; user-select: none; }
 .str-act.str-shape-press[aria-pressed="true"] { filter: brightness(.9); }

@@ -1,13 +1,13 @@
-import { drawWok } from './wok.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { panBatterThickness, pancakeBubbles, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.12.0';
-import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.12.0';
-import { meatballPanFrame } from '../data/party-eleven-art.js?v=0.12.0';
-import { drawGarnishes, friedEggToppedFrame } from './portions.js?v=0.12.0';
-import { drawBreadOnPan, PAN_BREAD_SCALE } from './dish-art.js?v=0.12.0';
-import { depthFrame, PAL } from './atlas.js?v=0.12.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
-import { drawPourImpact, drawReleasingStream, vesselLevelFrame } from './pour-effects.js?v=0.12.0';
+import { drawWok } from './wok.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { panBatterThickness, pancakeBubbles, panHasSparks, panSideResult, panWarning } from '../core/verbs/turn.js?v=0.12.1';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.12.1';
+import { meatballPanFrame } from '../data/party-eleven-art.js?v=0.12.1';
+import { drawGarnishes, friedEggToppedFrame } from './portions.js?v=0.12.1';
+import { drawBreadOnPan, PAN_BREAD_SCALE } from './dish-art.js?v=0.12.1';
+import { depthFrame, PAL } from './atlas.js?v=0.12.1';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
+import { drawPourImpact, drawReleasingStream, vesselLevelFrame } from './pour-effects.js?v=0.12.1';
 
 export const PAN = {
     x: 90, y: 168, hitWidth: 100, hitHeight: 48,
@@ -49,8 +49,10 @@ const WORLD_PAN_FOOD = {
 };
 const PAN_ROLL_TRAVEL_PX = 4;
 const STEAK_CONTACT_EDGE = { start: 0.40, end: 0.60, scaleY: 0.67 };
-const SERVING_PAN = { scale: 0.72, bottom: 12 };
+const SERVING_PAN = { scale: 1.10, bottom: 12 };
+const STEAK_SERVING_PAN_SCALE = .75;
 const PAN_BREAD_LIFT_PX = 10;
+const PAN_SEATING_DROP_PX = { plain_toast: 6, sandwich: 6, cutlet: 5 };
 const POCKETS_ON_PAN = { scale: 0.81, offsetX: -13, offsetY: -13, flightTravelPx: 5 };
 const EMBERS = [[-21, 20], [7, 28], [23, 18], [-5, 35]];
 const STILL_SPARK_PROGRESS = 0.45;
@@ -174,9 +176,10 @@ function drawPocketsOnPan(ctx, atlas, frame, x, y) {
     ctx.restore();
 }
 
-function drawPanFront(ctx, atlas, tilt, x, y) {
-    const rim = tilt ? 'turn.dinner_pan.front.tilt' : 'turn.dinner_pan.front';
-    atlas.draw(ctx, rim, x, y);
+function drawPanFront(ctx, atlas, tilt, x, y, product) {
+    const bread = product === 'plain_toast' || product === 'sandwich';
+    const rim = bread ? 'turn.plain_toast.pan.front' : 'turn.dinner_pan.front';
+    atlas.draw(ctx, tilt ? rim + '.tilt' : rim, x, y);
 }
 
 function panFrameRoot(state) {
@@ -216,18 +219,20 @@ function drawSeatedFood(ctx, atlas, product, outcome, x, y, roll = 1, previous =
 export function drawPanSource(ctx, atlas, portion, { x, y }, empty = false) {
     const stage = ['burnt', 'overdone', 'pale'].find(outcome =>
         portion.outcome === outcome || portion.tags?.includes(outcome)) ?? 'golden';
+    const product = portion.id === 'steak.vegetables_fried' ? 'steak_vegetables' : portion.id.split('.')[0];
+    const steak = product === 'steak' || product === 'steak_vegetables';
+    const scale = steak ? STEAK_SERVING_PAN_SCALE : SERVING_PAN.scale;
     ctx.save();
-    ctx.translate(x, y + SERVING_PAN.bottom);
-    ctx.scale(SERVING_PAN.scale, SERVING_PAN.scale);
+    ctx.translate(steak ? x : Math.min(113, x), y + SERVING_PAN.bottom);
+    ctx.scale(scale, scale);
     const panX = PAN.panX - PAN.x;
     atlas.draw(ctx, 'turn.pan', panX, 0);
-    const product = portion.id === 'steak.vegetables_fried' ? 'steak_vegetables' : portion.id.split('.')[0];
     if (!empty && WORLD_PAN_FOOD[product]) {
         drawSeatedFood(ctx, atlas, product, stage, 0, -WORLD_PAN_FOOD[product].inset);
     } else if (!empty) {
         drawPanFood(ctx, atlas, product, `turn.${product}.${stage}`, stage, portion.ingredients ?? [], 0, PAN.foodY - PAN.panY);
     }
-    if (product === 'steak' || product === 'steak_vegetables') drawPanFront(ctx, atlas, false, panX, 0);
+    if (steak) drawPanFront(ctx, atlas, false, panX, 0);
     ctx.restore();
 }
 
@@ -484,6 +489,8 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         ? Math.sin(Math.PI * 2 * state.flight.age / BALANCE.turn.flightSec) * ZIRVAK.stirDistance : 0;
     const foodX = pockets ? panX + POCKETS_ON_PAN.offsetX : PAN.x + dx + snapToScenePixel(stir);
     let foodY = PAN.foodY + dy - lift;
+    const seatingDrop = PAN_SEATING_DROP_PX[state.product] ?? 0;
+    foodY += seatingDrop;
     if (stirred) foodY = panBottom - ZIRVAK.bottomInset;
     if (pockets) foodY = panBottom + POCKETS_ON_PAN.offsetY;
     if (contact) foodY = panBottom - contact.inset;
@@ -510,8 +517,8 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
         return;
     }
     if (state.flight && !stirred) {
-        drawFlight(ctx, atlas, state, reduce, ingredients, foodX, foodY, PAN.foodY + dy);
-        if (pockets) drawPanFront(ctx, atlas, tilt, panX, panBottom);
+        drawFlight(ctx, atlas, state, reduce, ingredients, foodX, foodY, PAN.foodY + dy + seatingDrop);
+        if (pockets || seatingDrop) drawPanFront(ctx, atlas, tilt, panX, panBottom, state.product);
         return;
     }
     if (eggPour) {
@@ -556,8 +563,8 @@ export function drawPan(ctx, atlas, state, slide, transition, time, reduce, ingr
     } else if (contact) {
         drawSeatedFood(ctx, atlas, state.product, outcome, foodX, foodY);
     } else drawPanFood(ctx, atlas, state.product, frame, outcome, ingredients, foodX, foodY);
-    if (['bacon', 'shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'fried_potatoes', 'cutlet', 'chebureki', 'gnome_pockets', 'pilaf_zirvak', 'tacos', 'steak', 'steak_vegetables', 'taco_shells'].includes(state.product)) {
-        drawPanFront(ctx, atlas, tilt, panX, panBottom);
+    if (seatingDrop || ['bacon', 'shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'fried_potatoes', 'chebureki', 'gnome_pockets', 'pilaf_zirvak', 'tacos', 'steak', 'steak_vegetables', 'taco_shells'].includes(state.product)) {
+        drawPanFront(ctx, atlas, tilt, panX, panBottom, state.product);
     }
     if (!dryPan && !reduce && !done && !state.held) drawOil(ctx, state, foodX, foodY);
     if (panHasSparks(state) && !done) drawSparks(ctx, atlas, state, foodX, foodY - 9, reduce);

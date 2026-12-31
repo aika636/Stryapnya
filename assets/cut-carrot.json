@@ -67,14 +67,14 @@
     },
     "broth.cut.carrot.stock": {
       "rect": [
-        146,
-        2,
+        0,
+        0,
         144,
         88
       ],
       "pivot": [
         72,
-        84
+        87
       ]
     },
     "broth.cut.carrot.piece.plain.0": {

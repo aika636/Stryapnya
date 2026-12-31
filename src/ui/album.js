@@ -1,14 +1,14 @@
-import { servedName } from '../core/noodle-toppings.js?v=0.12.0';
-import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.12.0';
-import { starsText } from '../core/score.js?v=0.12.0';
-import { titlesForRecipe } from '../core/titles.js?v=0.12.0';
-import { FAMILIES } from '../data/catalog.js?v=0.12.0';
-import { selectionFor } from '../data/catalog-selection.js?v=0.12.0';
-import { cakeState, isThirteen, toastState } from '../data/party-thirteen-art.js?v=0.12.0';
-import { button, el } from './dom.js?v=0.12.0';
-import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.12.0';
-import { drawFinale, finalePlate } from './finale.js?v=0.12.0';
-import { saveFinalePng } from './finale-export.js?v=0.12.0';
+import { servedName } from '../core/noodle-toppings.js?v=0.12.1';
+import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.12.1';
+import { starsText } from '../core/score.js?v=0.12.1';
+import { titlesForRecipe } from '../core/titles.js?v=0.12.1';
+import { FAMILIES } from '../data/catalog.js?v=0.12.1';
+import { selectionFor } from '../data/catalog-selection.js?v=0.12.1';
+import { cakeState, isThirteen, toastState } from '../data/party-thirteen-art.js?v=0.12.1';
+import { button, el } from './dom.js?v=0.12.1';
+import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.12.1';
+import { drawFinale, finalePlate } from './finale.js?v=0.12.1';
+import { saveFinalePng } from './finale-export.js?v=0.12.1';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
 const FORM_NAMES = { potato: 'С картошкой', sour_cherry: 'С вишней', cookie_round: 'Круг', cookie_star: 'Звезда', cookie_heart: 'Сердце' };

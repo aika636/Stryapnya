@@ -1,7 +1,7 @@
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { baseComponent, cutIngredient } from './recipe-parts.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { baseComponent, cutIngredient } from './recipe-parts.js?v=0.12.1';
 
-import { assemble, cutGroup, dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.12.0';
+import { assemble, cutGroup, dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.12.1';
 
 const pizzaDough = mix('mix_pizza', 'Замесить тесто', 'pizza_dough', ['flour', 'water', 'yeast'], 'pizza.mixed');
 const pizzaShape = { id: 'shape_pizza', label: 'Раскатать круг', verb: 'shape', zone: 'table',

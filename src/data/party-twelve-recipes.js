@@ -1,4 +1,4 @@
-import { assemble, cutGroup, dish } from './popular-recipe-parts.js?v=0.12.0';
+import { assemble, cutGroup, dish } from './popular-recipe-parts.js?v=0.12.1';
 
 function heat(id, label, inputs, output, targetSec, vessel = 'pot') {
     return { id, label, verb: 'heat', zone: 'heat', inputs, output,

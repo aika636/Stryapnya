@@ -1,7 +1,7 @@
 {
   "size": [
     1140,
-    4692
+    4796
   ],
   "scale": 2,
   "frames": {
@@ -1863,6 +1863,18 @@
       "pivot": [
         14,
         25
+      ]
+    },
+    "twelve.risotto.onion.diced.purple": {
+      "rect": [
+        0,
+        4692,
+        166,
+        104
+      ],
+      "pivot": [
+        83,
+        101
       ]
     }
   }

@@ -1,5 +1,5 @@
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { nextBubbleTime, planVoice } from '../core/sound-plan.js?v=0.12.0';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { nextBubbleTime, planVoice } from '../core/sound-plan.js?v=0.12.1';
 
 const MASTER_GAIN = 0.95;
 const COMPRESSOR = { threshold: -6, knee: 1, ratio: 16, attack: 0, release: 0.075 };

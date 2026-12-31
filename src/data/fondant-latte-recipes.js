@@ -1,4 +1,4 @@
-import { assemble, dish, dose, mix } from './popular-recipe-parts.js?v=0.12.0';
+import { assemble, dish, dose, mix } from './popular-recipe-parts.js?v=0.12.1';
 
 const FONDANT_TIMING = {
     melt: { targetSec: 6, windowSec: 2.5 },

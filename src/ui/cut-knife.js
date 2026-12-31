@@ -1,7 +1,8 @@
-import { cutGuides, cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { PAL } from './atlas.js?v=0.12.0';
-import { W } from './scene.js?v=0.12.0';
+import { scaleCutLine } from './cut-product-scale.js?v=0.12.1';
+import { cutGuides, cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { PAL } from './atlas.js?v=0.12.1';
+import { W } from './scene.js?v=0.12.1';
 
 const BOARD_SURFACE = { left: 30, right: 171, bottom: 203 };
 const CROSS_CUT_SURFACE = { ...BOARD_SURFACE, right: 173 };
@@ -142,9 +143,10 @@ export function parkedHandle(line, state, startsOnCounter) {
     return { x: x + reach * Math.cos(angle), y: y + reach * Math.sin(angle) };
 }
 
-export function knifeHandleOffset(state, point, scale, startsOnCounter) {
-    const [line] = cutGuides(state);
-    if (!line) return null;
+export function knifeHandleOffset(state, point, scale, startsOnCounter, geometry) {
+    const [guide] = cutGuides(state);
+    if (!guide) return null;
+    const line = scaleCutLine(guide, geometry);
     const handle = parkedHandle(line, state, startsOnCounter);
     const dx = Math.abs(point.x - handle.x);
     const dy = Math.abs(point.y - handle.y);
@@ -393,29 +395,31 @@ function drawMovingKnife(ctx, atlas, pose, lowered, from, elapsed, duration = CU
     return drawTopdownKnife(ctx, atlas, pose, lowered);
 }
 
-export function drawCutKnife(ctx, atlas, state, knife, age, drawFood, time, parkAtResult, guideAlpha = 1) {
+export function drawCutKnife(ctx, atlas, state, knife, age, drawFood, time, parkAtResult, guideAlpha = 1, geometry) {
     const plan = state.p.products[state.productIndex];
     const incisions = [];
-    const firstWedgeCut = plan.mode === 'wedge' && state.stage > 0
-        ? cutLines({ ...state, stage: 0 })[0] : null;
+    const finishedWedge = plan.mode === 'wedge' && state.phase === 'done';
+    const firstWedgeCut = plan.mode === 'wedge' && state.stage > 0 && !finishedWedge
+        ? scaleCutLine(cutLines({ ...state, stage: 0 })[0], geometry) : null;
     if (firstWedgeCut) incisions.push({ line: firstWedgeCut, along: firstWedgeCut.start });
     const impact = state.lastImpact;
     const impactAge = impact ? state.t + age - impact.at : Infinity;
-    const [nextLine, ...otherLines] = cutGuides(state);
+    const [nextLine, ...otherLines] = cutGuides(state).map(line => scaleCutLine(line, geometry));
     const swing = knife?.swing ?? knife;
     const startsOnCounter = knife?.startsOnCounter;
     if (!knife?.grabbed && cutKnifeExiting(state, age)) {
         const { id } = state.cuts.at(-1);
         const stage = Number(id.split(':')[0]);
-        const line = cutLines({ ...state, stage }).find(guide => guide.id === id);
+        const guide = cutLines({ ...state, stage }).find(candidate => candidate.id === id);
+        const line = scaleCutLine(guide, geometry);
         const progress = impactAge / CUT_FOLLOW_THROUGH_SEC;
         const { along, cutAlong, aligned, lowered } = followThrough(line, swing, progress);
         if (plan.mode === 'wedge' && stage === 0) incisions.length = 0;
         const guideEnd = swing?.releasedFrom ? RELEASE_REACH : PORTION_STROKE_END;
-        if (progress < guideEnd) incisions.push({ line, along: cutAlong });
+        if (!finishedWedge && progress < guideEnd) incisions.push({ line, along: cutAlong });
         drawIncisions(ctx, drawFood, incisions);
         const contact = cutLinePoint(line, along);
-        if (progress < guideEnd) drawGuide(ctx, line, cutAlong);
+        if (!finishedWedge && progress < guideEnd) drawGuide(ctx, line, cutAlong);
         let pose = engagedPose(line, contact, aligned, restsOnCounter(state, startsOnCounter, state.hits - 1));
         if (parkAtResult || nextLine) {
             const returnProgress = smoothProgress(progress - RETURN_TO_COUNTER_START, 1 - RETURN_TO_COUNTER_START);

@@ -1,32 +1,33 @@
-import { cakeState, THIRTEEN_CUTS, thirteenFrame, thirteenPortion } from '../data/party-thirteen-art.js?v=0.12.0';
-import { drawToaster } from './toaster.js?v=0.12.0';
-import { PAL } from './atlas.js?v=0.12.0';
-import { drawPortion } from './portions.js?v=0.12.0';
-import { drawMeter, H, W } from './scene.js?v=0.12.0';
-import { isServingStep } from '../core/recipe.js?v=0.12.0';
-import { cut, cutPieces, cutLines, cutLinePoint } from '../core/verbs/cut.js?v=0.12.0';
-import { CUT_BOARD } from '../data/cut-plans.js?v=0.12.0';
-import { AVOCADO_BOARD_FOOD } from '../data/plate-layouts.js?v=0.12.0';
-import { graySpratEgg } from '../data/party-eleven-art.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
-import { drawFondantLatteHeat } from './fondant-latte-scene.js?v=0.12.0';
-import { drawFormedLoaf, drawOven, drawShape } from './dough-scene.js?v=0.12.0';
-import { drawWaffleIron } from './waffles.js?v=0.12.0';
-import { drawDose } from './dose-scene.js?v=0.12.0';
-import { drawPan } from './pan-scene.js?v=0.12.0';
-import { drawBowl } from './bowl-scene.js?v=0.12.0';
-import { mix } from '../core/verbs/mix.js?v=0.12.0';
-import { drawAssembly, drawServingBackdrop } from './plate-scene.js?v=0.12.0';
-import { POT, WIDE_STIR_PAN, potPosition, potRest, potUsesCounter } from '../core/gesture.js?v=0.12.0';
-import { usesWideStirPan } from '../core/party-twelve-heat.js?v=0.12.0';
-import { drawSpratToppingPairs } from './party-eleven-scene.js?v=0.12.0';
-import { drawPot, drawRestingPotShadow } from './pot-scene.js?v=0.12.0';
-import { CUT_CLASSES, CUT_VARIANTS, cutSpriteGeometry } from './cut-geometry.js?v=0.12.0';
-import { CUT_ART_TIMING, resolveCutArt } from './cut-art-geometry.js?v=0.12.0';
-import { drawCutArt } from './cut-art-scene.js?v=0.12.0';
-import { drawBoardPiece } from './cut-board-fit.js?v=0.12.0';
-import { CUT_FOLLOW_THROUGH_SEC, CUT_VIEW_RISE_PX, cutKnifeExiting, drawCutKnife } from './cut-knife.js?v=0.12.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.0';
+import { cakeState, THIRTEEN_CUTS, thirteenFrame, thirteenPortion } from '../data/party-thirteen-art.js?v=0.12.1';
+import { drawToaster } from './toaster.js?v=0.12.1';
+import { PAL } from './atlas.js?v=0.12.1';
+import { drawPortion } from './portions.js?v=0.12.1';
+import { drawMeter, H, W } from './scene.js?v=0.12.1';
+import { isServingStep } from '../core/recipe.js?v=0.12.1';
+import { cut, cutPieces, cutLines, cutLinePoint } from '../core/verbs/cut.js?v=0.12.1';
+import { CUT_BOARD } from '../data/cut-plans.js?v=0.12.1';
+import { AVOCADO_BOARD_FOOD } from '../data/plate-layouts.js?v=0.12.1';
+import { graySpratEgg } from '../data/party-eleven-art.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { drawFondantLatteHeat } from './fondant-latte-scene.js?v=0.12.1';
+import { drawFormedLoaf, drawOven, drawShape } from './dough-scene.js?v=0.12.1';
+import { drawWaffleIron } from './waffles.js?v=0.12.1';
+import { drawDose } from './dose-scene.js?v=0.12.1';
+import { drawPan } from './pan-scene.js?v=0.12.1';
+import { drawBowl } from './bowl-scene.js?v=0.12.1';
+import { mix } from '../core/verbs/mix.js?v=0.12.1';
+import { drawAssembly, drawServingBackdrop } from './plate-scene.js?v=0.12.1';
+import { POT, WIDE_STIR_PAN, potPosition, potRest, potUsesCounter } from '../core/gesture.js?v=0.12.1';
+import { usesWideStirPan } from '../core/party-twelve-heat.js?v=0.12.1';
+import { drawSpratToppingPairs } from './party-eleven-scene.js?v=0.12.1';
+import { drawPot, drawRestingPotShadow } from './pot-scene.js?v=0.12.1';
+import { CUT_CLASSES, CUT_VARIANTS, cutSpriteGeometry } from './cut-geometry.js?v=0.12.1';
+import { CUT_ART_TIMING, resolveCutArt } from './cut-art-geometry.js?v=0.12.1';
+import { cutProductScale } from './cut-product-scale.js?v=0.12.1';
+import { drawCutArt } from './cut-art-scene.js?v=0.12.1';
+import { drawBoardPiece, drawUniformFrameBox } from './cut-board-fit.js?v=0.12.1';
+import { CUT_FOLLOW_THROUGH_SEC, CUT_VIEW_RISE_PX, cutKnifeExiting, drawCutKnife } from './cut-knife.js?v=0.12.1';
+import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
 
 const CUT_BOARD_TOP = 121;
 const CUT_BOARD_LEFT = 24;
@@ -34,6 +35,15 @@ const GATHER_POINT = { x: 90, y: 166 };
 const EGG_ROUNDS_ON_BOARD = { x: 81, y: 174 };
 const CAKE_CUT_SHADOW = { rx: 14, ry: 2.5, opacity: 0.26 };
 const EGG_BOARD_SHADOW = { rx: 14, ry: 2.5, opacity: 0.26 };
+const OKROSHKA_BOARD_PILE = { x: 98, y: 183 };
+const OKROSHKA_SLICE_PILE = { x: 108, y: 180 };
+const DICED_PILE_START_SCALE = 0.68;
+const OKROSHKA_PREPARED_SCALE = {
+    okroshka_potato: { slices: 0.52, chopped: 0.74 },
+    okroshka_egg: { slices: 0.46, chopped: 0.81 },
+    okroshka_cucumber: { slices: 0.5, chopped: 0.83 },
+    radish: { slices: 1, chopped: 1 },
+};
 const RISOTTO_ONION_FOOT = 183;
 const FACE_WIDTH_PX = 12;
 const FACE_HEIGHT_PX = 64;
@@ -41,49 +51,67 @@ const CUT_BOARD_WIDTH_PX = 152;
 const CUT_BOARD_DEPTH_PX = 97;
 const COUNTER_POT_FOOT = { x: 58, y: 213 };
 const COMPLETED_PORTION = { x: 49, y: 170 };
-const COMPLETED_HERRING = { x: 56, y: 170 };
+const COMPLETED_HERRING = { x: 62, y: 164, scale: 1.18 };
 const COMPLETED_MEAT = { x: 28, y: 141, w: 55, h: 31 };
 const PARKED_PEPPER_PILE = [
-    { x: 49, y: 138 }, { x: 59, y: 141 }, { x: 51, y: 145 }, { x: 58, y: 149 },
+    { x: 49, y: 176 }, { x: 72, y: 177 }, { x: 52, y: 192 }, { x: 72, y: 193 },
+];
+const WOK_CARROT_PILE = [
+    { x: 108, y: 160 }, { x: 132, y: 164 }, { x: 106, y: 179 }, { x: 130, y: 183 },
 ];
 const PILAF_CARROT_PILE = [
     { x: 109, y: 167 }, { x: 124, y: 169 }, { x: 113, y: 175 }, { x: 128, y: 178 },
 ];
 const RIGHT_ONION_PILE = [
-    { x: 118, y: 171, angle: -0.34 }, { x: 137, y: 177, angle: 0.28 },
-    { x: 125, y: 186, angle: 0.11 },
+    { x: 107, y: 166, angle: -0.34 }, { x: 138, y: 171, angle: 0.28 },
+    { x: 135, y: 191, angle: 0.11 },
 ];
 const PILAF_ONION_PILE = [
-    { x: 48, y: 177, angle: -0.32 }, { x: 66, y: 181, angle: 0.27 },
-    { x: 55, y: 187, angle: 0.1 },
+    { x: 47, y: 178, angle: -0.18 }, { x: 70, y: 179, angle: 0.16 },
+    { x: 56, y: 193, angle: 0.08 },
 ];
 const BURGER_ONION_PILE = [
-    { x: 113, y: 171, angle: -0.14 }, { x: 137, y: 175, angle: 0.11 },
-    { x: 117, y: 182, angle: 0.06 }, { x: 139, y: 185, angle: -0.15 },
+    { x: 108, y: 158, angle: -0.14 }, { x: 135, y: 164, angle: 0.11 },
+    { x: 111, y: 180, angle: 0.06 }, { x: 138, y: 187, angle: -0.15 },
+];
+const BURGER_CUCUMBER_PILE = [
+    { x: 49, y: 180, angle: -0.16 }, { x: 72, y: 182, angle: 0.13 },
+    { x: 54, y: 193, angle: 0.09 }, { x: 75, y: 194, angle: -0.11 },
 ];
 const LEFT_STICK_PILE = [
-    { x: 59, y: 140, angle: -0.21 }, { x: 59, y: 149, angle: 0.22 },
-    { x: 59, y: 155, angle: -0.20 }, { x: 62, y: 163, angle: 0.11 },
-    { x: 57, y: 170, angle: -0.33 },
+    { x: 56, y: 135, angle: -0.31 }, { x: 77, y: 141, angle: 0.29 },
+    { x: 56, y: 149, angle: -0.32 }, { x: 75, y: 158, angle: 0.13 },
+    { x: 58, y: 171, angle: 0.19 },
 ];
 const COMPLETED_CUCUMBER = { x: 31, y: 174, w: 43, h: 27 };
 const COMPLETED_ROW_Y = [153, 180, 202];
 const COMPLETED_PARTY_BOX = { x: 29, w: 47, h: 27 };
 const KEPT_CUT_ROWS = {
-    burger: [null, 192],
-    olivier: [144, 170, 195, 192],
-    pilaf: [148],
+    olivier: [0, 172, 197, 184],
 };
-const CUT_ROW_POSES = [
-    { x: 38, y: 1, angle: -0.15 }, { x: 50, y: -3, angle: 0.06 },
-    { x: 63, y: 2, angle: 0.12 }, { x: 75, y: -1, angle: -0.12 },
+const OLIVIER_PILE_POSES = [
+    { x: 44, y: -5, angle: -0.08 }, { x: 66, y: -5, angle: 0.06 },
+    { x: 51, y: 4, angle: 0.08 }, { x: 73, y: 4, angle: -0.07 },
 ];
-const OLIVIER_BOLOGNA_OFFSET_PX = 64;
+const OLIVIER_POTATO_PILE = [
+    { x: 43, y: 132, angle: -0.07 }, { x: 71, y: 132, angle: 0.06 },
+    { x: 49, y: 143, angle: 0.08 }, { x: 75, y: 142, angle: -0.09 },
+];
+const OLIVIER_PILE_OFFSET_PX = { boiled_egg: 12, bologna: 71 };
+const OLIVIER_CARROT_SCALE = 1.18;
 const COMPLETED_TOMATO = [
-    { slice: 0, x: 32, y: 142, w: 28, h: 18 },
-    { slice: 1, x: 42, y: 145, w: 33, h: 23 },
-    { slice: 1, x: 31, y: 153, w: 33, h: 23 },
-    { slice: 2, x: 47, y: 160, w: 26, h: 20 },
+    { slice: 0, x: 33, y: 121, w: 28, h: 18 },
+    { slice: 1, x: 44, y: 123, w: 33, h: 23 },
+    { slice: 1, x: 32, y: 133, w: 33, h: 23 },
+    { slice: 2, x: 47, y: 139, w: 26, h: 20 },
+];
+const SHAWARMA_CUCUMBER_PILE = [
+    { x: 52, y: 183, angle: -0.2 }, { x: 78, y: 186, angle: 0.12 },
+    { x: 103, y: 181, angle: 0.07 }, { x: 127, y: 187, angle: -0.05 },
+];
+const HERRING_ONION_PILE = [
+    { x: 105, y: 174, angle: -0.15 }, { x: 136, y: 170, angle: 0.18 },
+    { x: 123, y: 189, angle: 0.08 },
 ];
 const LOAF_SCORE_BOX = { width: 15, height: 16 };
 const LOAF_SCORE_TOP = [150, 153, 156];
@@ -179,7 +207,7 @@ function drawCutFood(ctx, atlas, state, product, frames, age, reduce) {
         const { x, y } = sprite;
         drawBoardPiece(ctx, atlas, sprite.frame, {
             x: snapToScenePixel(x), y: snapToScenePixel(y), angle: sprite.angle,
-        }, { squash: sprite.squash });
+        });
     }
 }
 
@@ -198,6 +226,13 @@ function recipeCutArt(plan, atlas, recipe, index, variant) {
     if (plan.product === 'bell_pepper' && ['wok', 'steak'].includes(recipe?.id)) {
         return { ...art, boardPile: PARKED_PEPPER_PILE };
     }
+    if (recipe?.id === 'wok' && plan.product === 'carrot') {
+        return { ...art, loosePile: WOK_CARROT_PILE };
+    }
+    if (plan.product === 'cucumber' && ['burger', 'shawarma'].includes(recipe?.id)) {
+        const boardPile = recipe.id === 'burger' ? BURGER_CUCUMBER_PILE : SHAWARMA_CUCUMBER_PILE;
+        return { ...art, boardPile, slideBelow: true };
+    }
     if (recipe?.id === 'fried_potatoes' && plan.product === 'potato' && plan.mode === 'sticks') {
         return { ...art, boardPile: LEFT_STICK_PILE };
     }
@@ -205,14 +240,30 @@ function recipeCutArt(plan, atlas, recipe, index, variant) {
         return { ...art, boardPile: recipe.id === 'burger' ? BURGER_ONION_PILE : RIGHT_ONION_PILE };
     }
     if (plan.product === 'onion' && recipe?.id === 'pilaf') {
-        return { ...art, boardPile: PILAF_ONION_PILE };
+        return { ...art, boardPile: PILAF_ONION_PILE, slideBelow: true };
+    }
+    if (recipe?.id === 'shashlik' && plan.product === 'onion' ||
+        recipe?.id === 'fried_potatoes' && plan.product === 'mushroom') {
+        return { ...art, slideBelow: true };
+    }
+    if (recipe?.id === 'caesar' && plan.product === 'romaine') {
+        return { ...art, slideBelow: true };
+    }
+    if (recipe?.id === 'herring_coat' && plan.product === 'onion') {
+        return { ...art, boardPile: HERRING_ONION_PILE, slideBelow: true };
+    }
+    if (recipe?.id === 'olivier' && plan.product === 'potato') {
+        return { ...art, boardPile: OLIVIER_POTATO_PILE, pileScale: 1.44 };
     }
     const row = KEPT_CUT_ROWS[recipe?.id]?.[index];
     if (row) {
-        const offset = recipe.id === 'olivier' && plan.product === 'bologna' ? OLIVIER_BOLOGNA_OFFSET_PX : 0;
-        const boardPile = CUT_ROW_POSES.map(({ x, y, angle }) =>
+        const offset = OLIVIER_PILE_OFFSET_PX[plan.product] ?? 0;
+        const boardPile = OLIVIER_PILE_POSES.map(({ x, y, angle }) =>
             ({ x: x + offset, y: y + row, angle }));
-        return { ...art, boardPile };
+        let pileScale = art.pileScale;
+        if (plan.product === 'bologna') pileScale = 1.67;
+        if (plan.product === 'carrot') pileScale = OLIVIER_CARROT_SCALE;
+        return { ...art, boardPile, pileScale, slideBelow: ['carrot', 'boiled_egg'].includes(plan.product) };
     }
     if (recipe?.id === 'pilaf' && plan.product === 'carrot') {
         return { ...art, loosePile: PILAF_CARROT_PILE };
@@ -227,7 +278,8 @@ function drawCompletedCut(ctx, atlas, state, index, recipe) {
     const art = recipeCutArt(plan, atlas, recipe, index, variant);
     const completed = { ...state, productIndex: index, cuts: state.completed[index].cuts };
     if (art?.boardPile) {
-        drawCutArt(ctx, atlas, art, completed, 0, true);
+        const geometry = cutProductScale(state, recipe, index);
+        withCutScale(ctx, geometry, () => drawCutArt(ctx, atlas, art, completed, 0, true, geometry));
     } else if (product === 'tomato' && art?.slices) {
         for (const { slice, ...box } of COMPLETED_TOMATO) drawCutBox(ctx, atlas, art.slices[slice].flat, box);
     } else if (product === 'bell_pepper' && art?.loose) {
@@ -237,7 +289,8 @@ function drawCompletedCut(ctx, atlas, state, index, recipe) {
     } else if (product === 'meat' && atlas.has('classic.cut.meat.party')) {
         drawCutBox(ctx, atlas, 'classic.cut.meat.party', COMPLETED_MEAT);
     } else if (product === 'herring') {
-        drawBoardPiece(ctx, atlas, 'herring.cut', COMPLETED_HERRING);
+        const { scale, ...pose } = COMPLETED_HERRING;
+        drawBoardPiece(ctx, atlas, 'herring.cut', pose, { scale });
     } else if (art?.party) {
         const { h, ...box } = COMPLETED_PARTY_BOX;
         drawCutBox(ctx, atlas, art.party, { ...box, y: COMPLETED_ROW_Y[index] - h, h });
@@ -255,7 +308,7 @@ function dishCutVariant(recipe, product) {
     if (recipe?.id === 'chicken_broth' && product === 'carrot') return 'broth.carrot';
     if (recipe?.id === 'mimosa' && product === 'onion') return 'mimosa.onion';
     if (recipe?.id === 'shashlik' && product === 'meat') return 'shashlik.meat';
-    if (recipe?.id === 'pilaf' && product === 'meat') return 'classic.meat';
+    if (recipe?.id === 'pilaf' && product === 'meat') return 'pilaf.meat';
     if (recipe?.id === 'shashlik' && product === 'onion') return 'shashlik.onion';
     if (recipe?.id === 'pilaf' && product === 'carrot') return 'pilaf.carrot';
     if (recipe?.id !== 'rolls') return undefined;
@@ -264,27 +317,32 @@ function dishCutVariant(recipe, product) {
     return undefined;
 }
 
-function drawScallionCut(ctx, atlas, state, stock, pile) {
+function drawScallionCut(ctx, atlas, state, stock, pile, age, reduce) {
     const { board } = state.p.products[state.productIndex].stages[0];
     const { x, y, w, h } = board;
     const cut = state.cuts.at(-1);
     const completed = state.phase === 'done';
-    const boundary = completed ? x + w : cut?.target ?? x;
+    const lastProgress = cutReveal(state, age, reduce);
+    const previous = state.cuts.at(-2)?.target ?? x;
+    const target = completed ? x + w : cut?.target ?? x;
+    const boundary = previous + (target - previous) * lastProgress;
     if (boundary < x + w) {
         ctx.save();
         ctx.beginPath();
         ctx.rect(boundary, y, x + w - boundary, h);
         ctx.clip();
-        atlas.drawFrameBox(ctx, thirteenFrame(stock), board);
+        drawUniformFrameBox(ctx, atlas, thirteenFrame(stock), board);
         ctx.restore();
     }
     const progress = (boundary - x) / w;
     if (progress === 0) return;
-    const width = 17 + 22 * progress;
-    const height = 8 + 14 * progress;
+    const width = 17 + 26 * progress;
+    const height = 8 + 16 * progress;
+    const movingX = boundary - width - 2;
+    const pileX = completed ? movingX + (x + 17 - movingX) * lastProgress : movingX;
     drawCutBox(ctx, atlas, thirteenFrame(pile), {
-        x: completed ? x + 17 : boundary - width - 2,
-        y: completed ? y + 23 : y + 26,
+        x: pileX,
+        y: completed ? y + 26 - 3 * lastProgress : y + 26,
         w: width, h: height,
     });
 }
@@ -305,64 +363,202 @@ function drawCherryCut(ctx, atlas, state) {
     }
 }
 
+function withCutScale(ctx, geometry, draw) {
+    if (!geometry) return draw();
+    ctx.save();
+    ctx.translate(geometry.x, geometry.y);
+    ctx.scale(geometry.scaleX, geometry.scaleY);
+    draw();
+    ctx.restore();
+}
+
 function drawCutProduct(ctx, atlas, step, state, transition, reduce, recipe, inputs) {
+    const geometry = cutProductScale(state, recipe);
+    withCutScale(ctx, geometry, () => drawUnscaledCutProduct(ctx, atlas, step, state, transition, reduce, recipe, inputs, geometry));
+}
+
+function drawCutCake(ctx, atlas, plan, state, tags, age, reduce) {
+    const cake = cakeState(tags);
+    const whole = thirteenFrame(`cake.whole.${cake}`);
+    const { shift } = plan.stages[state.stage];
+    const pose = { x: 98 + shift.x, y: 183 + shift.y };
+    if (state.phase !== 'done' || !reduce && cutKnifeExiting(state, age)) {
+        atlas.draw(ctx, whole, pose.x, pose.y);
+        return;
+    }
+    const golden = cake === 'golden';
+    const sliced = thirteenFrame(golden ? 'cake.sliced' : `cake.sliced.${cake}`);
+    atlas.draw(ctx, sliced, pose.x, pose.y);
+
+    const lift = reduce ? 1 : Math.min(1, Math.max(0, age - CUT_FOLLOW_THROUGH_SEC) / 0.28);
+    const x = 119 + shift.x * (1 - lift) + 21 * lift;
+    const air = 6 * Math.sin(lift * Math.PI);
+    const bottom = 182 + shift.y * (1 - lift) + 8 * lift;
+    const sector = golden ? thirteenFrame('cake.slice.golden') : thirteenFrame(`cake.wedge.${cake}`);
+    drawBoardPiece(ctx, atlas, sector, { x, y: bottom - air }, { scale: golden ? .48 : 1, shadow: CAKE_CUT_SHADOW });
+}
+
+const OKROSHKA_PILE_SCALE = { radish: 1.78, okroshka_dill: 1.11 };
+
+function cutReveal(state, age, reduce) {
+    if (reduce || !state.lastImpact) return 1;
+    return reveal(state.t + age - state.lastImpact.at, CUT_ART_TIMING.settleSec);
+}
+
+function drawOkroshkaStock(ctx, atlas, plan, frame, geometry) {
+    if (plan.product === 'okroshka_cucumber' && atlas.has('cut.cucumber.stock')) {
+        drawUniformFrameBox(ctx, atlas, 'cut.cucumber.stock', plan.stages[0].board);
+    } else if (plan.product === 'radish') {
+        atlas.draw(ctx, frame, 104, 182);
+    } else if (plan.product === 'okroshka_egg') {
+        drawBoardPiece(ctx, atlas, frame, OKROSHKA_BOARD_PILE, { shadow: EGG_BOARD_SHADOW, geometry });
+    } else {
+        atlas.draw(ctx, frame, OKROSHKA_BOARD_PILE.x, OKROSHKA_BOARD_PILE.y);
+    }
+}
+
+function pilePoseBetween(from, to, progress) {
+    const amount = Math.max(0, Math.min(1, progress));
+    return { x: from.x + (to.x - from.x) * amount, y: from.y + (to.y - from.y) * amount };
+}
+
+function okroshkaCutPose(stage) {
+    const { x, y, w, h } = stage.board;
+    return { x: x + w / 2, y: y + h };
+}
+
+function drawOkroshkaPile(ctx, atlas, state, plan, stock, pile, geometry, age, reduce) {
+    const count = state.cuts.length;
+    if (!count) {
+        drawOkroshkaStock(ctx, atlas, plan, stock, geometry);
+        return;
+    }
+    const [slicing, chopping, dicing] = plan.stages.map(stage => stage.positions.length);
+    // При быстром захвате ножа следующий пунктир уже стоит на новой заготовке.
+    const cutsBeforeStage = [0, slicing, slicing + chopping];
+    const progress = Math.max(cutsBeforeStage[state.stage], count - 1 + cutReveal(state, age, reduce));
+    const finalScale = OKROSHKA_PILE_SCALE[plan.product] ?? 1;
+    if (!chopping) {
+        const fraction = progress / slicing;
+        const { x, w } = plan.stages[0].board;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + w * fraction, 0, W, H);
+        ctx.clip();
+        drawOkroshkaStock(ctx, atlas, plan, stock, geometry);
+        ctx.restore();
+        if (fraction > 0) {
+            drawBoardPiece(ctx, atlas, pile, OKROSHKA_BOARD_PILE, { geometry, scale: finalScale * Math.sqrt(fraction) });
+        }
+        return;
+    }
+
+    const slices = thirteenFrame(`okroshka.cut_stage.${plan.product}.1`);
+    const chopped = thirteenFrame(`okroshka.cut_stage.${plan.product}.2`);
+    const sizes = OKROSHKA_PREPARED_SCALE[plan.product];
+    const slicePose = okroshkaCutPose(plan.stages[1]);
+    const dicePose = okroshkaCutPose(plan.stages[2]);
+    if (progress < slicing) {
+        const fraction = progress / slicing;
+        const cut = state.cuts.at(-1);
+        const previous = state.cuts.at(-2)?.at ?? plan.stages[0].board.x;
+        const boundary = previous + (cut.at - previous) * cutReveal(state, age, reduce);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(boundary, 0, W, H);
+        ctx.clip();
+        ctx.globalAlpha *= Math.min(1, (1 - fraction) * slicing);
+        drawOkroshkaStock(ctx, atlas, plan, stock, geometry);
+        ctx.restore();
+        if (fraction > 0) {
+            const pose = pilePoseBetween(OKROSHKA_SLICE_PILE, slicePose, progress - slicing + 1);
+            drawBoardPiece(ctx, atlas, slices, pose, { geometry, scale: sizes.slices * Math.sqrt(fraction) });
+        }
+        return;
+    }
+
+    const choppedAt = slicing + chopping;
+    const choppedProgress = Math.min(1, (progress - slicing) / chopping);
+    const dicedProgress = Math.max(0, (progress - choppedAt) / dicing);
+    const scale = finalScale * (DICED_PILE_START_SCALE + (1 - DICED_PILE_START_SCALE) * dicedProgress);
+    const radish = plan.product === 'radish';
+    const dicedWeight = radish ? choppedProgress : dicedProgress;
+    const choppedPose = pilePoseBetween(slicePose, dicePose, progress - choppedAt + 1);
+    const finalPose = pilePoseBetween(choppedPose, OKROSHKA_BOARD_PILE, progress - choppedAt - dicing + 1);
+    drawPileLayer(ctx, atlas, slices, choppedPose, geometry, sizes.slices, 1 - choppedProgress);
+    if (!radish) {
+        const choppedScale = sizes.chopped * Math.sqrt(0.65 + 0.35 * choppedProgress + 0.45 * dicedProgress);
+        drawPileLayer(ctx, atlas, chopped, finalPose, geometry, choppedScale,
+            choppedProgress * (1 - dicedWeight));
+    }
+    drawPileLayer(ctx, atlas, pile, finalPose, geometry, scale, dicedWeight);
+}
+
+function drawPileLayer(ctx, atlas, frame, pose, geometry, scale, opacity) {
+    if (opacity <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= opacity;
+    drawBoardPiece(ctx, atlas, frame, pose, { geometry, scale });
+    ctx.restore();
+}
+
+function drawFinalCutPile(ctx, drawPieces, drawResult, progress) {
+    if (progress < 1) {
+        ctx.save();
+        ctx.globalAlpha *= 1 - progress;
+        drawPieces();
+        ctx.restore();
+    }
+    if (progress > 0) {
+        ctx.save();
+        ctx.globalAlpha *= progress;
+        drawResult();
+        ctx.restore();
+    }
+}
+
+function drawUnscaledCutProduct(ctx, atlas, step, state, transition, reduce, recipe, inputs, geometry) {
     const plan = state.p.products[state.productIndex];
     const { product } = plan;
+    const age = transition?.age ?? 0;
     if (product === 'cherry_tomato' && plan.mode === 'halves') {
         drawCherryCut(ctx, atlas, state);
+        return;
+    }
+    if (product === 'cheesecake_wedge') {
+        drawCutCake(ctx, atlas, plan, state, inputs[0]?.tags ?? [], age, reduce);
         return;
     }
     const sausageArt = product === 'okroshka_sausage' && recipeCutArt(plan, atlas, recipe, state.productIndex);
     if (THIRTEEN_CUTS[product] && !sausageArt) {
         const [whole, pieces] = THIRTEEN_CUTS[product];
         const tags = inputs[0]?.tags ?? [];
-        const portioning = product === 'cheesecake_wedge';
-        const age = transition?.age ?? 0;
-        const completed = state.phase === 'done' && (!portioning || reduce || !cutKnifeExiting(state, age));
+        const completed = state.phase === 'done';
+        if (product === 'green_onion') {
+            drawScallionCut(ctx, atlas, state, whole, pieces, age, reduce);
+            return;
+        }
+        if (product !== 'toast_avocado' && product !== 'okroshka_sausage') {
+            const stock = product === 'okroshka_potato'
+                ? thirteenPortion(inputs[0]?.id ?? '', tags) ?? thirteenFrame(whole)
+                : thirteenFrame(whole);
+            const pile = thirteenPortion(step.output ?? '', tags) ?? thirteenFrame(pieces);
+            drawOkroshkaPile(ctx, atlas, state, plan, stock, pile, geometry, age, reduce);
+            return;
+        }
         const { shift } = plan.stages[state.stage];
-        const moveStock = !completed || product === 'cheesecake_wedge';
+        const moveStock = !completed;
         const stockX = moveStock ? shift.x : 0;
         const stockY = moveStock ? shift.y : 0;
-        const cake = cakeState(tags);
         let frame = whole.startsWith('big.') ? whole : thirteenFrame(whole);
         if (completed) {
-            frame = product === 'cheesecake_wedge' ? thirteenFrame(cake === 'golden' ? 'cake.sliced' : `cake.sliced.${cake}`) :
-                thirteenPortion(step.output, tags) ?? thirteenFrame(pieces);
-        } else if (product === 'cheesecake_wedge' || product === 'okroshka_potato') {
-            frame = thirteenPortion(inputs[0]?.id ?? '', tags) ?? frame;
+            frame = thirteenPortion(step.output ?? '', tags) ?? thirteenFrame(pieces);
         }
         const avocado = product === 'toast_avocado';
-        const stageFrame = thirteenFrame(`okroshka.cut_stage.${product}.${state.stage}`);
-        if (product === 'green_onion') {
-            drawScallionCut(ctx, atlas, state, whole, pieces);
-        } else if (!completed && product !== 'cheesecake_wedge' && state.stage > 0 && atlas.has(stageFrame)) {
-            atlas.draw(ctx, stageFrame, 108 + stockX, 180 + stockY);
-        } else if (product === 'okroshka_cucumber' && !completed) {
-            ctx.save();
-            ctx.translate(107 + stockX, 180 + stockY);
-            ctx.scale(.77, .77);
-            atlas.draw(ctx, frame, 0, 0);
-            ctx.restore();
-        } else if (product === 'radish' && !completed) {
-            atlas.draw(ctx, frame, 104 + stockX, 182 + stockY);
-        } else {
-            const position = avocado ? AVOCADO_BOARD_FOOD : { x: 98, y: 183 };
-            const pose = { x: position.x + stockX, y: position.y + stockY };
-            const wholeEgg = product === 'okroshka_egg' && !completed;
-            if (wholeEgg) drawBoardPiece(ctx, atlas, frame, pose, { shadow: EGG_BOARD_SHADOW });
-            else if (completed) drawBoardPiece(ctx, atlas, frame, pose);
-            else atlas.draw(ctx, frame, pose.x, pose.y);
-        }
-        if (completed && product === 'cheesecake_wedge') {
-            const lift = reduce ? 1 : Math.min(1, Math.max(0, age - CUT_FOLLOW_THROUGH_SEC) / 0.28);
-            const x = 119 + stockX * (1 - lift) + 21 * lift;
-            const air = 6 * Math.sin(lift * Math.PI);
-            const bottom = 182 + stockY * (1 - lift) + 8 * lift;
-            const golden = cake === 'golden';
-            const scale = golden ? .57 : 1;
-            const sector = golden ? thirteenFrame('cake.slice.golden') : thirteenFrame(`cake.wedge.${cake}`);
-            drawBoardPiece(ctx, atlas, sector, { x, y: bottom - air }, { scale, shadow: CAKE_CUT_SHADOW });
-        }
+        const position = avocado ? AVOCADO_BOARD_FOOD : OKROSHKA_BOARD_PILE;
+        const pose = { x: position.x + stockX, y: position.y + stockY };
+        if (completed) drawBoardPiece(ctx, atlas, frame, pose, { geometry });
+        else atlas.draw(ctx, frame, pose.x, pose.y);
         return;
     }
     const burgerOnion = step.output === 'burger.vegetables' && product === 'onion';
@@ -377,25 +573,27 @@ function drawCutProduct(ctx, atlas, step, state, transition, reduce, recipe, inp
             if (!cut) continue;
             const { at } = state.cuts.find(incision => incision.id === id);
             const size = LOAF_SCORE_BOX;
-            atlas.drawFrameBox(ctx, `cut.loaf.score.${index}`, {
+            drawUniformFrameBox(ctx, atlas, `cut.loaf.score.${index}`, {
                 x: at - size.width / 2, y: LOAF_SCORE_TOP[index], w: size.width, h: size.height,
             });
         }
         return;
     }
     if (art) {
+        const drawPieces = () => drawCutArt(ctx, atlas, art, state, age, reduce, geometry);
         if (step.output === 'sprat_toasts.egg_sliced' && state.phase === 'done') {
-            drawSpratToppingPairs(ctx, atlas, art.party, EGG_ROUNDS_ON_BOARD);
+            drawFinalCutPile(ctx, drawPieces, () => drawSpratToppingPairs(ctx, atlas, art.party, EGG_ROUNDS_ON_BOARD),
+                cutReveal(state, age, reduce));
             return;
         }
         if (step.output === 'risotto.onion' && state.phase === 'done') {
-            atlas.draw(ctx, 'twelve.risotto.onion.diced', GATHER_POINT.x, RISOTTO_ONION_FOOT);
+            drawFinalCutPile(ctx, drawPieces, () => atlas.draw(ctx, 'twelve.risotto.onion.diced.purple', GATHER_POINT.x, RISOTTO_ONION_FOOT),
+                cutReveal(state, age, reduce));
             return;
         }
-        drawCutArt(ctx, atlas, art, state, transition?.age ?? 0, reduce);
+        drawPieces();
         return;
     }
-    const age = transition?.age ?? 0;
     const frames = cutFrames(atlas, product);
     drawCutFood(ctx, atlas, state, product, frames, age, reduce);
 }
@@ -422,12 +620,18 @@ function drawCutStroke(ctx, atlas, step, state, knife, transition, reduce, recip
     drawFood(ctx);
     const knifeAge = reduce ? Math.max(age, CUT_FOLLOW_THROUGH_SEC) : age;
     const parkAtResult = state.phase === 'done';
-    const blade = drawCutKnife(ctx, atlas, state, knife, knifeAge, drawFood, reduce ? Infinity : time, parkAtResult);
+    const blade = drawCutKnife(ctx, atlas, state, knife, knifeAge, drawFood, reduce ? Infinity : time, parkAtResult, 1,
+        cutProductScale(state, recipe));
 
     const impact = state.lastImpact;
-    if (impact?.type === 'cut' && !plan.stages[0].sequential) {
+    if (impact?.type === 'cut' && !plan.stages[0].sequential && plan.mode !== 'wedge') {
         const impactAge = state.t + age - impact.at;
-        if (impactAge < BALANCE.cut.impactSec) atlas.draw(ctx, 'chop', impact.x, impact.y, reduce ? 0 : impactAge);
+        if (impactAge < BALANCE.cut.impactSec) {
+            const geometry = cutProductScale(state, recipe);
+            const x = geometry ? impact.x * geometry.scaleX + geometry.x : impact.x;
+            const y = geometry ? impact.y * geometry.scaleY + geometry.y : impact.y;
+            atlas.draw(ctx, 'chop', x, y, reduce ? 0 : impactAge);
+        }
     }
     return blade;
 }
@@ -466,7 +670,7 @@ function drawCutHandoff(ctx, atlas, step, state, knife, recipe, inputs, time) {
     const drawFood = target => drawCutProduct(target, atlas, step, state, null, false, recipe, inputs);
     drawFood(ctx);
     ctx.restore();
-    return drawCutKnife(ctx, atlas, state, knife, 0, drawFood, time, false, shown);
+    return drawCutKnife(ctx, atlas, state, knife, 0, drawFood, time, false, shown, cutProductScale(state, recipe));
 }
 
 function drawCut(ctx, atlas, step, state, knife, transition, reduce, recipe, inputs, time) {

@@ -1,11 +1,12 @@
-import { assemble, acceptsPortion } from '../core/verbs/assemble.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale } from '../data/plate-layouts.js?v=0.12.0';
-import { H, W } from './scene.js?v=0.12.0';
-import { resetScene, SCENE_SCALE, sizeSceneCanvas, snapToScenePixel } from './scene-canvas.js?v=0.12.0';
-import { drawSeatedFood } from './dish-fit.js?v=0.12.0';
-import { drawServingSupport, servingSupportPlacement } from './serving-support.js?v=0.12.0';
+import { assemble, acceptsPortion } from '../core/verbs/assemble.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.12.1';
+import { H, W } from './scene.js?v=0.12.1';
+import { resetScene, SCENE_SCALE, sizeSceneCanvas, snapToScenePixel } from './scene-canvas.js?v=0.12.1';
+import { drawSeatedFood } from './dish-fit.js?v=0.12.1';
+import { drawServingSupport, servingSupportPlacement } from './serving-support.js?v=0.12.1';
 
 const CARRY_LIFT_PX = 12;
+export const MIN_SERVING_CARRY_WIDTH_PX = W * .2;
 const PLATE_APPROACH_MARGIN = 0.6;
 const PREVIEW_STEP_SEC = 1 / 60;
 const TABLE_FOOT_LIMIT_Y = 230;
@@ -78,11 +79,19 @@ function capturePortion(drawAfter, before) {
     return bounds;
 }
 
-export function servingTarget(layout, index) {
+function projectedTarget(layout, index, setting) {
     const zone = PLATE_LAYOUTS[layout].zones[index];
-    const scale = servingScale(layout);
-    const offset = servingPlateOffset(layout);
-    return { x: PLATE.x + offset.x + (zone.x - PLATE.x) * scale, y: PLATE.y + offset.y + (zone.y - PLATE.y) * scale };
+    const factor = servingScale(layout) * setting.scale;
+    return { x: PLATE.x + setting.x + (zone.x - PLATE.x) * factor,
+        y: PLATE.y + setting.y + (zone.y - PLATE.y) * factor };
+}
+
+export function servingTarget(layout, index) {
+    return projectedTarget(layout, index, { ...servingPlateOffset(layout), scale: tableSetting(layout).scale });
+}
+
+export function tableTarget(layout, index) {
+    return projectedTarget(layout, index, tableSetting(layout));
 }
 
 export function placeServingPreview(state, index) {
@@ -119,7 +128,7 @@ export function servingSprites(atlas, state, inputs, drawPlate, drawLayer, skip)
     if (state.phase !== 'plating' || typeof document === 'undefined') return [];
     const key = state.placements.map(placement => Number(Boolean(placement))).join('');
     const cached = previews.get(inputs);
-    if (cached?.layout === state.layout && cached.key === key && cached.atlas === atlas &&
+    if (cached?.layout === state.layout && cached.key === key && cached.atlas === (atlas.source ?? atlas) &&
         cached.revision === atlas.revision) return cached.sprites;
     const { homes } = PLATE_LAYOUTS[state.layout];
     const sprites = state.portions.map((_, index) => {
@@ -127,9 +136,9 @@ export function servingSprites(atlas, state, inputs, drawPlate, drawLayer, skip)
         const layer = drawLayer?.(index);
         const sprite = layer && capturePortion(layer);
         const portion = sprite || capturePlacement(state, index, drawPlate);
-        return portion && { ...portion, home: homes[index], layout: state.layout, target: servingTarget(state.layout, index) };
+        return portion && { ...portion, home: homes[index], layout: state.layout, target: tableTarget(state.layout, index) };
     });
-    previews.set(inputs, { layout: state.layout, key, atlas, revision: atlas.revision, sprites });
+    previews.set(inputs, { layout: state.layout, key, atlas: atlas.source ?? atlas, revision: atlas.revision, sprites });
     return sprites;
 }
 
@@ -156,8 +165,8 @@ function positionedBounds({ left, top, width, height }, offset) {
 }
 
 function distanceFromPlate({ layout }, carry) {
-    const scale = servingScale(layout);
-    const plate = servingPlateOffset(layout);
+    const plate = tableSetting(layout);
+    const scale = servingScale(layout) * plate.scale;
     return Math.hypot((carry.x - PLATE.x - plate.x) / (PLATE.radiusX * scale),
         (carry.y - PLATE.y - plate.y) / (PLATE.radiusY * scale));
 }
@@ -189,6 +198,8 @@ export function drawServingSprite(ctx, atlas, sprite, carry, support) {
     const offset = carry ? carryOffset(sprite, carry, rest) : rest;
     const { x, y, w, h } = positionedBounds(sprite, offset);
     const resting = !carry || carry.x === carry.origin?.x && carry.y === carry.origin?.y;
+    const handScale = MIN_SERVING_CARRY_WIDTH_PX / w;
+    const origin = { x: x + w / 2, y: y + h };
     const drawFood = () => {
         if (resting && support !== 'pirozhki') {
             const shadowWidth = Math.min(42, w * 0.8);
@@ -210,14 +221,15 @@ export function drawServingSprite(ctx, atlas, sprite, carry, support) {
             const travel = Math.hypot(carry.x - start.x, carry.y - start.y);
             const remaining = Math.hypot(carry.x - sprite.target.x, carry.y - sprite.target.y);
             const atSource = remaining / (travel + remaining || 1);
-            const origin = { x: x + w / 2, y: y + h };
             const seat = { x: origin.x + (position.seat.x - center.x) * atSource,
                 y: origin.y + (position.seat.y - center.y) * atSource };
-            drawSeatedFood(ctx, origin, seat, 1 + (position.scale - 1) * atSource, drawFood);
+            const scale = 1 + (position.scale - 1) * atSource;
+            drawSeatedFood(ctx, origin, seat, resting ? scale : Math.max(scale, handScale), drawFood);
             return;
         }
     }
-    drawFood();
+    if (resting || handScale <= 1) drawFood();
+    else drawSeatedFood(ctx, origin, origin, handScale, drawFood);
 }
 
 export function drawEmptyServingSupport(ctx, atlas, sprite, support) {

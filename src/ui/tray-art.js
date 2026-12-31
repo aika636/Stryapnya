@@ -1,12 +1,13 @@
-import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.0';
-import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.12.0';
-import { PLATE } from '../data/plate-layouts.js?v=0.12.0';
-import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.12.0';
-import { drawDishLayers } from './dish-art.js?v=0.12.0';
-import { latteCup } from './fondant-latte-scene.js?v=0.12.0';
-import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.12.0';
-import { cocoaCupFrame } from './serving-layers.js?v=0.12.0';
-import { servingArtwork } from './serving-size.js?v=0.12.0';
+import { STOCK_SPRITES } from '../data/product-sizes.js?v=0.12.1';
+import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.1';
+import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.12.1';
+import { PLATE } from '../data/plate-layouts.js?v=0.12.1';
+import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.12.1';
+import { drawDishLayers } from './dish-art.js?v=0.12.1';
+import { latteCup } from './fondant-latte-scene.js?v=0.12.1';
+import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.12.1';
+import { cocoaCupFrame } from './serving-layers.js?v=0.12.1';
+import { servingArtwork } from './serving-size.js?v=0.12.1';
 
 const SERVED_PORTIONS = {
     'compote.boiled': 'compote',
@@ -44,6 +45,7 @@ const HEATED_PORTIONS = {
     'meat.fried': 'plated.meat',
 };
 const POTATO_STOCK = 'cut.potato.stock';
+const POTATO_GROUP_FRAME = 'shelf.potato';
 const POTATO_TRAY_BOX = { x: -8, y: -15, w: 16, h: 15 };
 
 function cutsPotatoSticks(step) {
@@ -90,6 +92,15 @@ function trayPortionFrame(portion, recipe, id, outcome) {
 }
 
 export function drawTrayPortion(ctx, atlas, portion, recipe, id, outcome) {
+    if (id === 'potato' && atlas.has(POTATO_GROUP_FRAME)) {
+        atlas.draw(ctx, POTATO_GROUP_FRAME, 0, 0);
+        return true;
+    }
+    const stock = `stock.${id}`;
+    if (STOCK_SPRITES.has(id) && atlas.has(stock)) {
+        atlas.draw(ctx, stock, 0, 0);
+        return true;
+    }
     if (id === 'potato' && atlas.has(POTATO_STOCK) && recipe?.steps?.some(cutsPotatoSticks)) {
         atlas.drawFrameBox(ctx, POTATO_STOCK, POTATO_TRAY_BOX);
         return true;

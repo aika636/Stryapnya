@@ -1,9 +1,9 @@
-import { servingFrame } from './serving-palette.js?v=0.12.0';
-import { VERSION } from '../version.js?v=0.12.0';
-import { BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.12.0';
-import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.12.0';
+import { servingFrame } from './serving-palette.js?v=0.12.1';
+import { VERSION } from '../version.js?v=0.12.1';
+import { BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.12.1';
+import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.12.1';
 
-export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.12.0';
+export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.12.1';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {
@@ -41,7 +41,7 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 85;
+const ART_REVISION = 90;
 
 export function sourcesForRecipe(recipe) {
     const sources = DISH_SOURCES[recipe.id] ?? MENU_SOURCES;
@@ -152,6 +152,31 @@ function findFrameOutline({ img, left, top, width, height }) {
     }
 }
 
+const SOLID_ALPHA = 128;
+
+function findFrameBounds({ img, left, top, width, height }) {
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, left, top, width, height, 0, 0, width, height);
+        const { data } = ctx.getImageData(0, 0, width, height);
+        let x0 = width, y0 = height, x1 = 0, y1 = 0;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                if (data[(y * width + x) * 4 + 3] < SOLID_ALPHA) continue;
+                x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1);
+                y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1);
+            }
+        }
+        if (x1) return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    } catch {
+        // Без доступа к пикселям габаритом служит весь кадр.
+    }
+    return { x: 0, y: 0, w: width, h: height };
+}
+
 function fallback(ctx, key, x, y) {
     if (key.startsWith('bg.')) {
         ctx.fillStyle = key === 'bg.fridge' ? PAL.sky : PAL.mid; ctx.fillRect(x, y, 180, 240);
@@ -198,7 +223,7 @@ function fallback(ctx, key, x, y) {
 export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl) {
     const sources = new Map(), loading = new Map();
     const frames = new Map(), animations = new Map();
-    const contacts = new WeakMap(), outlines = new WeakMap();
+    const contacts = new WeakMap(), outlines = new WeakMap(), bounds = new WeakMap();
     async function loadOne(name) {
         if (sources.has(name)) return true;
         if (loading.has(name)) return loading.get(name);
@@ -276,6 +301,18 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
             if (!frame) return null;
             if (!contacts.has(frame)) contacts.set(frame, findFrameContact(frame));
             return contacts.get(frame);
+        },
+        /** Непрозрачная часть кадра и весь кадр относительно точки отрисовки. */
+        frameBounds(name) {
+            const frame = find('frames', name);
+            if (!frame) return null;
+            if (!bounds.has(frame)) bounds.set(frame, findFrameBounds(frame));
+            const { x, y, w, h } = bounds.get(frame);
+            const { width, height, pivotX, pivotY, scale } = frame;
+            return {
+                x: (x - pivotX) / scale, y: (y - pivotY) / scale, w: w / scale, h: h / scale,
+                frame: { x: -pivotX / scale, y: -pivotY / scale, w: width / scale, h: height / scale },
+            };
         },
         frameOutline(name) {
             const frame = find('frames', name);

@@ -1,17 +1,17 @@
-import { CAESAR_BOWL_OPENING, clipVesselFood, drawSeatedFood, vesselOpening } from './dish-fit.js?v=0.12.0';
-import { drawFillingLayer } from './filling-bowls.js?v=0.12.0';
-import { drawContactShade } from './mix-art.js?v=0.12.0';
-import { withServingSize } from './serving-size.js?v=0.12.0';
-import { drawPizzaBoard } from './pizza-slice.js?v=0.12.0';
-import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.12.0';
-import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.12.0';
-import { drawWokPlate } from './wok.js?v=0.12.0';
-import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.12.0';
-import { drawDecorations, drawLowDecorations } from './shake-art.js?v=0.12.0';
-import { RAMEN_FULL_LEVEL } from '../core/verbs/dose.js?v=0.12.0';
-import { PLATE, PLATE_LAYOUTS, SHAKE_CREAM_GUIDE, SHAKE_SAUCER, SHAKE_SAUCER_GUIDE } from '../data/plate-layouts.js?v=0.12.0';
-import { mashPlateOutcome, popularDish, popularOutcome, toppingSuffix } from '../data/popular-frames.js?v=0.12.0';
-import { BURGER_LAYER_RISE, burgerLayerBottom, burgerLayerFrame, drawBurgerLayer, drawBurgerLayers, portionFrame } from './portions.js?v=0.12.0';
+import { CAESAR_BOWL_OPENING, clipVesselFood, drawSeatedFood, vesselOpening } from './dish-fit.js?v=0.12.1';
+import { drawFillingLayer } from './filling-bowls.js?v=0.12.1';
+import { drawContactShade } from './mix-art.js?v=0.12.1';
+import { withServingSize } from './serving-size.js?v=0.12.1';
+import { drawPizzaBoard } from './pizza-slice.js?v=0.12.1';
+import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.12.1';
+import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.12.1';
+import { drawWokPlate } from './wok.js?v=0.12.1';
+import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.12.1';
+import { drawDecorations, drawLowDecorations } from './shake-art.js?v=0.12.1';
+import { RAMEN_FULL_LEVEL } from '../core/verbs/dose.js?v=0.12.1';
+import { PLATE, PLATE_LAYOUTS, SHAKE_CREAM_GUIDE, SHAKE_SAUCER, SHAKE_SAUCER_GUIDE } from '../data/plate-layouts.js?v=0.12.1';
+import { mashPlateOutcome, popularDish, popularOutcome, toppingSuffix } from '../data/popular-frames.js?v=0.12.1';
+import { BURGER_LAYER_RISE, burgerLayerBottom, burgerLayerFrame, drawBurgerLayer, drawBurgerLayers, portionFrame } from './portions.js?v=0.12.1';
 
 const BURGER_BOARD_Y = 216;
 const BURGER_BASE_Y = 172;
@@ -222,17 +222,19 @@ export function drawRamen(ctx, atlas, portion, placements) {
     } else drawContents();
 }
 
+const POCKETS_PLATE = { x: 43, y: 126, w: 94, h: 54 };
+
 export function drawClassicPlate(ctx, atlas, { layout, placements, decorations }, portion, preparing, target, foodOnly) {
     if (layout === 'wok') {
         drawWokPlate(ctx, atlas, placements[0] && portion, PLATE);
     } else if (layout === 'gnome_pockets') {
-        if (!foodOnly) atlas.draw(ctx, 'serve.plate', PLATE.x, PLATE.y + PLATE.radiusY);
+        if (!foodOnly) atlas.drawFrameBox(ctx, 'serve.plate', POCKETS_PLATE);
         if (placements[0] && portion) {
             const frame = portionFrame({ ...portion, outcome: portion.outcome ?? 'golden' });
             atlas.draw(ctx, frame, PLATE.x, PLATE.y);
         }
     } else if (layout === 'milkshake') {
-        atlas.drawFrameBox(ctx, 'serve.plate', SHAKE_SAUCER);
+        atlas.drawFrameBox(ctx, 'serve.plate', { ...SHAKE_SAUCER, x: PLATE.x - 31, w: 62 });
         if (placements[0] && portion) drawMilkshake(ctx, atlas, portion, placements[1], decorations);
         outline(ctx, target, atlas.servingLayout, placements[0] ? SHAKE_CREAM_GUIDE : SHAKE_SAUCER_GUIDE);
         return;
@@ -299,6 +301,8 @@ function drawMashPlate(ctx, atlas, portions, placements, frame, target) {
 
 // У этих цельных кадров pivot отсчитывается от середины, у пустой тарелки — от низа.
 const SNACK_PLATE_FOOT_OFFSET = 26;
+const PANCAKE_PLATE_GUIDE = { ...PLATE, y: PLATE.y + 10, radiusX: 36, radiusY: 15 };
+const PANCAKE_STACK_GUIDE = { ...PLATE, y: PLATE.y - 20, radiusX: 25, radiusY: 11 };
 const FRIED_POTATOES_GUIDE = { ...PLATE, y: PLATE.y + 5, radiusX: 45, radiusY: 22 };
 const SNACK_PLATES = new Set(['lasagna', 'khinkali', 'nuggets', 'wedges']);
 
@@ -380,7 +384,8 @@ export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placem
         if (family === 'tom_yum') drawVesselShadow(ctx, atlas, board, PLATE.x, foot);
         if (!drawSeparatedServing(ctx, atlas, family)) atlas.draw(ctx, board, PLATE.x, foot);
     }
-    outline(ctx, target, atlas.servingLayout);
+    const guide = family === 'pancakes' ? (placements[0] ? PANCAKE_STACK_GUIDE : PANCAKE_PLATE_GUIDE) : PLATE;
+    outline(ctx, target, atlas.servingLayout, guide);
 }
 
 export function drawPopularAssembly(ctx, atlas, layout, state, portions, target, filling) {

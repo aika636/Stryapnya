@@ -1,1 +1,2 @@
-{"size":[26,19],"scale":2,"frames":{"butter.raw":{"rect":[0,0,26,19],"pivot":[13,19]}}}
+{"size":[47, 55],"scale":2,"frames":{
+    "stock.butter": {"rect": [0, 19, 47, 36], "pivot": [23, 33]},"butter.raw":{"rect":[0,0,26,19],"pivot":[13,19]}}}

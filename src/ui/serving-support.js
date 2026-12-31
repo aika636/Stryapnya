@@ -1,14 +1,19 @@
 import { clipVesselFood, drawSeatedFood, fillVesselBounds, fitFoodBounds, MIXING_BOWL_OPENING,
-    SOURCE_WELL_SHARE, sourceFoodScale, vesselOpening, WOK_PAN_OPENING } from './dish-fit.js?v=0.12.0';
-import { W } from './scene.js?v=0.12.0';
+    SOURCE_WELL_SHARE, sourceFoodScale, vesselOpening, WOK_PAN_OPENING } from './dish-fit.js?v=0.12.1';
+import { W } from './scene.js?v=0.12.1';
 
 const TRAY_LAYOUTS = new Set(['waffles', 'pirozhki', 'cookies', 'cookies_iced', 'pizza']);
 const PIROZHKI_TRAY_WIDTH_PX = 148;
 const PIROZHKI_PAPER_INSET_PX = 9;
 const TRAY_CLEARANCE_PX = 14;
-const ADJUSTED_SOURCE_LAYOUTS = /^(?:wok|chebureki|doughnuts(?:_\d+)?|mashed_potatoes_\d+|meatballs_mash|vareniki|waffles|tacos|shawarma|home_bread|caesar|pilaf|pizza|mussels_serve|cupcakes_\d+)$/;
+const ADJUSTED_SOURCE_LAYOUTS = /^(?:wok|chebureki|doughnuts(?:_\d+)?|mashed_potatoes_\d+|meatballs_mash|vareniki|waffles|tacos|shawarma|home_bread|caesar|olivier|pilaf|pizza|steak|mussels_serve|cupcakes_\d+)$/;
 const ROOMY_SOURCE_LAYOUTS = /^(?:chebureki|doughnuts(?:_\d+)?|mashed_potatoes_\d+|vareniki|tacos|shawarma|pizza|mussels_serve)$/;
-const DINNER_SOURCE_WIDTH_PX = 77;
+const DINNER_SOURCE_WIDTH_PX = 65;
+const STEAK_PAN_WELL_WIDTH_PX = 61;
+const STEAK_MAIN_PAN_WELL_WIDTH_PX = 68;
+const STEAK_MAIN_PAN_DEPTH = .52;
+const STEAK_MAIN_PORTION_MIN_WIDTH_PX = 35;
+const STEAK_PAN_FLOOR_SHARE = .47;
 const BAKERY_TRAYS = new Set(['cookies', 'cookies_iced']);
 const BOARD_LAYOUTS = new Set(['home_bread', 'shawarma']);
 const PAN_LAYOUTS = new Set(['steak', 'fried_egg', 'dragon_egg']);
@@ -26,7 +31,7 @@ const PAN_WELL = { width: .88, height: .70, y: .42 };
 const TRAY_DEPTHS = { 'oven.tray': .32, 'lasagna.layer.0': .52, 'wok.pan': .432, 'turn.pan': .39 };
 const PAN_HANDLES_PX = { 'turn.pan': 24 };
 const DEEP_OPENINGS = { [MIXING_BOWL]: MIXING_BOWL_OPENING, 'wok.pan': WOK_PAN_OPENING };
-const BOWL_DEPTH = 134 / 198;
+const BOWL_DEPTH = .54;
 const SUPPORT_FOOT_LIMIT_PX = 233;
 const WOK_SOURCE_WIDTH_PX = 151;
 const SOURCE_FOOTPRINT_BELOW_CENTER = .39;
@@ -67,6 +72,12 @@ function supportWell(frame, bounds, handle) {
         w: (w - handle) * profile.width, h: h * profile.height };
 }
 
+function sourceFoot(frame, y, adjusted) {
+    if (frame === MIXING_BOWL) return 228;
+    if (adjusted) return Math.min(SUPPORT_FOOT_LIMIT_PX, y + RIM_INSET_PX);
+    return y + RIM_INSET_PX;
+}
+
 export function servingSupportPlacement(atlas, layout, center, foodWidth, maximumWidth = 128, foodHeight = 0) {
     const preferred = servingSupport(layout);
     const frame = atlas.has(preferred) ? preferred : 'serve.plate';
@@ -78,19 +89,31 @@ export function servingSupportPlacement(atlas, layout, center, foodWidth, maximu
     const tall = TALL_SOURCE_LAYOUTS.has(layout) || layout.startsWith('pancakes') || layout.startsWith('cupcakes_');
     const tray = frame === 'oven.tray';
     const pastryTray = layout === 'pirozhki' && tray;
+    const steakMain = layout === 'steak' && foodWidth >= STEAK_MAIN_PORTION_MIN_WIDTH_PX;
     let widthLimit = maximumWidth;
     if (layout.startsWith('mashed_potatoes_')) widthLimit = DINNER_SOURCE_WIDTH_PX;
     if (frame === 'wok.pan') widthLimit = WOK_SOURCE_WIDTH_PX;
     let requestedWidth = (adjusted ? foodWidth / PLATE_WELL.width : foodWidth) + 2 * SIDE_MARGIN_PX;
     if (roomy) requestedWidth = foodWidth / ((tray ? TRAY_WELL : PLATE_WELL).width * SOURCE_WELL_SHARE);
     if (deep) requestedWidth = foodWidth / openingShare;
+    if (frame === 'wok.pan') requestedWidth = Math.max(116, requestedWidth);
+    if (frame === MIXING_BOWL) {
+        widthLimit = 126;
+        requestedWidth = widthLimit;
+    }
+    if (frame === 'turn.pan') {
+        widthLimit = layout === 'steak' ? STEAK_PAN_WELL_WIDTH_PX : 118;
+        if (steakMain) widthLimit = STEAK_MAIN_PAN_WELL_WIDTH_PX;
+        requestedWidth = Math.max(requestedWidth, 98);
+    }
     const width = pastryTray ? PIROZHKI_TRAY_WIDTH_PX :
         Math.min(widthLimit, requestedWidth, W - 2 * TABLE_EDGE_PX - handle) + handle;
     const traySize = pastryTray ? atlas.frameSize?.(frame) : null;
     let plateDepth = adjusted ? PLATE_DEPTH : .48;
     if (layout === 'chebureki') plateDepth = CHEBUREKI_PLATE_DEPTH;
-    const depth = traySize ? traySize.height / traySize.width :
-        TRAY_DEPTHS[frame] ?? (frame === MIXING_BOWL ? BOWL_DEPTH : plateDepth);
+    let depth = TRAY_DEPTHS[frame] ?? (frame === MIXING_BOWL ? BOWL_DEPTH : plateDepth);
+    if (traySize) depth = traySize.height / traySize.width;
+    if (steakMain) depth = STEAK_MAIN_PAN_DEPTH;
     let minimumHeight = 0;
     if (layout === 'pizza') minimumHeight = foodHeight;
     if (BAKERY_TRAYS.has(layout)) minimumHeight = foodHeight + 12;
@@ -98,14 +121,27 @@ export function servingSupportPlacement(atlas, layout, center, foodWidth, maximu
     const height = Math.max(width * depth, minimumHeight);
     const centerShare = deep ? (deep.left + deep.right) / 2 : .5;
     const left = Math.max(TABLE_EDGE_PX, Math.min(center.x + handle / 2 - width * centerShare, W - TABLE_EDGE_PX - width));
-    const foot = adjusted ? Math.min(SUPPORT_FOOT_LIMIT_PX, center.y + RIM_INSET_PX) : center.y + RIM_INSET_PX;
+    const foot = sourceFoot(frame, center.y, adjusted);
     const bounds = { x: left, y: foot - height, w: width, h: height };
     const food = { x: center.x - foodWidth / 2, y: center.y - foodHeight, w: foodWidth, h: foodHeight };
     const opening = deep && vesselOpening(bounds, deep);
     const well = supportWell(frame, bounds, handle);
     let fit = adjusted ? fitFoodBounds(food, well, tall) :
         { origin: center, seat: center, scale: 1 };
-    if (opening) fit = fillVesselBounds(food, opening);
+    if (opening) {
+        fit = fillVesselBounds(food, opening);
+        if (frame === MIXING_BOWL) {
+            fit.scale = Math.min(fit.scale, layout === 'olivier' ? 1 : .96);
+            fit.seat.y = opening.y + foodHeight * fit.scale * .43;
+        }
+    }
+    if (layout === 'steak') {
+        const floor = steakMain ? bounds.y + bounds.h * STEAK_PAN_FLOOR_SHARE : well.y;
+        fit = { origin: center, scale: 1, seat: { x: well.x, y: floor + foodHeight / 2 } };
+    }
+    if (layout === 'waffles') {
+        fit = { origin: center, scale: 1, seat: { x: well.x, y: well.y + foodHeight / 2 } };
+    }
     if (roomy) {
         const scale = sourceFoodScale(food, well);
         const belowCenter = layout === 'pizza' ? PIZZA_FOOTPRINT_BELOW_CENTER : SOURCE_FOOTPRINT_BELOW_CENTER;
@@ -129,6 +165,7 @@ export function drawServingSupport(ctx, atlas, layout, center, foodWidth, maximu
     }
     return () => {
         if (frame === 'oven.tray') atlas.drawFrameBox(ctx, 'oven.tray.front', bounds);
+        if (layout === 'steak' && frame === 'turn.pan') atlas.drawFrameBox(ctx, 'turn.dinner_pan.front', bounds);
         if (frame === MIXING_BOWL) atlas.drawFrameBox(ctx, MIXING_BOWL_FRONT, bounds);
     };
 }

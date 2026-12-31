@@ -1,13 +1,13 @@
-import { servedName } from './noodle-toppings.js?v=0.12.0';
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.0';
-import { thirteenOutcome } from '../data/party-thirteen-outcomes.js?v=0.12.0';
-import { twelveOutcome } from '../data/party-twelve-outcomes.js?v=0.12.0';
-import { elevenDishOutcome } from '../data/party-eleven-outcomes.js?v=0.12.0';
-import { NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.12.0';
-import { newYearOutcome } from '../data/new-year-art.js?v=0.12.0';
-import { RECIPES } from '../data/recipes.js?v=0.12.0';
-import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.12.0';
-import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.12.0';
+import { servedName } from './noodle-toppings.js?v=0.12.1';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.1';
+import { thirteenOutcome } from '../data/party-thirteen-outcomes.js?v=0.12.1';
+import { twelveOutcome } from '../data/party-twelve-outcomes.js?v=0.12.1';
+import { elevenDishOutcome } from '../data/party-eleven-outcomes.js?v=0.12.1';
+import { NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.12.1';
+import { newYearOutcome } from '../data/new-year-art.js?v=0.12.1';
+import { RECIPES } from '../data/recipes.js?v=0.12.1';
+import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.12.1';
+import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.12.1';
 
 const MAX_SUMMARY_CHARS = 160;
 const MAX_SUMMARY_FACTS = 3;

@@ -1,7 +1,7 @@
-import { ELEVEN_HEAT_LABELS } from './party-eleven-outcomes.js?v=0.12.0';
-import { KHINKALI_HEAT, NUGGETS_HEAT } from './oven-and-snack-outcomes.js?v=0.12.0';
-import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.12.0';
-import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES } from './dish-outcomes.js?v=0.12.0';
+import { ELEVEN_HEAT_LABELS } from './party-eleven-outcomes.js?v=0.12.1';
+import { KHINKALI_HEAT, NUGGETS_HEAT } from './oven-and-snack-outcomes.js?v=0.12.1';
+import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.12.1';
+import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES } from './dish-outcomes.js?v=0.12.1';
 
 /** Подписи и титулы нагрева: сначала посуда, затем продукт на выходе шага. */
 export const HEAT_OUTCOMES = {

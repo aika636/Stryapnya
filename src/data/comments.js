@@ -1,9 +1,9 @@
-import { THIRTEEN_BASE_COMMENTS } from './party-thirteen-outcomes.js?v=0.12.0';
-import { TACOS_FILLED } from './world-kitchen-outcomes.js?v=0.12.0';
-import { KHINKALI_HEAT, NUGGETS_HEAT } from './oven-and-snack-outcomes.js?v=0.12.0';
-import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.12.0';
-import { NEW_YEAR_HEAT_COMMENTS } from './new-year-outcomes.js?v=0.12.0';
-import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, BURGER_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES, dishCommentPools } from './dish-outcomes.js?v=0.12.0';
+import { THIRTEEN_BASE_COMMENTS } from './party-thirteen-outcomes.js?v=0.12.1';
+import { TACOS_FILLED } from './world-kitchen-outcomes.js?v=0.12.1';
+import { KHINKALI_HEAT, NUGGETS_HEAT } from './oven-and-snack-outcomes.js?v=0.12.1';
+import { OVEN_OUTCOMES } from './baking-outcomes.js?v=0.12.1';
+import { NEW_YEAR_HEAT_COMMENTS } from './new-year-outcomes.js?v=0.12.1';
+import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, BURGER_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES, dishCommentPools } from './dish-outcomes.js?v=0.12.1';
 
 /** Шаблонные реплики по посуде, продукту выхода и исходу основы. */
 const FRIES = {

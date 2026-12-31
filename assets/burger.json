@@ -1,10 +1,11 @@
 {
-  "size": [
-    1536,
-    420
-  ],
+  "size": [1536, 470],
   "scale": 2,
   "frames": {
+    "stock.extra_cheese": {"rect": [0, 420, 56, 44], "pivot": [28, 41]},
+    "stock.burger_sauce": {"rect": [56, 420, 53, 50], "pivot": [26, 47]},
+    "stock.bun_top": {"rect": [109, 420, 54, 42], "pivot": [27, 39]},
+    "stock.bun_bottom": {"rect": [163, 420, 54, 42], "pivot": [27, 39]},
     "plated.burger.scrambled": {
       "rect": [
         1125,

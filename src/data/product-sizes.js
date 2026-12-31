@@ -1,0 +1,52 @@
+export const SIZE_POWER = 0.65;
+
+export const STOCK_SPRITES = new Set([
+    'apple', 'avocado', 'breadcrumbs', 'bun_bottom', 'bun_top', 'burger_sauce', 'butter',
+    'caesar_dressing', 'curd', 'dill', 'dragon_egg', 'extra_cheese', 'glowcap', 'herbs', 'ketchup',
+    'meat_sauce', 'mushroom', 'mustard', 'olives', 'paprika', 'ready_dough', 'romaine',
+    'semolina', 'sesame_chili', 'tomato_sauce',
+]);
+
+// Ширина и высота того, что нарисовано, в сантиметрах. Несколько штук в кадре — габарит всей группы.
+// Ключ кадра важнее ключа продукта; `bowl.<продукт>` — продукт в миске на столе и полке.
+export const PRODUCT_SIZES = {
+    ajitama: [14, 8], apple: [8, 8], arborio_rice: [15, 9], asparagus: [22, 10], avocado: [13, 10],
+    'thirteen.toast.avocado': [11, 9],
+    bacon: [18, 10], baking_powder: [10, 9], base_biscuits: [16, 12], baton: [40, 14], beef_steak: [20, 14],
+    beet: [12, 13], bell_pepper: [12, 9], berries: [12, 10], biscuit: [14, 11], black_pepper: [11, 7],
+    bologna: [18, 11], bread: [32, 18], breadcrumbs: [12, 9], buckwheat: [15, 9], bun_bottom: [11, 8],
+    bun_top: [11, 8], burger_sauce: [10, 8], butter: [12, 9], 'butter.raw': [10, 6], buttercream: [22, 22],
+    cabbage: [20, 18], caesar_dressing: [14, 10], canned_fish: [11, 8], carrot: [20, 15], chashu: [16, 10],
+    cheese: [14, 9], cheesecake_berry: [10, 9], cherry_tomato: [13, 12], chicken: [22, 12],
+    'storage.chicken.broth': [17, 10], chicken_drumsticks: [23, 13], chicken_strips: [17, 10], chili_oil: [9, 8],
+    chocolate_ice: [17, 13], chocolate_syrup: [13, 10], cocoa_powder: [10, 13], coffee: [14, 11],
+    condensed_milk: [8, 11], cooking_cream: [10, 13], corn_flour: [15, 14], cream: [14, 11],
+    cream_cheese: [12, 10], cucumber: [18, 14], curd: [13, 9], dark_chocolate: [15, 11], dill: [14, 13],
+    donut_glaze: [13, 13], dragon_egg: [13, 16], egg: [17, 16], egg_noodles: [17, 10], extra_cheese: [11, 8],
+    extra_parmesan: [13, 10], fine_salt: [10, 9], fireberries: [14, 12], flour: [12, 18], fried_onion: [12, 10],
+    garlic: [10, 9], garlic_cream_sauce: [10, 8], ginger_spice: [10, 8], glowcap: [6, 8],
+    grated_parmesan: [13, 10], gravy: [17, 11], green_onion: [25, 19], ground_coffee: [12, 16], ham: [18, 11],
+    ham_cheese: [20, 13], herbs: [12, 7], herring: [23, 17], honey: [8, 10], hot_stock: [14, 16], ice: [15, 18],
+    ice_cream: [11, 11], icing: [19, 20], instant_noodle_brick: [11, 12], jam: [9, 11], kefir: [9, 17],
+    ketchup: [11, 7], kvass: [10, 27], lasagna_sheets: [19, 12], lavash: [30, 18], lemon: [17, 14],
+    lemon_wedge: [8, 4], lettuce: [17, 15], long_grain_rice: [15, 9], maple_syrup: [11, 13],
+    marshmallow: [12, 10], mascarpone: [12, 10], mayonnaise: [12, 18], meat: [20, 12], meat_sauce: [12, 9],
+    milk: [10, 21], mince: [17, 10], mineral_water: [10, 23], mint: [13, 11], moon_rice: [15, 9],
+    mulled_spices: [13, 10], mushroom: [6, 6], mussel_halves: [25, 18], mustard: [11, 7], noodles: [17, 10],
+    nori: [22, 16], olives: [10, 8], onion: [8, 8.5], orange: [8, 8], paprika: [11, 8], parmesan: [14, 11],
+    pasta: [17, 10], patty: [16, 10], peas: [9, 11], pepperoni: [18, 11], pickle: [15, 11],
+    popcorn_oil_bottle: [10, 14], popping_corn: [14, 13], potato: [10, 8], powdered_sugar: [14, 14],
+    'big.medovik.powdered_sugar': [10, 15], prawn_stock: [13, 12], radish: [16, 16], ramen_broth: [20, 18],
+    ramen_noodles: [15, 9], raspberry: [7, 7], ready_dough: [20, 16], red_wine: [8, 30], risotto_oil: [10, 14],
+    romaine: [13, 16], salmon: [18, 11], salted_caramel: [10, 9], savoiardi: [19, 15], semolina: [11, 13],
+    sesame: [11, 7], sesame_chili: [10, 8], shrimp: [17, 10], 'storage.shrimp.tom_yum': [20, 13],
+    sour_cherry: [8, 9], sour_cream: [12, 11], sourdough: [18, 18], soy_sauce: [8, 17], spaghetti: [10, 28],
+    sprats: [13, 10], sprinkles: [11, 10], star_sugar: [15, 9], strawberry: [10, 9], strawberry_ice: [17, 13],
+    sugar: [13, 14], sushi_rice: [15, 9], syrup: [14, 11], taco_beef: [15, 12], tom_yum_paste: [8, 10],
+    tomato: [8, 7], tomato_sauce: [12, 9], vanilla_ice: [17, 13], water: [17, 20], whipped_cream: [11, 11],
+    yeast: [9, 9],
+    'stock.apple': [14, 11], 'stock.glowcap': [11, 9], 'stock.mushroom': [12, 9],
+    'shelf.potato': [17, 12], 'stock.butter': [10, 6],
+    'bowl.biscuit': [18, 12], 'bowl.curd': [18, 12], 'bowl.ham_cheese': [18, 12], 'bowl.parmesan': [18, 12],
+    'bowl.ramen_noodles': [18, 12],
+};

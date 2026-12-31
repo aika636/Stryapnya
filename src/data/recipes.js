@@ -1,16 +1,16 @@
-import { PARTY_THIRTEEN_RECIPES } from './party-thirteen-recipes.js?v=0.12.0';
-import { PARTY_TWELVE_RECIPES } from './party-twelve-recipes.js?v=0.12.0';
-import { BALANCE } from '../core/balance.js?v=0.12.0';
+import { PARTY_THIRTEEN_RECIPES } from './party-thirteen-recipes.js?v=0.12.1';
+import { PARTY_TWELVE_RECIPES } from './party-twelve-recipes.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.12.1';
 
-import { fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.12.0';
-import { COMPOTE, instantiate, TEMPLATES } from './templates.js?v=0.12.0';
-import { OVEN_AND_SNACK_RECIPES } from './oven-and-snack-recipes.js?v=0.12.0';
-import { WORLD_KITCHEN_RECIPES } from './world-kitchen-recipes.js?v=0.12.0';
-import { FONDANT_LATTE_RECIPES } from './fondant-latte-recipes.js?v=0.12.0';
-import { PARTY_ELEVEN_RECIPES } from './party-eleven-recipes.js?v=0.12.0';
-import { NEW_YEAR_RECIPES } from './new-year-recipes.js?v=0.12.0';
-import { CLASSIC_RECIPES } from './classic-recipes.js?v=0.12.0';
-import { OLIVIER } from './popular-recipes.js?v=0.12.0';
+import { fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.12.1';
+import { COMPOTE, instantiate, TEMPLATES } from './templates.js?v=0.12.1';
+import { OVEN_AND_SNACK_RECIPES } from './oven-and-snack-recipes.js?v=0.12.1';
+import { WORLD_KITCHEN_RECIPES } from './world-kitchen-recipes.js?v=0.12.1';
+import { FONDANT_LATTE_RECIPES } from './fondant-latte-recipes.js?v=0.12.1';
+import { PARTY_ELEVEN_RECIPES } from './party-eleven-recipes.js?v=0.12.1';
+import { NEW_YEAR_RECIPES } from './new-year-recipes.js?v=0.12.1';
+import { CLASSIC_RECIPES } from './classic-recipes.js?v=0.12.1';
+import { OLIVIER } from './popular-recipes.js?v=0.12.1';
 
 const fryerHeat = {
     vessel: 'fryer', targetSec: 9, windowSec: 2.5,

@@ -1,10 +1,10 @@
-import { VERSION } from './version.js?v=0.12.0';
-import { createChatAdapter, getContext } from './st/chat.js?v=0.12.0';
-import { button, el } from './ui/dom.js?v=0.12.0';
-import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.12.0';
-import { readAlbum } from './core/album.js?v=0.12.0';
-import { COMMENT_DEFAULTS, createCharacterComments } from './st/character-comment.js?v=0.12.0';
-import { createCommentSettings } from './ui/comment-settings.js?v=0.12.0';
+import { VERSION } from './version.js?v=0.12.1';
+import { createChatAdapter, getContext } from './st/chat.js?v=0.12.1';
+import { button, el } from './ui/dom.js?v=0.12.1';
+import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.12.1';
+import { readAlbum } from './core/album.js?v=0.12.1';
+import { COMMENT_DEFAULTS, createCharacterComments } from './st/character-comment.js?v=0.12.1';
+import { createCommentSettings } from './ui/comment-settings.js?v=0.12.1';
 
 const MODULE_NAME = 'Stryapnya';
 const DEFAULTS = Object.freeze({
@@ -138,7 +138,7 @@ function addSettingsPanel() {
 async function openGame({ scene, restaurant, orderRequest } = {}) {
     try {
         const adapter = chatAdapter;
-        const game = await import('./ui/window.js?v=0.12.0');
+        const game = await import('./ui/window.js?v=0.12.1');
         if (!adapter || adapter !== chatAdapter) return;
         const settings = getSettings();
         game.openGame({
