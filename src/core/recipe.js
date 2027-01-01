@@ -1,5 +1,5 @@
-import { BALANCE } from './balance.js?v=0.13.1';
-import { GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.13.1';
+import { BALANCE } from './balance.js?v=0.13.2';
+import { GARNISH_FRAMES, portionFrameFor, portionGarnishes } from '../data/portion-frames.js?v=0.13.2';
 
 const WEIGHT_TOLERANCE = 1e-6;
 const sum = numbers => numbers.reduce((total, number) => total + number, 0);

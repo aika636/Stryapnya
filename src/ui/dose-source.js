@@ -1,6 +1,6 @@
-import { DOSE_GRIP } from './dose-controls.js?v=0.13.1';
-import { doseSourceFill, drawRecessedSurface, vesselLevelFrame } from './pour-effects.js?v=0.13.1';
-import { snapToScenePixel } from './scene-canvas.js?v=0.13.1';
+import { DOSE_GRIP } from './dose-controls.js?v=0.13.2';
+import { doseSourceFill, drawRecessedSurface, vesselLevelFrame } from './pour-effects.js?v=0.13.2';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.2';
 
 const TILT_STEPS = 12;
 const HAND_Y = 137;

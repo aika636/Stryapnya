@@ -1,9 +1,9 @@
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.13.1';
-import { PAL } from './atlas.js?v=0.13.1';
-import { drawIngredientBowl, ingredientBowlFoodOffset } from './mix-art.js?v=0.13.1';
-import { drawDeposit } from './pour-effects.js?v=0.13.1';
-import { drawServingShadow } from './serving-support.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.13.2';
+import { PAL } from './atlas.js?v=0.13.2';
+import { drawIngredientBowl, ingredientBowlFoodOffset } from './mix-art.js?v=0.13.2';
+import { drawDeposit } from './pour-effects.js?v=0.13.2';
+import { drawServingShadow } from './serving-support.js?v=0.13.2';
 
 const BAKING_STAGES = ['pale', 'golden', 'overdone', 'burnt'];
 const CHEESE_Y = PLATE.y - 3;

@@ -1,53 +1,126 @@
-import { albumVariant } from '../core/album.js?v=0.13.1';
-import { FAMILIES } from '../data/catalog.js?v=0.13.1';
-import { MENU_CATEGORIES } from '../data/menu-categories.js?v=0.13.1';
-import { selectionFor } from '../data/catalog-selection.js?v=0.13.1';
-import { TEMPLATES } from '../data/templates.js?v=0.13.1';
-import { button, el } from './dom.js?v=0.13.1';
-import { menuIcon } from './menu-icon.js?v=0.13.1';
-import { portionName } from './portions.js?v=0.13.1';
+import { albumVariant } from '../core/album.js?v=0.13.2';
+import { FAMILIES } from '../data/catalog.js?v=0.13.2';
+import { MENU_CATEGORIES } from '../data/menu-categories.js?v=0.13.2';
+import { selectionFor } from '../data/catalog-selection.js?v=0.13.2';
+import { TEMPLATES } from '../data/templates.js?v=0.13.2';
+import { button, el } from './dom.js?v=0.13.2';
+import { menuIcon } from './menu-icon.js?v=0.13.2';
+import { portionName } from './portions.js?v=0.13.2';
 
 function normalize(text) {
     return text.toLowerCase().replaceAll('ё', 'е').trim();
 }
 
-function recipeCard(selection, label, family, pick) {
-    const { recipe, id } = albumVariant(selection.recipeId, selection);
-    const card = button('str-recipe', '', () => pick(selection));
-    card.dataset.strRecipe = recipe.id;
-    if (selection.add.length) card.dataset.strAdd = selection.add.join(',');
-    if (selection.remove.length) card.dataset.strRemove = selection.remove.join(',');
+// Краткие названия начинок для строки вариантов и поиска.
+const SHORT_NAMES = {
+    condensed_milk: 'сгущёнка', cherry_tomato: 'черри', sesame_chili: 'кунжут и чили',
+    ham_cheese: 'ветчина и сыр', cheesecake_berry: 'ягодный соус',
+};
+
+function plural(count, one, few, many) {
+    const tail = count % 100;
+    if (tail > 10 && tail < 15) return many;
+    if (count % 10 === 1) return one;
+    return count % 10 > 1 && count % 10 < 5 ? few : many;
+}
+
+function variantsOf(family) {
+    return family.variants.map(({ recipeId, label, ...options }) => {
+        const selection = selectionFor(recipeId, options);
+        const { recipe, id } = albumVariant(selection.recipeId, selection);
+        return { selection, label, recipe, id };
+    });
+}
+
+// Общий шаблон значит, что начинку меняют на экране блюда.
+function cardGroups(variants) {
+    const groups = new Map();
+    for (const variant of variants) {
+        const { templateId } = variant.selection;
+        const key = TEMPLATES[templateId] ? templateId : variant.id;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(variant);
+    }
+    return [...groups.values()];
+}
+
+// Основа — то, что есть во всех вариантах, из которых ничего не убрано.
+function baseIngredients(variants) {
+    const full = variants.filter(variant => !variant.selection.remove.length);
+    return full[0].recipe.ingredients.filter(id => full.every(variant => variant.recipe.ingredients.includes(id)));
+}
+
+function variantName({ recipe }, base) {
+    const own = recipe.ingredients.find(id => !base.includes(id));
+    return own && (SHORT_NAMES[own] ?? portionName(own).toLowerCase());
+}
+
+function variantsLine(variants, base) {
+    const names = variants.map(variant => variantName(variant, base)).filter(Boolean);
+    const word = plural(variants.length, 'вариант', 'варианта', 'вариантов');
+    const more = names.length > 3 ? '…' : '';
+    return `${variants.length} ${word}: ${names.slice(0, 3).join(', ')}${more}`;
+}
+
+function additionsLine({ selection, recipe }) {
+    const additions = TEMPLATES[selection.templateId]?.additions.filter(item =>
+        !item.included && !recipe.ingredients.includes(item.product) && item.withLabel) ?? [];
+    if (!additions.length) return;
+    const names = additions.slice(0, 3).map(item => item.withLabel);
+    const more = additions.length > names.length ? '…' : '';
+    const preposition = /^[сзшж][^аеёиоуыэюя]/.test(names[0]) ? 'со' : 'с';
+    return `Можно ${preposition} ${names.join(', ')}${more}`;
+}
+
+function recipeCard(variants, family, search, pick) {
+    const [first] = variants;
+    const single = variants.length === 1;
+    const base = baseIngredients(variants);
+    const title = single ? first.recipe.name : family.name;
+    let target = first;
+    const card = button('str-recipe', '', () => {
+        search.card = first.id;
+        pick(target.selection);
+    });
     const picture = el('span', 'str-menu-picture');
     picture.setAttribute('aria-hidden', 'true');
     const details = el('span', 'str-recipe-details');
-    const ingredients = recipe.ingredients.map(portionName).join(' · ');
-    const title = recipe.name;
     details.append(el('span', 'str-recipe-name', title));
-    if (family.variants.length > 1 && label && (selection.remove.length || !normalize(title).includes(normalize(label)))) {
-        const variant = el('span', 'str-menu-variant', label);
-        if (selection.remove.length) variant.classList.add('str-menu-variant-without');
-        details.append(variant);
+    const { label } = first;
+    if (single && family.variants.length > 1 && label && !normalize(title).includes(normalize(label))) {
+        details.append(el('span', 'str-menu-variant', label));
     }
-    details.append(el('span', 'str-cap', ingredients));
-    const additions = TEMPLATES[selection.templateId]?.additions.filter(item =>
-        !item.included && !recipe.ingredients.includes(item.product) && item.withLabel) ?? [];
-    if (additions.length) {
-        const names = additions.slice(0, 3).map(item => item.withLabel);
-        const more = additions.length > names.length ? '…' : '';
-        const preposition = /^[сзшж][^аеёиоуыэюя]/.test(names[0]) ? 'со' : 'с';
-        details.append(el('span', 'str-menu-options', `Можно ${preposition} ${names.join(', ')}${more}`));
-    }
+    details.append(el('span', 'str-cap', (single ? first.recipe.ingredients : base).map(portionName).join(' · ')));
+    // Число вариантов называем, когда они заменяют друг друга в основе; иначе — что можно добавить.
+    const { forms, choices } = TEMPLATES[first.selection.templateId] ?? {};
+    const options = !single && (forms || choices) ? variantsLine(variants, base) : additionsLine(first);
+    if (options) details.append(el('span', 'str-menu-options', options));
     const arrow = el('span', 'str-menu-arrow');
     arrow.setAttribute('aria-hidden', 'true');
     card.append(picture, details, arrow);
-    const terms = normalize([family.name, title, label, ingredients].join(' '));
-    return { card, picture, id, terms };
+    const terms = variants.map(variant => normalize([
+        family.name, variant.recipe.name, variant.label, ...variant.recipe.ingredients.map(portionName),
+        single ? '' : variantName(variant, base),
+    ].join(' ')));
+    // Карточка открывает первый вариант, а при поиске — первый подходящий под запрос.
+    function match(words) {
+        const found = terms.findIndex(text => words.every(word => text.includes(word)));
+        target = variants[Math.max(found, 0)];
+        const { selection } = target;
+        card.dataset.strRecipe = target.recipe.id;
+        for (const [name, values] of [['strAdd', selection.add], ['strRemove', selection.remove]]) {
+            if (values.length) card.dataset[name] = values.join(',');
+            else delete card.dataset[name];
+        }
+        return found >= 0;
+    }
+    match([]);
+    return { card, picture, id: first.id, match };
 }
 
-function recipeGroup(family, pick) {
+function recipeGroup(family, search, pick) {
     const group = el('section', 'str-recipe-family');
-    const cards = family.variants.map(({ recipeId, label, ...options }) =>
-        recipeCard(selectionFor(recipeId, options), label, family, pick));
+    const cards = cardGroups(variantsOf(family)).map(variants => recipeCard(variants, family, search, pick));
     for (const { card } of cards) group.append(card);
     return { group, cards };
 }
@@ -61,7 +134,7 @@ function categoryButton(id, name, select) {
     return { control, picture };
 }
 
-function addCategories(strip, choices, pick, select) {
+function addCategories(strip, choices, search, pick, select) {
     const families = new Map(FAMILIES.map(family => [family.id, family]));
     return MENU_CATEGORIES.map(({ id, name, families: members }) => {
         const { control, picture } = categoryButton(id, name, select);
@@ -69,7 +142,7 @@ function addCategories(strip, choices, pick, select) {
         const heading = el('h3', 'str-category-heading', name);
         choices.append(heading);
         const groups = members.map(member => {
-            const family = recipeGroup(families.get(member), pick);
+            const family = recipeGroup(families.get(member), search, pick);
             choices.append(family.group);
             return family;
         });
@@ -85,8 +158,8 @@ function filterCategory(category, selected, words) {
     let found = 0;
     for (const { group, cards } of category.groups) {
         group.hidden = true;
-        for (const { card, terms } of cards) {
-            card.hidden = (!active && selected !== 'all') || !words.every(word => terms.includes(word));
+        for (const { card, match } of cards) {
+            card.hidden = !match(words) || (!active && selected !== 'all');
             if (card.hidden) continue;
             group.hidden = false;
             found++;
@@ -94,6 +167,20 @@ function filterCategory(category, selected, words) {
     }
     category.heading.hidden = selected !== 'all' || !found;
     return found;
+}
+
+// Место в меню, чтобы вернуться туда же; вызывается до замены содержимого списка.
+export function rememberMenu(choices, search) {
+    const strip = choices.querySelector('.str-menu-categories');
+    if (!strip) return;
+    search.scroll = choices.scrollTop;
+    search.rail = strip.scrollLeft;
+}
+
+export function restoreMenu(choices, search) {
+    choices.scrollTop = search.scroll ?? 0;
+    const strip = choices.querySelector('.str-menu-categories');
+    if (strip) strip.scrollLeft = search.rail ?? 0;
 }
 
 export function renderRecipeMenu(choices, { pick, search }) {
@@ -113,7 +200,7 @@ export function renderRecipeMenu(choices, { pick, search }) {
     rail.append(strip);
     bar.append(input, rail, count);
     choices.append(bar);
-    const categories = addCategories(strip, choices, pick, select);
+    const categories = addCategories(strip, choices, search, pick, select);
 
     function filter() {
         search.query = input.value;
@@ -121,18 +208,24 @@ export function renderRecipeMenu(choices, { pick, search }) {
         all.control.setAttribute('aria-pressed', String(search.category === 'all'));
         let found = 0;
         for (const category of categories) found += filterCategory(category, search.category, words);
-        count.textContent = found ? 'Вариантов · ' + found : 'Ничего не найдено';
+        count.textContent = found ? 'Блюд · ' + found : 'Ничего не найдено';
+    }
+
+    // Наверх список уходит только после смены запроса или категории.
+    function restart() {
+        search.card = null;
+        filter();
         choices.scrollTop = 0;
     }
 
     function select(id) {
         search.category = id;
-        filter();
+        restart();
         const active = id === 'all' ? all : categories.find(category => category.id === id);
         active.control.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
 
-    input.addEventListener('input', filter);
+    input.addEventListener('input', restart);
     filter();
     const cards = categories.flatMap(category => category.groups.flatMap(group => group.cards));
     return [...cards, ...categories.map(category => category.icon)];

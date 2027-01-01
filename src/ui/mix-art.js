@@ -1,8 +1,8 @@
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { MIX_BOWL } from '../core/mix.js?v=0.13.1';
-import { BOWL_FILL_PRODUCTS, BOWL_FILL_STEPS } from './atlas-sources.js?v=0.13.1';
-import { doseMaterial } from './dose-source.js?v=0.13.1';
-import { drawRecessedSurface } from './pour-effects.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { MIX_BOWL } from '../core/mix.js?v=0.13.2';
+import { BOWL_FILL_PRODUCTS, BOWL_FILL_STEPS } from './atlas-sources.js?v=0.13.2';
+import { doseMaterial } from './dose-source.js?v=0.13.2';
+import { drawRecessedSurface } from './pour-effects.js?v=0.13.2';
 
 export const SCORCHED_MASH_FILTER = 'brightness(0.65) saturate(0.9)';
 export const MIX_BOWL_FRONT_WITH_RIM = 'depth.mix.bowl.front_with_rim';

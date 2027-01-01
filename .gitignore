@@ -5,3 +5,7 @@ AGENTS.md
 node_modules/
 tests/
 .playwright-mcp/
+
+# Исходники картинок: расширение грузит .webp, собранные из них
+assets/*.png
+!assets/ui-*.png

@@ -1,4 +1,4 @@
-import { uniformFrameBox } from './cut-board-fit.js?v=0.13.1';
+import { uniformFrameBox } from './cut-board-fit.js?v=0.13.2';
 
 const ROUND_RADIUS = 0.21;
 const SIDE_RADIUS = 0.075;

@@ -1,4 +1,4 @@
-import { CAESAR_LOAD_SEC, MIX_BOWL } from '../core/mix.js?v=0.13.1';
+import { CAESAR_LOAD_SEC, MIX_BOWL } from '../core/mix.js?v=0.13.2';
 
 export const CAESAR_SERVING_SCALE = 1.27;
 export const CAESAR_BOWL = { x: MIX_BOWL.x, y: 174, surfaceY: 169, markX: 171 };

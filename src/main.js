@@ -1,10 +1,10 @@
-import { VERSION } from './version.js?v=0.13.1';
-import { createChatAdapter, getContext } from './st/chat.js?v=0.13.1';
-import { button, el } from './ui/dom.js?v=0.13.1';
-import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.13.1';
-import { readAlbum } from './core/album.js?v=0.13.1';
-import { COMMENT_DEFAULTS, createCharacterComments } from './st/character-comment.js?v=0.13.1';
-import { createCommentSettings } from './ui/comment-settings.js?v=0.13.1';
+import { VERSION } from './version.js?v=0.13.2';
+import { createChatAdapter, getContext } from './st/chat.js?v=0.13.2';
+import { button, el } from './ui/dom.js?v=0.13.2';
+import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.13.2';
+import { readAlbum } from './core/album.js?v=0.13.2';
+import { COMMENT_DEFAULTS, createCharacterComments } from './st/character-comment.js?v=0.13.2';
+import { createCommentSettings } from './ui/comment-settings.js?v=0.13.2';
 
 const MODULE_NAME = 'Stryapnya';
 const DEFAULTS = Object.freeze({
@@ -15,15 +15,40 @@ let chatAdapter = null;
 let closeWindow = null;
 let controlsTimer = null;
 let soundCheckbox = null;
+let started = false;
+let launch = null;
+const STYLE_WAIT_MS = 3000;
 let unsubscribeSound = null;
 let commentSettings = null;
 
-function addStylesheet() {
-    if (document.querySelector('link[rel="stylesheet"][data-str-own]')) return;
+// Стили без версии в адресе подключает ST по закэшированному манифесту: они старые и не должны действовать.
+function muteStaleStyles() {
+    const own = new URL(`../style.css?v=${VERSION}`, import.meta.url).pathname;
+    for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
+        const url = new URL(link.href, import.meta.url);
+        // media вместо удаления: ST всё ещё ждёт события load этой ссылки.
+        if (url.pathname === own && !url.searchParams.has('v')) link.media = 'not all';
+    }
+}
+
+// Элементы появляются после стилей; при ошибке или долгой загрузке — всё равно появляются.
+function addStylesheet(ready) {
+    muteStaleStyles();
+    if (document.querySelector('link[rel="stylesheet"][data-str-own]')) return ready();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.dataset.strOwn = '1';
     link.href = new URL(`../style.css?v=${VERSION}`, import.meta.url).href;
+    let waiting = true;
+    const done = () => {
+        if (!waiting) return;
+        waiting = false;
+        clearTimeout(timer);
+        ready();
+    };
+    const timer = setTimeout(done, STYLE_WAIT_MS);
+    link.addEventListener('load', done);
+    link.addEventListener('error', done);
     document.head.append(link);
 }
 
@@ -176,7 +201,7 @@ function addSettingsPanel() {
 async function openGame({ scene, restaurant, orderRequest } = {}) {
     try {
         const adapter = chatAdapter;
-        const game = await import('./ui/window.js?v=0.13.1');
+        const game = await import('./ui/window.js?v=0.13.2');
         if (!adapter || adapter !== chatAdapter) return;
         const settings = getSettings();
         game.openGame({
@@ -208,8 +233,10 @@ function addMenuItem() {
     item.dataset.strOwn = '1';
     item.tabIndex = 0;
     const icon = document.createElement('div');
-    icon.className = 'fa-solid fa-fw extensionsMenuExtensionButton';
-    icon.textContent = '🍳';
+    icon.className = 'fa-solid fa-fw extensionsMenuExtensionButton str-menu-icon';
+    const emoji = document.createElement('span');
+    emoji.textContent = '🍳';
+    icon.append(emoji);
     const label = document.createElement('span');
     label.textContent = 'Стряпня';
     item.append(icon, label);
@@ -227,10 +254,8 @@ function addControls() {
     return addMenuItem();
 }
 
-export function enable() {
-    if (chatAdapter) return;
+function start() {
     try {
-        addStylesheet();
         setSoundEnabled(getSettings().sound);
         unsubscribeSound = onSoundChange(saveSoundSetting);
         chatAdapter = createChatAdapter({
@@ -258,7 +283,23 @@ export function enable() {
     }
 }
 
+export function enable() {
+    if (started) return;
+    started = true;
+    const current = launch = {};
+    try {
+        addStylesheet(() => {
+            if (launch === current) start();
+        });
+    } catch (error) {
+        disable();
+        console.error('[Stryapnya] ошибка запуска', error);
+    }
+}
+
 export function disable() {
+    started = false;
+    launch = null;
     clearInterval(controlsTimer);
     controlsTimer = null;
     window.removeEventListener('pagehide', onPageHide);

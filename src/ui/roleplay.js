@@ -1,13 +1,12 @@
-import { recipeForSelection, selectForm, selectedForm, selectionFor } from '../data/catalog-selection.js?v=0.13.1';
-import { TEMPLATES, combinesForms } from '../data/templates.js?v=0.13.1';
-import { albumVariant } from '../core/album.js?v=0.13.1';
-import { createDishPreview } from './dish-preview.js?v=0.13.1';
-import { fridgeIcon } from './fridge.js?v=0.13.1';
-import { tableFrame } from './fridge-table.js?v=0.13.1';
-import { menuFrame } from './recipe-menu.js?v=0.13.1';
-import { isSafeSummary } from '../core/proposal.js?v=0.13.1';
-import { button, el } from './dom.js?v=0.13.1';
-import { portionName } from './portions.js?v=0.13.1';
+import { recipeForSelection, selectForm, selectedForm, selectionFor } from '../data/catalog-selection.js?v=0.13.2';
+import { TEMPLATES, combinesForms } from '../data/templates.js?v=0.13.2';
+import { albumVariant } from '../core/album.js?v=0.13.2';
+import { createDishPreview } from './dish-preview.js?v=0.13.2';
+import { tableFrame } from './fridge-table.js?v=0.13.2';
+import { menuFrame } from './recipe-menu.js?v=0.13.2';
+import { isSafeSummary } from '../core/proposal.js?v=0.13.2';
+import { button, el } from './dom.js?v=0.13.2';
+import { portionName } from './portions.js?v=0.13.2';
 
 const DRAFT_MESSAGES = {
     changed: 'Чат сменился — итог не вставлен',
@@ -17,7 +16,7 @@ const DRAFT_MESSAGES = {
     inserted: 'Итог в черновике',
 };
 const MAX_COOKING_STAGES = 5;
-const PRODUCT_ICON_PX = 32;
+const PRODUCT_ICON_PX = 64;
 
 function renderCookingStages(list, recipe) {
     const stages = new Map();
@@ -41,21 +40,66 @@ function renderCookingStages(list, recipe) {
     list.replaceChildren(...ordered.map(stage => el('li', null, stage)));
 }
 
-function productIcon(atlas, product, recipe) {
-    const frame = tableFrame(atlas, product, recipe);
+// Варианты без собственного кадра: значок берётся у того, что кладётся на блюдо.
+const ICON_ALIASES = {
+    plain: null,
+    berry: 'cheesecake_berry',
+    caramel: 'salted_caramel',
+    cherry: 'cherry_tomato',
+    cookie_round: 'cookie_round.baked.golden',
+    cookie_star: 'cookie_star.baked.golden',
+    cookie_heart: 'cookie_heart.baked.golden',
+};
+
+/** Кадр значка продукта; null — значка у варианта нет. */
+export function productIconFrame(atlas, product, recipe) {
+    const id = Object.hasOwn(ICON_ALIASES, product) ? ICON_ALIASES[product] : product;
+    if (id === null) return null;
+    return id.includes('.') ? id : tableFrame(atlas, id, recipe);
+}
+
+export function drawProductIcon(context, atlas, frame, size) {
     const bounds = atlas.frameBounds?.(frame);
-    if (!bounds?.w || !bounds.h) return fridgeIcon(atlas, { id: product }, recipe);
+    if (!bounds?.w || !bounds.h) return false;
+    const scale = size / Math.max(bounds.w, bounds.h);
+    context.save();
+    context.imageSmoothingEnabled = false;
+    context.translate(Math.round((size - bounds.w * scale) / 2), Math.round((size - bounds.h * scale) / 2));
+    context.scale(scale, scale);
+    atlas.draw(context, frame, -bounds.x, -bounds.y);
+    context.restore();
+    return true;
+}
+
+// Доля ячейки под каждый из двух продуктов составного значка.
+const PAIR_PART = .7;
+
+/** Значок продукта или пары «a+b» внахлёст; false — кадров ещё нет. */
+export function drawRecipeIcon(context, atlas, product, recipe, size) {
+    const frames = product.split('+').map(id => productIconFrame(atlas, id, recipe));
+    if (!frames.every(frame => frame && atlas.has(frame))) return false;
+    if (frames.length === 1) return drawProductIcon(context, atlas, frames[0], size);
+    const part = size * PAIR_PART;
+    return frames.map((frame, index) => {
+        context.save();
+        context.translate(index * (size - part), Math.round(size * .04 + index * (size - part) * .85));
+        const drawn = drawProductIcon(context, atlas, frame, Math.round(part));
+        context.restore();
+        return drawn;
+    }).every(Boolean);
+}
+
+/** Пока картинки нет, возвращается пустая ячейка того же размера. */
+function productIcon(atlas, product, recipe) {
+    if (ICON_ALIASES[product] === null) return null;
     const icon = el('canvas', 'str-icon');
     icon.width = icon.height = PRODUCT_ICON_PX;
     const context = icon.getContext('2d');
     if (!context) return icon;
-    const scale = PRODUCT_ICON_PX / Math.max(bounds.w, bounds.h);
-    const left = (PRODUCT_ICON_PX - bounds.w * scale) / 2;
-    const top = (PRODUCT_ICON_PX - bounds.h * scale) / 2;
-    context.imageSmoothingEnabled = false;
-    context.translate(Math.round(left), Math.round(top));
-    context.scale(scale, scale);
-    atlas.draw(context, frame, -bounds.x, -bounds.y);
+    const ready = `icon.${recipe.id}.${product}`;
+    if (atlas.has(ready)) {
+        atlas.drawFrameBox(context, ready, { x: 0, y: 0, w: PRODUCT_ICON_PX, h: PRODUCT_ICON_PX });
+    } else drawRecipeIcon(context, atlas, product, recipe, PRODUCT_ICON_PX);
     return icon;
 }
 
@@ -149,9 +193,10 @@ export function renderSceneConfirmation(container, { selection: initial, atlas, 
     const additions = template?.additions ?? [];
     const bases = additions.filter(item => item.form || Object.hasOwn(template?.choices ?? {}, item.product));
     if (template?.forms && !template.defaultForm) bases.unshift({ product: '', label: 'Без начинки' });
-    if (template && combinesForms(template, initial.add)) {
-        const names = template.combinedForms.map(portionName).join(' и ');
-        bases.push({ combined: true, label: names });
+    if (template?.combinedForms) {
+        const [first, ...rest] = template.combinedForms.map(id => portionName(id));
+        const names = [first, ...rest.map(name => name.toLowerCase())].join(' и ');
+        bases.push({ combined: true, label: names, icon: template.combinedForms.join('+') });
     }
     const baseOptions = optionGroup('Основа', bases, true, select, content);
     const extraOptions = optionGroup('Добавить', additions.filter(item =>
@@ -197,8 +242,11 @@ export function renderSceneConfirmation(container, { selection: initial, atlas, 
     }
 
     function drawProducts(art, products) {
-        for (const { product, picture } of [...products, ...controls]) {
-            if (product) picture.replaceChildren(productIcon(art, product, recipe));
+        for (const { product, icon: pair, picture } of [...products, ...controls]) {
+            const id = pair ?? product;
+            if (!id) continue;
+            const icon = productIcon(art, id, recipe);
+            picture.replaceChildren(...icon ? [icon] : []);
         }
     }
 
@@ -215,7 +263,8 @@ export function renderSceneConfirmation(container, { selection: initial, atlas, 
         const products = recipe.ingredients.map(compositionRow);
         composition.replaceChildren(...products.map(item => item.row));
         renderCookingStages(stages, recipe);
-        preview.render(recipe, () => dishFrame(atlas, selection, template), art => drawProducts(art, products));
+        preview.render(recipe, albumVariant(selection.recipeId, selection)?.id,
+            () => dishFrame(atlas, selection, template), art => drawProducts(art, products));
     }
 }
 

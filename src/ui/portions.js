@@ -1,21 +1,21 @@
-import { isThirteen, thirteenPortion, thirteenPortionName } from '../data/party-thirteen-art.js?v=0.13.1';
-import { noodleActions, twelvePortion } from '../data/party-twelve-art.js?v=0.13.1';
-import { tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.1';
-import { bakedBoatFrame } from './khachapuri.js?v=0.13.1';
-import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.13.1';
-import { khinkaliSeamSuffix, pocketSeamOpen } from '../core/verbs/shape.js?v=0.13.1';
-import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.13.1';
-import { INGREDIENTS } from '../data/ingredients.js?v=0.13.1';
-import { elevenPortion } from '../data/party-eleven-art.js?v=0.13.1';
+import { isThirteen, thirteenPortion, thirteenPortionName } from '../data/party-thirteen-art.js?v=0.13.2';
+import { noodleActions, twelvePortion } from '../data/party-twelve-art.js?v=0.13.2';
+import { tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.2';
+import { bakedBoatFrame } from './khachapuri.js?v=0.13.2';
+import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.13.2';
+import { khinkaliSeamSuffix, pocketSeamOpen } from '../core/verbs/shape.js?v=0.13.2';
+import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.13.2';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.13.2';
+import { elevenPortion } from '../data/party-eleven-art.js?v=0.13.2';
 import { gingerbreadTorn, hasRawBeet, medovikBakeFrame, medovikBakeStage, medovikUnevenRoll, mulledMug,
-    NEW_YEAR_PORTIONS, newYearOutcome, OVEN_STAGES } from '../data/new-year-art.js?v=0.13.1';
-import { drawRawHerringPortion } from './new-year-scene.js?v=0.13.1';
-import { el } from './dom.js?v=0.13.1';
-import { depthFrame, PAL, sourcesForRecipe } from './atlas.js?v=0.13.1';
-import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.13.1';
-import { drawTrayPortion } from './tray-art.js?v=0.13.1';
+    NEW_YEAR_PORTIONS, newYearOutcome, OVEN_STAGES } from '../data/new-year-art.js?v=0.13.2';
+import { drawRawHerringPortion } from './new-year-scene.js?v=0.13.2';
+import { el } from './dom.js?v=0.13.2';
+import { depthFrame, PAL, sourcesForRecipe } from './atlas.js?v=0.13.2';
+import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.13.2';
+import { drawTrayPortion } from './tray-art.js?v=0.13.2';
 
-import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.13.1';
+import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.13.2';
 
 const NAMES = {
     boiled_egg: 'Варёное яйцо', sushi_roll: 'Ролл', caesar_chicken: 'Курица', loaf: 'Батон', cheesecake_wedge: 'Кусок чизкейка',

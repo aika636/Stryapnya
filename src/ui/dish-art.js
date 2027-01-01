@@ -1,12 +1,12 @@
-import { drawSaladPile } from './salad-pieces.js?v=0.13.1';
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { BAKED_PORTIONS, LEMONADE_OUTCOMES, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes } from '../data/portion-frames.js?v=0.13.1';
-import { PLATE, PLATE_LAYOUTS, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.13.1';
-import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.13.1';
-import { withServingSize } from './serving-size.js?v=0.13.1';
-import { depthFrame } from './atlas.js?v=0.13.1';
-import { drawTrifleGlass, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.13.1';
-import { drawServedLemonade } from './lemonade-ice.js?v=0.13.1';
+import { drawSaladPile } from './salad-pieces.js?v=0.13.2';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { BAKED_PORTIONS, LEMONADE_OUTCOMES, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes } from '../data/portion-frames.js?v=0.13.2';
+import { PLATE, PLATE_LAYOUTS, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.13.2';
+import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.13.2';
+import { withServingSize } from './serving-size.js?v=0.13.2';
+import { depthFrame } from './atlas.js?v=0.13.2';
+import { drawTrifleGlass, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.13.2';
+import { drawServedLemonade } from './lemonade-ice.js?v=0.13.2';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const TOMATO = 'tomato';
@@ -78,6 +78,7 @@ const DISH_FAMILY = {
     'glowcap_soup.boiled': 'glowcap_soup',
 };
 const WHOLE_DISHES = ['buckwheat', 'pasta', 'fried_egg', 'dragon_egg'];
+const SPILLS = { soup: 'serve.spill', compote: 'serve.spill', toast: 'plated.crumbs', sandwich: 'plated.crumbs' };
 
 function heatOutcome(portion) {
     return portion.outcome ?? breakfastOutcome(portion) ?? ['monolith', ...HEATS, 'cloudy'].find(heat => portion.tags?.includes(heat));
@@ -637,9 +638,9 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
     if (target && !tomatoTarget && !meatAndFries) {
         guide(PLATE_LAYOUTS[layout].zones[placements.indexOf(null)]);
     }
-    const spill = family === 'soup' || family === 'beet' || family === 'compote' ? 'serve.spill'
-        : family === 'omelette' && ingredients.includes(TOMATO) ? `${OMELETTE}.juice` : 'plated.crumbs';
+    // Только то, что читается как часть блюда: крошки хлеба и капли того же цвета.
+    const spill = family === 'omelette' && ingredients.includes(TOMATO) ? `${OMELETTE}.juice` : SPILLS[family];
     for (const item of placements) {
-        if (item?.quality === BALANCE.assemble.messyQuality) atlas.draw(ctx, spill, item.x, item.y);
+        if (spill && item?.quality === BALANCE.assemble.messyQuality) atlas.draw(ctx, spill, item.x, item.y);
     }
 }

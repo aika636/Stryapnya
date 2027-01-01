@@ -1,5 +1,5 @@
-import { CUT_PRODUCT_CM, CUT_STOCK_BOUNDS, CUT_THICKNESS_CM } from '../data/cut-product-sizes.js?v=0.13.1';
-import { PRODUCT_SIZES, SIZE_POWER } from '../data/product-sizes.js?v=0.13.1';
+import { CUT_PRODUCT_CM, CUT_STOCK_BOUNDS, CUT_THICKNESS_CM } from '../data/cut-product-sizes.js?v=0.13.2';
+import { PRODUCT_SIZES, SIZE_POWER } from '../data/product-sizes.js?v=0.13.2';
 
 const BOARD_SCALE = 11.6;
 const MIN_STOCK_PX = 41;

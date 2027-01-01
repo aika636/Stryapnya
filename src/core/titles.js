@@ -1,19 +1,19 @@
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.1';
-import { thirteenOutcome, THIRTEEN_OUTCOMES } from '../data/party-thirteen-outcomes.js?v=0.13.1';
-import { twelveHeatLabel, twelveOutcome, twelveTitles } from '../data/party-twelve-outcomes.js?v=0.13.1';
-import { elevenDishOutcome, elevenTitles } from '../data/party-eleven-outcomes.js?v=0.13.1';
-import { NEW_YEAR_LABELS, NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.13.1';
-import { newYearOutcome } from '../data/new-year-art.js?v=0.13.1';
-import { TACOS_FILLED } from '../data/world-kitchen-outcomes.js?v=0.13.1';
-import { mashPlateOutcome } from '../data/popular-frames.js?v=0.13.1';
-import { BURGER_OUTCOMES, FAULT_OUTCOMES, MASH_PLATE_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.1';
-import { dosePresentation } from '../data/dose-outcomes.js?v=0.13.1';
-import { shapePresentation } from '../data/baking-outcomes.js?v=0.13.1';
-import { deriveSeed, pickIdx } from './rng.js?v=0.13.1';
-import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.13.1';
-import { cutPresentation } from '../data/cut-outcomes.js?v=0.13.1';
-import { caesarPresentationKey, mixPresentation } from '../data/mix-outcomes.js?v=0.13.1';
-import { RECIPES } from '../data/recipes.js?v=0.13.1';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.2';
+import { thirteenOutcome, THIRTEEN_OUTCOMES } from '../data/party-thirteen-outcomes.js?v=0.13.2';
+import { twelveHeatLabel, twelveOutcome, twelveTitles } from '../data/party-twelve-outcomes.js?v=0.13.2';
+import { elevenDishOutcome, elevenTitles } from '../data/party-eleven-outcomes.js?v=0.13.2';
+import { NEW_YEAR_LABELS, NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.13.2';
+import { newYearOutcome } from '../data/new-year-art.js?v=0.13.2';
+import { TACOS_FILLED } from '../data/world-kitchen-outcomes.js?v=0.13.2';
+import { mashPlateOutcome } from '../data/popular-frames.js?v=0.13.2';
+import { BURGER_OUTCOMES, FAULT_OUTCOMES, MASH_PLATE_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.2';
+import { dosePresentation } from '../data/dose-outcomes.js?v=0.13.2';
+import { shapePresentation } from '../data/baking-outcomes.js?v=0.13.2';
+import { deriveSeed, pickIdx } from './rng.js?v=0.13.2';
+import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.13.2';
+import { cutPresentation } from '../data/cut-outcomes.js?v=0.13.2';
+import { caesarPresentationKey, mixPresentation } from '../data/mix-outcomes.js?v=0.13.2';
+import { RECIPES } from '../data/recipes.js?v=0.13.2';
 
 const ASSEMBLY_PRESENTATIONS = { 'tacos.filled': TACOS_FILLED, 'sundae.scooped': SUNDAE_OUTCOMES, 'burger.stacked': BURGER_OUTCOMES, 'tiramisu.layered': TIRAMISU_OUTCOMES };
 const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ??

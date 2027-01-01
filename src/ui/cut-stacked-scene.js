@@ -1,12 +1,12 @@
-import { visibleCutArea } from './cut-area.js?v=0.13.1';
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { drawBoardPiece, fitBoardPiece } from './cut-board-fit.js?v=0.13.1';
-import { cutStock, pieceProgress } from './cut-art-geometry.js?v=0.13.1';
-import { drawCutStage, drawMovingFragment, FLAT_FRAGMENT_DEPTH, fragmentCenter, standingHeight } from './cut-art-scene.js?v=0.13.1';
-import { dicePortion, drawDicePortion } from './cut-dice-pile.js?v=0.13.1';
-import { unscaleCutPoint } from './cut-product-scale.js?v=0.13.1';
-import { cutSliceBox, describeCutStock } from './cut-silhouette.js?v=0.13.1';
-import { translateToScenePixel } from './scene-canvas.js?v=0.13.1';
+import { visibleCutArea } from './cut-area.js?v=0.13.2';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { drawBoardPiece, fitBoardPiece } from './cut-board-fit.js?v=0.13.2';
+import { cutStock, pieceProgress } from './cut-art-geometry.js?v=0.13.2';
+import { drawCutStage, drawMovingFragment, FLAT_FRAGMENT_DEPTH, fragmentCenter, standingHeight } from './cut-art-scene.js?v=0.13.2';
+import { dicePortion, drawDicePortion } from './cut-dice-pile.js?v=0.13.2';
+import { unscaleCutPoint } from './cut-product-scale.js?v=0.13.2';
+import { cutSliceBox, describeCutStock } from './cut-silhouette.js?v=0.13.2';
+import { translateToScenePixel } from './scene-canvas.js?v=0.13.2';
 
 const SLICE_SPACING_PX = { okroshka_potato: 16, okroshka_egg: 17, radish: 14 };
 const SLICE_STAGGER_PX = 2;

@@ -1,24 +1,24 @@
-import { mixVessel } from '../core/mix.js?v=0.13.1';
-import { CAESAR_BOWL, drawCaesarGreens } from './caesar-art.js?v=0.13.1';
-import { clipPot, drawPotLiquid, STEEL_WELL } from './pot-opening.js?v=0.13.1';
-import { drawThirteenDose } from './party-thirteen-scene.js?v=0.13.1';
-import { drawNewYearDose } from './new-year-scene.js?v=0.13.1';
-import { drawSoyDose } from './wok.js?v=0.13.1';
-import { RAMEN_FULL_LEVEL, ramenLevel } from '../core/verbs/dose.js?v=0.13.1';
-import { drawFilledIron } from './waffles.js?v=0.13.1';
-import { drawShawarma } from './shawarma.js?v=0.13.1';
-import { drawFondantLatteDose } from './fondant-latte-scene.js?v=0.13.1';
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { depthFrame, PAL } from './atlas.js?v=0.13.1';
-import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.13.1';
-import { drawDoseStream, drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.13.1';
-import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice, LEMONADE_COLORS } from './pour-glass.js?v=0.13.1';
-import { drawPancakeBatter, drawTurnPanRim, PAN as FRYING_PAN, PANCAKE_WIDTH_PX } from './pan-scene.js?v=0.13.1';
-import { drawSeparatedServing } from './popular-art.js?v=0.13.1';
-import { drawPunchMug, PUNCH_COLORS, PUNCH_MUG, punchMugAmount } from './punch-mugs.js?v=0.13.1';
-import { snapToScenePixel } from './scene-canvas.js?v=0.13.1';
-import { drawTrifleDoseResult } from './trifle-scene.js?v=0.13.1';
-import { drawContactShade, drawScorchedPotato, MIX_BOWL_FRONT_WITH_RIM } from './mix-art.js?v=0.13.1';
+import { mixVessel } from '../core/mix.js?v=0.13.2';
+import { CAESAR_BOWL, drawCaesarGreens } from './caesar-art.js?v=0.13.2';
+import { clipPot, drawPotLiquid, STEEL_WELL } from './pot-opening.js?v=0.13.2';
+import { drawThirteenDose } from './party-thirteen-scene.js?v=0.13.2';
+import { drawNewYearDose } from './new-year-scene.js?v=0.13.2';
+import { drawSoyDose } from './wok.js?v=0.13.2';
+import { RAMEN_FULL_LEVEL, ramenLevel } from '../core/verbs/dose.js?v=0.13.2';
+import { drawFilledIron } from './waffles.js?v=0.13.2';
+import { drawShawarma } from './shawarma.js?v=0.13.2';
+import { drawFondantLatteDose } from './fondant-latte-scene.js?v=0.13.2';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { depthFrame, PAL } from './atlas.js?v=0.13.2';
+import { doseMaterial, drawDoseSource } from './dose-source.js?v=0.13.2';
+import { drawDoseStream, drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.13.2';
+import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice, LEMONADE_COLORS } from './pour-glass.js?v=0.13.2';
+import { drawPancakeBatter, drawTurnPanRim, PAN as FRYING_PAN, PANCAKE_WIDTH_PX } from './pan-scene.js?v=0.13.2';
+import { drawSeparatedServing } from './popular-art.js?v=0.13.2';
+import { drawPunchMug, PUNCH_COLORS, PUNCH_MUG, punchMugAmount } from './punch-mugs.js?v=0.13.2';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.2';
+import { drawTrifleDoseResult } from './trifle-scene.js?v=0.13.2';
+import { drawContactShade, drawScorchedPotato, MIX_BOWL_FRONT_WITH_RIM } from './mix-art.js?v=0.13.2';
 
 const rules = BALANCE.dose;
 const POT = { frame: 'station.pot', x: 96, y: 187, centerX: 96, emptyY: 163, rise: 7, radiusX: 18, radiusY: 7 };
@@ -53,6 +53,7 @@ const FIRST_MUG = { x: 96, y: 195, centerX: 96 + PUNCH_MUG.centerOffset,
 const SECOND_MUG = { ...FIRST_MUG, x: 146, centerX: 141 };
 const MUG_SWITCH = { start: 0.49, end: 0.55 };
 const MAX_VISIBLE_LEVEL = 1.22;
+const MAX_MARK_LEVEL = 1.4;
 const WATER_COLORS = { surface: '#F6F5EE55', light: '#FFFDF6A0', body: '#FDFBF124', shade: '#F4F4ED46' };
 const SHAKE_GLASS = { x: 113, y: 160, footY: 198, bottomY: 182, rimY: 136, targetY: 141, markX: 142 };
 const SHAKE_SPILL = { rimOffsetX: 12, footOffsetX: 10, puddleRadiusX: 18, puddleRadiusY: 3 };
@@ -187,7 +188,7 @@ function drawShakeGlass(ctx, atlas, state, time, reduce, colors) {
     }
     if (spill) drawShakeOverflow(ctx, level, colors);
     drawPour(ctx, atlas, state, { x, y: level, rippleRadius: 5 }, time, reduce, colors);
-    drawDoseMark(ctx, state, markX, rimY, bottomY, targetY, level);
+    drawDoseMark(ctx, state.amount, markX, targetY, bottomY);
 }
 
 function drawContents(ctx, atlas, state, vessel, colors, time = 0, reduce = false) {
@@ -269,7 +270,7 @@ function drawMilkLevel(ctx, x, y, spread, color) {
 }
 
 function finishContents(ctx, atlas, state, target) {
-    const { vessel, targetY, levelY, layeredGlass } = target;
+    const { vessel, targetY, layeredGlass } = target;
     if (layeredGlass) drawGlassLayer(ctx, atlas, vessel, 'front');
     if (state.vessel === 'glass' && atlas.has('dose.lemon.rim')) {
         drawGlassRim(ctx, atlas, vessel);
@@ -279,17 +280,21 @@ function finishContents(ctx, atlas, state, target) {
     if (vessel === POT && depthFrame(atlas, 'station.pot.front') !== 'station.pot.front') {
         atlas.draw(ctx, 'depth.station.pot.front', vessel.x, vessel.y);
     }
-    drawDoseMark(ctx, state, vessel.markX ?? vessel.centerX + vessel.radiusX, targetY - vessel.radiusY,
-        vessel.emptyY + vessel.radiusY, targetY, levelY);
+    drawDoseMark(ctx, state.amount, vessel.markX ?? vessel.centerX + vessel.radiusX, targetY,
+        vessel.emptyY + vessel.radiusY);
 }
 
-function drawDoseMark(ctx, state, markX, top, bottom, targetY, levelY) {
+// Пусто при amount = 0, уровень на жёлтой метке при 1, выше неё перелив; шкала линейная.
+function drawDoseMark(ctx, amount, markX, targetY, bottom) {
+    const span = bottom - targetY;
+    const top = targetY - span * (MAX_MARK_LEVEL - 1);
+    const levelY = snapToScenePixel(bottom - span * Math.min(amount, MAX_MARK_LEVEL));
     ctx.fillStyle = PAL.ink;
     ctx.fillRect(markX - 2, top - 1, 7, bottom - top + 2);
     ctx.fillStyle = PAL.slate;
     ctx.fillRect(markX, top, 3, bottom - top);
-    ctx.fillStyle = state.amount > rules.exactThrough ? PAL.orange : PAL.sky;
-    if (state.amount > 0) ctx.fillRect(markX, levelY, 3, bottom - levelY);
+    ctx.fillStyle = amount > rules.exactThrough ? PAL.orange : PAL.sky;
+    if (amount > 0) ctx.fillRect(markX, levelY, 3, bottom - levelY);
     ctx.fillStyle = PAL.yellow;
     ctx.fillRect(markX - 3, targetY - 1, 9, 2);
 }
@@ -297,8 +302,7 @@ function drawDoseMark(ctx, state, markX, top, bottom, targetY, levelY) {
 function drawTrifleDose(ctx, atlas, state) {
     const { x, y, markX } = TRIFLE;
     const surface = drawTrifleDoseResult(ctx, atlas, state, x, y);
-    const levelY = Math.round(y + TRIFLE_MARK_PX * (1 - state.amount));
-    drawDoseMark(ctx, state, markX, y - TRIFLE_MARK_PX, y + TRIFLE_MARK_PX, y, levelY);
+    drawDoseMark(ctx, state.amount, markX, y, y + TRIFLE_MARK_PX);
     return { x, y: surface, rippleRadius: 6 };
 }
 
@@ -341,8 +345,7 @@ function drawPunchDose(ctx, atlas, state, time, reduce) {
         const stream = index === targetIndex ? () => drawPour(ctx, atlas, state, landing, time, reduce, liquid) : null;
         drawPunchMug(ctx, atlas, vessel.x, vessel.y, heat, amount, stream);
         const goal = vessel.emptyY - vessel.rise;
-        drawDoseMark(ctx, { amount }, vessel.centerX + vessel.radiusX, goal - vessel.radiusY,
-            vessel.emptyY + vessel.radiusY, goal, target.y);
+        drawDoseMark(ctx, amount, vessel.centerX + vessel.radiusX, goal, vessel.emptyY + vessel.radiusY);
     }
 }
 
@@ -385,12 +388,10 @@ function drawToppingDose(ctx, atlas, state) {
         drawCaesarGreens(ctx, atlas, state.cherry, state.amount);
         ctx.restore();
         const markY = bottom + (y - bottom) * scale;
-        const levelY = Math.round(markY + TOPPING_MARK * (1 - state.amount));
-        drawDoseMark(ctx, state, markX, markY - TOPPING_MARK, markY + TOPPING_MARK, markY, levelY);
+        drawPortionMark(ctx, state, markX, markY);
         return { x, y: bottom + (surfaceY - bottom) * scale, rippleRadius: 2 };
     }
-    const levelY = Math.round(y + TOPPING_MARK * (1 - state.amount));
-    drawDoseMark(ctx, state, markX, y - TOPPING_MARK, y + TOPPING_MARK, y, levelY);
+    drawPortionMark(ctx, state, markX, y);
     if (state.amount > 0) drawMaplePool(ctx, atlas, frame + '.maple_syrup', x, y, surfaceY, state.amount);
     return { x, y: surfaceY, rippleRadius: 5 };
 }
@@ -436,8 +437,7 @@ function drawOlivierDose(ctx, atlas, state, time, reduce, colors) {
 }
 
 function drawPortionMark(ctx, state, x, y) {
-    const levelY = Math.round(y + TOPPING_MARK * (1 - state.amount));
-    drawDoseMark(ctx, state, x, y - TOPPING_MARK, y + TOPPING_MARK, y, levelY);
+    drawDoseMark(ctx, state.amount, x, y, y + TOPPING_MARK);
 }
 
 function drawMashMilk(ctx, atlas, state) {

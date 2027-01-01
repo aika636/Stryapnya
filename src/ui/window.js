@@ -1,81 +1,82 @@
-import { CAESAR_LOAD_SEC } from '../core/mix.js?v=0.13.1';
-import { CAKE_POUR_SEC } from './cake-pour.js?v=0.13.1';
-import { CONDIMENT_TRANSFER_SEC, isServingCondiment } from './serving-additions.js?v=0.13.1';
-import { FILLING_POUR_SEC, isFillingBowl } from './filling-bowls.js?v=0.13.1';
-import { noodleTrayHint, TOPPING_SETTLE_SEC } from './noodle-tray.js?v=0.13.1';
-import { servedName } from '../core/noodle-toppings.js?v=0.13.1';
-import { CRUMB_SPOON_START, POACH_TRAY_RESULT_SEC, thirteenTransferSeconds } from './party-thirteen-scene.js?v=0.13.1';
-import { hitsToaster, toasterHint, toasterIntent } from './toaster.js?v=0.13.1';
-import { isThirteen, okroshkaState, THIRTEEN_HOT } from '../data/party-thirteen-art.js?v=0.13.1';
-import { stationTransferDuration, twelveToolAt, twelveToolDrop } from './party-twelve-scene.js?v=0.13.1';
-import { NOODLE_BOWL_MOVE_SEC, NOODLE_SPRINKLE_SEC } from './serving-layers.js?v=0.13.1';
-import { MAYONNAISE_SPREAD_SEC, hitsMimosaGrater } from './party-eleven-scene.js?v=0.13.1';
-import { TWELVE_PLATES } from '../data/party-twelve-art.js?v=0.13.1';
-import { TOOL_MOTION_SEC, TWELVE_HEAT_ACTIONS, twelveHeatHint, twelveLiftNow, twelveTool, twelveToolLabel, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.13.1';
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { albumVariant, captureAlbumCard, recordAlbumResult } from '../core/album.js?v=0.13.1';
-import { drawMenuIcons, renderRecipeMenu } from './recipe-menu.js?v=0.13.1';
-import { matchLabel, recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.13.1';
-import { RECIPES } from '../data/recipes.js?v=0.13.1';
-import { createProposal, hasRequest, summaryLine } from '../core/proposal.js?v=0.13.1';
-import { acceptOrder as acceptTicket, activateOrder, cancelOrder, completeOrder, orderSummary, repeatOrder, scoreOrder } from '../core/orders.js?v=0.13.1';
-import { createSession, takeIngredient, startStep, stepActive, serve } from '../core/session.js?v=0.13.1';
-import { isServingStep } from '../core/recipe.js?v=0.13.1';
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.1';
-import { nextServingPortion } from './serving-target.js?v=0.13.1';
-import { nextHint, prepareIngredients, stepsForZone, ZONES } from '../core/flow.js?v=0.13.1';
+import { CAESAR_LOAD_SEC } from '../core/mix.js?v=0.13.2';
+import { CAKE_POUR_SEC } from './cake-pour.js?v=0.13.2';
+import { CONDIMENT_TRANSFER_SEC, isServingCondiment } from './serving-additions.js?v=0.13.2';
+import { FILLING_POUR_SEC, isFillingBowl } from './filling-bowls.js?v=0.13.2';
+import { noodleTrayHint, TOPPING_SETTLE_SEC } from './noodle-tray.js?v=0.13.2';
+import { servedName } from '../core/noodle-toppings.js?v=0.13.2';
+import { CRUMB_SPOON_START, POACH_TRAY_RESULT_SEC, thirteenTransferSeconds } from './party-thirteen-scene.js?v=0.13.2';
+import { hitsToaster, toasterHint, toasterIntent } from './toaster.js?v=0.13.2';
+import { isThirteen, okroshkaState, THIRTEEN_HOT } from '../data/party-thirteen-art.js?v=0.13.2';
+import { stationTransferDuration, twelveToolAt, twelveToolDrop } from './party-twelve-scene.js?v=0.13.2';
+import { NOODLE_BOWL_MOVE_SEC, NOODLE_SPRINKLE_SEC } from './serving-layers.js?v=0.13.2';
+import { MAYONNAISE_SPREAD_SEC, hitsMimosaGrater } from './party-eleven-scene.js?v=0.13.2';
+import { TWELVE_PLATES } from '../data/party-twelve-art.js?v=0.13.2';
+import { TOOL_MOTION_SEC, TWELVE_HEAT_ACTIONS, twelveHeatHint, twelveLiftNow, twelveTool, twelveToolLabel, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.13.2';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { albumVariant, captureAlbumCard, recordAlbumResult } from '../core/album.js?v=0.13.2';
+import { drawMenuIcons, rememberMenu, renderRecipeMenu, restoreMenu } from './recipe-menu.js?v=0.13.2';
+import { matchLabel, recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.13.2';
+import { TEMPLATES } from '../data/templates.js?v=0.13.2';
+import { RECIPES } from '../data/recipes.js?v=0.13.2';
+import { createProposal, hasRequest, summaryLine } from '../core/proposal.js?v=0.13.2';
+import { acceptOrder as acceptTicket, activateOrder, cancelOrder, completeOrder, orderSummary, repeatOrder, scoreOrder } from '../core/orders.js?v=0.13.2';
+import { createSession, takeIngredient, startStep, stepActive, serve } from '../core/session.js?v=0.13.2';
+import { isServingStep } from '../core/recipe.js?v=0.13.2';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.2';
+import { nextServingPortion } from './serving-target.js?v=0.13.2';
+import { nextHint, prepareIngredients, stepsForZone, ZONES } from '../core/flow.js?v=0.13.2';
 import { createGesture, createGestureQueue, gripDown, gripMove, gripUp, gripCancel, press, settle,
     createKnifeGesture, knifeDown, knifeMove, knifeUp, knifeCancel, panDown, panMove, panSlide, panUp,
-    POT, potDown, potGripSize, potMove, potRest, potUp, SKIM } from '../core/gesture.js?v=0.13.1';
-import { POT_SETTLE_SEC, POT_STOVE_RISE_PX, settlePotPosition } from './pot-scene.js?v=0.13.1';
-import { canFlipDoughnuts } from '../core/fryer.js?v=0.13.1';
-import { ovenCanRotate } from '../core/oven.js?v=0.13.1';
-import { COOKIE_FORMS, shape, SHAPE_BOARD, SHAPE_MOVE_SEC } from '../core/verbs/shape.js?v=0.13.1';
-import { hitsIron, waffleHint } from './waffles.js?v=0.13.1';
-import { ELEVEN_CUT_ACTIONS, ELEVEN_HEAT_ACTIONS, ELEVEN_SHAPE_ACTIONS } from '../data/party-eleven-art.js?v=0.13.1';
-import { MULLED_ADDITION_SEC, NEW_YEAR_SERVING_SEC } from './new-year-scene.js?v=0.13.1';
-import { PASTRY_OPENING_SEC, servingAdditionDuration } from './serving-layers.js?v=0.13.1';
-import { NEW_YEAR_MIX } from '../data/new-year-art.js?v=0.13.1';
-import { ESPRESSO_POUR_SEC } from './fondant-latte-scene.js?v=0.13.1';
-import { hitsOvenTray, ovenHint, ovenIntent, shapeHint } from './dough-controls.js?v=0.13.1';
-import { canSkimPot, potHasFoam, potHasFoamCap, moonPhase } from '../core/pot.js?v=0.13.1';
-import { cut } from '../core/verbs/cut.js?v=0.13.1';
-import { CUT_ART_TIMING, finishedPotatoSticks } from './cut-art-geometry.js?v=0.13.1';
-import { cutProductScale, unscaleCutPoint } from './cut-product-scale.js?v=0.13.1';
-import { CUT_FOLLOW_THROUGH_SEC, CUT_VIEW_RISE_PX, cutKnifeExiting, knifeContact, knifeHandleOffset, visibleCutSpans } from './cut-knife.js?v=0.13.1';
-import { BOAT_FILL_SEC, BOAT_POUR_SEC } from './khachapuri.js?v=0.13.1';
-import { mix } from '../core/verbs/mix.js?v=0.13.1';
-import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.13.1';
-import { lastPanSide, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.13.1';
-import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.1';
-import { portionGarnishes } from '../data/portion-frames.js?v=0.13.1';
-import { scoreDish, starsText } from '../core/score.js?v=0.13.1';
-import { titleForDish, labelsForDish, labelFor } from '../core/titles.js?v=0.13.1';
-import { commentFor, commentForDish, COMMENT_CAPTION } from '../core/comments.js?v=0.13.1';
-import { createAtlas, MENU_SOURCES, sourcesForRecipe } from './atlas.js?v=0.13.1';
-import { createScene, W, H } from './scene.js?v=0.13.1';
-import { resetScene, sizeSceneCanvas, SCENE_SCALE } from './scene-canvas.js?v=0.13.1';
-import { el, button, updateAttribute, updateElement, vibrate } from './dom.js?v=0.13.1';
-import { hitsRollMat } from './dough-scene.js?v=0.13.1';
-import { portionName, trayPortionName } from './portions.js?v=0.13.1';
-import { heatResultStatus } from './heat-feedback.js?v=0.13.1';
-import { createFridge, fridgeIcon } from './fridge.js?v=0.13.1';
-import { CUT_HANDOFF_SEC, cutProductHandoff, drawStation, drawStationBackdrop, stationBackdrop } from './station.js?v=0.13.1';
-import { createPanMotion, hitsPan, OMELETTE_STOVE_RISE_PX } from './pan-scene.js?v=0.13.1';
-import { createPanControls, panHint } from './pan-controls.js?v=0.13.1';
-import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.13.1';
+    POT, potDown, potGripSize, potMove, potRest, potUp, SKIM } from '../core/gesture.js?v=0.13.2';
+import { POT_SETTLE_SEC, POT_STOVE_RISE_PX, settlePotPosition } from './pot-scene.js?v=0.13.2';
+import { canFlipDoughnuts } from '../core/fryer.js?v=0.13.2';
+import { ovenCanRotate } from '../core/oven.js?v=0.13.2';
+import { COOKIE_FORMS, shape, SHAPE_BOARD, SHAPE_MOVE_SEC } from '../core/verbs/shape.js?v=0.13.2';
+import { hitsIron, waffleHint } from './waffles.js?v=0.13.2';
+import { ELEVEN_CUT_ACTIONS, ELEVEN_HEAT_ACTIONS, ELEVEN_SHAPE_ACTIONS } from '../data/party-eleven-art.js?v=0.13.2';
+import { MULLED_ADDITION_SEC, NEW_YEAR_SERVING_SEC } from './new-year-scene.js?v=0.13.2';
+import { PASTRY_OPENING_SEC, servingAdditionDuration } from './serving-layers.js?v=0.13.2';
+import { NEW_YEAR_MIX } from '../data/new-year-art.js?v=0.13.2';
+import { ESPRESSO_POUR_SEC } from './fondant-latte-scene.js?v=0.13.2';
+import { hitsOvenTray, ovenHint, ovenIntent, shapeHint } from './dough-controls.js?v=0.13.2';
+import { canSkimPot, potHasFoam, potHasFoamCap, moonPhase } from '../core/pot.js?v=0.13.2';
+import { cut } from '../core/verbs/cut.js?v=0.13.2';
+import { CUT_ART_TIMING, finishedPotatoSticks } from './cut-art-geometry.js?v=0.13.2';
+import { cutProductScale, unscaleCutPoint } from './cut-product-scale.js?v=0.13.2';
+import { CUT_FOLLOW_THROUGH_SEC, CUT_VIEW_RISE_PX, cutKnifeExiting, knifeContact, knifeHandleOffset, visibleCutSpans } from './cut-knife.js?v=0.13.2';
+import { BOAT_FILL_SEC, BOAT_POUR_SEC } from './khachapuri.js?v=0.13.2';
+import { mix } from '../core/verbs/mix.js?v=0.13.2';
+import { PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.13.2';
+import { lastPanSide, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.13.2';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.2';
+import { portionGarnishes } from '../data/portion-frames.js?v=0.13.2';
+import { scoreDish, starsText } from '../core/score.js?v=0.13.2';
+import { titleForDish, labelsForDish, labelFor } from '../core/titles.js?v=0.13.2';
+import { commentFor, commentForDish, COMMENT_CAPTION } from '../core/comments.js?v=0.13.2';
+import { createAtlas, MENU_SOURCES, sourcesForRecipe } from './atlas.js?v=0.13.2';
+import { createScene, W, H } from './scene.js?v=0.13.2';
+import { resetScene, sizeSceneCanvas, SCENE_SCALE } from './scene-canvas.js?v=0.13.2';
+import { el, button, updateAttribute, updateElement, vibrate } from './dom.js?v=0.13.2';
+import { hitsRollMat } from './dough-scene.js?v=0.13.2';
+import { portionName, trayPortionName } from './portions.js?v=0.13.2';
+import { heatResultStatus } from './heat-feedback.js?v=0.13.2';
+import { createFridge, fridgeIcon } from './fridge.js?v=0.13.2';
+import { CUT_HANDOFF_SEC, cutProductHandoff, drawStation, drawStationBackdrop, stationBackdrop } from './station.js?v=0.13.2';
+import { createPanMotion, hitsPan, OMELETTE_STOVE_RISE_PX } from './pan-scene.js?v=0.13.2';
+import { createPanControls, panHint } from './pan-controls.js?v=0.13.2';
+import { createBowlControls, bowlFeedback } from './bowl-controls.js?v=0.13.2';
 import { onSoundChange, playFinalSound, playStepSound, setSoundEnabled, soundEnabled, stopSounds,
-    stopStationSound, updateStationSound, wakeSound } from './sound.js?v=0.13.1';
-import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-controls.js?v=0.13.1';
+    stopStationSound, updateStationSound, wakeSound } from './sound.js?v=0.13.2';
+import { createDoseControls, doseHint, doseTilt, hitsDoseSource } from './dose-controls.js?v=0.13.2';
 import { assemblyServingSprites, clearsSourceForDecoration, DECORATION_CLEAR_SEC, isOvenTransfer,
-    ladleTransferDuration, PIZZA_SLICE_SEC, vesselTransferDuration } from './plate-scene.js?v=0.13.1';
-import { createPlateControls } from './plate-controls.js?v=0.13.1';
-import { sceneLayout } from './layout.js?v=0.13.1';
-import { drawFinale, finaleComment, finalePlate } from './finale.js?v=0.13.1';
-import { saveFinalePng } from './finale-export.js?v=0.13.1';
-import { createResultEditor, renderSceneConfirmation, renderUnavailable } from './roleplay.js?v=0.13.1';
-import { ORDER_MESSAGES, orderCheckLabel, portionCount, renderOrderDraft, renderOrderStrip, ticketDetails } from './restaurant.js?v=0.13.1';
-import { albumFavoriteButton, createAlbumView } from './album.js?v=0.13.1';
+    ladleTransferDuration, PIZZA_SLICE_SEC, vesselTransferDuration } from './plate-scene.js?v=0.13.2';
+import { createPlateControls } from './plate-controls.js?v=0.13.2';
+import { sceneLayout } from './layout.js?v=0.13.2';
+import { drawFinale, finaleComment, finalePlate } from './finale.js?v=0.13.2';
+import { saveFinalePng } from './finale-export.js?v=0.13.2';
+import { createResultEditor, renderSceneConfirmation, renderUnavailable } from './roleplay.js?v=0.13.2';
+import { ORDER_MESSAGES, orderCheckLabel, portionCount, renderOrderDraft, renderOrderStrip, ticketDetails } from './restaurant.js?v=0.13.2';
+import { albumFavoriteButton, createAlbumView } from './album.js?v=0.13.2';
 
 const U = BALANCE.ui;
 const TABLE_VERBS = { cut, mix, shape };
@@ -247,6 +248,18 @@ export function closeGame() {
     current?.close();
 }
 
+// Место в меню переживает закрытие окна; привязано к странице.
+const menuMemory = new WeakMap();
+
+// Имя для шапки: основа с начинкой, без добавок и исключений.
+function headerName(dishRecipe, selection) {
+    const template = TEMPLATES[selection?.templateId];
+    if (!template) return dishRecipe.name;
+    const add = template.choices ? selection.add
+        : selection.add.filter(product => Object.hasOwn(template.forms ?? {}, product));
+    return recipeForSelection({ ...selection, add, remove: [] }).name;
+}
+
 /** Одна оболочка сессии; browser API используются только при открытии. */
 export function openGame({ reduceMotion = false, scene, chatSuggestions,
     restaurant, orderRequest, openRestaurant, spriteAtlas, album, characterComments } = {}) {
@@ -395,11 +408,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
     const trayRail = el('div', 'str-tray-rail');
     trayRail.append(tray);
     tray.addEventListener('scroll', updateTrayFade, { passive: true });
-    orderNav.append(button('str-btn str-btn-alt', 'Кухня ≡', showZones),
-        button('str-btn', 'Следующий шаг', () => {
-            transition = null;
-            setZone(nextHint(sess, recipe).zone);
-        }));
+    orderNav.append(button('str-btn str-btn-alt', 'Кухня ≡', showZones));
     counter.append(trayRail, actionSlot, tabs, orderNav);
     kitchen.append(nowRow, stage, counter);
     const final = el('div', 'str-final');
@@ -433,6 +442,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
     // Жесты сборки, сделанные во время пересыпания прошлого слоя.
     let plateQueue = [];
     let shapeButton = null;
+    let titleKey = '';
     let shapeTravel = 0;
     let pouringTilt = 0;
     let layout = sceneLayout(360, 480), pauses = new Set(), sheetReturn = null, trayKey = '';
@@ -454,7 +464,9 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
     let orderDraft;
     let needsKitchenSync = true;
     const repeatAttempts = new Map();
-    const menuSearch = { query: '', category: 'all' };
+    // Окно из сцены начинается сверху: там кандидаты.
+    const menuSearch = (!scene && menuMemory.get(document.body)) || { query: '', category: 'all' };
+    if (!scene && !restaurant) menuMemory.set(document.body, menuSearch);
     const activeStep = () => recipe?.steps.find(s => s.id === sess?.active?.stepId);
     const currentStep = () => {
         if (transition && transition.step.verb === 'cut') return null;
@@ -467,6 +479,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
     const guided = () => Boolean(scene || restaurant);
 
     function fit() {
+        fitTitle();
         if (screen !== 'kitchen') return;
         updateTrayFade();
         const { clientWidth, clientHeight } = sceneArea;
@@ -628,23 +641,25 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
         hideSheet();
         screen = 'choices';
         artRequest = null;
-        title.textContent = 'Стряпня';
-        title.title = '';
-        renderChoices();
-        choices.scrollTop = 0;
+        setTitle('Стряпня');
+        const cards = renderChoices();
         refresh();
-        const selected = choices.querySelector('.str-menu-categories')?.querySelector('[aria-pressed="true"]');
-        if (selected && menuSearch.category !== 'all') {
-            selected.focus({ preventScroll: true });
-            selected.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-        } else {
-            (choices.querySelector('button:not([hidden])') ?? closeBtn).focus({ preventScroll: true });
-        }
+        restoreMenu(choices, menuSearch);
+        const left = cards.find(({ card, id }) => card && !card.hidden && id === menuSearch.card)?.card;
+        const selected = menuSearch.category !== 'all' &&
+            choices.querySelector('.str-menu-categories')?.querySelector('[aria-pressed="true"]');
+        (left || selected || choices.querySelector('button:not([hidden])') || closeBtn).focus({ preventScroll: true });
+    }
+
+    function leaveMenu() {
+        if (screen === 'choices') rememberMenu(choices, menuSearch);
     }
 
     function showAlbum() {
+        leaveMenu();
+        menuSearch.card = null;
         screen = 'album';
-        title.textContent = 'Альбом';
+        setTitle('Альбом');
         albumView.open();
     }
 
@@ -679,13 +694,6 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
             choices.append(el('h3', 'str-choice-label', 'Весь каталог'));
         }
         const cards = renderRecipeMenu(choices, { pick: pickRecipe, search: menuSearch });
-        for (const { card } of cards) {
-            const exclusion = card?.querySelector('.str-menu-variant-without');
-            if (exclusion && card.querySelector('.str-recipe-name').textContent.toLowerCase()
-                .includes(exclusion.textContent.toLowerCase())) {
-                exclusion.remove();
-            }
-        }
         loadMenuArt(cards);
         if (!scene && chatSuggestions) {
             const label = el('label', 'str-chat-setting');
@@ -699,6 +707,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
             label.append(checkbox, el('span', null, 'Подсказывать блюда в чате'));
             choices.append(label);
         }
+        return cards;
     }
 
     function chooseOther() {
@@ -712,6 +721,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
             showConfirmation(selectionFor(match.recipeId, match.variant), match);
             return;
         }
+        leaveMenu();
         closeConfirmation();
         screen = 'confirmation';
         const { unavailable } = match;
@@ -730,6 +740,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
     }
 
     function showConfirmation(selection, match) {
+        leaveMenu();
         leaveAlbum();
         closeConfirmation();
         unavailableMatch = match?.unavailable ? match : null;
@@ -790,10 +801,12 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
         fridge.reset();
         trayKey = '';
         if (sessionOrder) {
-            title.textContent = 'Ресторан';
             orderHeading.textContent = `${sessionOrder.recipient} · ${recipe.name}`;
-        } else title.textContent = recipe.name === RECIPES.meat_with_fries.name ? 'Мясо с фри' : recipe.name;
-        title.title = sessionOrder ? orderHeading.textContent : recipe.name;
+            setTitle('Ресторан', orderHeading.textContent);
+        } else {
+            const short = headerName(recipe, selection);
+            setTitle(short === RECIPES.meat_with_fries.name ? 'Мясо с фри' : short, recipe.name);
+        }
         hideSheet();
         loadDishArt(dishRecipe);
         refresh();
@@ -995,8 +1008,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
         transition = null;
         pauses.clear();
         if (restaurantStatus !== 'ready') pause('restaurant-chat', true);
-        title.textContent = 'Стряпня';
-        title.title = '';
+        setTitle('Стряпня');
         renderOrderLobby();
         refresh();
         choices.scrollTop = 0;
@@ -1124,8 +1136,28 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
         updateTrayFade();
     }
 
+    function setTitle(text, full = '') {
+        title.textContent = text;
+        title.title = full;
+        // Короткое имя блюда на экране, полное — для чтения с экрана.
+        if (full && !sessionOrder) title.setAttribute('aria-label', full);
+        else title.removeAttribute('aria-label');
+    }
+
+    // Длинное название уменьшается, пока не поместится в две строки без разрыва слов.
+    function fitTitle() {
+        const key = `${title.textContent}|${title.clientWidth}`;
+        if (key === titleKey || !title.clientWidth) return;
+        titleKey = key;
+        const overflows = () => title.scrollHeight > title.clientHeight + 1 || title.scrollWidth > title.clientWidth;
+        updateElement(title.style, { fontSize: '', overflowWrap: '' });
+        for (let size = 16; size >= 13 && overflows(); size--) title.style.fontSize = `${size}px`;
+        if (overflows()) title.style.overflowWrap = 'anywhere';
+    }
+
     function refresh() {
         refreshControls();
+        fitTitle();
         syncFrame();
         if (screen === 'kitchen' && !raf) drawKitchen();
     }
@@ -2459,6 +2491,7 @@ export function openGame({ reduceMotion = false, scene, chatSuggestions,
     const unsubscribeSound = onSoundChange(refreshSoundButton);
     function close() {
         if (closed) return;
+        leaveMenu();
         closeConfirmation();
         stopSounds();
         unsubscribeSound();

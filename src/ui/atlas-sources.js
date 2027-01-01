@@ -1,5 +1,5 @@
-import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.1';
-import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.13.1';
+import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.2';
+import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.13.2';
 export const ALBUM_THUMB_SOURCES = [
     'party-thirteen-thumbs',
     'party-twelve-thumbs',
@@ -146,9 +146,11 @@ export const SOURCE_PRIORITY = [
     'baking-cabbage',
     'baking-pastries',
     ...ALBUM_THUMB_SOURCES,
+    'product-icons',
 ];
 
-export const MENU_SOURCES = ['kitchen', ...ALBUM_THUMB_SOURCES];
+// Лист значков идёт первым: экран блюда открывается уже с ним.
+export const MENU_SOURCES = ['product-icons', 'kitchen', ...ALBUM_THUMB_SOURCES];
 
 const DINNER_KITCHEN = ['atlas', 'bowls-depth', 'food', 'kitchen', 'kitchen-classic', 'kitchen2', 'station-heat', 'stations'];
 

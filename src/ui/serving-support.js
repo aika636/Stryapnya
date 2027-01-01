@@ -1,7 +1,7 @@
 import { clipVesselFood, drawSeatedFood, fillVesselBounds, fitFoodBounds, MIXING_BOWL_OPENING, CAESAR_BOWL_OPENING,
-    SOURCE_WELL_SHARE, sourceFoodScale, vesselOpening, WOK_PAN_OPENING } from './dish-fit.js?v=0.13.1';
-import { NOODLE_SOURCE_SCALE } from '../data/plate-layouts.js?v=0.13.1';
-import { W } from './scene.js?v=0.13.1';
+    SOURCE_WELL_SHARE, sourceFoodScale, vesselOpening, WOK_PAN_OPENING } from './dish-fit.js?v=0.13.2';
+import { NOODLE_SOURCE_SCALE } from '../data/plate-layouts.js?v=0.13.2';
+import { W } from './scene.js?v=0.13.2';
 
 const TRAY_LAYOUTS = new Set(['waffles', 'pirozhki', 'cookies', 'cookies_iced', 'pizza']);
 const PIROZHKI_TRAY_WIDTH_PX = 148;

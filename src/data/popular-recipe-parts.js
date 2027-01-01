@@ -1,4 +1,4 @@
-import { baseComponent, scoring } from './recipe-parts.js?v=0.13.1';
+import { baseComponent, scoring } from './recipe-parts.js?v=0.13.2';
 
 export function assemble(id, label, layout, inputs, output, zone = 'table') {
     return { id, label, verb: 'assemble', zone, inputs, output, params: { layout, snap: true } };

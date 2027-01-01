@@ -1,12 +1,13 @@
-import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.13.1';
-import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.13.1';
-import { labelFor, titleFor } from '../core/titles.js?v=0.13.1';
-import { commentFor } from '../core/comments.js?v=0.13.1';
-import { button, el, updateElement } from './dom.js?v=0.13.1';
-import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.13.1';
-import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.13.1';
-import { gingerRollTorn } from '../data/new-year-art.js?v=0.13.1';
-import { caesarLoading } from './caesar-art.js?v=0.13.1';
+import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.13.2';
+import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.13.2';
+import { labelFor, titleFor } from '../core/titles.js?v=0.13.2';
+import { commentFor } from '../core/comments.js?v=0.13.2';
+import { button, el, updateElement } from './dom.js?v=0.13.2';
+import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.13.2';
+import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.13.2';
+import { gingerRollTorn } from '../data/new-year-art.js?v=0.13.2';
+import { caesarLoading } from './caesar-art.js?v=0.13.2';
+import { stirMotion } from './sound.js?v=0.13.2';
 
 const THIRTEEN_HINTS = {
     thirteen_noodles: 'Перемешивай ложкой, пока соус не покроет лапшу',
@@ -72,6 +73,7 @@ export function createBowlControls(action, reduce) {
         const tilt = Math.abs(dx) > Math.abs(dy) ? dx : dy;
         let pose = tip?.pose ?? 'level';
         if (tilt) pose = tilt < 0 ? 'up' : 'down';
+        if (tip && (dx || dy)) stirMotion(Math.hypot(dx, dy) / Math.max(time - tip.time, 0.008));
         if (motion && tip && (dx || dy)) {
             stirBowl(motion, tip, contact, time - tip.time);
             coast = COAST_SEC;

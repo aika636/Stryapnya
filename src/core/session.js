@@ -1,10 +1,10 @@
-import { isThirteen, thirteenPortion, thirteenStage } from '../data/party-thirteen-art.js?v=0.13.1';
-import { previewTwelveDish, TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.1';
-import { twelveTags } from './party-twelve-heat.js?v=0.13.1';
-import { PARTY_ELEVEN_IDS, mimosaStage, spratStage, meatballStage, bliniFillStage } from '../data/party-eleven-art.js?v=0.13.1';
-import { getVerb } from './verbs/index.js?v=0.13.1';
-import { isServingStep, stepParams } from './recipe.js?v=0.13.1';
-import { deriveSeed } from './rng.js?v=0.13.1';
+import { isThirteen, thirteenPortion, thirteenStage } from '../data/party-thirteen-art.js?v=0.13.2';
+import { previewTwelveDish, TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.2';
+import { twelveTags } from './party-twelve-heat.js?v=0.13.2';
+import { PARTY_ELEVEN_IDS, mimosaStage, spratStage, meatballStage, bliniFillStage } from '../data/party-eleven-art.js?v=0.13.2';
+import { getVerb } from './verbs/index.js?v=0.13.2';
+import { isServingStep, stepParams } from './recipe.js?v=0.13.2';
+import { deriveSeed } from './rng.js?v=0.13.2';
 
 const fail = m => { throw new Error(`[session] ${m}`); };
 const stepOf = (s, id) => s.recipe.steps.find(x => x.id === id) ?? fail(`нет шага «${id}»`);

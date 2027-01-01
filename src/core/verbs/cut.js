@@ -1,8 +1,8 @@
-import { THIRTEEN_CUTS, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.13.1';
-import { doseTag } from './dose.js?v=0.13.1';
-import { BALANCE } from '../balance.js?v=0.13.1';
-import { CUT_ART } from '../../data/cut-art.js?v=0.13.1';
-import { CUT_BOARD, cutPlan, cutSourcePosition, cutStockKey } from '../../data/cut-plans.js?v=0.13.1';
+import { THIRTEEN_CUTS, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.13.2';
+import { doseTag } from './dose.js?v=0.13.2';
+import { BALANCE } from '../balance.js?v=0.13.2';
+import { CUT_ART } from '../../data/cut-art.js?v=0.13.2';
+import { CUT_BOARD, cutPlan, cutSourcePosition, cutStockKey } from '../../data/cut-plans.js?v=0.13.2';
 
 const B = BALANCE.cut;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

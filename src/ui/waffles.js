@@ -1,4 +1,4 @@
-import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
 
 const BASE = { x: 27, y: 132, w: 134, h: 73 };
 const HINGE_Y = 137;

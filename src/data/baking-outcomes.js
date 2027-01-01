@@ -1,9 +1,9 @@
-import { ELEVEN_SHAPE_OUTCOMES } from './party-eleven-outcomes.js?v=0.13.1';
-import { ROAST_CHICKEN_HEAT } from './world-kitchen-outcomes.js?v=0.13.1';
-import { LASAGNA_HEAT, WEDGES_HEAT } from './oven-and-snack-outcomes.js?v=0.13.1';
-import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.13.1';
+import { ELEVEN_SHAPE_OUTCOMES } from './party-eleven-outcomes.js?v=0.13.2';
+import { ROAST_CHICKEN_HEAT } from './world-kitchen-outcomes.js?v=0.13.2';
+import { LASAGNA_HEAT, WEDGES_HEAT } from './oven-and-snack-outcomes.js?v=0.13.2';
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.13.2';
 
-import { PIZZA_OUTCOMES } from './dish-outcomes.js?v=0.13.1';
+import { PIZZA_OUTCOMES } from './dish-outcomes.js?v=0.13.2';
 
 const CRUST = { pale: 'Бледные', golden: 'Золотистые', overdone: 'Подгорели снизу',
     burnt: 'Уголь', uneven_crust: 'Неровная корочка' };

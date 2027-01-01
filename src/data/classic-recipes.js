@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { baseComponent, cutIngredient } from './recipe-parts.js?v=0.13.1';
-import { assemble, cutGroup, dish, dose, mix, serve, turn } from './popular-recipe-parts.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { baseComponent, cutIngredient } from './recipe-parts.js?v=0.13.2';
+import { assemble, cutGroup, dish, dose, mix, serve, turn } from './popular-recipe-parts.js?v=0.13.2';
 
 function potStep(id, label, product, inputs, output, timing) {
     return { id, label, verb: 'heat', zone: 'heat', inputs, output,

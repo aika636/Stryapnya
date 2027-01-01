@@ -1,8 +1,8 @@
-import { PLATE, PLATE_LAYOUTS, tableSetting } from '../data/plate-layouts.js?v=0.13.1';
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.1';
-import { tableTarget } from './serving-carry.js?v=0.13.1';
-import { frameContains } from './drop-area.js?v=0.13.1';
-import { okroshkaDrySurface } from './okroshka-surface.js?v=0.13.1';
+import { PLATE, PLATE_LAYOUTS, tableSetting } from '../data/plate-layouts.js?v=0.13.2';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.2';
+import { tableTarget } from './serving-carry.js?v=0.13.2';
+import { frameContains } from './drop-area.js?v=0.13.2';
+import { okroshkaDrySurface } from './okroshka-surface.js?v=0.13.2';
 
 // Доли видимого кадра: центр и полуоси поверхности, на которую кладут продукт.
 const PLATE_WELL = [.5, .52, .39, .33];

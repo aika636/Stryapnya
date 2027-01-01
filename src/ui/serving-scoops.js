@@ -1,5 +1,5 @@
-import { wholeScoopArt } from './scoop-masks.js?v=0.13.1';
-import { SCENE_SCALE, snapToScenePixel } from './scene-canvas.js?v=0.13.1';
+import { wholeScoopArt } from './scoop-masks.js?v=0.13.2';
+import { SCENE_SCALE, snapToScenePixel } from './scene-canvas.js?v=0.13.2';
 
 const SCOOP_TRANSFER_SEC = .56;
 const SHORT_SCOOP_TRANSFER_SEC = .32;

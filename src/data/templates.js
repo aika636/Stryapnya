@@ -1,10 +1,10 @@
-import { PARTY_THIRTEEN_TEMPLATES } from './party-thirteen-recipes.js?v=0.13.1';
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.13.1';
-import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.13.1';
-import { DINNER_TEMPLATES } from './dinner-recipes.js?v=0.13.1';
-import { BLINI_FILLINGS, foldFilledBlini, SPRAT_TOASTS_TEMPLATE } from './party-eleven-recipes.js?v=0.13.1';
-import { POPULAR_TEMPLATES } from './popular-recipes.js?v=0.13.1';
+import { PARTY_THIRTEEN_TEMPLATES } from './party-thirteen-recipes.js?v=0.13.2';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.13.2';
+import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.13.2';
+import { DINNER_TEMPLATES } from './dinner-recipes.js?v=0.13.2';
+import { BLINI_FILLINGS, foldFilledBlini, SPRAT_TOASTS_TEMPLATE } from './party-eleven-recipes.js?v=0.13.2';
+import { POPULAR_TEMPLATES } from './popular-recipes.js?v=0.13.2';
 
 const carrot = cutIngredient('carrot', 'dice', 'морковь');
 const potato = { ...cutIngredient('potato', 'dice', 'картофель'), output: 'potato.diced' };

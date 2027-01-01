@@ -1,5 +1,5 @@
-import { clipPot } from './pot-opening.js?v=0.13.1';
-import { popularOutcome } from '../data/popular-frames.js?v=0.13.1';
+import { clipPot } from './pot-opening.js?v=0.13.2';
+import { popularOutcome } from '../data/popular-frames.js?v=0.13.2';
 
 const FAMILIES = {
     'soup.boiled': 'soup',

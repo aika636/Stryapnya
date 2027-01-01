@@ -1,4 +1,4 @@
-import { labelFor } from '../core/titles.js?v=0.13.1';
+import { labelFor } from '../core/titles.js?v=0.13.2';
 
 const READY_LABELS = {
     'lasagna.baked': 'Лазанья готова',

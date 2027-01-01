@@ -1,11 +1,11 @@
-import { servingFrame } from './serving-palette.js?v=0.13.1';
-import { VERSION } from '../version.js?v=0.13.1';
-import { usesLooseCutArt } from '../data/cut-art.js?v=0.13.1';
+import { servingFrame } from './serving-palette.js?v=0.13.2';
+import { VERSION } from '../version.js?v=0.13.2';
+import { usesLooseCutArt } from '../data/cut-art.js?v=0.13.2';
 import { ALBUM_THUMB_SOURCES, BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES,
-    SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.13.1';
-import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.13.1';
+    SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.13.2';
+import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.13.2';
 
-export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.13.1';
+export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.13.2';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {
@@ -42,7 +42,8 @@ const FB_ANIMS = {
     steam: { frames: [0, 1, 2, 3].map(i => 'steam.' + i), fps: 6 },
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
-const SOURCE_TIMEOUT_MS = 10000;
+// Обрывается только простой: на медленной сети большой атлас может качаться минутами.
+export const LOAD_LIMITS = { parallel: 4, idleMs: 20000, retryMs: [1000, 3000] };
 const ART_REVISION = 107;
 const THUMB_ART_REVISION = 107;
 const REPAIRED_DISHES = new Set([
@@ -78,12 +79,14 @@ export function depthFrame(atlas, frame) {
     return atlas.hasSources?.(['bowls-depth']) && atlas.has(recessed) ? recessed : frame;
 }
 
-function loadImage(url, signal) {
+function decodeImage(blob, signal) {
     return new Promise((resolve, reject) => {
         const img = new Image();
+        const url = URL.createObjectURL(blob);
         function settle(callback, value) {
             signal.removeEventListener('abort', abort);
             img.onload = img.onerror = null;
+            URL.revokeObjectURL(url);
             callback(value);
         }
         function abort() {
@@ -91,11 +94,144 @@ function loadImage(url, signal) {
             img.removeAttribute('src');
         }
         img.onload = () => settle(resolve, img);
-        img.onerror = () => settle(reject, new Error('PNG атласа недоступен'));
+        img.onerror = () => settle(reject, new Error('Картинка атласа повреждена'));
         signal.addEventListener('abort', abort, { once: true });
-        img.src = url.href;
+        img.src = url;
     });
 }
+
+async function download(url, signal, progress) {
+    const response = await fetch(url, { signal });
+    progress();
+    if (!response.ok) {
+        const error = new Error('Файл атласа недоступен');
+        error.permanent = !(response.status >= 500 || response.status === 429);
+        throw error;
+    }
+    return response;
+}
+
+async function readBlob(response, progress) {
+    if (!response.body?.getReader) return response.blob();
+    const reader = response.body.getReader();
+    const chunks = [];
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return new Blob(chunks, { type: response.headers?.get('content-type') ?? '' });
+        chunks.push(value);
+        progress();
+    }
+}
+
+async function fetchSource({ metadata, image }, signal) {
+    const attempt = new AbortController();
+    const abort = () => attempt.abort();
+    signal.addEventListener('abort', abort, { once: true });
+    let timer;
+    const progress = () => {
+        clearTimeout(timer);
+        timer = setTimeout(abort, LOAD_LIMITS.idleMs);
+    };
+    try {
+        progress();
+        // Файлы идут по очереди, чтобы четыре атласа не заняли все соединения браузера.
+        const described = await download(metadata, attempt.signal, progress);
+        const data = described.body?.getReader
+            ? JSON.parse(await (await readBlob(described, progress)).text()) : await described.json();
+        progress();
+        const blob = await readBlob(await download(image, attempt.signal, progress), progress);
+        clearTimeout(timer);
+        return { data, img: await decodeImage(blob, attempt.signal) };
+    } finally {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', abort);
+        abort();
+    }
+}
+
+function pause(ms, signal) {
+    return new Promise(resolve => {
+        const done = () => {
+            clearTimeout(timer);
+            signal.removeEventListener('abort', done);
+            resolve();
+        };
+        const timer = setTimeout(done, ms);
+        signal.addEventListener('abort', done, { once: true });
+    });
+}
+
+const SOLO_SOURCE = 'product-icons';
+
+/** Общая очередь окна: новые запросы экрана идут раньше старых, лишние прерываются вместе с последним ожидающим. */
+function createLoader() {
+    const jobs = new Map();
+    let active = 0, batches = 0;
+
+    async function run(job) {
+        const { signal } = job.controller;
+        let result = null;
+        for (let attempt = 0; !signal.aborted; attempt++) {
+            try {
+                result = await fetchSource(job.urls, signal);
+                break;
+            } catch (error) {
+                if (signal.aborted || error?.permanent || attempt >= LOAD_LIMITS.retryMs.length) break;
+                await pause(LOAD_LIMITS.retryMs[attempt], signal);
+            }
+        }
+        active--;
+        if (jobs.get(job.name) === job) jobs.delete(job.name);
+        for (const settle of [...job.waiters]) settle(result);
+        pump();
+    }
+
+    // Маленький лист значков качается один, иначе делит медленную сеть с тяжёлыми атласами.
+    function pump() {
+        while (active < LOAD_LIMITS.parallel && !jobs.get(SOLO_SOURCE)?.running) {
+            let next;
+            for (const job of jobs.values()) {
+                if (!job.running && (!next || job.batch > next.batch || job.batch === next.batch && job.order < next.order)) next = job;
+            }
+            if (!next) return;
+            next.running = true;
+            active++;
+            void run(next);
+        }
+    }
+
+    return {
+        /** Очередь сортируется по всей пачке, поэтому запуск идёт после её постановки. */
+        start: pump,
+        batch: () => ++batches,
+        bump(name, batch, order) {
+            const job = jobs.get(name);
+            if (job) Object.assign(job, { batch, order });
+        },
+        request(name, urls, batch, order, signal) {
+            let job = jobs.get(name);
+            if (!job) jobs.set(name, job = { name, urls, controller: new AbortController(), waiters: new Set() });
+            job.batch = batch;
+            job.order = order;
+            return new Promise(resolve => {
+                const settle = result => {
+                    job.waiters.delete(settle);
+                    signal?.removeEventListener('abort', cancel);
+                    resolve(result);
+                };
+                function cancel() {
+                    settle(null);
+                    if (job.waiters.size) return;
+                    if (jobs.get(name) === job) jobs.delete(name);
+                    job.controller.abort();
+                }
+                job.waiters.add(settle);
+                signal?.addEventListener('abort', cancel, { once: true });
+            });
+        },
+    };
+}
+
 function frameDrawing({ img, scale }, frame) {
     const rect = frame.rect || frame;
     const [left, top, width, height] = Array.isArray(rect) ? rect : [rect.x, rect.y, rect.w, rect.h];
@@ -236,6 +372,7 @@ function fallback(ctx, key, x, y) {
 /** Успешные загрузки общие для всех окон, а недоступные источники можно запросить повторно. */
 export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl, scope) {
     const sources = new Map(), loading = new Map();
+    const loader = scope?.loader ?? createLoader();
     const frames = new Map(), animations = new Map();
     const contacts = new WeakMap(), outlines = new WeakMap(), bounds = new WeakMap();
     scope?.signal.addEventListener('abort', () => {
@@ -251,48 +388,34 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
         animations.clear();
     }
 
-    async function loadOne(name) {
+    function sourceUrls(name) {
+        const sourceUrl = name === 'food' ? foodUrl : baseUrl;
+        const revision = ALBUM_THUMB_SOURCES.includes(name) ? THUMB_ART_REVISION : ART_REVISION;
+        const metadata = new URL(`${name}.json?v=${VERSION}`, sourceUrl);
+        const image = new URL(`${name}.webp?v=${VERSION}`, sourceUrl);
+        for (const url of [metadata, image]) url.searchParams.set('art', revision);
+        return { metadata, image };
+    }
+
+    async function loadOne(name, batch, order) {
         if (scope?.signal.aborted) return false;
         if (sources.has(name)) return true;
-        if (loading.has(name)) return loading.get(name);
+        if (loading.has(name)) {
+            loader.bump(name, batch, order);
+            return loading.get(name);
+        }
         const shared = scope?.shared.get(name);
         if (shared) {
             store(name, shared);
             return true;
         }
-        const sourceUrl = name === 'food' ? foodUrl : baseUrl;
-        const task = (async () => {
-            try {
-                const metadataUrl = new URL(`${name}.json?v=${VERSION}`, sourceUrl);
-                const imageUrl = new URL(`${name}.png?v=${VERSION}`, sourceUrl);
-                const revision = ALBUM_THUMB_SOURCES.includes(name) ? THUMB_ART_REVISION : ART_REVISION;
-                metadataUrl.searchParams.set('art', revision);
-                imageUrl.searchParams.set('art', revision);
-                const controller = new AbortController();
-                const abort = () => controller.abort();
-                scope?.signal.addEventListener('abort', abort, { once: true });
-                const timeout = setTimeout(abort, SOURCE_TIMEOUT_MS);
-                const { signal } = controller;
-                let data, img;
-                try {
-                    [data, img] = await Promise.all([
-                        fetch(metadataUrl, { signal }).then(response => {
-                            if (!response.ok) throw new Error('Описание атласа недоступно');
-                            return response.json();
-                        }),
-                        loadImage(imageUrl, signal),
-                    ]);
-                } finally {
-                    scope?.signal.removeEventListener('abort', abort);
-                    abort();
-                    clearTimeout(timeout);
-                }
-                if (scope?.signal.aborted || !data?.frames || typeof data.frames !== 'object') return false;
-                const scale = Number.isInteger(data.scale) && data.scale > 0 ? data.scale : 1;
-                store(name, { ...data, img, scale });
-                return true;
-            } catch { return false; }
-        })();
+        const task = loader.request(name, sourceUrls(name), batch, order, scope?.signal).then(result => {
+            const data = result?.data;
+            if (scope?.signal.aborted || !data?.frames || typeof data.frames !== 'object') return false;
+            const scale = Number.isInteger(data.scale) && data.scale > 0 ? data.scale : 1;
+            store(name, { ...data, img: result.img, scale });
+            return true;
+        });
         loading.set(name, task);
         try { return await task; } finally { loading.delete(name); }
     }
@@ -315,13 +438,16 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
     };
     const atlas = {
         createScope(signal) {
-            return createAtlas(baseUrl, foodUrl, { signal, shared: sources });
+            return createAtlas(baseUrl, foodUrl, { signal, shared: sources, loader });
         },
         get ready() { return sources.size > 0; },
         get revision() { return sources.size; },
         hasSources: names => names.every(name => sources.has(name)),
         async load(names = SOURCE_PRIORITY) {
-            const results = await Promise.all(names.map(loadOne));
+            const batch = loader.batch();
+            const tasks = names.map((name, order) => loadOne(name, batch, order));
+            loader.start();
+            const results = await Promise.all(tasks);
             return names.filter((_, index) => !results[index]);
         },
         has: name => !!find('frames', name),

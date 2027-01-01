@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.13.1';
-import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.13.2';
+import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.13.2';
 
 const ELEVEN_SHAPE_HINTS = {
     mimosa_open: 'Подними крышку консервы',

@@ -19,6 +19,13 @@
     --str-menu-shine: inset 0 1px #fff0d635, inset 0 -2px #24130e60;
     --str-menu-portrait: radial-gradient(ellipse at center, #62422e, #362119);
 }
+/* Эмодзи не участвует в раскладке. Высоту и базовую линию строки, как у соседей, задаёт скрытый значок Font Awesome. */
+.str-menu-item .str-menu-icon { position: relative; flex: none; overflow: visible; }
+.str-menu-icon::before { content: '\f2e7'; visibility: hidden; }
+.str-menu-icon > span {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    line-height: 1; white-space: nowrap;
+}
 .str-settings [hidden] { display: none !important; }
 .str-settings .str-settings-row { align-items: center; min-height: 48px; cursor: pointer; }
 .str-settings .str-comment-note { display: block; overflow-wrap: anywhere; }
@@ -66,7 +73,7 @@
 .str-title {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
     flex: 1; min-width: 0; padding-inline: 8px; overflow: hidden;
-    font: 700 17px/1.1 var(--str-menu-serif); overflow-wrap: anywhere;
+    font: 700 17px/1.1 var(--str-menu-serif);
 }
 .str-back[hidden] + .str-title { padding-inline-start: var(--str-menu-gutter); }
 @media (max-width: 374px) {
@@ -219,7 +226,7 @@
 }
 .str-tab::before {
     content: ''; width: 24px; height: 24px;
-    background: url('assets/ui-stations.png') var(--str-tab-icon-x, 0) 0 / 96px 24px no-repeat;
+    background: url('assets/ui-stations.png?v=0.13.2') var(--str-tab-icon-x, 0) 0 / 96px 24px no-repeat;
 }
 .str-tab[data-str-zone="table"] { --str-tab-icon-x: -24px; }
 .str-tab[data-str-zone="heat"] { --str-tab-icon-x: -48px; }
@@ -452,7 +459,7 @@
 }
 .str-order-controls .str-composition-chips { margin: 4px 0 0; }
 .str-order-controls .str-btn { font-size: 14px; padding: 6px 8px; }
-.str-order-nav { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.str-order-nav { display: grid; gap: 8px; }
 .str-order-nav .str-btn { font-size: 15px; padding: 4px; }
 
 .str-order-heading, .str-order-now { display: block; overflow: hidden; text-overflow: ellipsis; }
@@ -758,10 +765,6 @@
 }
 
 .str-menu-variant { justify-self: start; }
-.str-choices.str-catalog .str-menu-variant-without {
-    padding: 1px 6px; border-radius: var(--str-menu-radius);
-    color: var(--str-menu-ink); background: var(--str-menu-amber);
-}
 .str-menu-options { color: var(--str-menu-amber); font-size: 12px; }
 .str-menu-arrow {
     width: 8px; height: 8px; border: solid var(--str-menu-amber);

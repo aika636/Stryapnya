@@ -1,4 +1,4 @@
-import { ROLL_OUTCOMES } from './dish-outcomes.js?v=0.13.1';
+import { ROLL_OUTCOMES } from './dish-outcomes.js?v=0.13.2';
 
 /** Нарезка: подписи общие, титулы и реплики различаются по продукту. */
 export const CUT_LABELS = { even: 'Ровно', rustic: 'По настроению', chaos: 'Строительный набор' };

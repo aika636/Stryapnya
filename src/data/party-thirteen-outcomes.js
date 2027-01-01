@@ -1,4 +1,4 @@
-import { isThirteen, thirteenStage } from './party-thirteen-art.js?v=0.13.1';
+import { isThirteen, thirteenStage } from './party-thirteen-art.js?v=0.13.2';
 
 function outcome(title, fact, comments) {
     return { title, fact, comments };

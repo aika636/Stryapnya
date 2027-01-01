@@ -88,6 +88,49 @@ export function activeRms(samples, sampleRate) {
     return active.length ? Math.sqrt(active.reduce((sum, power) => sum + power, 0) / active.length) : 0;
 }
 
+const STIR_SEC = 2.4;
+const STIR_BAND = { low: 700, high: 250 };
+const STIR_RMS = 0.12;
+// Целое число кругов в петле, чтобы стык не был слышен: 4 за 2,4 с — около 1,7 круга в секунду.
+const STIR_TURNS = 4;
+const STIR_SWING = 0.28;
+
+/** Ровный шорох помешивания: полоса примерно 250–700 Гц, громкость плавно ходит по кругу. */
+export function renderStir(sampleRate, random) {
+    const length = Math.round(STIR_SEC * sampleRate);
+    const noise = Float32Array.from({ length }, () => random() * 2 - 1);
+    const lowStep = smoothing(STIR_BAND.low, sampleRate);
+    const highStep = smoothing(STIR_BAND.high, sampleRate);
+    const samples = new Float32Array(length);
+    let first = 0, second = 0, third = 0, floor = 0;
+    for (let pass = 0; pass < 2; pass++) {
+        for (let index = 0; index < length; index++) {
+            first += lowStep * (noise[index] - first);
+            second += lowStep * (first - second);
+            third += lowStep * (second - third);
+            floor += highStep * (third - floor);
+            samples[index] = third - floor;
+        }
+    }
+    // Случайные всплески узкополосного шума выравниваются, иначе они слышны как удары.
+    const reach = Math.round(0.008 * sampleRate);
+    const power = new Float64Array(length);
+    for (let pass = 0; pass < 2; pass++) {
+        let sum = 0;
+        for (let index = -reach; index < reach; index++) sum += samples[(index + length) % length] ** 2;
+        for (let index = 0; index < length; index++) {
+            power[index] = sum / (2 * reach);
+            sum += samples[(index + reach) % length] ** 2 - samples[(index - reach + length) % length] ** 2;
+        }
+        for (let index = 0; index < length; index++) samples[index] /= Math.sqrt(power[index] + 1e-12);
+    }
+    for (let index = 0; index < length; index++) {
+        const swing = 1 + STIR_SWING * Math.sin(2 * Math.PI * STIR_TURNS * index / length);
+        samples[index] *= STIR_RMS * swing;
+    }
+    return samples;
+}
+
 /** Бесшовная петля наливания или пересыпания: один голос вместо множества отдельных капель и зёрен. */
 export function renderTexture({ bed, events }, sampleRate, random) {
     const samples = new Float32Array(Math.round(TEXTURE_SEC * sampleRate));

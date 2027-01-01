@@ -1,4 +1,4 @@
-import { bliniFillStage, meatballStage, mimosaStage, spratStage } from './party-eleven-art.js?v=0.13.1';
+import { bliniFillStage, meatballStage, mimosaStage, spratStage } from './party-eleven-art.js?v=0.13.2';
 
 function shapeFeedback(even, underpressed, overpressed, crooked) {
     const outcomes = Object.entries({ even, underpressed, overpressed, crooked });

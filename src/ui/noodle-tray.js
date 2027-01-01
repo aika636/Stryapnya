@@ -1,8 +1,8 @@
-import { NOODLE_LIMIT, NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.13.1';
-import { thirteenFrame } from '../data/party-thirteen-art.js?v=0.13.1';
-import { PLATE } from '../data/plate-layouts.js?v=0.13.1';
+import { NOODLE_LIMIT, NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.13.2';
+import { thirteenFrame } from '../data/party-thirteen-art.js?v=0.13.2';
+import { PLATE } from '../data/plate-layouts.js?v=0.13.2';
 
-import { paintServingTarget } from './serving-target.js?v=0.13.1';
+import { paintServingTarget } from './serving-target.js?v=0.13.2';
 
 const TRAY_ROWS = [
     { y: 193, centers: [24, 57, 90, 123, 156] },

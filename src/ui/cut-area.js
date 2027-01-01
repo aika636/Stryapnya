@@ -1,4 +1,4 @@
-import { resetScene, sizeSceneCanvas, SCENE_SCALE } from './scene-canvas.js?v=0.13.1';
+import { resetScene, sizeSceneCanvas, SCENE_SCALE } from './scene-canvas.js?v=0.13.2';
 
 const SCENE_WIDTH = 180;
 const SCENE_HEIGHT = 240;

@@ -1,9 +1,9 @@
-import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.13.1';
-import { cutSliceBox, describeCutStock, drawWholeCutStock } from './cut-silhouette.js?v=0.13.1';
-import { drawCutStage, laidCutArea, standingHeight } from './cut-art-scene.js?v=0.13.1';
-import { unscaleCutPoint } from './cut-product-scale.js?v=0.13.1';
-import { dicePortion, hasLooseDice, looseLeafPortion } from './cut-dice-pile.js?v=0.13.1';
-import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.13.2';
+import { cutSliceBox, describeCutStock, drawWholeCutStock } from './cut-silhouette.js?v=0.13.2';
+import { drawCutStage, laidCutArea, standingHeight } from './cut-art-scene.js?v=0.13.2';
+import { unscaleCutPoint } from './cut-product-scale.js?v=0.13.2';
+import { dicePortion, hasLooseDice, looseLeafPortion } from './cut-dice-pile.js?v=0.13.2';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
 
 const PILE = { x: 63, y: 187, stepX: 13, stepY: 5 };
 const SCALLION_X_STEP_PX = 8;

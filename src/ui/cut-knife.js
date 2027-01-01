@@ -1,9 +1,9 @@
-import { cutSilhouette } from './cut-silhouette.js?v=0.13.1';
-import { scaleCutLine } from './cut-product-scale.js?v=0.13.1';
-import { cutGuides, cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.13.1';
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { PAL } from './atlas.js?v=0.13.1';
-import { W } from './scene.js?v=0.13.1';
+import { cutSilhouette } from './cut-silhouette.js?v=0.13.2';
+import { scaleCutLine } from './cut-product-scale.js?v=0.13.2';
+import { cutGuides, cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.13.2';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { PAL } from './atlas.js?v=0.13.2';
+import { W } from './scene.js?v=0.13.2';
 
 const BOARD_SURFACE = { left: 30, right: 171, bottom: 203 };
 const CROSS_CUT_SURFACE = { ...BOARD_SURFACE, right: 173 };

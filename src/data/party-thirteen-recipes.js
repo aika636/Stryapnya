@@ -1,5 +1,5 @@
-import { NOODLE_NAME } from '../core/noodle-toppings.js?v=0.13.1';
-import { assemble, cutGroup, dish, mix } from './popular-recipe-parts.js?v=0.13.1';
+import { NOODLE_NAME } from '../core/noodle-toppings.js?v=0.13.2';
+import { assemble, cutGroup, dish, mix } from './popular-recipe-parts.js?v=0.13.2';
 
 function transfer(id, label, inputs, output = 'dish') {
     return assemble(id, label, id, inputs, output, output === 'dish' ? 'serve' : 'table');

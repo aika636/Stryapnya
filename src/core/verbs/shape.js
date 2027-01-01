@@ -1,7 +1,7 @@
-import { BALANCE } from '../balance.js?v=0.13.1';
+import { BALANCE } from '../balance.js?v=0.13.2';
 
-import { ELEVEN_SHAPES } from '../../data/party-eleven-art.js?v=0.13.1';
-import { NEW_YEAR_SHAPES } from '../../data/new-year-art.js?v=0.13.1';
+import { ELEVEN_SHAPES } from '../../data/party-eleven-art.js?v=0.13.2';
+import { NEW_YEAR_SHAPES } from '../../data/new-year-art.js?v=0.13.2';
 
 const rules = BALANCE.shape;
 export const SHAPE_MOVE_SEC = .18;

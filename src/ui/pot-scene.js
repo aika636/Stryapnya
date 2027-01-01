@@ -1,17 +1,17 @@
-import { drawLiquidTexture, ladleLiquid } from './serving-liquid.js?v=0.13.1';
-import { COPPER_WELL, STEEL_WELL, drawBoilBubble, drawCookedMoonRice, drawOpenPot, drawPotLiquid, drawPotSurface } from './pot-opening.js?v=0.13.1';
-import { drawThirteenPot } from './party-thirteen-scene.js?v=0.13.1';
-import { drawTwelvePot } from './party-twelve-scene.js?v=0.13.1';
-import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.13.1';
-import { POT, SKIM } from '../core/gesture.js?v=0.13.1';
-import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.13.1';
-import { drawGarnishes } from './portions.js?v=0.13.1';
-import { depthFrame, PAL } from './atlas.js?v=0.13.1';
-import { drawSoupGlow } from './soup-glow.js?v=0.13.1';
-import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.13.1';
-import { drawElevenPot } from './party-eleven-scene.js?v=0.13.1';
-import { drawNewYearHeat } from './new-year-scene.js?v=0.13.1';
-import { drawCompoteSurface } from './compote-scene.js?v=0.13.1';
+import { drawLiquidTexture, ladleLiquid } from './serving-liquid.js?v=0.13.2';
+import { COPPER_WELL, STEEL_WELL, drawBoilBubble, drawCookedMoonRice, drawOpenPot, drawPotLiquid, drawPotSurface } from './pot-opening.js?v=0.13.2';
+import { drawThirteenPot } from './party-thirteen-scene.js?v=0.13.2';
+import { drawTwelvePot } from './party-twelve-scene.js?v=0.13.2';
+import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.13.2';
+import { POT, SKIM } from '../core/gesture.js?v=0.13.2';
+import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.13.2';
+import { drawGarnishes } from './portions.js?v=0.13.2';
+import { depthFrame, PAL } from './atlas.js?v=0.13.2';
+import { drawSoupGlow } from './soup-glow.js?v=0.13.2';
+import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.13.2';
+import { drawElevenPot } from './party-eleven-scene.js?v=0.13.2';
+import { drawNewYearHeat } from './new-year-scene.js?v=0.13.2';
+import { drawCompoteSurface } from './compote-scene.js?v=0.13.2';
 
 const BROTH = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown,
     burnt: PAL.dark, monolith: PAL.ink };

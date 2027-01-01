@@ -1,6 +1,6 @@
-import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.13.1';
-import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.13.1';
-import { button, el } from './dom.js?v=0.13.1';
+import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.13.2';
+import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.13.2';
+import { button, el } from './dom.js?v=0.13.2';
 
 const VOICE_EXAMPLES = {
     manner: 'Ёмко, с юмором',

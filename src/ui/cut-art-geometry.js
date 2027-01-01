@@ -1,6 +1,6 @@
-import { CUT_ART } from '../data/cut-art.js?v=0.13.1';
-import { cutWidthClass } from './cut-geometry.js?v=0.13.1';
-import { cutStockKey } from '../data/cut-plans.js?v=0.13.1';
+import { CUT_ART } from '../data/cut-art.js?v=0.13.2';
+import { cutWidthClass } from './cut-geometry.js?v=0.13.2';
+import { cutStockKey } from '../data/cut-plans.js?v=0.13.2';
 
 export const CUT_ART_TIMING = { settleSec: 0.39, resultMotionSec: 0.65 };
 const SLICE_PILES = {

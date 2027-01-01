@@ -1,7 +1,7 @@
-import { BALANCE } from '../core/balance.js?v=0.13.1';
-import { nextBubbleTime, planVoice, renderTexture } from '../core/sound-plan.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.2';
+import { nextBubbleTime, planVoice, renderStir, renderTexture } from '../core/sound-plan.js?v=0.13.2';
 import { ART_SOUNDS, DOSE_SOUNDS, GARNISH_SOUNDS, placementSound, POUR_TYPES, TOOL_SOUNDS }
-    from '../data/pour-sounds.js?v=0.13.1';
+    from '../data/pour-sounds.js?v=0.13.2';
 
 const MASTER_GAIN = 0.95;
 const COMPRESSOR = { threshold: -6, knee: 1, ratio: 16, attack: 0, release: 0.075 };
@@ -23,6 +23,13 @@ const FINAL_DELAY_SEC = 0.14;
 const HAPPY_STARS = 4;
 const FAILURE_STARS = 2;
 const PRIORITY = { bubble: 0, effect: 1, loop: 2 };
+// Шорох под пальцем: тау нарастания и спада, пауза до спада и срок жизни голоса без движения.
+const STIR = { gain: 0.16, riseSec: 0.22, attackTau: 0.08, releaseTau: 0.045, holdSec: 0.07, tailSec: 0.6,
+    restSpeed: 6, fullSpeed: 220, floor: 0.35 };
+// Одиночный мазок: обваливание, смешивание, кнопка «Мешать».
+const STROKE = { gain: 0.17, seconds: 0.45, attack: 0.17, release: 0.22 };
+const STROKE_GAP_SEC = 0.4;
+const ICE_GAP_SEC = 0.9;
 const EFFECTS = {
     cut: [
         { filter: 'bandpass', q: 2.8, hz: 670, endHz: 390, gain: 0.54, seconds: 0.105 },
@@ -32,10 +39,6 @@ const EFFECTS = {
     basket: [{ filter: 'highpass', hz: 2550, endHz: 3600, gain: 0.105, seconds: 0.21 }],
     pop: [{ filter: 'bandpass', hz: 1550, endHz: 450, gain: 0.16, seconds: 0.055 }],
     bubble: [{ hz: 270, endHz: 455, gain: 0.105, seconds: 0.12, decayGain: 0.008 }],
-    whisk: [
-        { filter: 'bandpass', q: 1.8, hz: 1120, endHz: 520, gain: 0.41, seconds: 0.15, decayGain: 0.09 },
-        { filter: 'lowpass', hz: 470, endHz: 300, gain: 0.26, seconds: 0.135, decayGain: 0.09 },
-    ],
     ice: [
         { hz: 1350, gain: 0.26, seconds: 0.13 },
         { hz: 2110, gain: 0.23, seconds: 0.13, delay: 0.026 },
@@ -71,6 +74,10 @@ let noiseBuffer;
 const textures = new Map();
 let loop;
 let nextBubbleAt = 0;
+let stirBuffer;
+let stirVoice;
+let nextStrokeAt = 0;
+let nextIceAt = 0;
 
 export function soundEnabled() {
     return enabled;
@@ -148,8 +155,8 @@ function removeVoice(voice, stop = false) {
 function setEnvelope(gain, tone, start, end) {
     gain.setValueAtTime(0, start);
     if (tone.buffer) {
-        gain.linearRampToValueAtTime(tone.gain, start + SWELL_ATTACK_SEC);
-        gain.setValueAtTime(tone.gain, end - SWELL_RELEASE_SEC);
+        gain.linearRampToValueAtTime(tone.gain, start + (tone.attack ?? SWELL_ATTACK_SEC));
+        gain.setValueAtTime(tone.gain, end - (tone.release ?? SWELL_RELEASE_SEC));
         gain.linearRampToValueAtTime(0, end);
         return;
     }
@@ -227,9 +234,62 @@ function texture(type, layer) {
     return textures.get(key);
 }
 
+function stirTexture() {
+    if (!stirBuffer) {
+        const samples = renderStir(audioContext.sampleRate, Math.random);
+        stirBuffer = audioContext.createBuffer(1, samples.length, audioContext.sampleRate);
+        stirBuffer.getChannelData(0).set(samples);
+    }
+    return stirBuffer;
+}
+
+function stroke() {
+    const now = audioContext.currentTime;
+    if (now < nextStrokeAt || activeVoices.has(stirVoice) && now < stirVoice.quietAt) return;
+    nextStrokeAt = now + STROKE_GAP_SEC;
+    startVoice({ buffer: stirTexture(), hz: 1, ...STROKE }, now, PRIORITY.effect);
+}
+
+// Голос сам затихает и останавливается, если движения больше нет: пауза и уход с шага его не зависают.
+function settleStir(now) {
+    const { gain } = stirVoice.volume;
+    gain.setTargetAtTime(0, now, STIR.releaseTau);
+    stirVoice.quietAt = now;
+    stirVoice.end = now + STIR.tailSec;
+    stirVoice.source.stop(stirVoice.end);
+}
+
+/** Палец ведёт ложку; speed — в пикселях сцены за секунду. */
+export function stirMotion(speed) {
+    if (!canPlay() || !(speed > STIR.restSpeed)) return;
+    const now = audioContext.currentTime;
+    if (!activeVoices.has(stirVoice)) {
+        stirVoice = startVoice({ buffer: stirTexture(), hz: 1 }, now, PRIORITY.loop);
+        if (!stirVoice) return;
+        // Отмена автоматизации ниже не должна возвращать громкость по умолчанию.
+        stirVoice.volume.gain.value = 0;
+        // Отдельная плавная огибающая начала: скорость пальца на неё не влияет.
+        const rise = audioContext.createGain();
+        rise.gain.setValueAtTime(0, now);
+        rise.gain.linearRampToValueAtTime(1, now + STIR.riseSec);
+        stirVoice.volume.disconnect();
+        stirVoice.volume.connect(rise);
+        rise.connect(masterBus);
+        stirVoice.nodes.push(rise);
+    }
+    const level = STIR.gain * Math.min(1, STIR.floor + speed / STIR.fullSpeed);
+    const { gain } = stirVoice.volume;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(level, now, STIR.attackTau);
+    gain.setTargetAtTime(0, now + STIR.holdSec, STIR.releaseTau);
+    stirVoice.quietAt = now + STIR.holdSec;
+    stirVoice.end = now + STIR.tailSec;
+    stirVoice.source.stop(stirVoice.end);
+}
+
 function cue({ type, delay = 0, seconds }) {
     if (type === 'put') return play('put', { delay, pitch: variedPitch(BUBBLE_PITCH_VARIATION) });
-    if (type === 'stir') return play('whisk');
+    if (type === 'stir') return stroke();
     startVoice({ buffer: texture(type, 0), hz: 1, gain: POUR_TYPES[type].gain, seconds },
         audioContext.currentTime + delay, PRIORITY.effect);
 }
@@ -258,8 +318,11 @@ export function playStepSound(step, before, state) {
     if (step.verb === 'assemble') assemblySound(before, state);
     if (state.actions > before.actions && TOOL_SOUNDS[state.lastTool]) cue(TOOL_SOUNDS[state.lastTool]);
     if (step.verb === 'mix' && before.work !== state.work) {
-        play('whisk');
-        if (state.product === 'lemonade') play('ice');
+        stroke();
+        if (state.product === 'lemonade' && audioContext.currentTime >= nextIceAt) {
+            nextIceAt = audioContext.currentTime + ICE_GAP_SEC;
+            play('ice');
+        }
     }
     if (step.verb === 'turn' && state.events.some(event => event.type === 'flip')) play('flip');
     if (state.events.some(event => event.type === 'pop')) play('pop', { pitch: variedPitch(BUBBLE_PITCH_VARIATION) });
@@ -342,7 +405,9 @@ export function updateStationSound(step, state) {
 
 export function stopStationSound() {
     nextBubbleAt = 0;
-    if (audioContext) stopLoop();
+    if (!audioContext) return;
+    stopLoop();
+    if (activeVoices.has(stirVoice)) settleStir(audioContext.currentTime);
 }
 
 export function playFinalSound(stars) {
