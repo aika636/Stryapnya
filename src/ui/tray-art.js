@@ -1,17 +1,17 @@
-import { STOCK_SPRITES } from '../data/product-sizes.js?v=0.13.0';
-import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.13.0';
-import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.13.0';
-import { PLATE } from '../data/plate-layouts.js?v=0.13.0';
-import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.13.0';
-import { drawDishLayers } from './dish-art.js?v=0.13.0';
-import { latteCup } from './fondant-latte-scene.js?v=0.13.0';
-import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.13.0';
-import { cocoaCupFrame } from './serving-layers.js?v=0.13.0';
-import { servingArtwork } from './serving-size.js?v=0.13.0';
-import { wrappedShawarmaFrame } from './shawarma.js?v=0.13.0';
-import { popularOutcome } from '../data/popular-frames.js?v=0.13.0';
-import { drawTrifleGlass, drawTrifleStack } from './trifle-scene.js?v=0.13.0';
-import { drawCaesarPlate } from './caesar-art.js?v=0.13.0';
+import { STOCK_SPRITES } from '../data/product-sizes.js?v=0.13.1';
+import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.13.1';
+import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.13.1';
+import { PLATE } from '../data/plate-layouts.js?v=0.13.1';
+import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.13.1';
+import { drawDishLayers } from './dish-art.js?v=0.13.1';
+import { latteCup } from './fondant-latte-scene.js?v=0.13.1';
+import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.13.1';
+import { cocoaCupFrame } from './serving-layers.js?v=0.13.1';
+import { servingArtwork } from './serving-size.js?v=0.13.1';
+import { wrappedShawarmaFrame } from './shawarma.js?v=0.13.1';
+import { popularOutcome } from '../data/popular-frames.js?v=0.13.1';
+import { drawTrifleGlass, drawTrifleStack } from './trifle-scene.js?v=0.13.1';
+import { drawCaesarPlate } from './caesar-art.js?v=0.13.1';
 
 const SERVED_PORTIONS = {
     'compote.boiled': 'compote',

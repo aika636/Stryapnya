@@ -1,9 +1,9 @@
-import { BALANCE } from '../core/balance.js?v=0.13.0';
-import { FLAVORS, scoopPositions, WAFFLE_TOP } from '../core/desserts.js?v=0.13.0';
-import { PLATE, PLATE_LAYOUTS, tableSetting, TOPPING_Y } from '../data/plate-layouts.js?v=0.13.0';
-import { withServingSize } from './serving-size.js?v=0.13.0';
-import { palette, waffleMarkArea } from './dessert-controls.js?v=0.13.0';
-import { drawServingSupport } from './serving-support.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { FLAVORS, scoopPositions, WAFFLE_TOP } from '../core/desserts.js?v=0.13.1';
+import { PLATE, PLATE_LAYOUTS, tableSetting, TOPPING_Y } from '../data/plate-layouts.js?v=0.13.1';
+import { withServingSize } from './serving-size.js?v=0.13.1';
+import { palette, waffleMarkArea } from './dessert-controls.js?v=0.13.1';
+import { drawServingSupport } from './serving-support.js?v=0.13.1';
 
 const WAFFLE_PLATE = { x: 35, y: 120, w: 110, h: 72 };
 const WAFFLE_SOURCE = { w: 67, h: 36 };

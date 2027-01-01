@@ -1,5 +1,5 @@
-import { clipVesselFood } from './dish-fit.js?v=0.13.0';
-import { SCENE_SCALE, snapToScenePixel } from './scene-canvas.js?v=0.13.0';
+import { clipVesselFood } from './dish-fit.js?v=0.13.1';
+import { SCENE_SCALE, snapToScenePixel } from './scene-canvas.js?v=0.13.1';
 
 function pixelEdgeCost(pixels, first, second) {
     if (!pixels[first + 3] || !pixels[second + 3]) return 0;

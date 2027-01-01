@@ -1,6 +1,6 @@
-import { DOSE_GRIP } from './dose-controls.js?v=0.13.0';
-import { doseSourceFill, drawRecessedSurface, vesselLevelFrame } from './pour-effects.js?v=0.13.0';
-import { snapToScenePixel } from './scene-canvas.js?v=0.13.0';
+import { DOSE_GRIP } from './dose-controls.js?v=0.13.1';
+import { doseSourceFill, drawRecessedSurface, vesselLevelFrame } from './pour-effects.js?v=0.13.1';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.1';
 
 const TILT_STEPS = 12;
 const HAND_Y = 137;
@@ -380,7 +380,8 @@ function drawSourcePose(ctx, atlas, state, placement) {
         atlas.draw(ctx, drains && amount < 1 && atlas.has(level) ? level : frame, x, y);
     }
     else if (paintedPunch && pose > 0) {
-        atlas.draw(ctx, `dose.punch.shell.${pose}`, x, y);
+        const tiltedShell = `pour.punch.shell.${pose}`;
+        atlas.draw(ctx, atlas.has(tiltedShell) ? tiltedShell : `dose.punch.shell.${pose}`, x, y);
         const amount = doseSourceFill(state);
         if (amount > 0) {
             const scale = Math.sqrt(amount);
@@ -391,6 +392,7 @@ function drawSourcePose(ctx, atlas, state, placement) {
             atlas.draw(ctx, punchPose, x - nose.x, y - nose.y);
             ctx.restore();
         }
+        if (atlas.has(tiltedShell)) atlas.draw(ctx, `pour.punch.handle.${pose}`, x, y);
     } else if (paintedPunch) {
         const amount = doseSourceFill(state);
         const baseX = x - gripX;

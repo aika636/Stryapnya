@@ -1,4 +1,4 @@
-import { drawBoardPiece } from './cut-board-fit.js?v=0.13.0';
+import { drawBoardPiece } from './cut-board-fit.js?v=0.13.1';
 
 const SCATTER = [
     { x: -8, y: -3, size: 0.88, angle: -0.29 },

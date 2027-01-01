@@ -1,21 +1,21 @@
-import { scoopDuration, scoopSlot } from './serving-scoops.js?v=0.13.0';
-import { brothHerbContact, brothServingStage } from './serving-additions.js?v=0.13.0';
-import { LAYERED_RECIPES, SERVING_PORTION_SOURCE } from '../data/serving-art.js?v=0.13.0';
-import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.13.0';
-import { PLATE, PLATE_LAYOUTS, tableSetting } from '../data/plate-layouts.js?v=0.13.0';
-import { bliniFoldedFrame, elevenStewFrame, mimosaStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.13.0';
-import { medovikBakeFrame, medovikBakeStage, medovikUnevenRoll, mulledMug, newYearOutcome } from '../data/new-year-art.js?v=0.13.0';
-import { popularOutcome } from '../data/popular-frames.js?v=0.13.0';
-import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.0';
-import { noodleActions, NOODLE_GARNISH_LANDINGS, twelveStage } from '../data/party-twelve-art.js?v=0.13.0';
-import { MIX_BOWL_FRONT_WITH_RIM } from './mix-art.js?v=0.13.0';
-import { ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.13.0';
-import { MIXING_BOWL_OPENING, clipVesselFood, vesselOpening } from './dish-fit.js?v=0.13.0';
-import { drawVesselShadow } from './serving-support.js?v=0.13.0';
-import { PUNCH_MOVE_SEC } from './punch-mugs.js?v=0.13.0';
-import { steakVegetableFrame } from './pan-scene.js?v=0.13.0';
+import { scoopDuration, scoopSlot } from './serving-scoops.js?v=0.13.1';
+import { brothHerbContact, brothServingStage } from './serving-additions.js?v=0.13.1';
+import { LAYERED_RECIPES, SERVING_PORTION_SOURCE } from '../data/serving-art.js?v=0.13.1';
+import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.13.1';
+import { PLATE, PLATE_LAYOUTS, tableSetting } from '../data/plate-layouts.js?v=0.13.1';
+import { bliniFoldedFrame, elevenStewFrame, mimosaStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.13.1';
+import { medovikBakeFrame, medovikBakeStage, medovikUnevenRoll, mulledMug, newYearOutcome } from '../data/new-year-art.js?v=0.13.1';
+import { popularOutcome } from '../data/popular-frames.js?v=0.13.1';
+import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.1';
+import { noodleActions, NOODLE_GARNISH_LANDINGS, twelveStage } from '../data/party-twelve-art.js?v=0.13.1';
+import { MIX_BOWL_FRONT_WITH_RIM } from './mix-art.js?v=0.13.1';
+import { ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.13.1';
+import { MIXING_BOWL_OPENING, clipVesselFood, vesselOpening } from './dish-fit.js?v=0.13.1';
+import { drawVesselShadow } from './serving-support.js?v=0.13.1';
+import { PUNCH_MOVE_SEC } from './punch-mugs.js?v=0.13.1';
+import { steakVegetableFrame } from './pan-scene.js?v=0.13.1';
 
-import { drawMedovikKnife, MEDOVIK_SLICE_REVEAL } from './new-year-scene.js?v=0.13.0';
+import { drawMedovikKnife, MEDOVIK_SLICE_REVEAL } from './new-year-scene.js?v=0.13.1';
 
 const HOLIDAY_FOOT_Y = 179;
 const ELEVEN_FOOT_Y = 187;
@@ -111,7 +111,7 @@ export function servingAdditionDuration(layout, index) {
     if (layout === 'dragon_punch' && index === 0) return PUNCH_MOVE_SEC;
     if (index >= 0 && index === scoopSlot(layout)) return scoopDuration(layout);
     if (layout === 'pirozhki' && index === 0) return PASTRY_OPENING_SEC;
-    if (layout === 'tom_yum_load' && index > 0) return .52;
+    if (layout === 'tom_yum_load') return index === 0 ? .9 : .52;
     if (layout?.startsWith('chicken_broth') && index === 1) return .52;
     if (layout === 'cocoa' && index === 1) return .52;
     if (layout === 'vareniki' && index === 2) return .70;

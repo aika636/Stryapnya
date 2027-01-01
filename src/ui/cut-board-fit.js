@@ -1,4 +1,4 @@
-import { translateToScenePixel } from './scene-canvas.js?v=0.13.0';
+import { translateToScenePixel } from './scene-canvas.js?v=0.13.1';
 
 // Внутренняя поверхность cut.board.wide в координатах станции.
 // Перед светлой кромкой оставляем 2 экранных пикселя при масштабе ×2.

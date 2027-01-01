@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.13.0';
-import { baseComponent } from './recipe-parts.js?v=0.13.0';
-import { dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { baseComponent } from './recipe-parts.js?v=0.13.1';
+import { dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.13.1';
 
 function heat(id, label, vessel, inputs, output, timing, events = []) {
     return { id, label, verb: 'heat', zone: 'heat', inputs, output, params: { vessel, ...timing, events } };

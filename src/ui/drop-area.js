@@ -1,4 +1,4 @@
-import { dryRender } from './held-view.js?v=0.13.0';
+import { dryRender } from './held-view.js?v=0.13.1';
 
 // Запас за краем рисунка: палец у самой кромки всё ещё на посуде.
 const EDGE_PX = 3;

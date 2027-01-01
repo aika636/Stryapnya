@@ -1,4 +1,4 @@
-import { SCENE_SCALE } from './scene-canvas.js?v=0.13.0';
+import { SCENE_SCALE } from './scene-canvas.js?v=0.13.1';
 
 const STEPS = 6;
 const EDGE_STEPS = 3;

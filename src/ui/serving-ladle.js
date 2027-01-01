@@ -1,4 +1,4 @@
-import { clipPot } from './pot-opening.js?v=0.13.0';
+import { clipPot } from './pot-opening.js?v=0.13.1';
 
 const STEEL = { x: -11, y: 0, radiusX: 12.5, radiusY: 8 };
 const BRONZE = { x: -12.7, y: -3, radiusX: 11.6, radiusY: 6.3 };

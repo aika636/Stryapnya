@@ -1,15 +1,15 @@
-import { validNoodleToppings, legacyNoodleToppings, noodleName } from './noodle-toppings.js?v=0.13.0';
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.0';
-import { isTwelvePreview } from '../data/party-twelve-art.js?v=0.13.0';
-import { PANCAKE_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.0';
-import { FAMILIES } from '../data/catalog.js?v=0.13.0';
-import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.13.0';
-import { cleanArtwork, isArtworkLayout } from './desserts.js?v=0.13.0';
-import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.13.0';
-import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS } from '../data/plate-layouts.js?v=0.13.0';
-import { BALANCE } from './balance.js?v=0.13.0';
-import { isServingStep } from './recipe.js?v=0.13.0';
-import { titleId, titlesForRecipe } from './titles.js?v=0.13.0';
+import { validNoodleToppings, legacyNoodleToppings, noodleName } from './noodle-toppings.js?v=0.13.1';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.1';
+import { isTwelvePreview } from '../data/party-twelve-art.js?v=0.13.1';
+import { PANCAKE_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.1';
+import { FAMILIES } from '../data/catalog.js?v=0.13.1';
+import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.13.1';
+import { cleanArtwork, isArtworkLayout } from './desserts.js?v=0.13.1';
+import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.13.1';
+import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS } from '../data/plate-layouts.js?v=0.13.1';
+import { BALANCE } from './balance.js?v=0.13.1';
+import { isServingStep } from './recipe.js?v=0.13.1';
+import { titleId, titlesForRecipe } from './titles.js?v=0.13.1';
 
 const VERSION = 1;
 const MAX_SEED = 0xffffffff;

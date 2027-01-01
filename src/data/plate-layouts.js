@@ -365,7 +365,7 @@ function recipeTransfer(labels, frame, zone, hints, finishAction) {
         y: labels.length > 4 ? (index < 4 ? 214 : 126) : HOME.y + 7,
     }));
     return {
-        label: labels[0], hint: hints?.[0], hints, showTarget: Boolean(hints), labels, zone, frame, homes,
+        label: labels[0], hint: hints?.[0], hints, labels, zone, frame, homes,
         ordered: true, zones: labels.map((_, index) => ({ ...MAIN, id: `portion_${index}` })),
         tools: labels.map(() => null), finishAction,
         ...(finishAction && { finishHint: 'Коснись пашота, чтобы разрезать яйцо' }),
@@ -502,7 +502,7 @@ export const PLATE_LAYOUTS = {
     tacos: { ...single('world.plate', null, 'Подать тако', 'Перенеси тако на тарелку'), homes: [WORLD_SERVING_HOME] },
     roast_chicken: { ...single('world.plate', null, 'Подать курицу', 'Перенеси курицу с картошкой на тарелку'), homes: [WORLD_SERVING_HOME] },
     steak: steakPlate,
-    tom_yum: { ...single('world.tom_yum.bowl', null, 'Подать том-ям', 'Перенеси суп в глубокую миску'),
+    tom_yum: { ...single('world.tom_yum.bowl', 'ladle', 'Подать том-ям', 'Перенеси суп половником в глубокую миску'),
         homes: [{ x: 56, y: 214 }] },
     lasagna_layers: {
         zone: 'table', frame: 'lasagna.layer.0', layers: LASAGNA_LAYERS, ordered: true,

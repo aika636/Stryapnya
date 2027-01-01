@@ -1,6 +1,6 @@
-import { CATALOG, UNAVAILABLE_DISHES } from './catalog.js?v=0.13.0';
-import { RECIPES } from './recipes.js?v=0.13.0';
-import { instantiate, TEMPLATES } from './templates.js?v=0.13.0';
+import { CATALOG, UNAVAILABLE_DISHES } from './catalog.js?v=0.13.1';
+import { RECIPES } from './recipes.js?v=0.13.1';
+import { instantiate, TEMPLATES } from './templates.js?v=0.13.1';
 
 export function selectionFor(recipeId, options = {}) {
     const entry = CATALOG.find(item => item.recipeId === recipeId);

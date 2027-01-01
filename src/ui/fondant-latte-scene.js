@@ -1,10 +1,10 @@
-import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.13.0';
-import { BALANCE } from '../core/balance.js?v=0.13.0';
-import { LATTE_SURFACE } from '../core/desserts.js?v=0.13.0';
-import { POT } from '../core/gesture.js?v=0.13.0';
-import { MIX_BOWL, mixSurface, mixTool } from '../core/mix.js?v=0.13.0';
-import { doseSourceFill, vesselLevelFrame, drawDoseStream, drawLiquidStream, drawPourRipple, drawReleasingStream } from './pour-effects.js?v=0.13.0';
-import { drawMixStages, mixToolPoint } from './mix-art.js?v=0.13.0';
+import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { LATTE_SURFACE } from '../core/desserts.js?v=0.13.1';
+import { POT } from '../core/gesture.js?v=0.13.1';
+import { MIX_BOWL, mixSurface, mixTool } from '../core/mix.js?v=0.13.1';
+import { doseSourceFill, vesselLevelFrame, drawDoseStream, drawLiquidStream, drawPourRipple, drawReleasingStream } from './pour-effects.js?v=0.13.1';
+import { drawMixStages, mixToolPoint } from './mix-art.js?v=0.13.1';
 
 const MIX_FRAMES = {
     fondant_eggs: ['fondant.eggs.raw', 'fondant.eggs.ribbons', 'fondant.eggs.smooth'],
@@ -247,11 +247,16 @@ function drawMilkDose(ctx, atlas, state, surfaceY, time) {
     ctx.restore();
 }
 
+function latteDoseFrame(amount) {
+    if (amount === 0) return 'latte.cup.espresso';
+    return amount < BALANCE.dose.lowBelow ? 'latte.cup.blended' : 'latte.cup.full';
+}
+
 export function drawFondantLatteDose(ctx, atlas, state, time) {
     const fondant = state.source === 'fondant_batter';
     const target = fondant
         ? (state.amount === 0 ? 'fondant.form.empty' : state.amount < BALANCE.dose.slowAt ? 'fondant.form.low' : 'oven.fondant.raw')
-        : (state.amount < 0.2 ? 'latte.cup.espresso' : state.amount < BALANCE.dose.lowBelow ? 'latte.cup.blended' : 'latte.cup.full');
+        : latteDoseFrame(state.amount);
     const servingX = fondant ? DOSE_RECEIVER.x : DOSE_RECEIVER.x + 5;
     atlas.draw(ctx, target, servingX, DOSE_RECEIVER.y);
     const surfaceDrop = {

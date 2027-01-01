@@ -1,4 +1,4 @@
-import { STEAK_HEAT, STEAK_VEGETABLES_HEAT, TACOS_HEAT, TACO_SHELL_HEAT, TOM_YUM_HEAT } from './world-kitchen-outcomes.js?v=0.13.0';
+import { STEAK_HEAT, STEAK_VEGETABLES_HEAT, TACOS_HEAT, TACO_SHELL_HEAT, TOM_YUM_HEAT } from './world-kitchen-outcomes.js?v=0.13.1';
 
 function outcomes(variants, extra = {}) {
     const labels = {};

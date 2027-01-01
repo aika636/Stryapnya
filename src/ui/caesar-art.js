@@ -1,4 +1,4 @@
-import { CAESAR_LOAD_SEC, MIX_BOWL } from '../core/mix.js?v=0.13.0';
+import { CAESAR_LOAD_SEC, MIX_BOWL } from '../core/mix.js?v=0.13.1';
 
 export const CAESAR_SERVING_SCALE = 1.27;
 export const CAESAR_BOWL = { x: MIX_BOWL.x, y: 174, surfaceY: 169, markX: 171 };
@@ -47,7 +47,7 @@ const CHERRY_PILE = [[-18, -5], [7, -10], [19, 3]];
 const PARMESAN_PILE = [[-4, -1], [1, -3], [4, -1], [-3, 2], [1, 2], [4, 3]];
 
 const CHICKEN_FILTER = {
-    pale: 'saturate(.54) hue-rotate(-18deg) brightness(1.09)',
+    pale: 'saturate(.78) brightness(1.07)',
     overdone: 'brightness(.78) saturate(1.03)',
     burnt: 'brightness(.51) saturate(.8)',
 };

@@ -1,8 +1,8 @@
-import { PLATE, PLATE_LAYOUTS, tableSetting } from '../data/plate-layouts.js?v=0.13.0';
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.0';
-import { tableTarget } from './serving-carry.js?v=0.13.0';
-import { frameContains } from './drop-area.js?v=0.13.0';
-import { okroshkaDrySurface } from './okroshka-surface.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, tableSetting } from '../data/plate-layouts.js?v=0.13.1';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.1';
+import { tableTarget } from './serving-carry.js?v=0.13.1';
+import { frameContains } from './drop-area.js?v=0.13.1';
+import { okroshkaDrySurface } from './okroshka-surface.js?v=0.13.1';
 
 // Доли видимого кадра: центр и полуоси поверхности, на которую кладут продукт.
 const PLATE_WELL = [.5, .52, .39, .33];
@@ -34,8 +34,8 @@ const CREAM_CORNERS = [[0, -.99], [.47, -.49], [.74, -.10], [1, .36], [.86, .72]
     [-.72, -.10], [-.47, -.49]];
 const BOARD_TOP = [.5, .44, .39, .30, 'board'];
 const CONTOUR_COLOR = '#fff4d5';
-const CONTOUR_EDGE = '#51382c';
 const STROKE_RADIUS_PX = 1.15;
+const TARGET_DASH_PX = [2.5, 2];
 const PERIMETER_SAMPLES = 32;
 const EDGE_STEPS = 8;
 const CURVE_STEPS = 12;
@@ -125,10 +125,8 @@ export function paintServingTarget(ctx, guide) {
         ctx.closePath();
     } else ctx.ellipse(x, y, radiusX, radiusY, 0, 0, 2 * Math.PI);
     ctx.lineJoin = 'round';
-    ctx.lineWidth = STROKE_RADIUS_PX * 2;
-    ctx.strokeStyle = CONTOUR_EDGE;
-    ctx.stroke();
-    ctx.lineWidth = 1.1;
+    ctx.setLineDash?.(TARGET_DASH_PX);
+    ctx.lineWidth = 1;
     ctx.strokeStyle = CONTOUR_COLOR;
     ctx.stroke();
     ctx.restore();

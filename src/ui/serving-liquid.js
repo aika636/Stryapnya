@@ -1,4 +1,5 @@
-import { clipPot } from './pot-opening.js?v=0.13.0';
+import { clipPot } from './pot-opening.js?v=0.13.1';
+import { popularOutcome } from '../data/popular-frames.js?v=0.13.1';
 
 const FAMILIES = {
     'soup.boiled': 'soup',
@@ -7,6 +8,7 @@ const FAMILIES = {
     'moon_porridge.mixed': 'moon',
     'glowcap_soup.boiled': 'glowcap',
     'dragon_punch.poured': 'punch',
+    'tom_yum.boiled': 'tom_yum',
 };
 
 // Средний цвет фактуры, снятой с поверхности каждого исхода.
@@ -18,9 +20,9 @@ const PALETTES = {
         burnt: { edge: '#6d2f08', body: '#8f3e0b', light: '#a46339' },
     },
     beet: {
-        pale: { edge: '#8d4e3e', body: '#ba6752', light: '#c78473' },
+        pale: { edge: '#a25049', body: '#cd6b64', light: '#f5b5a3' },
         golden: { edge: '#781a16', body: '#9e221d', light: '#b04c48' },
-        overdone: { edge: '#47170e', body: '#5e1e13', light: '#7d4940' },
+        overdone: { edge: '#5a201a', body: '#932e25', light: '#c87561' },
         burnt: { edge: '#5b2519', body: '#783121', light: '#92584b' },
     },
     moon: {
@@ -47,6 +49,12 @@ const PALETTES = {
         overdone: { edge: '#341416', body: '#441a1d', light: '#684648' },
         burnt: { edge: '#4e1b10', body: '#662415', light: '#834e41' },
     },
+    tom_yum: {
+        pale: { edge: '#aa581b', body: '#dd7d34', light: '#ffc780' },
+        golden: { edge: '#a34418', body: '#d3651e', light: '#ffb759' },
+        overdone: { edge: '#7c3114', body: '#b7470f', light: '#ec9044' },
+        burnt: { edge: '#5d3325', body: '#874d31', light: '#bf8050' },
+    },
 };
 
 const CLOUDY_PALETTES = {
@@ -57,9 +65,9 @@ const CLOUDY_PALETTES = {
         burnt: { edge: '#6d2f08', body: '#8f3e0b', light: '#a46339' },
     },
     beet: {
-        pale: { edge: '#8f5141', body: '#bc6a56', light: '#c98676' },
+        pale: { edge: '#914c44', body: '#bd6b60', light: '#e2a99a' },
         golden: { edge: '#87301e', body: '#b13f27', light: '#c06350' },
-        overdone: { edge: '#4d1b13', body: '#652419', light: '#824e45' },
+        overdone: { edge: '#5c261f', body: '#8b3a31', light: '#ad685a' },
         burnt: { edge: '#5b2519', body: '#783121', light: '#92584b' },
     },
 };
@@ -71,6 +79,11 @@ export function ladleFamily(portion) {
 
 export function ladleLiquid(portion, stage) {
     const family = ladleFamily(portion);
+    if (family === 'tom_yum') {
+        const outcome = popularOutcome(portion.id, portion.outcome, portion.tags, portion.critical);
+        const texture = `pot.tom_yum.${outcome}`;
+        return { texture, scoop: texture, colors: PALETTES.tom_yum[outcome], stage: outcome };
+    }
     const cloudy = CLOUDY_PALETTES[family] && portion.tags?.some(tag => tag === 'cloudy' || tag === 'foam_cap');
     const suffix = cloudy ? '.cloudy' : '';
     const palette = cloudy ? CLOUDY_PALETTES : PALETTES;

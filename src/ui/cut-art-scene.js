@@ -1,12 +1,12 @@
-import { visibleCutArea } from './cut-area.js?v=0.13.0';
-import { unscaleCutPoint } from './cut-product-scale.js?v=0.13.0';
-import { cutStock, fixedCutPieceFrame, pieceProgress, potatoStickFrame, restingCutPiece } from './cut-art-geometry.js?v=0.13.0';
-import { cutWidthClass } from './cut-geometry.js?v=0.13.0';
-import { drawBoardPiece, fitBoardPiece } from './cut-board-fit.js?v=0.13.0';
-import { dicePortion, drawDicePortion, hasLooseDice, looseLeafPortion } from './cut-dice-pile.js?v=0.13.0';
-import { cutSilhouette, cutSliceBox, describeCutStock, drawCrossSection, drawCutFragment, drawWholeCutStock } from './cut-silhouette.js?v=0.13.0';
-import { BALANCE } from '../core/balance.js?v=0.13.0';
-import { resetScene, sizeSceneCanvas, snapToScenePixel, translateToScenePixel, SCENE_SCALE } from './scene-canvas.js?v=0.13.0';
+import { visibleCutArea } from './cut-area.js?v=0.13.1';
+import { unscaleCutPoint } from './cut-product-scale.js?v=0.13.1';
+import { cutStock, fixedCutPieceFrame, pieceProgress, potatoStickFrame, restingCutPiece } from './cut-art-geometry.js?v=0.13.1';
+import { cutWidthClass } from './cut-geometry.js?v=0.13.1';
+import { drawBoardPiece, fitBoardPiece } from './cut-board-fit.js?v=0.13.1';
+import { dicePortion, drawDicePortion, hasLooseDice, looseLeafPortion } from './cut-dice-pile.js?v=0.13.1';
+import { cutSilhouette, cutSliceBox, describeCutStock, drawCrossSection, drawCutFragment, drawWholeCutStock } from './cut-silhouette.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { resetScene, sizeSceneCanvas, snapToScenePixel, translateToScenePixel, SCENE_SCALE } from './scene-canvas.js?v=0.13.1';
 
 const SEPARATE_UNTIL = 0.22;
 const PIECE_GAP_PX = 4;

@@ -1,18 +1,17 @@
-import { drawLiquidTexture, ladleLiquid } from './serving-liquid.js?v=0.13.0';
-import { COPPER_WELL, STEEL_WELL, drawBoilBubble, drawCookedMoonRice, drawOpenPot, drawPotLiquid, drawPotSurface } from './pot-opening.js?v=0.13.0';
-import { drawThirteenPot } from './party-thirteen-scene.js?v=0.13.0';
-import { drawTwelvePot } from './party-twelve-scene.js?v=0.13.0';
-import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.13.0';
-import { POT, SKIM } from '../core/gesture.js?v=0.13.0';
-import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.13.0';
-import { drawGarnishes } from './portions.js?v=0.13.0';
-import { depthFrame, PAL } from './atlas.js?v=0.13.0';
-import { drawSoupGlow } from './soup-glow.js?v=0.13.0';
-import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.13.0';
-import { drawElevenPot } from './party-eleven-scene.js?v=0.13.0';
-import { drawNewYearHeat } from './new-year-scene.js?v=0.13.0';
-import { drawVesselShadow } from './serving-support.js?v=0.13.0';
-import { drawCompoteSurface } from './compote-scene.js?v=0.13.0';
+import { drawLiquidTexture, ladleLiquid } from './serving-liquid.js?v=0.13.1';
+import { COPPER_WELL, STEEL_WELL, drawBoilBubble, drawCookedMoonRice, drawOpenPot, drawPotLiquid, drawPotSurface } from './pot-opening.js?v=0.13.1';
+import { drawThirteenPot } from './party-thirteen-scene.js?v=0.13.1';
+import { drawTwelvePot } from './party-twelve-scene.js?v=0.13.1';
+import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.13.1';
+import { POT, SKIM } from '../core/gesture.js?v=0.13.1';
+import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.13.1';
+import { drawGarnishes } from './portions.js?v=0.13.1';
+import { depthFrame, PAL } from './atlas.js?v=0.13.1';
+import { drawSoupGlow } from './soup-glow.js?v=0.13.1';
+import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.13.1';
+import { drawElevenPot } from './party-eleven-scene.js?v=0.13.1';
+import { drawNewYearHeat } from './new-year-scene.js?v=0.13.1';
+import { drawCompoteSurface } from './compote-scene.js?v=0.13.1';
 
 const BROTH = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown,
     burnt: PAL.dark, monolith: PAL.ink };
@@ -32,7 +31,8 @@ const PILAF_SURFACE_LIFT = 25;
 const VARENIKI_POT_SIZE = { w: 40, h: 26 };
 const VARENIKI_WATER = '#7b9ba8';
 const TOM_YUM_SURFACE_INSET = { base: 23, mushroom: 23, raw: 23, pale: 23, golden: 23, overdone: 22, burnt: 22 };
-const TOM_YUM_SERVING_POT = { scaleX: 1.95, scaleY: 1.95, bottom: 12 };
+const TOM_YUM_BASE_STOCK = '#c4652c';
+const TOM_YUM_REDUCED_STOCK = '#965027';
 const SPAGHETTI_SOFTEN_AFTER = 0.18;
 const SPAGHETTI_TIP_TOP_PX = 44;
 const SPAGHETTI_SINK_PX = 13;
@@ -299,31 +299,17 @@ function drawMoonRipples(ctx, state, x) {
     ctx.restore();
 }
 
-export function drawTomYumPot(ctx, atlas, stage, x, y, amount = 1) {
+export function drawTomYumPot(ctx, atlas, stage, x, y, fill = 1) {
     drawOpenPot(ctx, atlas, x, y, () => {
-        if (stage && amount > 0) {
-            ctx.save();
-            if (amount < 1) {
-                const surface = y - TOM_YUM_SURFACE_INSET[stage];
-                const radius = 22;
-                ctx.beginPath();
-                ctx.rect(x + radius - 2 * radius * amount, surface - 22, 2 * radius * amount, 24);
-                ctx.clip();
-            }
-            atlas.draw(ctx, `pot.tom_yum.${stage}`, x, y - TOM_YUM_SURFACE_INSET[stage]);
-            ctx.restore();
-        }
+        if (!stage || fill <= 0) return;
+        const paint = () => atlas.draw(ctx, `pot.tom_yum.${stage}`, x, y - TOM_YUM_SURFACE_INSET[stage]);
+        if (stage === 'burnt') return paint();
+        const reduced = stage === 'overdone';
+        const depth = 1 - fill;
+        const surface = { x, y: y + STEEL_WELL.y + (reduced ? 2 : 1) + depth * 4,
+            radiusX: STEEL_WELL.radiusX * (.85 + .15 * fill), radiusY: STEEL_WELL.radiusY * (.4 + .6 * fill) };
+        drawPotLiquid(ctx, surface, reduced ? TOM_YUM_REDUCED_STOCK : TOM_YUM_BASE_STOCK, paint);
     });
-
-}
-
-export function drawTomYumSource(ctx, atlas, stage, { x, y }, amount, resting = false) {
-    ctx.save();
-    ctx.translate(x, y + TOM_YUM_SERVING_POT.bottom);
-    ctx.scale(TOM_YUM_SERVING_POT.scaleX, TOM_YUM_SERVING_POT.scaleY);
-    if (resting) drawVesselShadow(ctx, atlas, depthFrame(atlas, 'station.pot'), 0, 0);
-    drawTomYumPot(ctx, atlas, stage, 0, 0, amount);
-    ctx.restore();
 }
 
 export function drawRestingPotShadow(ctx, position, product) {
@@ -345,7 +331,8 @@ export function settlePotPosition(from, to, elapsed, reduce) {
 export function drawBurnerTarget(ctx, overBurner) {
     ctx.save();
     ctx.strokeStyle = overBurner ? '#ffe4a3' : '#f3c479b0';
-    ctx.lineWidth = overBurner ? 2 : 1;
+    ctx.lineWidth = 1;
+    ctx.setLineDash?.([2.5, 2]);
     ctx.beginPath();
     ctx.ellipse(POT.burner.x, POT.burner.y - 5, 37, 13, 0, 0, 2 * Math.PI);
     ctx.stroke();

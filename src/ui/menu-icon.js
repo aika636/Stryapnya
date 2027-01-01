@@ -1,4 +1,4 @@
-import { el } from './dom.js?v=0.13.0';
+import { el } from './dom.js?v=0.13.1';
 
 const ICON_WIDTH = 152;
 const ICON_HEIGHT = 124;

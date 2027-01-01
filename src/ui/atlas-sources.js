@@ -1,5 +1,5 @@
-import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.0';
-import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.13.0';
+import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.1';
+import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.13.1';
 export const ALBUM_THUMB_SOURCES = [
     'party-thirteen-thumbs',
     'party-twelve-thumbs',
@@ -38,6 +38,7 @@ export const BOWL_FILL_STEPS = 12;
 // Порядок совпадает с приоритетом отрисовки при совпадении ключей.
 export const SOURCE_PRIORITY = [
     'heat-effects',
+    'pour-vessels',
     'oven-browning',
     'serving-repairs',
     ...SERVING_ART_SOURCES,

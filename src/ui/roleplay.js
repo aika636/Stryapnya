@@ -1,13 +1,13 @@
-import { recipeForSelection, selectForm, selectedForm, selectionFor } from '../data/catalog-selection.js?v=0.13.0';
-import { TEMPLATES, combinesForms } from '../data/templates.js?v=0.13.0';
-import { albumVariant } from '../core/album.js?v=0.13.0';
-import { createDishPreview } from './dish-preview.js?v=0.13.0';
-import { fridgeIcon } from './fridge.js?v=0.13.0';
-import { tableFrame } from './fridge-table.js?v=0.13.0';
-import { menuFrame } from './recipe-menu.js?v=0.13.0';
-import { isSafeSummary } from '../core/proposal.js?v=0.13.0';
-import { button, el } from './dom.js?v=0.13.0';
-import { portionName } from './portions.js?v=0.13.0';
+import { recipeForSelection, selectForm, selectedForm, selectionFor } from '../data/catalog-selection.js?v=0.13.1';
+import { TEMPLATES, combinesForms } from '../data/templates.js?v=0.13.1';
+import { albumVariant } from '../core/album.js?v=0.13.1';
+import { createDishPreview } from './dish-preview.js?v=0.13.1';
+import { fridgeIcon } from './fridge.js?v=0.13.1';
+import { tableFrame } from './fridge-table.js?v=0.13.1';
+import { menuFrame } from './recipe-menu.js?v=0.13.1';
+import { isSafeSummary } from '../core/proposal.js?v=0.13.1';
+import { button, el } from './dom.js?v=0.13.1';
+import { portionName } from './portions.js?v=0.13.1';
 
 const DRAFT_MESSAGES = {
     changed: 'Чат сменился — итог не вставлен',

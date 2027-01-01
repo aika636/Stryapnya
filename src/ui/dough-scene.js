@@ -1,18 +1,18 @@
-import { looseRoll } from '../core/verbs/cut.js?v=0.13.0';
-import { thirteenHeatPortion } from '../data/party-thirteen-art.js?v=0.13.0';
-import { twelveOvenFrame } from '../data/party-twelve-art.js?v=0.13.0';
-import { drawElevenShape } from './party-eleven-scene.js?v=0.13.0';
-import { drawNewYearShape } from './new-year-scene.js?v=0.13.0';
-import { NEW_YEAR_OVEN } from '../data/new-year-art.js?v=0.13.0';
-import { POPULAR_TOPPINGS } from '../data/popular-frames.js?v=0.13.0';
-import { drawShawarma } from './shawarma.js?v=0.13.0';
-import { BALANCE } from '../core/balance.js?v=0.13.0';
-import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.13.0';
-import { COOKIE_FORMS, pelmeniSeal, pocketSeamOpen, shapeInTarget, SHAPE_BOARD, SHAPE_MOVE_SEC, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.13.0';
-import { depthFrame, PAL } from './atlas.js?v=0.13.0';
-import { drawBrowning, ovenBrowning } from './oven-browning.js?v=0.13.0';
-import { drawBoardPiece, drawUniformFrameBox } from './cut-board-fit.js?v=0.13.0';
-import { shashlikCutPieces } from './cut-art-geometry.js?v=0.13.0';
+import { looseRoll } from '../core/verbs/cut.js?v=0.13.1';
+import { thirteenHeatPortion } from '../data/party-thirteen-art.js?v=0.13.1';
+import { twelveOvenFrame } from '../data/party-twelve-art.js?v=0.13.1';
+import { drawElevenShape } from './party-eleven-scene.js?v=0.13.1';
+import { drawNewYearShape } from './new-year-scene.js?v=0.13.1';
+import { NEW_YEAR_OVEN } from '../data/new-year-art.js?v=0.13.1';
+import { POPULAR_TOPPINGS } from '../data/popular-frames.js?v=0.13.1';
+import { drawShawarma } from './shawarma.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.13.1';
+import { COOKIE_FORMS, pelmeniSeal, pocketSeamOpen, shapeInTarget, SHAPE_BOARD, SHAPE_MOVE_SEC, SHAPE_SIZES } from '../core/verbs/shape.js?v=0.13.1';
+import { depthFrame, PAL } from './atlas.js?v=0.13.1';
+import { drawBrowning, ovenBrowning } from './oven-browning.js?v=0.13.1';
+import { drawBoardPiece, drawUniformFrameBox } from './cut-board-fit.js?v=0.13.1';
+import { shashlikCutPieces } from './cut-art-geometry.js?v=0.13.1';
 
 const FORMED_LOAF = { x: SHAPE_BOARD.x, y: SHAPE_BOARD.y, width: 89, height: 24.5, angle: .19 };
 const DOUGH_ANGLE = 0.19;
@@ -50,6 +50,12 @@ const TRAY_SHADOW = { depth: 1.6, edge: '#60402B52', contact: '#60402B72' };
 const MAX_UNEVEN_SHADE = 0.25;
 const FILLING_SIZE = { width: 21, height: 12 };
 const ROLL_MAT_CENTER = { x: 90, y: 156 };
+const ROLL_MAT_HALF = { width: 52, height: 29 };
+
+export function hitsRollMat({ x, y }) {
+    return Math.abs(x - ROLL_MAT_CENTER.x) <= ROLL_MAT_HALF.width &&
+        Math.abs(y - ROLL_MAT_CENTER.y) <= ROLL_MAT_HALF.height;
+}
 const ROLL_SEAT_PX = 7;
 const DOOR = { x: 23, y: 98, w: 134, h: 75 };
 const OPEN_DOOR = { x: 4, y: 96, w: 172, h: 115 };
@@ -145,7 +151,7 @@ function drawShapeSamples(ctx, atlas, state, inputs) {
         ctx.translate(x, y);
         drawSample(0, 0, depth, true);
         const scale = wrapper ? HAND_FORM_SCALE : 1;
-        drawContour(ctx, radiusX * scale, radiusY * scale, depth);
+        if (depth > 0 || !wrapper) drawContour(ctx, radiusX * scale, radiusY * scale, depth);
         ctx.restore();
     }
     for (const [index, value] of pressure.entries()) {
@@ -396,14 +402,13 @@ function drawPastryShape(ctx, atlas, state, filling) {
     box(ctx, atlas, closing ? frame(state.depth) : 'dough.round', 0, 0, width, height);
     if (!closing) box(ctx, atlas, `shape.pirozhok.filling.${filling}`, 0, -1,
         FILLING_SIZE.width * HAND_FORM_SCALE, FILLING_SIZE.height * HAND_FORM_SCALE);
-    drawContour(ctx, radiusX * HAND_FORM_SCALE, radiusY * HAND_FORM_SCALE, state.depth);
+    if (state.depth > 0) drawContour(ctx, radiusX * HAND_FORM_SCALE, radiusY * HAND_FORM_SCALE, state.depth);
     ctx.restore();
 }
 
 function drawRollShape(ctx, atlas, state, ingredients) {
     const { x, y } = ROLL_MAT_CENTER;
     const suffix = ingredients.includes('salmon') ? '.salmon' : '';
-    const finished = state.phase === 'done';
     const progress = rolledDoughProgress(state);
     const packed = state.pressure.length > 0 || state.depth >= BALANCE.shape.underMax;
     if (packed) {
@@ -420,11 +425,7 @@ function drawRollShape(ctx, atlas, state, ingredients) {
             atlas.draw(ctx, `rolls.layer.${layer}`, x, y);
         }
     }
-    if (finished) return;
-    ctx.save();
-    ctx.translate(x, y + ROLL_SEAT_PX);
-    drawContour(ctx, ...SHAPE_SIZES.sushi_roll, state.depth);
-    ctx.restore();
+    if (state.phase !== 'done' && state.depth > 0) drawPressureMeter(ctx, state.depth);
 }
 
 export function drawShape(ctx, atlas, state, inputs, recipe, shashlikCut) {

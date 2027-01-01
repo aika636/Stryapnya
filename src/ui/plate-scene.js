@@ -1,60 +1,61 @@
-import { CAESAR_SERVING_SCALE, caesarPlateLayers } from './caesar-art.js?v=0.13.0';
-import { clipVesselFood } from './dish-fit.js?v=0.13.0';
-import { drawPunchMug, PUNCH_MOVE_SEC, punchHeat, punchMugAmount } from './punch-mugs.js?v=0.13.0';
-import { drawLiquidTexture, ladleFamily, ladleLiquid } from './serving-liquid.js?v=0.13.0';
-import { drawDippedScoop, drawScoop, scoopLip } from './serving-ladle.js?v=0.13.0';
-import { STEEL_WELL, clipPot, drawOpenPot, drawPotLiquid } from './pot-opening.js?v=0.13.0';
-import { drawDoseStream, drawLiquidStream, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.13.0';
-import { condimentTransfer, drawServingCondiments, isServingCondiment } from './serving-additions.js?v=0.13.0';
-import { drawRoastForm, ROAST_FORM_BOTTOM_PX, ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.13.0';
-import { drawThirteenPlate } from './party-thirteen-scene.js?v=0.13.0';
-import { isThirteen, noodlesState, thirteenFrame } from '../data/party-thirteen-art.js?v=0.13.0';
-import { drawTwelvePlate, potTransferDuration } from './party-twelve-scene.js?v=0.13.0';
-import { drawElevenPlate } from './party-eleven-scene.js?v=0.13.0';
-import { drawNewYearPlate } from './new-year-scene.js?v=0.13.0';
-import { drawWokPortion, drawWokSource } from './wok.js?v=0.13.0';
-import { kitchenHeat, tacoCrustSuffix } from '../data/world-kitchen-art.js?v=0.13.0';
-import { drawTomYumPot, drawTomYumSource } from './pot-scene.js?v=0.13.0';
-import { drawPanSource, drawToastServingPan } from './pan-scene.js?v=0.13.0';
-import { drawBoat, drawBoatSource } from './khachapuri.js?v=0.13.0';
-import { dryRender, heldInView } from './held-view.js?v=0.13.0';
-import { nextServingPortion, paintServingTarget, servingTargetGuide } from './serving-target.js?v=0.13.0';
-import { drawnDropArea, drawnSources } from './drop-area.js?v=0.13.0';
-import { drawFillingBlend, drawFillingBowls, drawFillingLayer, fillingPour, isFillingBowl } from './filling-bowls.js?v=0.13.0';
-import { drawToppingTray } from './shake-art.js?v=0.13.0';
-import { COMPOTE_POUR_SEC, drawCompoteServing } from './compote-scene.js?v=0.13.0';
-import { drawCakeBatterSource, drawCakePour } from './cake-pour.js?v=0.13.0';
-import { H, W } from './scene.js?v=0.13.0';
-import { SCENE_SCALE } from './scene-canvas.js?v=0.13.0';
-import { SALAD_LAYERS } from './salad-pieces.js?v=0.13.0';
-import { scoopCount, scoopDuration, scoopSlot, servingScoops } from './serving-scoops.js?v=0.13.0';
-import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.13.0';
-import { TOPPED_PORTIONS } from '../data/portion-frames.js?v=0.13.0';
-import { drawFondantLattePlate } from './fondant-latte-scene.js?v=0.13.0';
-import { isDessert } from '../core/desserts.js?v=0.13.0';
-import { drawDessert, drawDessertPalette, drawDessertStation } from './dessert-art.js?v=0.13.0';
-import { PIZZA_ASSEMBLY_Y, PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale, servingTableFit, tableInputPoint,
-    tableScenePoint, tableSetting } from '../data/plate-layouts.js?v=0.13.0';
-import { TRANSFER_RECIPES } from '../data/serving-art.js?v=0.13.0';
-import { isServingStep } from '../core/recipe.js?v=0.13.0';
-import { wrappedShawarmaFrame, LOOSE_SHAWARMA_FRAME, WRAPPED_SHAWARMA_FRAME } from './shawarma.js?v=0.13.0';
-import { drawBreadSource, drawDishLayers, heatOf, drawPastaCheese, drawLemonadeSource, drawSaladCarry, drawSaladInWell, drawSaladServingBowl, drawSaladSource, drawServedToast, hasPlatedArt, pastaServingFrame, TOAST_PLATE_FOOT_PX } from './dish-art.js?v=0.13.0';
-import { drawTrifleGlass, drawTrifleStack, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.13.0';
-import { depthFrame, PAL } from './atlas.js?v=0.13.0';
-import { drawPortion, portionFrame } from './portions.js?v=0.13.0';
-import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.13.0';
-import { servingArtwork, withServingSize } from './serving-size.js?v=0.13.0';
+import { CAESAR_SERVING_SCALE, caesarPlateLayers } from './caesar-art.js?v=0.13.1';
+import { clipVesselFood } from './dish-fit.js?v=0.13.1';
+import { drawPunchMug, PUNCH_MOVE_SEC, punchHeat, punchMugAmount } from './punch-mugs.js?v=0.13.1';
+import { drawLiquidTexture, ladleFamily, ladleLiquid } from './serving-liquid.js?v=0.13.1';
+import { drawDippedScoop, drawScoop, scoopLip } from './serving-ladle.js?v=0.13.1';
+import { STEEL_WELL, clipPot, drawOpenPot, drawPotLiquid } from './pot-opening.js?v=0.13.1';
+import { drawDoseStream, drawLiquidStream, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.13.1';
+import { condimentTransfer, drawServingCondiments, isServingCondiment } from './serving-additions.js?v=0.13.1';
+import { drawRoastForm, ROAST_FORM_BOTTOM_PX, ROAST_FORM_WIDTH_PX, roastStage, roastTransferFrame } from './roast-form.js?v=0.13.1';
+import { drawThirteenPlate } from './party-thirteen-scene.js?v=0.13.1';
+import { isThirteen, noodlesState, thirteenFrame } from '../data/party-thirteen-art.js?v=0.13.1';
+import { drawTwelvePlate, potTransferDuration } from './party-twelve-scene.js?v=0.13.1';
+import { drawElevenPlate } from './party-eleven-scene.js?v=0.13.1';
+import { drawNewYearPlate } from './new-year-scene.js?v=0.13.1';
+import { drawWokPortion, drawWokSource } from './wok.js?v=0.13.1';
+import { kitchenHeat, tacoCrustSuffix } from '../data/world-kitchen-art.js?v=0.13.1';
+import { drawTomYumPot } from './pot-scene.js?v=0.13.1';
+import { drawPanSource, drawToastServingPan } from './pan-scene.js?v=0.13.1';
+import { drawBoat, drawBoatSource } from './khachapuri.js?v=0.13.1';
+import { dryRender, heldInView } from './held-view.js?v=0.13.1';
+import { nextServingPortion, paintServingTarget, servingTargetGuide } from './serving-target.js?v=0.13.1';
+import { drawnDropArea, drawnSources } from './drop-area.js?v=0.13.1';
+import { drawFillingBlend, drawFillingBowls, drawFillingLayer, fillingPour, isFillingBowl } from './filling-bowls.js?v=0.13.1';
+import { drawToppingTray } from './shake-art.js?v=0.13.1';
+import { drawNoodleSurfaceGuide } from './noodle-tray.js?v=0.13.1';
+import { COMPOTE_POUR_SEC, drawCompoteServing } from './compote-scene.js?v=0.13.1';
+import { drawCakeBatterSource, drawCakePour } from './cake-pour.js?v=0.13.1';
+import { H, W } from './scene.js?v=0.13.1';
+import { SCENE_SCALE } from './scene-canvas.js?v=0.13.1';
+import { SALAD_LAYERS } from './salad-pieces.js?v=0.13.1';
+import { scoopCount, scoopDuration, scoopSlot, servingScoops } from './serving-scoops.js?v=0.13.1';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.13.1';
+import { TOPPED_PORTIONS } from '../data/portion-frames.js?v=0.13.1';
+import { drawFondantLattePlate } from './fondant-latte-scene.js?v=0.13.1';
+import { isDessert } from '../core/desserts.js?v=0.13.1';
+import { drawDessert, drawDessertPalette, drawDessertStation } from './dessert-art.js?v=0.13.1';
+import { PIZZA_ASSEMBLY_Y, PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, servingPlateOffset, servingScale, servingTableFit, tableInputPoint,
+    tableScenePoint, tableSetting } from '../data/plate-layouts.js?v=0.13.1';
+import { TRANSFER_RECIPES } from '../data/serving-art.js?v=0.13.1';
+import { isServingStep } from '../core/recipe.js?v=0.13.1';
+import { wrappedShawarmaFrame, LOOSE_SHAWARMA_FRAME, WRAPPED_SHAWARMA_FRAME } from './shawarma.js?v=0.13.1';
+import { drawBreadSource, drawDishLayers, heatOf, drawPastaCheese, drawLemonadeSource, drawSaladCarry, drawSaladInWell, drawSaladServingBowl, drawSaladSource, drawServedToast, hasPlatedArt, pastaServingFrame, TOAST_PLATE_FOOT_PX } from './dish-art.js?v=0.13.1';
+import { drawTrifleGlass, drawTrifleStack, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.13.1';
+import { depthFrame, PAL } from './atlas.js?v=0.13.1';
+import { drawPortion, portionFrame } from './portions.js?v=0.13.1';
+import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.13.1';
+import { servingArtwork, withServingSize } from './serving-size.js?v=0.13.1';
 import { drawEmptyServingSupport, drawServingSprite, placeServingPreview, servingLayerDraw,
-    servingSpriteOnPlate, servingSprites, tableTarget } from './serving-carry.js?v=0.13.0';
-import { drawServingSupport, drawVesselShadow, servingSupportPlacement } from './serving-support.js?v=0.13.0';
+    servingSpriteOnPlate, servingSprites, tableTarget } from './serving-carry.js?v=0.13.1';
+import { drawServingSupport, drawVesselShadow, servingSupportPlacement } from './serving-support.js?v=0.13.1';
 
-import { drawServingLayer, drawServingLayers, servingAdditionDuration, servingLayers } from './serving-layers.js?v=0.13.0';
+import { drawServingLayer, drawServingLayers, servingAdditionDuration, servingLayers } from './serving-layers.js?v=0.13.1';
 
-import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.13.0';
-import { drawClassicPlate, drawBurgerSource, drawPlatedPancake, drawPopularAssembly, drawPopularPlate } from './popular-art.js?v=0.13.0';
+import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.13.1';
+import { drawClassicPlate, drawBurgerSource, drawPlatedPancake, drawPopularAssembly, drawPopularPlate } from './popular-art.js?v=0.13.1';
 
 const TIRAMISU_HEIGHT = 56;
-import { drawPizzaKnife } from './pizza-slice.js?v=0.13.0';
+import { drawPizzaKnife } from './pizza-slice.js?v=0.13.1';
 
 const PIZZA_SLICE_EXIT = .94;
 export const PIZZA_SLICE_SEC = 2.55;
@@ -162,15 +163,16 @@ const WEDGES_TRAY_WIDTH_PX = 102;
 const WEDGES_TRAY_INSET_PX = 17;
 const SKEWER_BOARD_SIZE = { w: 118, h: 31 };
 const SKEWER_BOARD_CENTER_Y_PX = 18;
-const TOM_YUM_JUG = { width: 43, height: 36, bottom: 11 };
+const TOM_YUM_JUG = { width: 40.2, height: 36, bottom: 11 };
+const JUG_SPOUT = { x: 16.8, y: -16 };
+const JUG_MOUTH = { x: 5, y: -15.5, radiusX: 10, radiusY: 6 };
+const JUG_DRAIN_DEPTH_PX = 7;
 const TOM_YUM_SHRIMP = { width: 28, height: 19, bottom: 5 };
 const TOM_YUM_MUSHROOMS = { width: 37, height: 25, bottom: 11 };
 const TOM_YUM_SCORCHED_PIECES = { width: 30, height: 13, bottom: 5 };
 export const SOUP_POUR_SEC = 1.15;
 export const DECORATION_CLEAR_SEC = .26;
 const DECORATION_CLEAR_SLIDE_PX = 36;
-const SOUP_TIP = .66;
-const SOUP_LIP = { x: 36, y: -48 };
 const SOUP_POUR_START = .28;
 const SOUP_POUR_END = .72;
 const SOUP_DRIP_END = .91;
@@ -187,6 +189,8 @@ const LADLE_AFTER_SCOOP_PX = 2;
 const LADLE_DIP_PX = 5;
 const LADLE_PICKUP_RISE_PX = 13;
 const LADLE_TRAVEL_RISE_PX = 11;
+const SHAKE_DECORATION_SIDE_PX = 8;
+const SHAKE_DECORATION_RADIUS = { radiusX: 6, radiusY: 3 };
 const PIZZA_DEPOSIT = { x: PLATE.x, y: PIZZA_ASSEMBLY_Y - 5, radiusX: 49, radiusY: 26 };
 const PIZZA_CHEESE_DEPOSIT = { ...PIZZA_DEPOSIT, y: PIZZA_ASSEMBLY_Y - 9, radiusX: 26, radiusY: 19, grain: 1.65 };
 const PIZZA_DOUGH_SHADOW_INSET_PX = 22;
@@ -194,17 +198,16 @@ const LADLE_WELLS = {
     bowl: { bottom: 1, rise: 13, radiusX: 49, radiusY: 19 },
     moon: { bottom: 1, rise: 21, radiusX: 46, radiusY: 23 },
     glowcap: { bottom: 3, rise: 12, radiusX: 47, radiusY: 13.5 },
-    tomYum: { bottom: 9, rise: 10, radiusX: 34, radiusY: 16 },
-    tomYumReduced: { bottom: 9, rise: 6, radiusX: 29, radiusY: 13 },
+    tomYum: { bottom: 10, rise: 13, radiusX: 42, radiusY: 22 },
     scorched: { bottom: 4, rise: 2, radiusX: 28, radiusY: 10 },
 };
 const LADLE_SPREAD_FRACTION = .2;
 const PORRIDGE_WELL = { floor: -5, surface: -13, floorWidth: 36, width: 52, depth: 20 };
 const PORRIDGE_OPENING = { x: PLATE.x, y: PLATE.y - 17, radiusX: 52.4, radiusY: 24.9 };
-const TOM_YUM_POT_DIP = { x: -35, y: 17 };
 const TOM_YUM_LOAD_STAGES = [null, 'base', 'mushroom', 'raw'];
 const TOM_YUM_LOAD_HOVER_PX = 22;
 const TOM_YUM_LOAD_APPROACH = .54;
+const STOCK_POUR = { start: .32, finish: .78, lift: 24, tilt: .77 };
 
 
 // Увеличиваем глубину столешницы для порций в размере подачи.
@@ -392,15 +395,22 @@ function drawLadlePot(ctx, atlas, profile, scooped) {
     ctx.scale(scale, scale);
     const opening = STEEL_WELL;
     drawOpenPot(ctx, atlas, 0, 0, () => {
-        const drop = scooped ? LADLE_AFTER_SCOOP_PX : 0;
+        const drop = LADLE_AFTER_SCOOP_PX * scooped;
         const surface = {
             x: 0, y: opening.y + (dry ? 2.8 : 1.5) + (dry ? drop / 3 : drop),
             radiusX: opening.radiusX * (dry ? .56 : .97), radiusY: opening.radiusY * (dry ? .54 : .87),
         };
         const residue = { porridge: 'pot.residue.porridge', soup: 'pot.residue.soup',
             beet: 'pot.residue.beet' }[profile.family];
-        if (dry && residue && atlas.has(residue)) {
+        if (dry && profile.family === 'tom_yum') {
+            if (scooped < 1) drawSmallSource(ctx, atlas, texture, surface, TOM_YUM_SCORCHED_PIECES);
+        } else if (dry && residue && atlas.has(residue)) {
             atlas.draw(ctx, residue, surface.x, surface.y);
+        } else if (profile.family === 'tom_yum' && atlas.has(texture)) {
+            drawPotLiquid(ctx, surface, colors.body, () => {
+                const { x, y, radiusX, radiusY } = surface;
+                atlas.drawFrameBox(ctx, texture, { x: x - radiusX, y: y - radiusY, w: 2 * radiusX, h: 2 * radiusY });
+            });
         } else if (glowcap && atlas.has(texture)) {
             drawPotLiquid(ctx, surface, colors.body, () => {
                 ctx.save();
@@ -425,17 +435,19 @@ function servingLiquidSurface(target, fill, well) {
 const LADLE_WELL_BY_PORTION = {
     'moon_porridge.mixed': LADLE_WELLS.moon,
     'glowcap_soup.boiled': LADLE_WELLS.glowcap,
+    'tom_yum.boiled': LADLE_WELLS.tomYum,
 };
 
 const BURNT_BROTH_COLORS = { edge: '#482a23', body: '#8b4526', light: '#b77545' };
 
 function ladleServingProfile(portion) {
     const stage = heatOf(portion);
+    const liquid = ladleLiquid(portion, stage);
     const glowcap = portion.id === 'glowcap_soup.boiled';
-    const dry = stage === 'burnt' && !glowcap;
+    const dry = (liquid.stage ?? stage) === 'burnt' && !glowcap;
     const normalWell = LADLE_WELL_BY_PORTION[portion.id] ?? LADLE_WELLS.bowl;
     const well = dry ? LADLE_WELLS.scorched : normalWell;
-    return { ...ladleLiquid(portion, stage), family: ladleFamily(portion), glowcap, dry, well };
+    return { ...liquid, family: ladleFamily(portion), glowcap, dry, well };
 }
 
 function clipServingLiquid(ctx, { x, y, radiusX, radiusY }) {
@@ -514,7 +526,7 @@ function drawLadleServing(ctx, atlas, state, inputs, recipe, controls, motion) {
             ctx.restore();
         } else if (surfaceFrame && atlas.has(surfaceFrame)) {
             drawPorridgeSurface(ctx, atlas, surfaceFrame, contact, colors, fill);
-        } else drawServingLiquid(ctx, contact, servingLiquidSurface(target, 1, well), colors,
+        } else if (!profile.dry || layout !== 'tom_yum') drawServingLiquid(ctx, contact, servingLiquidSurface(target, 1, well), colors,
             () => drawPortionPlate(ctx, atlas, state, inputs, recipe));
     }
 
@@ -525,7 +537,8 @@ function drawLadleServing(ctx, atlas, state, inputs, recipe, controls, motion) {
     const sourceSurfaceY = LADLE_POT_FOOT.y + (STEEL_WELL.y + 1.5) * LADLE_POT_SCALE;
     const rest = { x: LADLE_POT_FOOT.x + 11, y: sourceSurfaceY + LADLE_DIP_PX };
     const moved = carry && (carry.x !== carry.origin?.x || carry.y !== carry.origin?.y);
-    drawLadlePot(ctx, atlas, profile, portioned || moved);
+    const pickup = pour ? clamp(age / SOUP_POUR_START) : Number(portioned || moved);
+    drawLadlePot(ctx, atlas, profile, pickup);
     if (!moved && !pour) {
         drawDippedScoop(ctx, atlas, rest, sourceSurfaceY - 2);
         return;
@@ -555,12 +568,19 @@ function drawLadleServing(ctx, atlas, state, inputs, recipe, controls, motion) {
     ctx.translate(x, y);
     ctx.rotate(tilt);
     ctx.scale(reach, reach);
-    drawScoop(ctx, atlas, colors, 1 - fill, scoop, tilt);
+    if (layout === 'tom_yum' && profile.dry) {
+        atlas.draw(ctx, 'serve.ladle', 0, 0);
+        if (!fill) drawSmallSource(ctx, atlas, scoop, { x: -11, y: 0 }, TOM_YUM_SCORCHED_PIECES);
+    } else drawScoop(ctx, atlas, colors, 1 - fill, scoop, tilt);
     ctx.restore();
     if (fill > 0 && age < SOUP_DRIP_END) {
         const edge = scoopLip(tilt, reach);
         const lip = { x: x + edge.x, y: y + edge.y, arc: true };
-        if (fill < .86) {
+        if (layout === 'tom_yum' && profile.dry) {
+            if (fill === 1) return;
+            const scraps = { x: lip.x + (contact.x - lip.x) * fill, y: lip.y + (contact.y - lip.y) * fill ** 2 };
+            drawSmallSource(ctx, atlas, 'tom_yum.burnt.scraps', scraps, TOM_YUM_SCORCHED_PIECES);
+        } else if (fill < .86) {
             drawLiquidStream(ctx, lip, contact.y, contact.x - lip.x, 1, motion.time, colors);
         } else {
             const releaseStart = SOUP_POUR_START + .86 * (SOUP_POUR_END - SOUP_POUR_START);
@@ -582,27 +602,52 @@ function drawSmallSource(ctx, atlas, frame, { x, y }, bounds) {
     atlas.drawFrameBox(ctx, frame, { x: x - w / 2, y: y + bounds.bottom - h, w, h });
 }
 
-function drawTomYumLadle(ctx, atlas, stage, { x, y }) {
+function jugSpout(angle) {
+    return {
+        x: JUG_SPOUT.x * Math.cos(angle) - JUG_SPOUT.y * Math.sin(angle),
+        y: JUG_SPOUT.x * Math.sin(angle) + JUG_SPOUT.y * Math.cos(angle),
+    };
+}
+
+function drawStockJug(ctx, atlas, point, fill = 1, angle = 0) {
     ctx.save();
-    ctx.translate(x, y);
-    drawScoop(ctx, atlas, SOUP_COLORS, 1, `pot.tom_yum.${stage}`);
+    ctx.translate(point.x, point.y);
+    ctx.rotate(angle);
+    const uprightFull = fill === 1 && angle === 0;
+    const frame = uprightFull ? 'pour.tom_yum.jug.full' : 'pour.tom_yum.jug.empty';
+    const available = atlas.has(frame);
+    if (!available) ctx.scale(-1, 1);
+    const fallback = fill === 1 ? 'tom_yum.base' : 'tom_yum.base.jug';
+    drawSmallSource(ctx, atlas, available ? frame : fallback, { x: 0, y: 0 }, TOM_YUM_JUG);
+    if (available && fill > 0 && !uprightFull) {
+        const { x, y, radiusX, radiusY } = JUG_MOUTH;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.translate(x, y);
+        ctx.rotate(-angle);
+        const level = Math.sqrt(fill);
+        drawRecessedSurface(ctx, radiusX * (1 - level), (1 - level) * JUG_DRAIN_DEPTH_PX,
+            radiusX * level, radiusY * level, SOUP_COLORS);
+        ctx.restore();
+    }
     ctx.restore();
 }
 
 function drawWorldTransfer(ctx, atlas, portion, point) {
     const { x, y } = point;
     if (portion.id === 'tom_yum.base') {
-        drawTomYumLadle(ctx, atlas, 'base', point);
+        drawStockJug(ctx, atlas, point);
     } else if (portion.id === 'shrimp') {
         drawSmallSource(ctx, atlas, 'tom_yum.shrimp.transfer', point, TOM_YUM_SHRIMP);
     } else if (portion.id === 'tom_yum.mushroom') {
         drawSmallSource(ctx, atlas, 'tom_yum.mushroom', point, TOM_YUM_MUSHROOMS);
     } else if (portion.id === 'steak.vegetables_fried') {
         atlas.draw(ctx, portionFrame(portion), x, y);
-    } else {
+    } else if (portion.id === 'steak.fried') {
         const stage = popularOutcome(portion.id, portion.outcome, portion.tags, portion.critical);
-        if (portion.id === 'steak.fried') atlas.draw(ctx, `turn.steak.${stage}`, x, y);
-        else drawTomYumSource(ctx, atlas, stage, point);
+        atlas.draw(ctx, `turn.steak.${stage}`, x, y);
     }
 }
 
@@ -610,8 +655,13 @@ function drawTomYumLoad(ctx, atlas, state, portions, motion) {
     const { homes, zones } = PLATE_LAYOUTS[state.layout];
     const count = state.placements.filter(Boolean).length;
     const drop = motion?.release;
-    const age = drop?.index > 0 ? (motion.time - drop.at) / servingAdditionDuration(state.layout, drop.index) : 1;
+    const age = drop && state.placements[drop.index]
+        ? (motion.time - drop.at) / servingAdditionDuration(state.layout, drop.index) : 1;
     const falling = age < 1;
+    if (falling && drop.index === 0) {
+        drawTomYumStock(ctx, atlas, homes[0], drop, age, motion.time);
+        return;
+    }
     drawTomYumPot(ctx, atlas, TOM_YUM_LOAD_STAGES[count - Number(falling)], PLATE.x, PLATE.y + 21);
     if (!falling) return;
     const zone = zones[drop.index];
@@ -625,83 +675,34 @@ function drawTomYumLoad(ctx, atlas, state, portions, motion) {
     });
 }
 
-function tomYumCarryPoint(carry, home, target) {
-    const approach = Math.min(1, Math.hypot(carry.x - home.x, carry.y - home.y) /
-        Math.hypot(target.x - home.x, target.y - home.y));
-    const origin = carry.origin ?? home;
-    return {
-        x: carry.x + (home.x - origin.x) * (1 - approach) + TOM_YUM_POT_DIP.x * approach,
-        y: carry.y + (home.y - origin.y) * (1 - approach) + TOM_YUM_POT_DIP.y * approach,
+function drawTomYumStock(ctx, atlas, home, drop, age, time) {
+    const { start, finish, lift, tilt } = STOCK_POUR;
+    const fill = Math.max(0, Math.min(1, (age - start) / (finish - start)));
+    const { x, y } = PLATE;
+    const bottom = y + 21;
+    drawTomYumPot(ctx, atlas, 'base', x, bottom, fill);
+    const surface = bottom + STEEL_WELL.y + 1 + (1 - fill) * 4;
+    const reach = age < start ? age / start : Math.min(1, (1 - age) / (1 - finish));
+    const approach = reach ** 2 * (3 - 2 * reach);
+    const tippedLip = jugSpout(tilt);
+    const origin = drop.start ? { x: drop.point.x, y: drop.point.y - CARRY_LIFT_PX } : home;
+    const rest = age < finish ? origin : home;
+    const point = {
+        x: rest.x + (x - tippedLip.x - rest.x) * approach,
+        y: rest.y + (surface - lift - tippedLip.y - rest.y) * approach,
     };
-}
-
-function drawTomYumServing(ctx, atlas, state, inputs, recipe, controls, motion) {
-    const { layout, placements } = state;
-    const [portion] = inputs;
-    const [home] = PLATE_LAYOUTS[layout].homes;
-    const target = tableTarget(layout, 0);
-    const stage = popularOutcome(portion.id, portion.outcome, portion.tags, portion.critical);
-    const release = motion?.release;
-    const age = release ? Math.max(0, Math.min(1, (motion.time - release.at) / SOUP_POUR_SEC)) : 1;
-    const settled = placements[0] && age >= SOUP_POUR_END;
-    const empty = { ...state, placements: [null] };
-    const drawBowl = () => drawTablePlate(ctx, atlas, settled ? state : empty, inputs, recipe, { target: controls.targetPortion });
-    if (!settled) drawBowl();
-    if (!placements[0]) {
-        const { carry } = controls;
-        const moving = carry && (carry.x !== carry.origin?.x || carry.y !== carry.origin?.y);
-        drawTomYumSource(ctx, atlas, stage, moving ? tomYumCarryPoint(carry, home, target) : home, 1, !moving);
-        return;
-    }
-    const returning = age >= SOUP_POUR_END;
-    const approach = returning ? (1 - age) / (1 - SOUP_POUR_END) : Math.min(1, age / SOUP_POUR_START);
-    const ease = approach * approach * (3 - 2 * approach);
-    const fill = Math.max(0, Math.min(1, (age - SOUP_POUR_START) / (SOUP_POUR_END - SOUP_POUR_START)));
-    const burnt = stage === 'burnt';
-    const well = burnt ? LADLE_WELLS.scorched
-        : stage === 'overdone' ? LADLE_WELLS.tomYumReduced : LADLE_WELLS.tomYum;
-    const contact = servingLiquidSurface(target, fill, well);
-    const rim = {
-        x: SOUP_LIP.x * Math.cos(SOUP_TIP) - SOUP_LIP.y * Math.sin(SOUP_TIP),
-        y: SOUP_LIP.x * Math.sin(SOUP_TIP) + SOUP_LIP.y * Math.cos(SOUP_TIP),
-    };
-    const tipped = { x: contact.x - rim.x - 6, y: contact.y - rim.y - 17 };
-    const start = !returning && release?.start
-        ? tomYumCarryPoint({ ...release.point, origin: release.start }, home, target) : home;
-    const point = { x: start.x + (tipped.x - start.x) * ease, y: start.y + (tipped.y - start.y) * ease };
-    if (fill > 0 && !settled && !burnt) {
-        const { scale } = tableSetting(layout);
-        const full = servingLiquidSurface(target, 1, well);
-        for (const surface of [contact, full]) {
-            surface.y = target.y + (surface.y - target.y) * scale;
-            surface.radiusX *= scale;
-            surface.radiusY *= scale;
-        }
-        drawServingLiquid(ctx, contact, full, SOUP_COLORS, () => drawTablePlate(ctx, atlas, state, inputs, recipe));
-    }
-    ctx.save();
-    ctx.translate(point.x, point.y);
-    ctx.rotate(SOUP_TIP * ease);
-    const remaining = burnt ? Number(fill === 0) : 1 - fill;
-    drawTomYumSource(ctx, atlas, stage, { x: 0, y: 0 }, remaining, age === 1);
-    ctx.restore();
-    if (settled) drawBowl();
-    if (fill > 0 && fill < 1) {
-        const mouth = { x: tipped.x + rim.x, y: tipped.y + rim.y, arc: true };
-        if (burnt) {
-            const scraps = { x: mouth.x + (target.x - mouth.x) * fill, y: mouth.y + (target.y - mouth.y) * fill ** 2 };
-            drawSmallSource(ctx, atlas, 'tom_yum.burnt.scraps', scraps, TOM_YUM_SCORCHED_PIECES);
-        } else {
-            drawLiquidStream(ctx, mouth, contact.y, contact.x - mouth.x, 1, motion.time, SOUP_COLORS,
-                Math.max(0, (fill - .78) / .22));
-        }
-    }
+    const angle = tilt * approach;
+    drawStockJug(ctx, atlas, point, 1 - fill, angle);
+    if (fill <= 0 || fill >= 1) return;
+    const edge = jugSpout(angle);
+    const lip = { x: point.x + edge.x, y: point.y + edge.y, arc: true };
+    drawLiquidStream(ctx, lip, surface, x - lip.x, 1 - .5 * fill, time, SOUP_COLORS);
 }
 
 function drawEmptyWorldVessel(ctx, atlas, portion, home) {
     if (portion.id === 'steak.fried' || portion.id === 'steak.vegetables_fried') {
         drawPanSource(ctx, atlas, portion, home, true);
-    } else if (portion.id === 'tom_yum.base') drawSmallSource(ctx, atlas, 'tom_yum.base.jug', home, TOM_YUM_JUG);
+    } else if (portion.id === 'tom_yum.base') drawStockJug(ctx, atlas, home, 0);
     else if (portion.id === 'shrimp') drawSmallSource(ctx, atlas, 'tom_yum.shrimp.dish', home, WORLD_SERVING_SOURCE);
 }
 
@@ -715,10 +716,6 @@ function drawSource(ctx, atlas, portion, point, tool, recipe) {
     }
     if (portion.id === 'pizza.shaped') {
         atlas.draw(ctx, 'pizza.layer.pizza.shaped', x, y);
-        return;
-    }
-    if (portion.id === 'tom_yum.boiled') {
-        drawTomYumSource(ctx, atlas, popularOutcome(portion.id, portion.outcome, portion.tags, portion.critical), point);
         return;
     }
     if (portion.id === 'tacos.filled') {
@@ -737,7 +734,7 @@ function drawSource(ctx, atlas, portion, point, tool, recipe) {
             return;
         }
         if (portion.id === 'tom_yum.base') {
-            drawSmallSource(ctx, atlas, 'tom_yum.base', point, TOM_YUM_JUG);
+            drawStockJug(ctx, atlas, point);
             return;
         }
         if (portion.id === 'tom_yum.mushroom') {
@@ -948,6 +945,16 @@ export function clearsSourceForDecoration(layout) {
     return layout === 'waffles' || layout === 'milkshake';
 }
 
+function shakeDecorationGuide(state, controls) {
+    const topping = SHAKE_TOPPINGS.find(item => item.id === controls.topping);
+    if (!topping || state.decorations[topping.id]) return null;
+    const center = tableTarget(state.layout, 1);
+    const occupied = state.decorations[topping.pair];
+    const nearest = controls.carry ? (controls.carry.x < center.x ? -1 : 1) : topping.side;
+    const side = occupied === nearest ? -nearest : nearest;
+    return { ...center, ...SHAKE_DECORATION_RADIUS, x: center.x + side * SHAKE_DECORATION_SIDE_PX };
+}
+
 export function drawAssembly(ctx, atlas, state, inputs, recipe, controls, progress = 1, twelveMotion, serving = false) {
     const shown = heldInView(atlas, controls, twelveMotion?.viewTop ?? 0, (surface, sprites, held) =>
         drawAssemblyView(surface, sprites, state, inputs, recipe, { ...held, targetPortion: undefined },
@@ -955,10 +962,21 @@ export function drawAssembly(ctx, atlas, state, inputs, recipe, controls, progre
     updateDropArea(atlas, state, inputs, recipe, controls, serving);
     const display = { carry: shown.carry, grabbed: shown.grabbed, selected: shown.selected, onDish: shown.onDish };
     drawAssemblyView(ctx, atlas, state, inputs, recipe, display, progress, twelveMotion, serving);
-    let index = nextServingPortion(state, shown.targetPortion);
-    if (state.phase === 'opening' || state.phase === 'decorating' && !state.artwork?.length &&
-        ['latte', 'sundae'].includes(state.layout)) index = 0;
-    if (index < 0 || shown.carry?.stroke) return;
+    const active = controls.grabbed ?? controls.selected;
+    if (state.phase === 'decorating') {
+        const decoration = controls.decoration;
+        if (state.toppings && controls.topping && !state.toppings.includes(controls.topping)) {
+            drawNoodleSurfaceGuide(ctx, state.toppings);
+        } else if (state.layout === 'milkshake') {
+            paintServingTarget(ctx, shakeDecorationGuide(state, controls));
+        } else if (!state.full && (decoration?.picked || decoration?.points.length)) {
+            paintServingTarget(ctx, measureGuide(atlas, state, inputs, recipe, serving, 0));
+        }
+        return;
+    }
+    if (!active || state.phase !== 'plating') return;
+    const index = state.portions.findIndex((portion, slot) => portion === active && acceptsPortion(state, slot));
+    if (index < 0) return;
     const guide = controls.area && state.phase !== 'decorating' ? controls.area.guide(index) : measureGuide(atlas, state, inputs, recipe, serving, index);
     paintServingTarget(ctx, guide);
 }
@@ -1206,10 +1224,6 @@ function drawAssemblyView(ctx, atlas, state, inputs, recipe, controls, progress,
         const { homes } = PLATE_LAYOUTS[layout];
         const carry = controls.carry?.portion === inputs[0].id ? controls.carry : null;
         drawCompoteServing(ctx, atlas, inputs[0], homes[0], state.placements[0], carry, twelveMotion?.release, progress);
-        return;
-    }
-    if (serving && layout === 'tom_yum') {
-        drawTomYumServing(ctx, atlas, state, inputs, recipe, controls, twelveMotion);
         return;
     }
     if (serving && inputs[0] && ladleTransferDuration(layout, 0) && ladleFamily(inputs[0])) {
@@ -1639,9 +1653,11 @@ function drawAssemblyScene(ctx, atlas, state, inputs, recipe, controls, progress
         if (isFillingBowl(layout, index, portion.id) || isServingCondiment(layout, index, portion.id)) continue;
         if (layers && portions.slice(0, index).some((item, slot) => item === portion &&
             homes[slot] === home && !placements[slot])) continue;
+        if (loadingSoup && index === 0 && placements[index] && twelveMotion?.release?.index === 0 &&
+            twelveMotion.time - twelveMotion.release.at < servingAdditionDuration(layout, index)) continue;
         const detached = placements[index] || carry?.portion === portion.id;
         const restsInVessel = portion.id === steak || portion.id === 'steak.vegetables_fried'
-            || loadingSoup && (portion.id === 'tom_yum.base' || portion.id === 'shrimp');
+            || loadingSoup && (portion.id === 'shrimp' || portion.id === 'tom_yum.base' && placements[index]);
         const sidePlate = sidePlates && MASH_SIDE_PLATES.has(portion.id) && `serve.source.${portionFrame(portion, recipe)}`;
         const hasSidePlate = sidePlate && atlas.has(sidePlate);
         const needsSupport = serving && usesGenericSupport(layout, portion, atlas, recipe, index);

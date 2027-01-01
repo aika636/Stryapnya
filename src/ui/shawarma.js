@@ -1,5 +1,5 @@
-import { SHAPE_BOARD } from '../core/verbs/shape.js?v=0.13.0';
-import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { SHAPE_BOARD } from '../core/verbs/shape.js?v=0.13.1';
+import { BALANCE } from '../core/balance.js?v=0.13.1';
 
 const FILLING_HALF_WIDTH = 22;
 const SAUCE_WAVES = 6;

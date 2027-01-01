@@ -1,6 +1,6 @@
-import { cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.13.0';
-import { cakeState, thirteenFrame } from '../data/party-thirteen-art.js?v=0.13.0';
-import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.13.0';
+import { cutLinePoint, cutLines } from '../core/verbs/cut.js?v=0.13.1';
+import { cakeState, thirteenFrame } from '../data/party-thirteen-art.js?v=0.13.1';
+import { CUT_ART_TIMING } from './cut-art-geometry.js?v=0.13.1';
 
 const CAKE_POSE = { x: 98, y: 183 };
 const SERVED_OFFSET_PX = { x: 34, y: 14 };

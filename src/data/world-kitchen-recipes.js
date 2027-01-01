@@ -1,7 +1,7 @@
-import { BALANCE } from '../core/balance.js?v=0.13.0';
-import { assemble, cutGroup, dish, mix, turn } from './popular-recipe-parts.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.1';
+import { assemble, cutGroup, dish, mix, turn } from './popular-recipe-parts.js?v=0.13.1';
 
-import { baseComponent } from './recipe-parts.js?v=0.13.0';
+import { baseComponent } from './recipe-parts.js?v=0.13.1';
 
 function serve(family, inputs) {
     return assemble(`serve_${family}`, 'Подать блюдо', family, inputs, 'dish', 'serve');

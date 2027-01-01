@@ -1,6 +1,6 @@
-import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.13.0';
-import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.13.0';
-import { el } from './dom.js?v=0.13.0';
+import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.13.1';
+import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.13.1';
+import { button, el } from './dom.js?v=0.13.1';
 
 const VOICE_EXAMPLES = {
     manner: 'Ёмко, с юмором',
@@ -9,16 +9,21 @@ const VOICE_EXAMPLES = {
 };
 
 export function createCommentSettings(getContext, getSettings, cancelPending) {
-    const panel = el('fieldset', 'str-settings-group str-comment-settings');
+    const panel = el('div', 'str-comment-settings');
     const checkbox = el('input');
     checkbox.type = 'checkbox';
-    const note = el('p', 'str-comment-note', 'После подачи Таверна один раз попросит модель написать комментарий.');
+    const note = el('small', 'str-comment-note', 'Один запрос к модели после подачи. Голос берётся из карточки персонажа.');
     note.id = 'str-comment-cost';
     checkbox.setAttribute('aria-describedby', note.id);
-    const toggle = el('label', 'str-sound-setting');
-    toggle.append(checkbox, el('span', null, 'Добавлять комментарий'));
+    const toggle = el('label', 'checkbox_label str-settings-row');
+    toggle.append(checkbox, el('span', null, 'Комментарий персонажа'));
+    const more = el('details', 'str-comment-more');
+    const summary = el('summary', null, 'Дополнительно');
+    const own = el('small', 'str-comment-own', 'свой голос');
+    summary.append(own);
     const options = el('div', 'str-comment-options');
-    panel.append(el('legend', null, 'Комментарий персонажа'), toggle, note, options);
+    more.append(summary, options);
+    panel.append(toggle, note, more);
 
     function save(change) {
         const context = getContext();
@@ -55,14 +60,24 @@ export function createCommentSettings(getContext, getSettings, cancelPending) {
     function renderVoice(context, settings) {
         const character = commentCharacter(context);
         if (!character) {
-            options.append(el('div', 'str-comment-note', 'Открой чат с персонажем, чтобы настроить голос.'));
+            options.append(el('small', 'str-comment-note', 'Открой чат с персонажем, чтобы настроить голос.'));
             return;
         }
         const { avatar, name } = character;
         const voice = readVoice(settings, avatar);
-        const missing = el('p', 'str-comment-note', 'Если оставить поля пустыми, возьмём описание из карточки персонажа.');
-        options.append(el('div', 'str-comment-voice', `Голос: ${name}`), missing);
-        missing.hidden = Object.values(voice).some(Boolean);
+        const fields = [];
+        const reset = button('menu_button str-comment-reset', 'Использовать карточку', () => {
+            save(current => {
+                const voices = { ...current.commentVoices };
+                delete voices[avatar];
+                current.commentVoices = voices;
+            });
+            for (const { key, field } of fields) voice[key] = field.value = '';
+            mark();
+            fields[0].field.focus();
+        });
+        const mark = () => { own.hidden = reset.hidden = !Object.values(voice).some(Boolean); };
+        options.append(el('div', 'str-comment-voice', `Голос: ${name}`));
         for (const { key, label: caption, maxLength } of VOICE_FIELDS) {
             const label = el('label', 'str-comment-field', caption);
             const field = el('input', 'text_pole');
@@ -74,21 +89,24 @@ export function createCommentSettings(getContext, getSettings, cancelPending) {
                 voice[key] = field.value;
                 save(current => {
                     current.commentVoices = { ...current.commentVoices, [avatar]: { ...voice } };
-                    missing.hidden = Object.values(readVoice(current, avatar)).some(Boolean);
                 });
+                mark();
             });
+            fields.push({ key, field });
             label.append(field);
             options.append(label);
         }
+        options.append(reset);
+        mark();
     }
 
     function refresh() {
         const context = getContext();
         const settings = getSettings(context);
         checkbox.checked = settings.characterComment;
-        note.hidden = !checkbox.checked;
+        note.hidden = more.hidden = !checkbox.checked;
+        own.hidden = true;
         options.replaceChildren();
-        options.hidden = !checkbox.checked;
         if (!checkbox.checked) return;
         renderConnections(context, settings.commentConnection);
         renderVoice(context, settings);

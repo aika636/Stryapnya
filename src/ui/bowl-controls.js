@@ -1,12 +1,12 @@
-import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.13.0';
-import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.13.0';
-import { labelFor, titleFor } from '../core/titles.js?v=0.13.0';
-import { commentFor } from '../core/comments.js?v=0.13.0';
-import { button, el, updateElement } from './dom.js?v=0.13.0';
-import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.13.0';
-import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.13.0';
-import { gingerRollTorn } from '../data/new-year-art.js?v=0.13.0';
-import { caesarLoading } from './caesar-art.js?v=0.13.0';
+import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.13.1';
+import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.13.1';
+import { labelFor, titleFor } from '../core/titles.js?v=0.13.1';
+import { commentFor } from '../core/comments.js?v=0.13.1';
+import { button, el, updateElement } from './dom.js?v=0.13.1';
+import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.13.1';
+import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.13.1';
+import { gingerRollTorn } from '../data/new-year-art.js?v=0.13.1';
+import { caesarLoading } from './caesar-art.js?v=0.13.1';
 
 const THIRTEEN_HINTS = {
     thirteen_noodles: 'Перемешивай ложкой, пока соус не покроет лапшу',
@@ -42,9 +42,9 @@ export function createBowlControls(action, reduce) {
     status.setAttribute('role', 'status');
     const stir = button('str-btn str-btn-alt str-mix-stir', 'Мешать', () => action({ pass: true }));
     const done = button('str-btn str-mix-done', 'Готово', () => action({ done: true }));
-    const fire = button('str-btn str-btn-alt str-mix-fire', 'Огонь', () => action({ toggleFire: true }));
+    const fire = button('str-btn str-btn-alt str-mix-fire str-scene-action', 'Огонь', () => action({ toggleFire: true }));
     fire.hidden = true;
-    row.append(stir, fire, done);
+    row.append(stir, done);
     let stroke = null;
     let tip = null;
     let motion = reduce ? null : createBowlMotion();
@@ -80,7 +80,7 @@ export function createBowlControls(action, reduce) {
     }
 
     return {
-        row, status, move, release,
+        row, status, fire, move, release,
         hint(step, state) {
             if (state?.product === 'caesar' && caesarLoading(state, reduce)) {
                 return state.caesarTags?.some(tag => tag.startsWith('caesar_shrimp_'))

@@ -1,0 +1,429 @@
+{
+  "scale": 2,
+  "size": [
+    768,
+    709
+  ],
+  "frames": {
+    "pour.steel.body": {
+      "rect": [
+        2,
+        2,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "pour.steel.body.front": {
+      "rect": [
+        116,
+        2,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "pour.steel.rear": {
+      "rect": [
+        230,
+        2,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "pour.steel.handle": {
+      "rect": [
+        344,
+        2,
+        112,
+        88
+      ],
+      "pivot": [
+        56,
+        86
+      ]
+    },
+    "twelve.popcorn.pot.golden.pour": {
+      "rect": [
+        458,
+        2,
+        166,
+        117
+      ]
+    },
+    "twelve.popcorn.pot.kernels.pour": {
+      "rect": [
+        2,
+        121,
+        166,
+        117
+      ]
+    },
+    "twelve.popcorn.pot.burnt.pour": {
+      "rect": [
+        170,
+        121,
+        166,
+        116
+      ]
+    },
+    "twelve.popcorn.pot.burnt_kernels.pour": {
+      "rect": [
+        338,
+        121,
+        166,
+        117
+      ]
+    },
+    "twelve.popcorn.pot.empty.pour": {
+      "rect": [
+        506,
+        121,
+        166,
+        118
+      ]
+    },
+    "pour.popcorn.rear": {
+      "rect": [
+        2,
+        241,
+        166,
+        118
+      ]
+    },
+    "pour.popcorn.handle": {
+      "rect": [
+        170,
+        241,
+        166,
+        118
+      ]
+    },
+    "pour.punch.shell.1": {
+      "rect": [
+        338,
+        241,
+        116,
+        99
+      ],
+      "pivot": [
+        37,
+        33
+      ]
+    },
+    "pour.punch.handle.1": {
+      "rect": [
+        456,
+        241,
+        23,
+        36
+      ],
+      "pivot": [
+        -25,
+        -13
+      ]
+    },
+    "pour.punch.shell.2": {
+      "rect": [
+        481,
+        241,
+        118,
+        101
+      ],
+      "pivot": [
+        39,
+        31
+      ]
+    },
+    "pour.punch.handle.2": {
+      "rect": [
+        601,
+        241,
+        23,
+        36
+      ],
+      "pivot": [
+        -23,
+        -16
+      ]
+    },
+    "pour.punch.shell.3": {
+      "rect": [
+        626,
+        241,
+        118,
+        105
+      ],
+      "pivot": [
+        40,
+        31
+      ]
+    },
+    "pour.punch.handle.3": {
+      "rect": [
+        2,
+        361,
+        23,
+        37
+      ],
+      "pivot": [
+        -20,
+        -18
+      ]
+    },
+    "pour.punch.shell.4": {
+      "rect": [
+        27,
+        361,
+        118,
+        107
+      ],
+      "pivot": [
+        40,
+        30
+      ]
+    },
+    "pour.punch.handle.4": {
+      "rect": [
+        147,
+        361,
+        25,
+        36
+      ],
+      "pivot": [
+        -16,
+        -21
+      ]
+    },
+    "pour.punch.shell.5": {
+      "rect": [
+        174,
+        361,
+        118,
+        110
+      ],
+      "pivot": [
+        41,
+        30
+      ]
+    },
+    "pour.punch.handle.5": {
+      "rect": [
+        294,
+        361,
+        26,
+        37
+      ],
+      "pivot": [
+        -13,
+        -23
+      ]
+    },
+    "pour.punch.shell.6": {
+      "rect": [
+        322,
+        361,
+        118,
+        113
+      ],
+      "pivot": [
+        42,
+        30
+      ]
+    },
+    "pour.punch.handle.6": {
+      "rect": [
+        442,
+        361,
+        27,
+        36
+      ],
+      "pivot": [
+        -9,
+        -25
+      ]
+    },
+    "pour.punch.shell.7": {
+      "rect": [
+        471,
+        361,
+        117,
+        115
+      ],
+      "pivot": [
+        43,
+        30
+      ]
+    },
+    "pour.punch.handle.7": {
+      "rect": [
+        590,
+        361,
+        28,
+        37
+      ],
+      "pivot": [
+        -5,
+        -26
+      ]
+    },
+    "pour.punch.shell.8": {
+      "rect": [
+        620,
+        361,
+        118,
+        116
+      ],
+      "pivot": [
+        46,
+        30
+      ]
+    },
+    "pour.punch.handle.8": {
+      "rect": [
+        2,
+        479,
+        29,
+        37
+      ],
+      "pivot": [
+        -1,
+        -27
+      ]
+    },
+    "pour.punch.shell.9": {
+      "rect": [
+        33,
+        479,
+        119,
+        117
+      ],
+      "pivot": [
+        49,
+        30
+      ]
+    },
+    "pour.punch.handle.9": {
+      "rect": [
+        154,
+        479,
+        31,
+        36
+      ],
+      "pivot": [
+        4,
+        -28
+      ]
+    },
+    "pour.punch.shell.10": {
+      "rect": [
+        187,
+        479,
+        118,
+        118
+      ],
+      "pivot": [
+        51,
+        30
+      ]
+    },
+    "pour.punch.handle.10": {
+      "rect": [
+        307,
+        479,
+        32,
+        35
+      ],
+      "pivot": [
+        8,
+        -30
+      ]
+    },
+    "pour.punch.shell.11": {
+      "rect": [
+        341,
+        479,
+        118,
+        118
+      ],
+      "pivot": [
+        54,
+        29
+      ]
+    },
+    "pour.punch.handle.11": {
+      "rect": [
+        461,
+        479,
+        32,
+        35
+      ],
+      "pivot": [
+        12,
+        -30
+      ]
+    },
+    "pour.punch.shell.12": {
+      "rect": [
+        495,
+        479,
+        117,
+        117
+      ],
+      "pivot": [
+        56,
+        29
+      ]
+    },
+    "pour.punch.handle.12": {
+      "rect": [
+        614,
+        479,
+        33,
+        34
+      ],
+      "pivot": [
+        16,
+        -31
+      ]
+    },
+    "pour.tom_yum.jug.full": {
+      "rect": [
+        649,
+        479,
+        67,
+        60
+      ]
+    },
+    "pour.tom_yum.jug.empty": {
+      "rect": [
+        2,
+        599,
+        67,
+        60
+      ]
+    },
+    "pour.steel.lid": {
+      "rect": [
+        0,
+        661,
+        86,
+        48
+      ],
+      "pivot": [
+        43,
+        27
+      ]
+    }
+  }
+}

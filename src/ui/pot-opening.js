@@ -1,5 +1,5 @@
-import { POT } from '../core/gesture.js?v=0.13.0';
-import { depthFrame } from './atlas.js?v=0.13.0';
+import { POT } from '../core/gesture.js?v=0.13.1';
+import { depthFrame } from './atlas.js?v=0.13.1';
 
 // Полупиксель сцены равен текселю атласа. Ступени маски не дают сглаживанию захватить металл.
 export const STEEL_WELL = { y: -31, radiusX: 18.5, radiusY: 7 };

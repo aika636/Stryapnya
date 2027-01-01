@@ -1,9 +1,9 @@
-import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.13.0';
-import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.13.0';
-import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.13.0';
-import { PLATE, PLATE_LAYOUTS, tableInputPoint, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.13.0';
-import { servingHomeBounds } from './serving-carry.js?v=0.13.0';
-import { button, el, updateElement } from './dom.js?v=0.13.0';
+import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.13.1';
+import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.13.1';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.13.1';
+import { PLATE, PLATE_LAYOUTS, tableInputPoint, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.13.1';
+import { servingHomeBounds } from './serving-carry.js?v=0.13.1';
+import { button, el, updateElement } from './dom.js?v=0.13.1';
 
 const TOUCH_RADIUS_CSS_PX = 24;
 const TOPPING_RADIUS = 16;
@@ -49,10 +49,13 @@ export function createPlateControls(action) {
         // Отложенное нажатие не должно снимать то, что сейчас в руке.
         if (!action({ auto: true })) release();
     });
-    const clearButton = button('str-btn str-btn-alt', 'Снять всё', () => {
+    function clearDecorations() {
         release();
         action({ clear: true });
-    });
+    }
+    const clearButton = button('str-btn str-btn-alt', 'Снять всё', clearDecorations);
+    const clearArtwork = button('str-btn str-btn-alt str-scene-action', 'Снять всё', clearDecorations);
+    clearArtwork.hidden = true;
     let topping = null;
     let stroke = null;
     let area = null;
@@ -75,13 +78,20 @@ export function createPlateControls(action) {
         ? area.accepts(point) : hitsPlate(tableInputPoint(layout, point), layout);
 
     return {
-        row, release, onDish,
+        row, clearArtwork, release, onDish,
         get area() { return area; },
         setArea(next) { area = next; },
         get selected() { return selected; },
         get grabbed() { return grabbed; },
         get targetPortion() { return grabbed ?? selected; },
         get carry() { return carry; },
+        get topping() { return topping?.id; },
+        get decoration() { return stroke; },
+        grab(portion, point) {
+            release();
+            grabbed = portion;
+            carry = { ...point, origin: point, portion };
+        },
         down(point, state, scale, serving, sprites = []) {
             if (state.phase === 'opening') return onDish(point, state.layout);
             if (state.artwork) {
@@ -100,6 +110,10 @@ export function createPlateControls(action) {
             }
             if (selected && onDish(point, state.layout)) return true;
             grabbed = portionAt(point, state, scale, sprites, area);
+            if (!grabbed && selected) {
+                release();
+                return true;
+            }
             if (serving && grabbed) carry = { ...point, origin: point, portion: grabbed };
             return Boolean(grabbed);
         },
@@ -146,20 +160,22 @@ export function createPlateControls(action) {
                 action(input, gestureToken);
                 return;
             }
-            if (tap && grabbed) selected = grabbed;
+            selected = tap && selected !== grabbed ? grabbed : null;
             grabbed = carry = null;
         },
         refresh(state, paused, clearing, replaying) {
             updateElement(row, { hidden: !state });
             row.style.visibility = clearing ? 'hidden' : '';
+            updateElement(clearArtwork, { hidden: clearing || !state?.artwork?.length,
+                disabled: paused || Boolean(carry) && !replaying });
             if (!state) return;
             const { label, labels } = PLATE_LAYOUTS[state.layout];
             const decorating = state.phase === 'decorating';
             const disabled = paused || Boolean(carry) && !replaying;
             const next = labels?.[state.placements.indexOf(null)] ?? label;
             updateElement(undoButton, { hidden: !state.artwork, disabled: disabled || !state.artwork?.length });
-            updateElement(clearButton, { hidden: !decorating || state.toppings?.length === 0, disabled });
-            updateElement(autoButton, { textContent: decorating ? 'Подать' : state.phase === 'opening' ? (PLATE_LAYOUTS[state.layout].finishAction ?? 'Раскрыть фондан') : next, disabled });
+            updateElement(clearButton, { hidden: !decorating || Boolean(state.artwork) || state.toppings?.length === 0, disabled });
+            updateElement(autoButton, { textContent: decorating ? 'Подать' : state.phase === 'opening' ? (PLATE_LAYOUTS[state.layout].finishAction ?? 'Раскрыть фондан') : next, disabled: state.phase === 'plating' ? paused : disabled });
         },
     };
 }

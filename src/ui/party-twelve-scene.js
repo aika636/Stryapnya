@@ -1,13 +1,13 @@
-import { drawSmallPotFlame } from './pot-opening.js?v=0.13.0';
-import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.13.0';
-import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, RISOTTO_LOADING_SEC, RISOTTO_STOCK_SEC, risottoStocked, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.13.0';
-import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.13.0';
-import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.13.0';
-import { portionFrame } from './portions.js?v=0.13.0';
-import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.13.0';
-import { servingArtwork, withServingSize } from './serving-size.js?v=0.13.0';
-import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.13.0';
-import { W } from './scene.js?v=0.13.0';
+import { drawSmallPotFlame } from './pot-opening.js?v=0.13.1';
+import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.13.1';
+import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, RISOTTO_LOADING_SEC, RISOTTO_STOCK_SEC, risottoStocked, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.13.1';
+import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.13.1';
+import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.13.1';
+import { portionFrame } from './portions.js?v=0.13.1';
+import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.13.1';
+import { servingArtwork, withServingSize } from './serving-size.js?v=0.13.1';
+import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.13.1';
+import { W } from './scene.js?v=0.13.1';
 
 const PLATE_FOOT = 173;
 const COUNTER_FOOT = 232;
@@ -115,9 +115,10 @@ export function stationTransferDuration(layout) {
 }
 const POT_SETTLED_AT = 0.7;
 const POT_CARRY_SIZE = { w: 120, h: 86 };
-// Кромка отверстия перед правой ручкой, в долях кадра кастрюли.
-const POT_LIP = { x: 0.31, y: -0.065 };
+// Свободная кромка в долях кадра кастрюли.
+const POT_LIP = { x: .36, y: -.16 };
 const POT_TIP_RAD = 0.73;
+const POPCORN_HANDLE_TURN_RAD = .22;
 const POT_SCENE_MARGIN_PX = 2;
 const POPCORN_MIN_LIP_CLEARANCE = 12;
 // Внешняя огибающая спрайтов кастрюли с ручками в долях кадра.
@@ -131,9 +132,10 @@ const POT_OUTLINE = [
 const POPCORN_TAP_LIFT = .28;
 const POPCORN_DRAG_TILT = .14;
 const POT_TRANSFERS = {
-    popcorn_serve: { x: 84, y: 132, lift: 30, empty: 'twelve.popcorn.pot.empty', duration: 1.3 },
+    popcorn_serve: { x: 75, y: 132, lift: 30, empty: 'twelve.popcorn.pot.empty', duration: 1.3 },
 };
 const POPCORN_FALL = 0.24;
+const POPCORN_SCATTER_START = .60;
 const POPCORN_LAST_LAUNCH = POT_SETTLED_AT - POPCORN_FALL;
 const POPCORN_PARTICLE_INTERVAL = 0.022;
 const UNDERPOPPED_FLAKE_INTERVAL = 10;
@@ -346,7 +348,10 @@ function drawFallingPopcorn(ctx, atlas, lip, progress, stage) {
             `twelve.popcorn.${grain ? 'grain' : 'flake'}${charred ? '.burnt' : ''}`;
         const scatter = index % POPCORN_SCATTER_X.length;
         const spread = POPCORN_SCATTER_X[scatter];
-        const particleX = lerp(lip.x, POPCORN_LANDING.x + spread, fall) + spread * 0.12;
+        // Через кромку хлопья сначала уходят вбок, пока падение ещё не набрало скорость.
+        const reach = 1 - (1 - fall) ** 3;
+        const scatterProgress = clamp((fall - POPCORN_SCATTER_START) / (1 - POPCORN_SCATTER_START), 0, 1);
+        const particleX = lerp(lip.x, POPCORN_LANDING.x, reach) + spread * scatterProgress;
         const particleY = lerp(lip.y, POPCORN_LANDING.y + POPCORN_SCATTER_Y[scatter], fall ** 2);
         const flakeSize = golden ? POPCORN_GOLDEN_FLAKE_SIZE[flake] :
             POPCORN_FLAKE_SIZE[index % POPCORN_FLAKE_SIZE.length];
@@ -390,10 +395,15 @@ function drawEmptyingPopcornPot(ctx, atlas, source, empty, pose, progress) {
     ctx.translate(pose.x, pose.y);
     ctx.rotate(pose.angle);
     const golden = source === POPCORN_FULL_POT;
-    atlas.drawFrameBox(ctx, remaining === 1 ? source : empty, box);
+    const turned = pose.angle >= POPCORN_HANDLE_TURN_RAD && atlas.has?.(empty + '.pour');
+    const suffix = turned ? '.pour' : '';
+    const original = remaining === 1 ? source : empty;
+    if (turned) atlas.drawFrameBox(ctx, 'pour.popcorn.rear', box);
+    atlas.drawFrameBox(ctx, original + suffix, box);
     if (golden && remaining > 0 && remaining < 1) {
         drawRemainingFlakes(ctx, atlas, box, remaining);
     } else if (remaining > 0 && remaining < 1) {
+        ctx.save();
         const edge = w * lerp(POPCORN_CONTENTS_EDGE.right, POPCORN_CONTENTS_EDGE.left, remaining);
         ctx.beginPath();
         ctx.moveTo(w / 2, box.y);
@@ -404,8 +414,10 @@ function drawEmptyingPopcornPot(ctx, atlas, source, empty, pose, progress) {
         ctx.lineTo(w / 2, h / 2);
         ctx.closePath();
         ctx.clip();
-        atlas.drawFrameBox(ctx, source, box);
+        atlas.drawFrameBox(ctx, source + suffix, box);
+        ctx.restore();
     }
+    if (turned) atlas.drawFrameBox(ctx, 'pour.popcorn.handle', box);
     ctx.restore();
     const lip = rotatedMouth(POT_LIP, { w, h }, pose.angle);
     return { x: pose.x + lip.x, y: pose.y + lip.y };

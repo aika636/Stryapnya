@@ -1,5 +1,5 @@
-import { THIRTEEN_BASE_COMMENTS } from './party-thirteen-outcomes.js?v=0.13.0';
-import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES, PANCAKE_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.13.0';
+import { THIRTEEN_BASE_COMMENTS } from './party-thirteen-outcomes.js?v=0.13.1';
+import { CUPCAKE_OUTCOMES, DOUGHNUT_OUTCOMES, DISH_OUTCOMES, PANCAKE_OUTCOMES, TRIFLE_OUTCOMES } from './dish-outcomes.js?v=0.13.1';
 
 const labels = { low: 'Мало', exact: 'Точно до метки', high: 'Многовато', overflow: 'Перелил' };
 const MILKSHAKE = {

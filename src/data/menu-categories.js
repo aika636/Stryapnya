@@ -1,4 +1,4 @@
-import { HIDDEN_FAMILIES } from './hidden-dishes.js?v=0.13.0';
+import { HIDDEN_FAMILIES } from './hidden-dishes.js?v=0.13.1';
 
 const CATEGORIES = [
     {

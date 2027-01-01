@@ -1,11 +1,11 @@
-import { servingFrame } from './serving-palette.js?v=0.13.0';
-import { VERSION } from '../version.js?v=0.13.0';
-import { usesLooseCutArt } from '../data/cut-art.js?v=0.13.0';
+import { servingFrame } from './serving-palette.js?v=0.13.1';
+import { VERSION } from '../version.js?v=0.13.1';
+import { usesLooseCutArt } from '../data/cut-art.js?v=0.13.1';
 import { ALBUM_THUMB_SOURCES, BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES,
-    SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.13.0';
-import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.13.0';
+    SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.13.1';
+import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.13.1';
 
-export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.13.0';
+export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.13.1';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {
@@ -43,8 +43,8 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 105;
-const THUMB_ART_REVISION = 105;
+const ART_REVISION = 107;
+const THUMB_ART_REVISION = 107;
 const REPAIRED_DISHES = new Set([
     'caesar', 'cocoa', 'lemonade', 'olivier', 'mashed_potatoes', 'meatballs_mash',
     'sprat_toasts', 'herring_coat', 'carbonara', 'buckwheat_mushrooms', 'pelmeni', 'vareniki',
@@ -62,7 +62,8 @@ export function sourcesForRecipe(recipe) {
     const looseCut = recipe.steps?.some(step => step.verb === 'cut' &&
         (step.params.products ?? [step.params]).some(usesLooseCutArt));
     const oven = recipe.steps?.some(step => step.params.vessel === 'oven' && step.id !== 'avocado_toast_bread');
-    return [...sources, 'heat-effects', ...(oven ? ['oven-browning'] : []), ...(REPAIRED_DISHES.has(recipe.id) ? ['serving-repairs'] : []),
+    const pourVessels = ['popcorn', 'spicy_cream_noodles', 'dragon_punch', 'tom_yum'].includes(recipe.id);
+    return [...sources, 'heat-effects', ...(pourVessels ? ['pour-vessels'] : []), ...(oven ? ['oven-browning'] : []), ...(REPAIRED_DISHES.has(recipe.id) ? ['serving-repairs'] : []),
         ...(serving ? [serving] : []),
         ...(SERVING_FINISH_RECIPES.has(recipe.id) ? [SERVING_FINISH_SOURCE] : []),
         ...(LAYERED_RECIPES.has(recipe.id) ? [SERVING_PORTION_SOURCE] : []), ...(storage ? ['protein-storage'] : []),

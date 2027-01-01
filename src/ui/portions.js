@@ -1,21 +1,21 @@
-import { isThirteen, thirteenPortion, thirteenPortionName } from '../data/party-thirteen-art.js?v=0.13.0';
-import { noodleActions, twelvePortion } from '../data/party-twelve-art.js?v=0.13.0';
-import { tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.0';
-import { bakedBoatFrame } from './khachapuri.js?v=0.13.0';
-import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.13.0';
-import { khinkaliSeamSuffix, pocketSeamOpen } from '../core/verbs/shape.js?v=0.13.0';
-import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.13.0';
-import { INGREDIENTS } from '../data/ingredients.js?v=0.13.0';
-import { elevenPortion } from '../data/party-eleven-art.js?v=0.13.0';
+import { isThirteen, thirteenPortion, thirteenPortionName } from '../data/party-thirteen-art.js?v=0.13.1';
+import { noodleActions, twelvePortion } from '../data/party-twelve-art.js?v=0.13.1';
+import { tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.1';
+import { bakedBoatFrame } from './khachapuri.js?v=0.13.1';
+import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.13.1';
+import { khinkaliSeamSuffix, pocketSeamOpen } from '../core/verbs/shape.js?v=0.13.1';
+import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.13.1';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.13.1';
+import { elevenPortion } from '../data/party-eleven-art.js?v=0.13.1';
 import { gingerbreadTorn, hasRawBeet, medovikBakeFrame, medovikBakeStage, medovikUnevenRoll, mulledMug,
-    NEW_YEAR_PORTIONS, newYearOutcome, OVEN_STAGES } from '../data/new-year-art.js?v=0.13.0';
-import { drawRawHerringPortion } from './new-year-scene.js?v=0.13.0';
-import { el } from './dom.js?v=0.13.0';
-import { depthFrame, PAL, sourcesForRecipe } from './atlas.js?v=0.13.0';
-import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.13.0';
-import { drawTrayPortion } from './tray-art.js?v=0.13.0';
+    NEW_YEAR_PORTIONS, newYearOutcome, OVEN_STAGES } from '../data/new-year-art.js?v=0.13.1';
+import { drawRawHerringPortion } from './new-year-scene.js?v=0.13.1';
+import { el } from './dom.js?v=0.13.1';
+import { depthFrame, PAL, sourcesForRecipe } from './atlas.js?v=0.13.1';
+import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.13.1';
+import { drawTrayPortion } from './tray-art.js?v=0.13.1';
 
-import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.13.0';
+import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.13.1';
 
 const NAMES = {
     boiled_egg: 'Варёное яйцо', sushi_roll: 'Ролл', caesar_chicken: 'Курица', loaf: 'Батон', cheesecake_wedge: 'Кусок чизкейка',
@@ -127,6 +127,33 @@ const NAMES = {
     'sponge.foam': 'Яичная пена', 'sponge.batter': 'Бисквитное тесто', 'charlotte.prepared': 'Шарлотка в форме',
     'charlotte.baked': 'Клин шарлотки', 'glowcap.cut': 'Ломтики светогрибов', 'glowcap_soup.boiled': 'Светосуп',
     'mushroom_onion.fried': 'Грибы с луком', dish: 'Блюдо' };
+
+const TRAY_NAMES = {
+    long_grain_rice: 'Длинный рис',
+    sesame_chili: 'Кунжут с чили',
+    mussel_halves: 'Мидии в раковинах',
+    garlic_cream_sauce: 'Соус с чесноком',
+    mulled_spices: 'Пряности для глинтвейна',
+    breadcrumbs: 'Сухари для панировки',
+    ajitama: 'Яйцо для рамена',
+    extra_parmesan: 'Ещё пармезан',
+    'wedges.cut': 'Дольки картофеля',
+    'roast_chicken.cut': 'Дольки картофеля',
+    'roast_chicken.arranged': 'Курица в форме',
+    'roast_chicken.baked': 'Курица с дольками',
+    'steak.vegetables_cut': 'Перец и спаржа',
+    'fondant.melted': 'Жидкий шоколад',
+    'mimosa.vegetables': 'Картофель и морковь',
+    'mimosa.opened': 'Рыба из банки',
+    'mussels.sauced': 'Мидии в соусе',
+    'thirteen_noodles.coated': 'Лапша в соусе',
+    'thirteen_toast.mashed': 'Пюре авокадо',
+    'olivier.diced': 'Нарезка для оливье',
+};
+
+export function trayPortionName(id, tags = []) {
+    return TRAY_NAMES[id] ?? portionName(id, tags);
+}
 
 export function portionName(id, tags = []) {
     if (id === 'fondant.melted' && tags.includes('pale')) {

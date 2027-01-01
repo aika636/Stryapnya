@@ -1,10 +1,10 @@
-import { VERSION } from './version.js?v=0.13.0';
-import { createChatAdapter, getContext } from './st/chat.js?v=0.13.0';
-import { button, el } from './ui/dom.js?v=0.13.0';
-import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.13.0';
-import { readAlbum } from './core/album.js?v=0.13.0';
-import { COMMENT_DEFAULTS, createCharacterComments } from './st/character-comment.js?v=0.13.0';
-import { createCommentSettings } from './ui/comment-settings.js?v=0.13.0';
+import { VERSION } from './version.js?v=0.13.1';
+import { createChatAdapter, getContext } from './st/chat.js?v=0.13.1';
+import { button, el } from './ui/dom.js?v=0.13.1';
+import { onSoundChange, setSoundEnabled, soundEnabled } from './ui/sound.js?v=0.13.1';
+import { readAlbum } from './core/album.js?v=0.13.1';
+import { COMMENT_DEFAULTS, createCharacterComments } from './st/character-comment.js?v=0.13.1';
+import { createCommentSettings } from './ui/comment-settings.js?v=0.13.1';
 
 const MODULE_NAME = 'Stryapnya';
 const DEFAULTS = Object.freeze({
@@ -104,7 +104,7 @@ async function saveAlbumSettings(context) {
 }
 
 function gameSetting(text, checked, setChecked) {
-    const label = el('label', 'str-sound-setting');
+    const label = el('label', 'checkbox_label str-settings-row');
     const checkbox = el('input');
     checkbox.type = 'checkbox';
     checkbox.checked = checked;
@@ -113,18 +113,20 @@ function gameSetting(text, checked, setChecked) {
     return { label, checkbox };
 }
 
-function settingsGroup(title, ...controls) {
-    const group = el('fieldset', 'str-settings-group');
-    group.append(el('legend', null, title), ...controls);
-    return group;
-}
-
 function addSettingsPanel() {
     if (soundCheckbox?.isConnected) return;
     const container = document.getElementById('extensions_settings');
     if (!container) return;
-    const panel = el('details', 'str-settings extension_container inline-drawer');
-    const summary = el('summary', 'inline-drawer-header', 'Стряпня');
+    // Раскрывает раздел штатный обработчик ST на .inline-drawer-toggle.
+    const panel = el('div', 'str-settings extension_container');
+    const drawer = el('div', 'inline-drawer');
+    const header = el('div', 'inline-drawer-toggle inline-drawer-header');
+    const icon = el('div', 'inline-drawer-icon fa-solid fa-circle-chevron-down down interactable');
+    icon.tabIndex = 0;
+    icon.setAttribute('role', 'button');
+    icon.setAttribute('aria-label', 'Стряпня');
+    icon.setAttribute('aria-expanded', 'false');
+    header.append(el('b', null, '🍳 Стряпня'), icon);
     const content = el('div', 'inline-drawer-content');
     const settings = getSettings();
     const sound = gameSetting('Звуки', soundEnabled(), setSoundEnabled);
@@ -133,7 +135,7 @@ function addSettingsPanel() {
     const motion = gameSetting('Меньше движения', settings.reduceMotion, setReduceMotion);
     const feedback = el('div', 'str-album-settings-status');
     feedback.setAttribute('role', 'status');
-    const clear = button('str-clear-album', 'Очистить альбом', async () => {
+    const clear = button('menu_button str-clear-album', 'Очистить альбом', async () => {
         if (!window.confirm('Очистить альбом? Лучшие результаты, титулы и избранное будут удалены.')) return;
         const context = getContext();
         const settings = getSettings(context);
@@ -155,23 +157,26 @@ function addSettingsPanel() {
         }
     });
     commentSettings = createCommentSettings(getContext, getSettings, characterComments.cancelPending);
-    panel.addEventListener('toggle', () => {
-        if (!panel.open) return;
+    let expanded = false;
+    header.addEventListener('click', () => {
+        expanded = !expanded;
+        icon.setAttribute('aria-expanded', String(expanded));
+        if (!expanded) return;
         const current = getSettings();
         suggestions.checkbox.checked = current.chatSuggestions;
         motion.checkbox.checked = current.reduceMotion;
         commentSettings?.refresh();
     });
-    content.append(settingsGroup('Игра', sound.label, suggestions.label, motion.label),
-        commentSettings.panel, settingsGroup('Альбом', clear, feedback));
-    panel.append(summary, content);
+    content.append(sound.label, suggestions.label, motion.label, commentSettings.panel, clear, feedback);
+    drawer.append(header, content);
+    panel.append(drawer);
     container.append(panel);
 }
 
 async function openGame({ scene, restaurant, orderRequest } = {}) {
     try {
         const adapter = chatAdapter;
-        const game = await import('./ui/window.js?v=0.13.0');
+        const game = await import('./ui/window.js?v=0.13.1');
         if (!adapter || adapter !== chatAdapter) return;
         const settings = getSettings();
         game.openGame({
@@ -199,10 +204,11 @@ function addMenuItem() {
     if (!menu) return false;
     if (menu.querySelector('.str-menu-item[data-str-own]')) return true;
     const item = document.createElement('div');
-    item.className = 'list-group-item flex-container flexGap5 str-menu-item';
+    item.className = 'list-group-item flex-container flexGap5 interactable str-menu-item';
     item.dataset.strOwn = '1';
+    item.tabIndex = 0;
     const icon = document.createElement('div');
-    icon.className = 'extensionsMenuExtensionButton';
+    icon.className = 'fa-solid fa-fw extensionsMenuExtensionButton';
     icon.textContent = '🍳';
     const label = document.createElement('span');
     label.textContent = 'Стряпня';

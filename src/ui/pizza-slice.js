@@ -1,6 +1,6 @@
-import { PLATE, servingScale, servingTableFit } from '../data/plate-layouts.js?v=0.13.0';
-import { cutLinePoint } from '../core/verbs/cut.js?v=0.13.0';
-import { drawPortionKnife } from './cut-knife.js?v=0.13.0';
+import { PLATE, servingScale, servingTableFit } from '../data/plate-layouts.js?v=0.13.1';
+import { cutLinePoint } from '../core/verbs/cut.js?v=0.13.1';
+import { drawPortionKnife } from './cut-knife.js?v=0.13.1';
 
 const CUT_ENDPOINTS = [
     { left: [-51, -8], right: [50, -12] },
