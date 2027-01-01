@@ -1,9 +1,9 @@
-import { recognize, recognizeOrders } from '../core/recognize.js?v=0.12.1';
-import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.12.1';
-import { deriveSeed } from '../core/rng.js?v=0.12.1';
-import { matchLabel } from '../data/catalog-selection.js?v=0.12.1';
-import { button } from '../ui/dom.js?v=0.12.1';
-import { createOrderStore, recipientOptions } from './restaurant.js?v=0.12.1';
+import { recognize, recognizeOrders } from '../core/recognize.js?v=0.13.0';
+import { appendToDraft, isSafeSummary } from '../core/proposal.js?v=0.13.0';
+import { deriveSeed } from '../core/rng.js?v=0.13.0';
+import { matchLabel } from '../data/catalog-selection.js?v=0.13.0';
+import { button } from '../ui/dom.js?v=0.13.0';
+import { createOrderStore, recipientOptions } from './restaurant.js?v=0.13.0';
 
 const RECENT_CHARACTER_MESSAGES = 3;
 const MESSAGE_NODE = '.mes[mesid]';

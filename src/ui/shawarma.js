@@ -1,5 +1,5 @@
-import { SHAPE_BOARD } from '../core/verbs/shape.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
+import { SHAPE_BOARD } from '../core/verbs/shape.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
 
 const FILLING_HALF_WIDTH = 22;
 const SAUCE_WAVES = 6;
@@ -34,8 +34,22 @@ function drawSauce(ctx, amount) {
 }
 
 const FOLDED_OPENING = { x: 71, y: 155, width: 40, height: 17 };
+export const LOOSE_SHAWARMA_FRAME = 'shape.shawarma.loose';
+export const WRAPPED_SHAWARMA_FRAME = 'shape.shawarma.3';
+const LOOSE_FOLDS = ['crooked', 'overpressed', 'underpressed'];
 
-export function drawShawarma(ctx, atlas, tags, amount, folds = 0) {
+export const isLooseShawarma = outcome => LOOSE_FOLDS.includes(outcome);
+
+export function wrappedShawarmaFrame(tags, outcome) {
+    const stage = outcome ?? tags?.findLast(tag => tag.startsWith('shawarma_'))?.slice('shawarma_'.length);
+    return isLooseShawarma(stage) || tags?.includes('shawarma_open_seam') ? LOOSE_SHAWARMA_FRAME : WRAPPED_SHAWARMA_FRAME;
+}
+
+export function drawShawarma(ctx, atlas, tags, amount, folds = 0, outcome) {
+    if (folds >= 3 && wrappedShawarmaFrame(tags, outcome) === LOOSE_SHAWARMA_FRAME && atlas.has(LOOSE_SHAWARMA_FRAME)) {
+        atlas.draw(ctx, LOOSE_SHAWARMA_FRAME, SHAPE_BOARD.x, SHAPE_BOARD.y);
+        return;
+    }
     if (folds > 0) atlas.draw(ctx, `shape.shawarma.${folds}`, SHAPE_BOARD.x, SHAPE_BOARD.y);
     if (folds >= 2) return;
 

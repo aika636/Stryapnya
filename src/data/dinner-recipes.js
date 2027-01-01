@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { cutIngredient } from './recipe-parts.js?v=0.12.1';
-import { assemble, cutGroup, dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { cutIngredient } from './recipe-parts.js?v=0.13.0';
+import { assemble, cutGroup, dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.13.0';
 
 function boil(product, label, inputs, timing) {
     return { id: `boil_${product}`, label, verb: 'heat', zone: 'heat', inputs, output: `${product}.boiled`,
@@ -15,7 +15,7 @@ function fitLayout(recipe, stepId, prefix) {
 
 const riceDose = dose('dose_rice', 'Отмерить рис', 'table', ['sushi_rice'], 'sushi_rice.measured', 'sushi_rice');
 const rice = boil('sushi_rice', 'Сварить рис', [riceDose.output, 'water'], BALANCE.rolls.pot);
-const cucumber = cutIngredient('cucumber', 'slices', 'огурец');
+const cucumber = cutIngredient('cucumber', 'sticks', 'огурец вдоль');
 const salmon = cutIngredient('salmon', 'slices', 'лосось');
 const avocado = cutIngredient('avocado', 'slices', 'авокадо');
 const rollBuild = assemble('build_roll', 'Разложить рис и начинку на нори', 'rolls_build_4',
@@ -42,8 +42,11 @@ const rolls = {
     adjustRecipe(recipe, selected) {
         const adjusted = fitLayout(recipe, rollBuild.id, 'rolls_build');
         const withSalmon = selected.some(item => item.product === 'salmon');
-        if (!withSalmon) return adjusted;
         const extras = selected.filter(item => item.product !== 'salmon').map(item => item.withLabel);
+        if (!withSalmon) {
+            if (!recipe.name.startsWith('Роллы с огурцом') || !extras.length) return adjusted;
+            return { ...adjusted, name: 'Роллы с ' + new Intl.ListFormat('ru').format(['огурцом', ...extras]) };
+        }
         const garnish = extras.length ? ' с ' + new Intl.ListFormat('ru').format(extras) : '';
         return { ...adjusted, name: 'Роллы «Филадельфия»' + garnish };
     },
@@ -102,8 +105,8 @@ const caesar = {
     exclusions: [],
     adjustRecipe(recipe, selected) {
         if (!recipe.ingredients.includes('shrimp') || !selected.length) return recipe;
-        const extras = new Intl.ListFormat('ru').format(selected.map(item => item.withLabel));
-        return { ...recipe, name: 'Цезарь с креветками и ' + extras };
+        const extras = new Intl.ListFormat('ru').format(['креветками', ...selected.map(item => item.withLabel)]);
+        return { ...recipe, name: 'Цезарь с ' + extras };
     },
 };
 

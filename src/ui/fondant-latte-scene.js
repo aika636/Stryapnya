@@ -1,10 +1,10 @@
-import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { LATTE_SURFACE } from '../core/desserts.js?v=0.12.1';
-import { POT } from '../core/gesture.js?v=0.12.1';
-import { MIX_BOWL, mixSurface, mixTool } from '../core/mix.js?v=0.12.1';
-import { doseSourceFill, vesselLevelFrame, drawDoseStream, drawLiquidStream, drawPourRipple, drawReleasingStream } from './pour-effects.js?v=0.12.1';
-import { drawMixFold, drawMixStages, mixToolPoint } from './mix-art.js?v=0.12.1';
+import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { LATTE_SURFACE } from '../core/desserts.js?v=0.13.0';
+import { POT } from '../core/gesture.js?v=0.13.0';
+import { MIX_BOWL, mixSurface, mixTool } from '../core/mix.js?v=0.13.0';
+import { doseSourceFill, vesselLevelFrame, drawDoseStream, drawLiquidStream, drawPourRipple, drawReleasingStream } from './pour-effects.js?v=0.13.0';
+import { drawMixStages, mixToolPoint } from './mix-art.js?v=0.13.0';
 
 const MIX_FRAMES = {
     fondant_eggs: ['fondant.eggs.raw', 'fondant.eggs.ribbons', 'fondant.eggs.smooth'],
@@ -29,10 +29,9 @@ const CHOCOLATE = { body: '#6f301c', edge: '#452013', light: '#b4643a' };
 const MILK = { body: '#f5e1bd', edge: '#c6a785', light: '#fff2d6' };
 const COFFEE = { body: '#592b18', edge: '#35190f', light: '#a35b33' };
 export const ESPRESSO_POUR_SEC = 1.3;
-const COFFEE_CUP = { x: 94, y: 125, w: 72, h: 64 };
-const COFFEE_SURFACE = { x: 126, bottomY: 156, fullY: 149, radiusX: 22, radiusY: 10 };
-const MOKA_REST = { x: 52, y: 189 };
-const MOKA_RAISED = { x: 95, y: 157 };
+const COFFEE_CUP = { x: 96, y: 203, w: 72, h: 64 };
+const COFFEE_SURFACE = { x: 128, bottomY: 234, fullY: 227, radiusX: 22, radiusY: 10 };
+const MOKA_RAISED = { x: 97, y: 235 };
 const MOKA_LIP = { x: 29, y: -37 };
 const MOKA_UPRIGHT_ANGLE = -Math.PI / 7;
 const COFFEE_POUR = { start: 0.19, end: 0.72, lastDrop: 0.91, rest: 0.94 };
@@ -45,7 +44,6 @@ const FONDANT_HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const OPEN_FONDANT_BOUNDS = { x: 40, y: 115, width: 100, height: 80 };
 const GRATE_BOTTOM_Y = 193;
 // Верхняя граница оставляет место шкале при максимальной обрезке фона.
-const BATH_DRAG_BOUNDS = { left: 37, right: 143, top: 146, bottom: 217 };
 const BATH_SEAM = { x: 25, y: -24 };
 function drawFoamWhisk(ctx, atlas, { x, y }) {
     ctx.save();
@@ -55,7 +53,7 @@ function drawFoamWhisk(ctx, atlas, { x, y }) {
     ctx.restore();
 }
 
-export function drawFondantLatteMix(ctx, atlas, state, tip, reduce) {
+export function drawFondantLatteMix(ctx, atlas, state, tip) {
     const frames = MIX_FRAMES[state.product];
     if (!frames) return false;
     const progress = state.uniformity / state.targetUniformity;
@@ -70,7 +68,6 @@ export function drawFondantLatteMix(ctx, atlas, state, tip, reduce) {
     if (state.phase === 'done') return true;
     const surface = mixSurface(state.product);
     const tool = mixToolPoint(tip ?? MIX_BOWL, surface);
-    if (tip && !reduce) drawMixFold(ctx, atlas, frame, MIX_BOWL, surface, tool);
     if (mixTool(state.product) === 'spoon') {
         drawSpoonInBatter(ctx, atlas, stirSpoonPoint(tool, surface), FONDANT_SPOON, drawSurface);
     } else if (state.product === 'fondant_eggs') {
@@ -81,19 +78,16 @@ export function drawFondantLatteMix(ctx, atlas, state, tip, reduce) {
 }
 
 function drawChocolateBath(ctx, atlas, state, x, y, time) {
-    const { left, right, top, bottom } = BATH_DRAG_BOUNDS;
-    const center = Math.max(left, Math.min(right, x));
-    const base = Math.max(top, Math.min(bottom, y));
     const melted = Math.min(1, state.t / state.ws);
-    if (melted < 1) atlas.draw(ctx, 'fondant.bath.raw', center, base);
+    if (melted < 1) atlas.draw(ctx, 'fondant.bath.raw', x, y);
     if (melted > 0) {
         ctx.save();
         ctx.globalAlpha *= melted;
-        atlas.draw(ctx, 'fondant.bath.melted', center, base);
+        atlas.draw(ctx, 'fondant.bath.melted', x, y);
         ctx.restore();
     }
     if (state.phase === 'frying' && state.zone !== 'raw' && x === POT.burner.x && y === POT.burner.y) {
-        atlas.draw(ctx, 'steam', center + BATH_SEAM.x, base + BATH_SEAM.y, time);
+        atlas.draw(ctx, 'steam', x + BATH_SEAM.x, y + BATH_SEAM.y, time);
     }
 }
 
@@ -118,18 +112,18 @@ function drawCoffeeInCup(ctx, atlas, fill) {
     ctx.restore();
 }
 
-function drawEspressoPour(ctx, atlas, time, transition, reduce) {
-    const progress = reduce ? 1 : transition.age / transition.duration;
+function drawEspressoPour(ctx, atlas, time, position, transition, reduce, settleSec) {
+    const progress = reduce ? 1 : Math.max(0, transition.age - settleSec) / (transition.duration - settleSec);
     const { start, end, lastDrop, rest } = COFFEE_POUR;
     const fill = Math.min(1, Math.max(0, (progress - start) / (end - start)));
     drawCoffeeInCup(ctx, atlas, fill);
     const lift = Math.min(1, progress / start, Math.max(0, (rest - progress) / (rest - end)));
     if (lift === 0) {
-        atlas.draw(ctx, 'latte.moka', MOKA_REST.x, MOKA_REST.y);
+        atlas.draw(ctx, 'latte.moka', position.x, position.y);
         return;
     }
-    const x = MOKA_REST.x + (MOKA_RAISED.x - MOKA_REST.x) * lift;
-    const y = MOKA_REST.y + (MOKA_RAISED.y - MOKA_REST.y) * lift;
+    const x = position.x + (MOKA_RAISED.x - position.x) * lift;
+    const y = position.y + (MOKA_RAISED.y - position.y) * lift;
     if (fill > 0 && progress < lastDrop) {
         const { x: surfaceX, bottomY, fullY } = COFFEE_SURFACE;
         const surfaceY = bottomY + (fullY - bottomY) * fill;
@@ -150,12 +144,11 @@ function drawEspressoPour(ctx, atlas, time, transition, reduce) {
     ctx.restore();
 }
 
-export function drawFondantLatteHeat(ctx, atlas, product, state, position, time, transition, reduce) {
+export function drawFondantLatteHeat(ctx, atlas, product, state, position, time, transition, reduce, settleSec = 0) {
     if (!['fondant_chocolate', 'latte_milk', 'latte_coffee'].includes(product)) return false;
     const { x, y } = position;
     if (state.phase === 'frying') {
-        const flameX = product === 'fondant_chocolate' ? POT.burner.x : x;
-        atlas.draw(ctx, 'flame', flameX, GRATE_BOTTOM_Y, time);
+        atlas.draw(ctx, 'flame', POT.burner.x, GRATE_BOTTOM_Y, time);
     }
     if (product === 'fondant_chocolate') {
         drawChocolateBath(ctx, atlas, state, x, y, time);
@@ -166,7 +159,7 @@ export function drawFondantLatteHeat(ctx, atlas, product, state, position, time,
         if (state.phase === 'frying' && state.zone !== 'raw') atlas.draw(ctx, 'steam', x, y - 51, time);
         return true;
     }
-    if (transition) drawEspressoPour(ctx, atlas, time, transition, reduce);
+    if (transition) drawEspressoPour(ctx, atlas, time, position, transition, reduce, settleSec);
     else atlas.draw(ctx, 'latte.moka', x, y);
     return true;
 }

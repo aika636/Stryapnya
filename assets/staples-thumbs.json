@@ -1,1 +1,69 @@
-{"scale":2,"frames":{"album.buckwheat_mushrooms||":{"rect":[2,2,180,100],"pivot":[0,0]},"album.pasta_cheese||":{"rect":[184,2,180,100],"pivot":[0,0]},"album.buckwheat_mushrooms|herbs|":{"rect":[366,2,180,100],"pivot":[0,0]},"album.fried_egg|tomato|":{"rect":[548,2,180,100],"pivot":[0,0]},"album.fried_egg|cheese|":{"rect":[730,2,180,100],"pivot":[0,0]},"album.fried_egg|cheese+tomato|":{"rect":[2,104,180,100],"pivot":[0,0]},"album.fried_egg|herbs|":{"rect":[184,104,180,100],"pivot":[0,0]},"album.fried_egg|herbs+tomato|":{"rect":[366,104,180,100],"pivot":[0,0]},"album.fried_egg|cheese+herbs|":{"rect":[548,104,180,100],"pivot":[0,0]},"album.fried_egg|cheese+herbs+tomato|":{"rect":[730,104,180,100],"pivot":[0,0]}},"size":[912,206]}
+{
+  "scale": 2,
+  "size": [
+    1440,
+    216
+  ],
+  "frames": {
+    "album.buckwheat_mushrooms||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "album.pasta_cheese||": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "album.buckwheat_mushrooms|herbs|": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "album.fried_egg|tomato|": [
+      540,
+      0,
+      180,
+      108
+    ],
+    "album.fried_egg|cheese|": [
+      720,
+      0,
+      180,
+      108
+    ],
+    "album.fried_egg|cheese+tomato|": [
+      900,
+      0,
+      180,
+      108
+    ],
+    "album.fried_egg|herbs|": [
+      1080,
+      0,
+      180,
+      108
+    ],
+    "album.fried_egg|herbs+tomato|": [
+      1260,
+      0,
+      180,
+      108
+    ],
+    "album.fried_egg|cheese+herbs|": [
+      0,
+      108,
+      180,
+      108
+    ],
+    "album.fried_egg|cheese+herbs+tomato|": [
+      180,
+      108,
+      180,
+      108
+    ]
+  }
+}

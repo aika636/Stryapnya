@@ -1,9 +1,11 @@
-import { servingFrame } from './serving-palette.js?v=0.12.1';
-import { VERSION } from '../version.js?v=0.12.1';
-import { BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES, SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.12.1';
-import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.12.1';
+import { servingFrame } from './serving-palette.js?v=0.13.0';
+import { VERSION } from '../version.js?v=0.13.0';
+import { usesLooseCutArt } from '../data/cut-art.js?v=0.13.0';
+import { ALBUM_THUMB_SOURCES, BOWL_FILL_PRODUCTS, DISH_SOURCES, MENU_SOURCES,
+    SOURCE_PRIORITY, STORAGE_PRODUCTS } from './atlas-sources.js?v=0.13.0';
+import { LAYERED_RECIPES, SERVING_ART, SERVING_FINISH_RECIPES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE, TRANSFER_RECIPES } from '../data/serving-art.js?v=0.13.0';
 
-export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.12.1';
+export { ALBUM_THUMB_SOURCES, MENU_SOURCES, SOURCE_PRIORITY } from './atlas-sources.js?v=0.13.0';
 
 // Атлас спрайтов; без атласа или кадра — запасная отрисовка прямоугольниками.
 export const PAL = {
@@ -41,7 +43,13 @@ const FB_ANIMS = {
     splash: { frames: [0, 1, 2].map(i => 'splash.' + i), fps: 10 },
 };
 const SOURCE_TIMEOUT_MS = 10000;
-const ART_REVISION = 90;
+const ART_REVISION = 105;
+const THUMB_ART_REVISION = 105;
+const REPAIRED_DISHES = new Set([
+    'caesar', 'cocoa', 'lemonade', 'olivier', 'mashed_potatoes', 'meatballs_mash',
+    'sprat_toasts', 'herring_coat', 'carbonara', 'buckwheat_mushrooms', 'pelmeni', 'vareniki',
+    'pilaf', 'tom_yum', 'medovik', 'veg_soup', 'beet_soup', 'semolina_porridge', 'apple_compote', 'glowcap_soup'
+]);
 
 export function sourcesForRecipe(recipe) {
     const sources = DISH_SOURCES[recipe.id] ?? MENU_SOURCES;
@@ -51,12 +59,17 @@ export function sourcesForRecipe(recipe) {
     const bowlFills = recipe.steps?.some(step => step.verb === 'mix' && BOWL_FILL_PRODUCTS.has(step.params?.product)
         || step.verb === 'dose' && step.params?.source === 'sushi_rice');
     const sugarDose = recipe.steps?.some(step => step.verb === 'dose' && step.params?.source === 'sugar');
-    return [...sources, ...(serving ? [serving] : []),
+    const looseCut = recipe.steps?.some(step => step.verb === 'cut' &&
+        (step.params.products ?? [step.params]).some(usesLooseCutArt));
+    const oven = recipe.steps?.some(step => step.params.vessel === 'oven' && step.id !== 'avocado_toast_bread');
+    return [...sources, 'heat-effects', ...(oven ? ['oven-browning'] : []), ...(REPAIRED_DISHES.has(recipe.id) ? ['serving-repairs'] : []),
+        ...(serving ? [serving] : []),
         ...(SERVING_FINISH_RECIPES.has(recipe.id) ? [SERVING_FINISH_SOURCE] : []),
         ...(LAYERED_RECIPES.has(recipe.id) ? [SERVING_PORTION_SOURCE] : []), ...(storage ? ['protein-storage'] : []),
         ...(TRANSFER_RECIPES.has(recipe.id) ? [SERVING_TRANSFER_SOURCE] : []),
         ...(pantry && !sources.includes('pantry') ? ['pantry'] : []), ...(bowlFills ? ['bowl-fills'] : []),
-        ...(sugarDose && !sources.includes('doughnuts') ? ['doughnuts'] : [])];
+        ...(sugarDose && !sources.includes('doughnuts') ? ['doughnuts'] : []),
+        ...(looseCut ? ['cut-dice'] : [])];
 }
 
 export function depthFrame(atlas, frame) {
@@ -220,22 +233,44 @@ function fallback(ctx, key, x, y) {
 }
 
 /** Успешные загрузки общие для всех окон, а недоступные источники можно запросить повторно. */
-export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl) {
+export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url), foodUrl = baseUrl, scope) {
     const sources = new Map(), loading = new Map();
     const frames = new Map(), animations = new Map();
     const contacts = new WeakMap(), outlines = new WeakMap(), bounds = new WeakMap();
+    scope?.signal.addEventListener('abort', () => {
+        sources.clear();
+        loading.clear();
+        frames.clear();
+        animations.clear();
+    }, { once: true });
+
+    function store(name, source) {
+        sources.set(name, source);
+        frames.clear();
+        animations.clear();
+    }
+
     async function loadOne(name) {
+        if (scope?.signal.aborted) return false;
         if (sources.has(name)) return true;
         if (loading.has(name)) return loading.get(name);
+        const shared = scope?.shared.get(name);
+        if (shared) {
+            store(name, shared);
+            return true;
+        }
         const sourceUrl = name === 'food' ? foodUrl : baseUrl;
         const task = (async () => {
             try {
                 const metadataUrl = new URL(`${name}.json?v=${VERSION}`, sourceUrl);
                 const imageUrl = new URL(`${name}.png?v=${VERSION}`, sourceUrl);
-                metadataUrl.searchParams.set('art', ART_REVISION);
-                imageUrl.searchParams.set('art', ART_REVISION);
+                const revision = ALBUM_THUMB_SOURCES.includes(name) ? THUMB_ART_REVISION : ART_REVISION;
+                metadataUrl.searchParams.set('art', revision);
+                imageUrl.searchParams.set('art', revision);
                 const controller = new AbortController();
-                const timeout = setTimeout(() => controller.abort(), SOURCE_TIMEOUT_MS);
+                const abort = () => controller.abort();
+                scope?.signal.addEventListener('abort', abort, { once: true });
+                const timeout = setTimeout(abort, SOURCE_TIMEOUT_MS);
                 const { signal } = controller;
                 let data, img;
                 try {
@@ -247,14 +282,13 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
                         loadImage(imageUrl, signal),
                     ]);
                 } finally {
-                    controller.abort();
+                    scope?.signal.removeEventListener('abort', abort);
+                    abort();
                     clearTimeout(timeout);
                 }
-                if (!data?.frames || typeof data.frames !== 'object') return false;
+                if (scope?.signal.aborted || !data?.frames || typeof data.frames !== 'object') return false;
                 const scale = Number.isInteger(data.scale) && data.scale > 0 ? data.scale : 1;
-                sources.set(name, { ...data, img, scale });
-                frames.clear();
-                animations.clear();
+                store(name, { ...data, img, scale });
                 return true;
             } catch { return false; }
         })();
@@ -279,6 +313,9 @@ export function createAtlas(baseUrl = new URL('../../assets/', import.meta.url),
         return null;
     };
     const atlas = {
+        createScope(signal) {
+            return createAtlas(baseUrl, foodUrl, { signal, shared: sources });
+        },
         get ready() { return sources.size > 0; },
         get revision() { return sources.size; },
         hasSources: names => names.every(name => sources.has(name)),

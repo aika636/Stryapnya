@@ -1,8 +1,8 @@
-import { drawSauceSpoon } from './serving-ladle.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, tableSetting, servingScale } from '../data/plate-layouts.js?v=0.12.1';
-import { breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.1';
-import { drawContactShade, drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip } from './mix-art.js?v=0.12.1';
-import { drawDoseStream } from './pour-effects.js?v=0.12.1';
+import { drawSauceSpoon } from './serving-ladle.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, tableSetting, servingScale } from '../data/plate-layouts.js?v=0.13.0';
+import { breakfastOutcome, chickenBrothOutcome } from '../data/portion-frames.js?v=0.13.0';
+import { drawContactShade, drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip } from './mix-art.js?v=0.13.0';
+import { drawDoseStream } from './pour-effects.js?v=0.13.0';
 
 export const CONDIMENT_TRANSFER_SEC = .92;
 const PREP_BOWL_WIDTH_PX = 30;
@@ -83,7 +83,7 @@ const LANDINGS = {
     vareniki: { sour_cream: { x: 110, y: 139 } },
     mashed_potatoes: { gravy: { x: 101, y: 150 }, pickle: { x: 70, y: 171 }, dill: { x: 67, y: 141 } },
     lemonade: { mint: { x: 75, y: 135 } },
-    pancakes: { berries: { x: 90, y: 126 }, butter: { x: 90, y: 120 } },
+    pancakes: { berries: { x: PLATE.x, y: PLATE.y + 1 }, butter: { x: PLATE.x, y: PLATE.y - 2 } },
     thirteen_okroshka: { sour_cream: { x: PLATE.x - 12, y: PLATE.y - 7 } },
 };
 const clamp = value => Math.max(0, Math.min(1, value));

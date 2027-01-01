@@ -1,105 +1,57 @@
 {
-  "size": [
-    1024,
-    106
-  ],
   "scale": 2,
+  "size": [
+    720,
+    108
+  ],
   "frames": {
-    "lasagna.thumb": {
-      "rect": [
-        3,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.lasagna||": {
-      "rect": [
-        3,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "khinkali.thumb": {
-      "rect": [
-        187,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.khinkali||": {
-      "rect": [
-        187,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "nuggets.thumb": {
-      "rect": [
-        371,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.nuggets||": {
-      "rect": [
-        371,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "wedges.thumb": {
-      "rect": [
-        555,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.wedges||": {
-      "rect": [
-        555,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    }
+    "lasagna.thumb": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.lasagna||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "khinkali.thumb": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "depth.album.khinkali||": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "nuggets.thumb": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "depth.album.nuggets||": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "wedges.thumb": [
+      540,
+      0,
+      180,
+      108
+    ],
+    "depth.album.wedges||": [
+      540,
+      0,
+      180,
+      108
+    ]
   }
 }

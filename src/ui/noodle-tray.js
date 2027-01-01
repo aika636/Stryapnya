@@ -1,6 +1,6 @@
-import { NOODLE_LIMIT, NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.12.1';
-import { thirteenFrame } from '../data/party-thirteen-art.js?v=0.12.1';
-import { PLATE } from '../data/plate-layouts.js?v=0.12.1';
+import { NOODLE_LIMIT, NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.13.0';
+import { thirteenFrame } from '../data/party-thirteen-art.js?v=0.13.0';
+import { PLATE } from '../data/plate-layouts.js?v=0.13.0';
 
 const TRAY_ROWS = [
     { y: 193, centers: [24, 57, 90, 123, 156] },
@@ -27,7 +27,7 @@ const NOODLE_SURFACE = { x: PLATE.x, y: PLATE.y - 7, radiusX: 35, radiusY: 15 };
 const TOPPING_LIFT = 25;
 const SCATTER_BLEND = .18;
 const PIECE_STAGGER = .23;
-const SOFT_NOODLE_DROP = 4;
+export const SOFT_NOODLE_DROP = 4;
 
 const BOWL_SEATS = {
     sausage_round: [7, -21], sausage_bias: [22, -11], egg: [-16, -18],
@@ -238,6 +238,21 @@ function drawCup(ctx, atlas, item, active, hinted) {
     }
     atlas.drawFrameBox(ctx, TRAY_BOWL, { x: x - BOWL_WIDTH / 2, y: y - 10, w: BOWL_WIDTH, h: 22 });
     if (active) drawFood(ctx, atlas, item.id, x, y - 2, BOWL_WIDTHS[item.id]);
+}
+
+export function drawNoodleSurfaceGuide(ctx, toppings) {
+    if (toppings.length >= NOODLE_LIMIT) return;
+    const { x, y, radiusX, radiusY } = NOODLE_SURFACE;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(x, y, radiusX * .7, radiusY * .64, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#38271A70';
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#FFF1D2';
+    ctx.stroke();
+    ctx.restore();
 }
 
 export function drawNoodleTray(ctx, atlas, toppings, carry, hints = [], progress) {

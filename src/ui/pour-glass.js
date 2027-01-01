@@ -1,11 +1,12 @@
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
-
 const GLASS_TOP_PX = 77;
 const INNER_RADIUS_PX = 23;
 const FOOT_INSET_PX = 5;
 const THICK_BASE_PX = 6;
 const RIM_SLICE = { x: 21, y: -73 };
 const INSIDE_SLICE = { x: -5, depth: 6, bottomClearance: 17 };
+export const LEMONADE_COLORS = {
+    surface: '#F3DA8DCE', light: '#FFF5CBCE', body: '#E8C77092', shade: '#D5B76491',
+};
 
 function drawInGlass(ctx, atlas, glass, frame, x, y) {
     ctx.save();
@@ -31,28 +32,31 @@ export function drawGlassRim(ctx, atlas, glass) {
 
 export function drawGlassLiquid(ctx, glass, top, colors) {
     const { x, y, scale } = glass;
-    const bottom = snapToScenePixel(y - THICK_BASE_PX * scale);
-    const height = GLASS_TOP_PX * scale;
-    const radius = INNER_RADIUS_PX * scale;
+    const bottom = y - THICK_BASE_PX * scale;
     const inset = FOOT_INSET_PX * scale;
-    const lip = Math.round(top);
-    const surfaceDepth = Math.round(4 * scale);
-    for (let row = lip - surfaceDepth; row < bottom; row++) {
-        const depth = Math.max(0, (row - y + height) / height);
-        let width = radius - inset * depth;
-        if (row < lip + surfaceDepth) {
-            width *= Math.sqrt(1 - ((row - lip) / (surfaceDepth + 0.5)) ** 2);
-        }
-        if (bottom - row < surfaceDepth) width -= surfaceDepth - (bottom - row);
-        width = snapToScenePixel(width);
-        ctx.fillStyle = row < lip + surfaceDepth ? colors.surface : colors.body;
-        ctx.fillRect(x - width, row, width * 2, 1);
-        if (row === lip - surfaceDepth + 1) {
-            ctx.fillStyle = colors.light;
-            ctx.fillRect(x - Math.round(width * 0.75), row, Math.round(width * 1.1), 1);
-        }
-        if (row < lip + surfaceDepth || row >= bottom - 2) continue;
-        ctx.fillStyle = colors.shade;
-        ctx.fillRect(x + width - 2 * scale, row, 2 * scale, 1);
-    }
+    const baseWidth = INNER_RADIUS_PX * scale - inset;
+    const depth = Math.max(0, Math.min(1, (top - y + GLASS_TOP_PX * scale) / (GLASS_TOP_PX * scale)));
+    const width = INNER_RADIUS_PX * scale - inset * depth;
+    const surfaceDepth = Math.min(5 * scale, (bottom - top) / 2);
+    if (surfaceDepth <= 0 || !ctx.ellipse) return;
+    const tint = ctx.createLinearGradient?.(x - width, top, x + width, top);
+    tint?.addColorStop(0, colors.shade);
+    tint?.addColorStop(.24, colors.light);
+    tint?.addColorStop(.59, colors.body);
+    tint?.addColorStop(1, colors.shade);
+    ctx.fillStyle = tint ?? colors.body;
+    ctx.beginPath();
+    ctx.moveTo(x - width, top);
+    ctx.lineTo(x - baseWidth, bottom - surfaceDepth);
+    ctx.ellipse(x, bottom - surfaceDepth, baseWidth, surfaceDepth, 0, Math.PI, 0, true);
+    ctx.lineTo(x + width, top);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, top, width, surfaceDepth, 0, 0, Math.PI * 2);
+    ctx.fillStyle = colors.surface;
+    ctx.fill();
+    ctx.strokeStyle = colors.light;
+    ctx.lineWidth = .55 * scale;
+    ctx.stroke();
 }

@@ -1,21 +1,22 @@
-import { validNoodleToppings, legacyNoodleToppings, noodleName } from './noodle-toppings.js?v=0.12.1';
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.1';
-import { isTwelvePreview } from '../data/party-twelve-art.js?v=0.12.1';
-import { FAMILIES } from '../data/catalog.js?v=0.12.1';
-import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.12.1';
-import { cleanArtwork, isArtworkLayout } from './desserts.js?v=0.12.1';
-import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS } from '../data/plate-layouts.js?v=0.12.1';
-import { BALANCE } from './balance.js?v=0.12.1';
-import { isServingStep } from './recipe.js?v=0.12.1';
-import { titleId, titlesForRecipe } from './titles.js?v=0.12.1';
+import { validNoodleToppings, legacyNoodleToppings, noodleName } from './noodle-toppings.js?v=0.13.0';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.0';
+import { isTwelvePreview } from '../data/party-twelve-art.js?v=0.13.0';
+import { PANCAKE_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.0';
+import { FAMILIES } from '../data/catalog.js?v=0.13.0';
+import { recipeForSelection, selectionFor, selectedForm } from '../data/catalog-selection.js?v=0.13.0';
+import { cleanArtwork, isArtworkLayout } from './desserts.js?v=0.13.0';
+import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS } from '../data/plate-layouts.js?v=0.13.0';
+import { BALANCE } from './balance.js?v=0.13.0';
+import { isServingStep } from './recipe.js?v=0.13.0';
+import { titleId, titlesForRecipe } from './titles.js?v=0.13.0';
 
 const VERSION = 1;
 const MAX_SEED = 0xffffffff;
 const MAX_DATE_MS = 8.64e15;
 const MAX_LABELS = 3;
 const MAX_TAG_CHARS = 48;
-const THIRTEEN_EARLY_FRAMES = new Set(['softening', 'drained', 'soft', 'split', 'mush_split']
+const THIRTEEN_EARLY_FRAMES = new Set(['softening', 'drained', 'soft', 'split', 'mush_split', 'split.unmixed', 'mush_split.unmixed', 'firm.unmixed']
     .map(stage => 'thirteen.noodles.' + stage));
 const MAX_VARIANT_CHARS = 160;
 const LIMITS = BALANCE.album;
@@ -114,6 +115,23 @@ function cleanComponent(component, recipe) {
                 clean.burgerLayers.push({ id: layer.id, outcome: layer.outcome });
             } else clean.burgerLayers.push({ id: layer.id });
         }
+    }
+    if (component.trifleLayers !== undefined || component.syrupAmount !== undefined) {
+        const { trifleLayers, syrupAmount } = component;
+        if (definition.result !== 'cookie_trifle.poured' || !Array.isArray(trifleLayers) || trifleLayers.length !== 3 ||
+            trifleLayers.filter(layer => layer === 'biscuit').length !== 2 ||
+            !trifleLayers.some(layer => layer === 'cream' || layer === 'runny') ||
+            !Number.isFinite(syrupAmount) || syrupAmount < 0 || syrupAmount > BALANCE.dose.capacity) return null;
+        clean.trifleLayers = [...trifleLayers];
+        clean.syrupAmount = syrupAmount;
+    }
+    if (component.caesarMixed !== undefined || component.dressingAmount !== undefined) {
+        const { caesarMixed, dressingAmount } = component;
+        if (definition.result !== 'caesar.mixed' || !Number.isFinite(caesarMixed) || caesarMixed < 0 ||
+            caesarMixed > 1 || !Number.isFinite(dressingAmount) || dressingAmount < 0 ||
+            dressingAmount > BALANCE.dose.capacity) return null;
+        clean.caesarMixed = caesarMixed;
+        clean.dressingAmount = dressingAmount;
     }
     return clean;
 }
@@ -236,6 +254,17 @@ function preparedNoodles(picture, recipe) {
     return { ...picture, ingredients, components, plate };
 }
 
+// В ранних альбомах титулы панкейка обозначали стопку.
+const PANCAKE_TITLE_IDS = {
+    '1esnuuf': titleId(PANCAKE_OUTCOMES.titles.golden[0]),
+    '1ckojez': titleId(PANCAKE_OUTCOMES.titles.burnt[0]),
+};
+
+function currentTitleId(id, recipe) {
+    return recipe.id === 'pancakes' && typeof id === 'string' && Object.hasOwn(PANCAKE_TITLE_IDS, id)
+        ? PANCAKE_TITLE_IDS[id] : id;
+}
+
 function cleanCard(card, recipe, titleIds) {
     if (!record(card)) return null;
     const legacy = legacyBliniRecipe(card.picture, recipe) ?? legacyMulledRecipe(card.picture, recipe);
@@ -243,7 +272,8 @@ function cleanCard(card, recipe, titleIds) {
         recipe = legacy;
         titleIds = titleIdsFor(legacy);
     }
-    const { stars, technique, title, outcome, labels, date, seed } = card;
+    const { stars, technique, outcome, labels, date, seed } = card;
+    const title = currentTitleId(card.title, recipe);
     if (typeof stars !== 'number' || !Number.isInteger(stars * 2) || stars < 0 || stars > 5 || !fraction(technique) ||
         !Number.isSafeInteger(date) || date < 0 || date > MAX_DATE_MS || !Number.isInteger(seed) || seed < 0 || seed > MAX_SEED ||
         !titleIds.has(title) || !validTag(outcome) || !Array.isArray(labels) || labels.length > MAX_LABELS ||
@@ -268,7 +298,9 @@ export function captureAlbumCard(variant, dish, { stars, technique, title, label
     const plate = dish.assemblies.find(assembly => assembly.stepId === serving?.id)?.result ?? null;
     const components = dish.components.filter(component => component.produced).map(({ id, ingredients, tags, critical, result }) =>
         ({ id, ingredients, tags, critical, outcome: result.outcome,
-            ...(result.burgerLayers && { burgerLayers: result.burgerLayers }) }));
+            ...(result.burgerLayers && { burgerLayers: result.burgerLayers }),
+            ...(result.trifleLayers && { trifleLayers: result.trifleLayers, syrupAmount: result.amount }),
+            ...(result.caesarMixed !== undefined && { caesarMixed: result.caesarMixed, dressingAmount: result.dressingAmount }) }));
     const picture = { ingredients: dish.ingredients, uneven: dish.uneven, components, plate,
         ...(dish.twelvePreview && { twelvePreview: dish.twelvePreview }),
         ...(dish.thirteenPreview && { thirteenPreview: dish.thirteenPreview }) };
@@ -286,8 +318,10 @@ export function dishFromAlbumCard(card, recipe) {
         recipeId: recipe.id, ingredients, uneven, ...(twelvePreview && { twelvePreview }),
         ...(thirteenPreview && { thirteenPreview }),
         ...(legacyRecipe && { legacyRecipe }),
-        components: components.map(({ burgerLayers, ...component }) => ({ ...component, produced: true,
-            result: { outcome: component.outcome, ...(burgerLayers && { burgerLayers }) } })),
+        components: components.map(({ burgerLayers, trifleLayers, syrupAmount, caesarMixed, dressingAmount, ...component }) => ({ ...component, produced: true,
+            result: { outcome: component.outcome, ...(burgerLayers && { burgerLayers }),
+                ...(trifleLayers && { trifleLayers, amount: syrupAmount }),
+                ...(caesarMixed !== undefined && { caesarMixed, dressingAmount }) } })),
         assemblies: plate ? [{ stepId: serving.id, result: plate }] : [],
     };
 }
@@ -308,7 +342,8 @@ function readEntry(raw, variant) {
     if (!record(raw)) return null;
     const { recipe } = variant;
     const titleIds = titleIdsFor(recipe);
-    const titles = new Set(Array.isArray(raw.titles) ? raw.titles.filter(id => titleIds.has(id)) : []);
+    const opened = Array.isArray(raw.titles) ? raw.titles : [];
+    const titles = new Set(opened.map(id => currentTitleId(id, recipe)).filter(id => titleIds.has(id)));
     let best = cleanCard(raw.best, recipe, titleIds);
     if (best) titles.add(best.title);
     const favorites = [];

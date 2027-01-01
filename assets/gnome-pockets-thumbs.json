@@ -1,1 +1,27 @@
-{"size":[512,104],"scale":2,"frames":{"gnome_pockets.thumb":{"rect":[2,2,180,100],"pivot":[90,100]},"depth.gnome_pockets.thumb":{"rect":[2,2,180,100],"pivot":[90,100]},"depth.album.gnome_pockets||":{"rect":[2,2,180,100],"pivot":[90,100]}},"animations":{}}
+{
+  "scale": 2,
+  "size": [
+    180,
+    108
+  ],
+  "frames": {
+    "gnome_pockets.thumb": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.gnome_pockets.thumb": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.gnome_pockets||": [
+      0,
+      0,
+      180,
+      108
+    ]
+  }
+}

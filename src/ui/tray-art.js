@@ -1,13 +1,17 @@
-import { STOCK_SPRITES } from '../data/product-sizes.js?v=0.12.1';
-import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.12.1';
-import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.12.1';
-import { PLATE } from '../data/plate-layouts.js?v=0.12.1';
-import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.12.1';
-import { drawDishLayers } from './dish-art.js?v=0.12.1';
-import { latteCup } from './fondant-latte-scene.js?v=0.12.1';
-import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.12.1';
-import { cocoaCupFrame } from './serving-layers.js?v=0.12.1';
-import { servingArtwork } from './serving-size.js?v=0.12.1';
+import { STOCK_SPRITES } from '../data/product-sizes.js?v=0.13.0';
+import { chickenBrothOutcome } from '../data/portion-frames.js?v=0.13.0';
+import { gingerbreadServingFrame, newYearHeatFrame } from '../data/new-year-art.js?v=0.13.0';
+import { PLATE } from '../data/plate-layouts.js?v=0.13.0';
+import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../data/world-kitchen-art.js?v=0.13.0';
+import { drawDishLayers } from './dish-art.js?v=0.13.0';
+import { latteCup } from './fondant-latte-scene.js?v=0.13.0';
+import { classicPlateFrame, drawRamen } from './popular-art.js?v=0.13.0';
+import { cocoaCupFrame } from './serving-layers.js?v=0.13.0';
+import { servingArtwork } from './serving-size.js?v=0.13.0';
+import { wrappedShawarmaFrame } from './shawarma.js?v=0.13.0';
+import { popularOutcome } from '../data/popular-frames.js?v=0.13.0';
+import { drawTrifleGlass, drawTrifleStack } from './trifle-scene.js?v=0.13.0';
+import { drawCaesarPlate } from './caesar-art.js?v=0.13.0';
 
 const SERVED_PORTIONS = {
     'compote.boiled': 'compote',
@@ -47,6 +51,28 @@ const HEATED_PORTIONS = {
 const POTATO_STOCK = 'cut.potato.stock';
 const POTATO_GROUP_FRAME = 'shelf.potato';
 const POTATO_TRAY_BOX = { x: -8, y: -15, w: 16, h: 15 };
+const CUTOUT_BATCH_FRAMES = {
+    'vareniki.shaped': 'shape.vareniki.sealed',
+    'syrniki.shaped': 'syrniki.shaped',
+    'doughnuts.shaped': 'shape.doughnut',
+    'pirozhok.shaped': 'shape.pirozhok',
+    'cookie_round.shaped': 'shape.cookie_round',
+    'cookie_heart.shaped': 'shape.cookie_heart',
+    'cookie_star.shaped': 'shape.cookie_star',
+};
+const TRAY_BATCH_CENTERS = [-9, 0, 9];
+const TRAY_BATCH_WIDTH_PX = 10;
+
+function drawTrayBatch(ctx, atlas, frame) {
+    const size = atlas.frameSize(frame);
+    if (!size) return false;
+    const w = TRAY_BATCH_WIDTH_PX;
+    const h = w * size.height / size.width;
+    for (const center of TRAY_BATCH_CENTERS) {
+        atlas.drawFrameBox(ctx, frame, { x: center - w / 2, y: -h, w, h });
+    }
+    return true;
+}
 
 function cutsPotatoSticks(step) {
     if (step.verb !== 'cut') return false;
@@ -67,7 +93,20 @@ function pilafHeat(portion, heat) {
 }
 
 function trayPortionFrame(portion, recipe, id, outcome) {
+    if (id === 'shawarma.wrapped') return wrappedShawarmaFrame(portion.tags, outcome);
+    if (id === 'carbonara.mixed') {
+        const stage = portion.tags?.includes('bacon_pale') ? 'raw_bacon'
+            : popularOutcome(id, outcome, portion.tags, portion.critical);
+        return `mix.carbonara.${stage}`;
+    }
+    if (id === 'vareniki.boiled') {
+        const filling = (portion.ingredients ?? recipe?.ingredients)?.includes('sour_cherry') ? 'cherry' : 'potato';
+        const stage = popularOutcome(id, outcome, portion.tags, portion.critical);
+        return `serve.layer.vareniki.${filling}.${stage}`;
+    }
     const heat = trayHeat(portion, outcome);
+    if (id === 'pelmeni.boiled') return `serve.layer.pelmeni.whole.${heat}`;
+    if (id === 'syrniki.fried') return `table.syrniki.fried.${heat}`;
     if (Object.hasOwn(HEATED_PORTIONS, id)) return `${HEATED_PORTIONS[id]}.${heat}`;
     if (id === 'pilaf.boiled') return classicPlateFrame('pilaf', { ...portion, outcome: pilafHeat(portion, heat) });
     if (id === 'gingerbread.baked') {
@@ -92,6 +131,22 @@ function trayPortionFrame(portion, recipe, id, outcome) {
 }
 
 export function drawTrayPortion(ctx, atlas, portion, recipe, id, outcome) {
+    if (id === 'caesar.mixed' && atlas.has('caesar.piece.leaf.0')) {
+        drawCaesarPlate(ctx, atlas, 0, 0, portion, portion.ingredients ?? recipe?.ingredients);
+        return true;
+    }
+    const batch = CUTOUT_BATCH_FRAMES[id];
+    if (batch && atlas.has(batch) && drawTrayBatch(ctx, atlas, batch)) return true;
+    if (atlas.has('serve.trifle_glass')) {
+        if (id === 'cookie_trifle.poured') {
+            drawTrifleGlass(ctx, atlas, portion, 0, 0);
+            return true;
+        }
+        if (id === 'cookie_trifle.stacked' && portion.trifleLayers) {
+            drawTrifleStack(ctx, atlas, portion.trifleLayers, 0, 0);
+            return true;
+        }
+    }
     if (id === 'potato' && atlas.has(POTATO_GROUP_FRAME)) {
         atlas.draw(ctx, POTATO_GROUP_FRAME, 0, 0);
         return true;

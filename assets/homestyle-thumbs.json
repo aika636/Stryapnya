@@ -1,370 +1,189 @@
 {
-  "size": [
-    640,
-    1022
-  ],
   "scale": 2,
+  "size": [
+    1440,
+    432
+  ],
   "frames": {
-    "depth.album.cupcakes||": {
-      "rect": [
-        2,
-        2,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts||": {
-      "rect": [
-        184,
-        2,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes||": {
-      "rect": [
-        366,
-        2,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.vareniki|sour_cherry|": {
-      "rect": [
-        2,
-        104,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.vareniki||": {
-      "rect": [
-        0,
-        206,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "potato_mash.mixed.tender": {
-      "rect": [
-        366,
-        2,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes|gravy|": {
-      "rect": [
-        1,
-        307,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes|pickle|": {
-      "rect": [
-        183,
-        307,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes|dill|": {
-      "rect": [
-        365,
-        307,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes|gravy+pickle|": {
-      "rect": [
-        1,
-        409,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes|dill+gravy|": {
-      "rect": [
-        183,
-        409,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes|dill+pickle|": {
-      "rect": [
-        365,
-        409,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.mashed_potatoes|dill+gravy+pickle|": {
-      "rect": [
-        1,
-        511,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "vareniki.boiled.golden": {
-      "rect": [
-        184,
-        104,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "doughnuts.glazed.golden": {
-      "rect": [
-        184,
-        2,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts|powdered_sugar|": {
-      "rect": [
-        183,
-        511,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts|dark_chocolate|": {
-      "rect": [
-        365,
-        511,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts|sprinkles|": {
-      "rect": [
-        1,
-        613,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts|dark_chocolate+powdered_sugar|": {
-      "rect": [
-        183,
-        613,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts|powdered_sugar+sprinkles|": {
-      "rect": [
-        365,
-        613,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts|dark_chocolate+sprinkles|": {
-      "rect": [
-        1,
-        715,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.doughnuts|dark_chocolate+powdered_sugar+sprinkles|": {
-      "rect": [
-        183,
-        715,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "cupcakes.frosted.golden": {
-      "rect": [
-        2,
-        2,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.cupcakes|raspberry|": {
-      "rect": [
-        365,
-        715,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.cupcakes|sprinkles|": {
-      "rect": [
-        1,
-        817,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.cupcakes|dark_chocolate|": {
-      "rect": [
-        183,
-        817,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.cupcakes|raspberry+sprinkles|": {
-      "rect": [
-        365,
-        817,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.cupcakes|dark_chocolate+raspberry|": {
-      "rect": [
-        1,
-        919,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.cupcakes|dark_chocolate+sprinkles|": {
-      "rect": [
-        183,
-        919,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.cupcakes|dark_chocolate+raspberry+sprinkles|": {
-      "rect": [
-        365,
-        919,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    }
-  },
-  "animations": {}
+    "depth.album.cupcakes||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.doughnuts||": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes||": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "depth.album.vareniki|sour_cherry|": [
+      540,
+      0,
+      180,
+      108
+    ],
+    "depth.album.vareniki||": [
+      720,
+      0,
+      180,
+      108
+    ],
+    "potato_mash.mixed.tender": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes|gravy|": [
+      900,
+      0,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes|pickle|": [
+      1080,
+      0,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes|dill|": [
+      1260,
+      0,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes|gravy+pickle|": [
+      0,
+      108,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes|dill+gravy|": [
+      180,
+      108,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes|dill+pickle|": [
+      360,
+      108,
+      180,
+      108
+    ],
+    "depth.album.mashed_potatoes|dill+gravy+pickle|": [
+      540,
+      108,
+      180,
+      108
+    ],
+    "vareniki.boiled.golden": [
+      720,
+      0,
+      180,
+      108
+    ],
+    "doughnuts.glazed.golden": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "depth.album.doughnuts|powdered_sugar|": [
+      720,
+      108,
+      180,
+      108
+    ],
+    "depth.album.doughnuts|dark_chocolate|": [
+      900,
+      108,
+      180,
+      108
+    ],
+    "depth.album.doughnuts|sprinkles|": [
+      1080,
+      108,
+      180,
+      108
+    ],
+    "depth.album.doughnuts|dark_chocolate+powdered_sugar|": [
+      1260,
+      108,
+      180,
+      108
+    ],
+    "depth.album.doughnuts|powdered_sugar+sprinkles|": [
+      0,
+      216,
+      180,
+      108
+    ],
+    "depth.album.doughnuts|dark_chocolate+sprinkles|": [
+      180,
+      216,
+      180,
+      108
+    ],
+    "depth.album.doughnuts|dark_chocolate+powdered_sugar+sprinkles|": [
+      360,
+      216,
+      180,
+      108
+    ],
+    "cupcakes.frosted.golden": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.cupcakes|raspberry|": [
+      540,
+      216,
+      180,
+      108
+    ],
+    "depth.album.cupcakes|sprinkles|": [
+      720,
+      216,
+      180,
+      108
+    ],
+    "depth.album.cupcakes|dark_chocolate|": [
+      900,
+      216,
+      180,
+      108
+    ],
+    "depth.album.cupcakes|raspberry+sprinkles|": [
+      1080,
+      216,
+      180,
+      108
+    ],
+    "depth.album.cupcakes|dark_chocolate+raspberry|": [
+      1260,
+      216,
+      180,
+      108
+    ],
+    "depth.album.cupcakes|dark_chocolate+sprinkles|": [
+      0,
+      324,
+      180,
+      108
+    ],
+    "depth.album.cupcakes|dark_chocolate+raspberry+sprinkles|": [
+      180,
+      324,
+      180,
+      108
+    ]
+  }
 }

@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { doseWarning } from '../core/verbs/dose.js?v=0.12.1';
-import { button, el, updateElement } from './dom.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { doseWarning } from '../core/verbs/dose.js?v=0.13.0';
+import { button, el, updateElement } from './dom.js?v=0.13.0';
 
 const rules = BALANCE.dose;
 export const DOSE_GRIP = { x: 56, y: 117, width: 64, height: 48 };
@@ -12,7 +12,6 @@ const LOW_VESSEL_GRIPS = new Set(['cupcake_batter', 'waffle_batter', 'pancake_ba
 const LOW_VESSEL_BOUNDS = { left: 7, right: 88, top: 93, bottom: 202 };
 const MASH_MILK_GRIP = { x: 54, y: 170, width: 56, height: 45 };
 const MOON_MILK_GRIP = { right: 96, bottom: 156 };
-const TRIFLE_SYRUP_GRIP = { right: 110, bottom: 148 };
 const OKROSHKA_LABELS = { kvass: 'Влить квас', kefir: 'Влить кефир', mineral_water: 'Добавить минералку' };
 const SOURCE_HINT = {
     kvass: 'Наклони бутылку с квасом и лей до метки',
@@ -34,7 +33,7 @@ const SOURCE_HINT = {
     mayonnaise: 'Наклони пакет · добавь майонез до риски',
     coffee: 'Пропитай савоярди кофе до метки',
     pancake_batter: 'Налей тесто кругом · размер зависит от дозы',
-    maple: 'Полей стопку кленовым сиропом до риски',
+    maple: 'Полей панкейк кленовым сиропом до риски',
     milk: 'Тяни кувшин вниз · лей до риски',
     chocolate: 'Наклони кувшин · полей десерт до риски',
     semolina: 'Наклони пакет слегка · нужна тонкая струйка',
@@ -46,7 +45,8 @@ const SOURCE_HINT = {
 };
 
 export function hitsDoseSource(point, { source, rice, vessel } = {}) {
-    if (LOW_VESSEL_GRIPS.has(source) && !rice) {
+    const trifleSyrup = source === 'chocolate' && vessel === 'trifle';
+    if (trifleSyrup || LOW_VESSEL_GRIPS.has(source) && !rice) {
         const { left, right, top, bottom } = LOW_VESSEL_BOUNDS;
         return point.x >= left && point.x <= right && point.y >= top && point.y <= bottom;
     }
@@ -54,7 +54,6 @@ export function hitsDoseSource(point, { source, rice, vessel } = {}) {
         : { red_wine: WINE_GRIP, mash_milk: MASH_MILK_GRIP }[source] ?? DOSE_GRIP;
     let bounds;
     if (source === 'milk' && rice) bounds = MOON_MILK_GRIP;
-    if (source === 'chocolate' && vessel === 'trifle') bounds = TRIFLE_SYRUP_GRIP;
     const top = grip.y - grip.height / 2;
     const left = grip.x - grip.width / 2;
     const right = bounds?.right ?? grip.x + grip.width / 2;
@@ -74,7 +73,7 @@ export function doseHint(state) {
     if (state.amount > rules.exactThrough) return 'Выше метки · отпусти';
     if (state.amount >= rules.lowBelow) return 'У метки · отпусти';
     if (doseWarning(state)) return 'Струя слабеет · метка близко';
-    if (state.used) return 'Можно долить или закончить наливать';
+    if (state.used) return 'Долей до метки или нажми «Готово»';
     return SOURCE_HINT[state.source];
 }
 

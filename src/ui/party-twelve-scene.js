@@ -1,18 +1,18 @@
-import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.12.1';
-import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.12.1';
-import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.12.1';
-import { portionFrame } from './portions.js?v=0.12.1';
-import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.12.1';
-import { servingArtwork, withServingSize } from './serving-size.js?v=0.12.1';
-import { drawVesselShadow } from './serving-support.js?v=0.12.1';
-import { W } from './scene.js?v=0.12.1';
+import { drawSmallPotFlame } from './pot-opening.js?v=0.13.0';
+import { TWELVE_DISHES, TWELVE_PLATES, noodleSauceFrame, noodleTossFrame, twelveFinal, twelvePortion, twelveStage } from '../data/party-twelve-art.js?v=0.13.0';
+import { BROTH_PORTIONS, POPCORN_SHAKES, popcornFault, risottoFault, RISOTTO_LOADING_SEC, RISOTTO_STOCK_SEC, risottoStocked, TOOL_MOTION_SEC, usesWideStirPan } from '../core/party-twelve-heat.js?v=0.13.0';
+import { WIDE_STIR_PAN } from '../core/gesture.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, POPCORN_BOWL_OPENING, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.13.0';
+import { portionFrame } from './portions.js?v=0.13.0';
+import { drawDoseStream, drawReleasingStream } from './pour-effects.js?v=0.13.0';
+import { servingArtwork, withServingSize } from './serving-size.js?v=0.13.0';
+import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.13.0';
+import { W } from './scene.js?v=0.13.0';
 
 const PLATE_FOOT = 173;
 const COUNTER_FOOT = 232;
-const DRY_NOODLE_FOOT = 212;
-const SAUCE_SOURCE_FOOT = 168;
-const SAUCE_SOURCE_X = [16, 164];
+const STOVE_STOCK_FOOT = 270;
+const SAUCE_SOURCE_X = [128, 157];
 const SAUCE_SOURCE_BOX = { w: 24, h: 31 };
 const MUSSEL_STOCK_FOOT = 218;
 const MUSSEL_LOADING_TRAY_FOOT = 157;
@@ -39,7 +39,7 @@ const MUSSEL_CHEESE_SETTLED_AT = 0.8;
 const MUSSEL_CHEESE_DEPOSIT_AT = 0.31;
 const MUSSEL_CHEESE_EMPTY = 'twelve.parmesan.empty';
 const PAN_INNER_RISE = 31;
-const BROTH = { x: 16, y: 213, w: 30, h: 33 };
+const BROTH = { x: 155, y: STOVE_STOCK_FOOT, w: 30, h: 33 };
 const BROTH_GLASS = 'twelve.risotto.broth.jug';
 const BROTH_GLASS_SIZE = { w: 28, h: 30 };
 const BROTH_GLASS_TEXTURE = { w: 109, h: 118 };
@@ -52,33 +52,38 @@ const BROTH_WALL = [[36, 16], [43, 9], [63, 6], [82, 8], [96, 12], BROTH_MOUTH,
 const BROTH_LEVEL_Y = [112, 90, 76, 62];
 const BROTH_LEVEL_CENTER_X = 66;
 const BROTH_TIP_RAD = [1.50, 1.30, 1.10];
-const BROTH_RETURN_SEC = 0.6;
+const BROTH_APPROACH_SEC = 0.17;
+const BROTH_CONTACT_WIDTH_PX = 21;
+const BROTH_LIP_ABOVE_RICE_PX = 3;
+const BROTH_LANDING_DEPTH_PX = 5;
 const HEAT_SIZE = { w: 76, h: 63 };
 const NOODLE_POT_SIZE = { w: 72, h: 63 };
 const WIDE_PAN_SIZE = { w: WIDE_STIR_PAN.width, h: WIDE_STIR_PAN.height };
-const NOODLE_PAN_EDGE_GAP = 12;
-const NOODLE_PAN_LOWEST_FOOT = 215;
 const SOURCE_SIZE = { w: 40, h: 35 };
 const POPCORN_LID_SIZE = { w: 65, h: 41 };
 const POPCORN_LID_CENTER_Y = PLATE_FOOT - 39;
-const COOKED_NOODLE_SOURCE_SIZE = { w: 83, h: 70 };
+const COOKED_NOODLE_SOURCE_SIZE = { w: 52, h: 43 };
 const NOODLE_CHEESE_SOURCE_SIZE = { w: 25, h: 21 };
 export const RISOTTO_BLEND_SEC = 0.68;
 const RISOTTO_BUTTER_FOOT = 146;
 const RISOTTO_BUTTER_SIZE = { w: 18, h: 13 };
 const ASSEMBLY_SOURCE_FOOT_OFFSET = 13;
 const MIX_SOURCE_X = [45, 136];
-const RISOTTO_TOAST_SOURCES = [{ x: 25, foot: 216 }, { x: 154, foot: 180 }, { x: 153, foot: 216 }];
-const RISOTTO_STOCK_SEC = 0.62;
+const RISOTTO_TOAST_SOURCES = [
+    { x: 105, box: { w: 22, h: 31 } },
+    { x: 132, box: { w: 27, h: 22 } },
+    { x: 163, box: { w: 29, h: 23 } },
+];
+const RISOTTO_STOCK_LIFT_PX = 9;
 const RISOTTO_EMPTY_STOCK = ['twelve.popcorn.oil.open', 'twelve.risotto.stock.onion.empty',
     'twelve.risotto.stock.rice.empty'];
 const RISOTTO_STOCK_COLORS = [null,
     { edge: '#a59d76', body: '#ebe2bb', light: '#fff9dc' },
     { edge: '#b0976b', body: '#e8d2a7', light: '#fff4da' }];
 const NOODLE_TOSS_SOURCES = {
-    load: { x: 151, foot: 157, box: COOKED_NOODLE_SOURCE_SIZE, shadowWidth: 30,
+    load: { x: 119, foot: STOVE_STOCK_FOOT, box: COOKED_NOODLE_SOURCE_SIZE, shadowWidth: 30,
         empty: 'twelve.noodles.drain.empty', mouth: { x: -0.23, y: 0.06 }, angle: -0.98 },
-    cheese: { x: 159, foot: 212, box: NOODLE_CHEESE_SOURCE_SIZE, shadowWidth: 20,
+    cheese: { x: 161, foot: STOVE_STOCK_FOOT, box: NOODLE_CHEESE_SOURCE_SIZE, shadowWidth: 20,
         empty: 'twelve.parmesan.empty', mouth: { x: -0.38, y: 0.05 }, angle: -0.88 },
 };
 const TRANSFER_LAND = 0.56;
@@ -124,6 +129,7 @@ const POT_OUTLINE = [
     { x: -.48, y: -.08 },
 ];
 const POPCORN_TAP_LIFT = .28;
+const POPCORN_DRAG_TILT = .14;
 const POT_TRANSFERS = {
     popcorn_serve: { x: 84, y: 132, lift: 30, empty: 'twelve.popcorn.pot.empty', duration: 1.3 },
 };
@@ -410,15 +416,16 @@ function drawPotTransfer(ctx, atlas, layout, portion, recipe, home, motion, prog
     const source = portionFrame(portion, recipe);
     const { release, viewTop = 0 } = motion ?? {};
     const tapped = release && !release.start;
-    const lift = tapped ? clamp(progress / POPCORN_TAP_LIFT, 0, 1) : 1;
+    const lead = tapped ? POPCORN_TAP_LIFT : release?.start ? POPCORN_DRAG_TILT : 0;
     const gesture = { start: release?.start ?? home, last: release?.point ?? PLATE };
-    if (lift < 1) {
-        gesture.last = { x: lerp(home.x, target.x, lift), y: lerp(home.y, target.y, lift) };
+    if (progress < lead) {
+        const lift = clamp(progress / lead, 0, 1);
+        if (tapped) gesture.last = { x: lerp(home.x, target.x, lift), y: lerp(home.y, target.y, lift) };
         const pose = potCarryPose(atlas, source, target, home, gesture, lift, viewTop);
         drawEmptyingPopcornPot(ctx, atlas, source, target.empty, pose, 0);
         return;
     }
-    if (tapped) progress = (progress - POPCORN_TAP_LIFT) / (1 - POPCORN_TAP_LIFT);
+    progress = (progress - lead) / (1 - lead);
     const pose = potCarryPose(atlas, source, target, home, gesture, 1, viewTop);
     const clearing = clamp((progress - POT_SETTLED_AT) / (1 - POT_SETTLED_AT), 0, 1);
     const fullSize = fittedSize(atlas, source, POT_CARRY_SIZE);
@@ -549,17 +556,24 @@ function drawMusselShell(ctx, atlas, { frame, x, y, angle }) {
     ctx.restore();
 }
 
-function drawMusselLoading(ctx, atlas, state, controls, progress) {
+function drawMusselLoading(ctx, atlas, state, controls, progress, release) {
     const { frame, homes } = PLATE_LAYOUTS.mussels_tray;
-    const sourceX = homes[0].x;
+    const home = homes[0];
     const placed = Boolean(state.placements[0]);
+    const carry = controls?.carry;
+    const shift = !placed && carry?.origin
+        ? { x: carry.x - carry.origin.x, y: carry.y - carry.origin.y } : { x: 0, y: 0 };
+    const sourceX = home.x + shift.x;
+    const sourceFoot = MUSSEL_STOCK_FOOT + shift.y;
+    const releaseX = release?.start ? home.x + release.point.x - release.start.x : sourceX;
+    const releaseFoot = release?.start ? MUSSEL_STOCK_FOOT + release.point.y - release.start.y : sourceFoot;
     const elapsed = placed ? progress * MUSSEL_TRANSFER_SEC : 0;
     const complete = elapsed >= MUSSEL_LAST_LANDING_SEC;
     const tray = complete ? 'twelve.mussels.tray.raw' : frame;
     atlas.draw(ctx, 'serve.shadow', PLATE.x, MUSSEL_LOADING_TRAY_FOOT + 1);
     atlas.draw(ctx, tray, PLATE.x, MUSSEL_LOADING_TRAY_FOOT);
-    atlas.draw(ctx, 'serve.shadow', sourceX, MUSSEL_STOCK_FOOT + 1);
-    atlas.draw(ctx, 'twelve.mussels.plate.empty', sourceX, MUSSEL_STOCK_FOOT);
+    atlas.draw(ctx, 'serve.shadow', sourceX, sourceFoot + 1);
+    atlas.draw(ctx, 'twelve.mussels.plate.empty', sourceX, sourceFoot);
     if (complete) return;
 
     let activeShell;
@@ -567,8 +581,8 @@ function drawMusselLoading(ctx, atlas, state, controls, progress) {
         const time = elapsed - MUSSEL_START_SEC - index * MUSSEL_STEP_SEC;
         const travel = clamp(time / MUSSEL_STEP_SEC, 0, 1);
         const [offsetX, offsetY, angle] = MUSSEL_POSES[index];
-        const restX = lerp(sourceX, PLATE.x, travel) + dx + offsetX;
-        const foot = lerp(MUSSEL_STOCK_FOOT, MUSSEL_LOADING_TRAY_FOOT, travel);
+        const restX = lerp(releaseX, PLATE.x, travel) + dx + offsetX;
+        const foot = lerp(releaseFoot, MUSSEL_LOADING_TRAY_FOOT, travel);
         const hop = Math.sin(Math.PI * travel) * MUSSEL_LIFT_PX;
         const frame = `twelve.mussels.transfer.${index}`;
         const pose = { frame, x: restX, y: foot + dy + offsetY - hop, angle };
@@ -637,11 +651,41 @@ function drawIngredientTransfer(ctx, atlas, source, full, home, target, progress
     }
 }
 
+const TWELVE_GUIDES = {
+    popcorn_oil: { x: PLATE.x, y: 145, radiusX: 23, radiusY: 8 },
+    popcorn_kernels: { x: PLATE.x, y: 145, radiusX: 23, radiusY: 8 },
+    popcorn_salt: { x: PLATE.x, y: 132, radiusX: 22, radiusY: 8 },
+    popcorn_serve: POPCORN_BOWL_OPENING,
+    risotto_finish: { x: PLATE.x - 4, y: 151, radiusX: 16, radiusY: 7 },
+    mussels_cheese: { x: PLATE.x, y: 137, radiusX: 24, radiusY: 15 },
+};
+
+function drawTwelveGuide(ctx, state, controls) {
+    if (!controls?.targetPortion || state.phase !== 'plating') return;
+    let guide = TWELVE_GUIDES[state.layout];
+    if (state.layout === 'mussels_sauce') {
+        const offset = MUSSEL_SHELL_OFFSETS[state.placements.indexOf(null) - 1];
+        if (offset) guide = { x: PLATE.x + offset[0], y: PLATE_FOOT + offset[1] - 5, radiusX: 6, radiusY: 4 };
+    }
+    if (!guide) return;
+    ctx.save();
+    ctx.beginPath();
+    withServingSize(ctx, state.layout, () =>
+        ctx.ellipse(guide.x, guide.y, guide.radiusX, guide.radiusY, 0, 0, Math.PI * 2));
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#38271A70';
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#FFF1D2';
+    ctx.stroke();
+    ctx.restore();
+}
+
 export function drawTwelvePlate(ctx, atlas, state, portions, recipe, controls, progress = 1, motion) {
     const { layout, placements } = state;
     if (!Object.hasOwn(TWELVE_PLATES, layout)) return false;
     if (layout === 'mussels_tray') {
-        drawMusselLoading(ctx, atlas, state, controls, progress);
+        drawMusselLoading(ctx, atlas, state, controls, progress, motion?.release);
         return true;
     }
     if (layout === 'mussels_cheese' && placements[1]) {
@@ -658,7 +702,8 @@ export function drawTwelvePlate(ctx, atlas, state, portions, recipe, controls, p
     const transferring = potTarget && placements[0] && progress < 1;
     const fillStart = POPCORN_FALL;
     const tapped = motion?.release && !motion.release.start;
-    const fallProgress = tapped ? (progress - POPCORN_TAP_LIFT) / (1 - POPCORN_TAP_LIFT) : progress;
+    const lead = tapped ? POPCORN_TAP_LIFT : motion?.release?.start ? POPCORN_DRAG_TILT : 0;
+    const fallProgress = (progress - lead) / (1 - lead);
     const filling = transferring ? clamp((fallProgress - fillStart) / (POT_SETTLED_AT - fillStart), 0, 1) : 1;
     const artwork = PLATE_LAYOUTS[layout].zone === 'serve' ? servingArtwork(atlas, recipe.id, layout) : atlas;
     if (potTarget && controls && !transferring && !motion?.grip) {
@@ -697,6 +742,7 @@ export function drawTwelvePlate(ctx, atlas, state, portions, recipe, controls, p
     }
     if (artwork.servingLayout) drawServing();
     else withServingSize(ctx, layout, drawServing);
+    drawTwelveGuide(ctx, state, controls);
     if (shifted) ctx.restore();
     if (layout === 'popcorn_oil' && !motion?.release && placements[0] && progress < 0.75) {
         atlas.drawFrameBox(ctx, 'twelve.popcorn.oil.pour', { x: 92, y: 76, w: 38, h: 65 });
@@ -735,17 +781,14 @@ export function drawTwelvePlate(ctx, atlas, state, portions, recipe, controls, p
             y: PLATE.y + offset.y + (POPCORN_BOWL_OPENING.y - PLATE.y) * servingScale(layout),
         } : PLATE_APPROACH;
         const tilt = targetLean(gesture.last, approach, pour ? 1.3 : 2);
-        if (pour && tilt > 0) frame = pour.frame;
-        const { h } = fittedSize(atlas, frame, box);
-        const angle = lid ? 0 : -0.62;
+        const size = fittedSize(atlas, frame, box);
         const home = { ...homes[slot], y: bottom - ASSEMBLY_SOURCE_FOOT_OFFSET };
-        let pose = plateCarryPose(home, gesture, h, tilt, angle);
+        const pose = plateCarryPose(home, gesture, size.h, potTarget ? 0 : tilt, 0);
         if (lid) {
             pose.x = lerp(pose.x, PLATE.x, tilt);
             pose.y = lerp(pose.y, POPCORN_LID_CENTER_Y, tilt);
         }
-        if (potTarget) pose = potCarryPose(atlas, frame, potTransferTarget(layout), homes[slot], gesture, tilt, motion?.viewTop ?? 0);
-        else if (pour && tilt > 0) pose = platePourPose(atlas, layout, slot, homes[slot], gesture, tilt);
+        if (potTarget) keepPotInScene(pose, size, motion?.viewTop ?? 0);
         if (potTarget && frame === POPCORN_FULL_POT) {
             drawEmptyingPopcornPot(ctx, atlas, frame, potTarget.empty, pose, 0);
         } else drawTilted(ctx, atlas, frame, pose, pose.size ?? box);
@@ -782,8 +825,8 @@ function risottoFrame(state) {
     if (twelveProduct === 'risotto_toast') {
         if (phase === 'ready') return 'risotto.pan.empty';
         if (['overdone', 'burnt', 'monolith'].includes(zone)) return 'risotto.pan.stuck';
-        const stocked = Math.floor(t / RISOTTO_STOCK_SEC + 0.26);
-        const stage = phase === 'done' ? 'toast' : ['empty', 'oil', 'onion', 'toast'][Math.min(3, stocked)];
+        const stocked = risottoStocked(t);
+        const stage = phase === 'done' ? 'toast' : ['empty', 'oil', 'onion', 'toast'][stocked];
         return `risotto.pan.${stage}`;
     }
     const outcome = TWELVE_DISHES.risotto.includes(result?.outcome) ? result.outcome : risottoFault(state);
@@ -858,31 +901,42 @@ function drawBrothLiquid(ctx, size, angle, tilt, portions, lipY) {
 }
 
 function drawBroth(ctx, atlas, state, target, reduce, grip, release) {
+    if (!atlas.has(BROTH_GLASS)) return;
     const age = state.t - state.toolAt;
-    const pouring = !reduce && state.lastTool === 'pour' && age < BROTH_RETURN_SEC;
+    const approachSec = release ? 0 : BROTH_APPROACH_SEC;
+    const pourAge = age - approachSec;
+    const returning = clamp((pourAge - TOOL_MOTION_SEC) / BROTH_APPROACH_SEC, 0, 1);
+    const pouring = !reduce && state.lastTool === 'pour' && returning < 1;
     const gesture = grip?.twelveTool === 'pour' ? grip : pouring ? release : null;
     const remaining = BROTH_PORTIONS - state.brothPortions;
-    const stream = pouring ? clamp(1 - age / TOOL_MOTION_SEC, 0, 1) : 0;
-    if (!atlas.has(BROTH_GLASS)) return;
+    const stream = pouring && pourAge >= 0 ? clamp(1 - pourAge / TOOL_MOTION_SEC, 0, 1) : 0;
     const size = fittedSize(atlas, BROTH_GLASS, BROTH_GLASS_SIZE);
     const rest = { x: BROTH.x, y: BROTH.y - size.h / 2 };
-    const tilt = pouring ? 1 : gesture && remaining ? targetLean(gesture.last, target) : 0;
-    const returning = pouring ? clamp((age - TOOL_MOTION_SEC) / (BROTH_RETURN_SEC - TOOL_MOTION_SEC), 0, 1) : 0;
-    const tiltShown = tilt * (1 - returning);
+    const heldTilt = gesture ? targetLean(gesture.last, target) : 0;
+    let tilt = remaining ? heldTilt : 0;
+    if (pouring) tilt = lerp(heldTilt, 1, clamp(age / BROTH_APPROACH_SEC, 0, 1));
+    const tiltShown = tilt * (1 - (pouring ? returning : 0));
     const previousPortions = remaining + Number(pouring);
+    const liquid = remaining + (pouring && pourAge < 0 ? 1 : stream);
     const angle = tiltShown * (BROTH_TIP_RAD[previousPortions - 1] ?? 0);
     const lip = brothPoint(BROTH_MOUTH, size, angle);
     const x = gesture ? rest.x + gesture.last.x - gesture.start.x : rest.x;
     const y = gesture ? rest.y + gesture.last.y - gesture.start.y : rest.y;
-    const centerX = lerp(lerp(x, target.x - 4 - lip.x, tilt), rest.x, returning);
-    const centerY = lerp(lerp(y, target.y - 14 - lip.y, tilt), rest.y, returning);
+    const retreat = pouring ? returning : 0;
+    const centerX = lerp(lerp(x, target.x + 4 + lip.x, tilt), rest.x, retreat);
+    const centerY = lerp(lerp(y, target.y - BROTH_LIP_ABOVE_RICE_PX - lip.y, tilt), rest.y, retreat);
+    if (!gesture && !pouring) drawServingShadow(ctx, atlas, BROTH.x, BROTH.y, BROTH_CONTACT_WIDTH_PX);
     ctx.save();
     ctx.translate(centerX, centerY);
+    ctx.scale(-1, 1);
     drawTilted(ctx, atlas, BROTH_GLASS, { x: 0, y: 0, angle }, BROTH_GLASS_SIZE);
-    drawBrothLiquid(ctx, size, angle, Math.min(tiltShown, remaining + stream), remaining + stream, lip.y);
+    drawBrothLiquid(ctx, size, angle, Math.min(tiltShown, liquid), liquid, lip.y);
     ctx.restore();
-    const mouth = { x: centerX + lip.x, y: centerY + lip.y, bend: 4 };
-    if (stream) drawReleasingStream(ctx, { ...mouth, released: mouth }, target.y, 0.52, state.t, BROTH_COLORS, stream);
+    const mouth = { x: centerX - lip.x, y: centerY + lip.y, bend: -4 };
+    if (stream) {
+        drawReleasingStream(ctx, { ...mouth, released: mouth }, target.y + BROTH_LANDING_DEPTH_PX,
+            0.52, state.t, BROTH_COLORS, stream);
+    }
 }
 
 function shakePosition(grip, release, age, shaking) {
@@ -917,25 +971,26 @@ function drawPoppingKernels(ctx, atlas, x, y, time, frame) {
 }
 
 function drawRisottoStock(ctx, atlas, state, inputs, target, reduce) {
-    if (state.phase === 'done') return;
     for (const [index, input] of inputs.entries()) {
-        const { x, foot } = RISOTTO_TOAST_SOURCES[index];
+        const { x, box } = RISOTTO_TOAST_SOURCES[index];
+        const foot = STOVE_STOCK_FOOT;
         const age = state.t / RISOTTO_STOCK_SEC - index;
         const transferred = age >= (index ? 0.74 : 0.22);
         const frame = transferred ? RISOTTO_EMPTY_STOCK[index] : portionFrame(input);
-        if (state.phase === 'ready' || reduce || age <= 0 || age >= 1) {
-            small(ctx, atlas, frame, x, foot);
+        if (state.phase !== 'frying' || reduce || age <= 0 || age >= 1) {
+            drawServingShadow(ctx, atlas, x, foot, fittedSize(atlas, frame, box).w * .85);
+            small(ctx, atlas, frame, x, foot, box);
             continue;
         }
         const approach = Math.min(1, age / 0.30, (1 - age) / 0.24);
-        const height = fittedSize(atlas, frame, SOURCE_SIZE).h;
+        const height = fittedSize(atlas, frame, box).h;
         const pose = {
             x: lerp(x, target.x + 21, approach),
-            y: lerp(foot - height / 2, target.y - 22, approach),
+            y: lerp(foot - height / 2, target.y - RISOTTO_STOCK_LIFT_PX, approach),
             angle: approach * (index ? -0.93 : -1.60),
         };
         const mouth = index ? { x: -0.39, y: -0.12 } : { x: -0.04, y: -0.45 };
-        const lip = drawTilted(ctx, atlas, frame, pose, SOURCE_SIZE, mouth);
+        const lip = drawTilted(ctx, atlas, frame, pose, box, mouth);
         if (age < 0.30 || age >= 0.76) continue;
         drawDoseStream(ctx, lip, target.y + 6, -1, 0.48, state.t, RISOTTO_STOCK_COLORS[index] ?? OIL_COLORS,
             index > 0, (0.76 - age) / 0.46);
@@ -950,11 +1005,9 @@ function drawHeatSources(ctx, atlas, state, inputs, grip, release, reduce, targe
         const age = t - toolAt;
         const pouring = !reduce && Boolean(HEAT_LIQUIDS[activeTool] && lastTool === activeTool && age < TOOL_MOTION_SEC);
         const tossSource = twelveProduct === 'noodles_toss' ? NOODLE_TOSS_SOURCES[activeTool] : null;
-        let sourceX = sources.length > 2 ? 47 + index * 43 : MIX_SOURCE_X[index];
-        if (HEAT_LIQUIDS[activeTool]) sourceX = SAUCE_SOURCE_X[index];
+        let sourceX = SAUCE_SOURCE_X[index];
         if (tossSource) sourceX = tossSource.x;
-        const sourceFoot = tossSource?.foot ?? heatSourceFoot(activeTool);
-        const bottom = twelveProduct === 'noodles_boil' ? DRY_NOODLE_FOOT : sourceFoot;
+        const bottom = tossSource?.foot ?? STOVE_STOCK_FOOT;
         const box = tossSource?.box ?? (HEAT_LIQUIDS[activeTool] ? SAUCE_SOURCE_BOX : SOURCE_SIZE);
         const frame = activeTool === 'cream' && (pouring || actions > index) ? 'twelve.cream.open' : portionFrame(input);
         const emptied = tossSource && actions > index;
@@ -966,13 +1019,7 @@ function drawHeatSources(ctx, atlas, state, inputs, grip, release, reduce, targe
         const gesture = grip?.twelveTool === activeTool ? grip
             : pouring ? release ?? { start: { x: sourceX, y: bottom - 16 }, last: target } : null;
         if (!gesture) {
-            if (HEAT_LIQUIDS[activeTool] || tossSource) {
-                const w = tossSource?.shadowWidth ?? 20;
-                ctx.save();
-                ctx.globalAlpha *= 0.52;
-                atlas.drawFrameBox(ctx, 'serve.shadow', { x: sourceX - w / 2, y: bottom - 2, w, h: 4 });
-                ctx.restore();
-            }
+            drawServingShadow(ctx, atlas, sourceX, bottom, tossSource?.shadowWidth ?? 20);
             small(ctx, atlas, emptied ? tossSource.empty : frame, sourceX, bottom, box);
             return;
         }
@@ -994,8 +1041,11 @@ function drawHeatSources(ctx, atlas, state, inputs, grip, release, reduce, targe
 export function drawTwelvePot(ctx, atlas, state, position, time, reduce, inputs, grip, release) {
     const { twelveProduct, phase, t, lastTool, toolAt } = state;
     if (!twelveProduct) return false;
-    let { x, y } = position;
-    if (phase === 'frying') atlas.draw(ctx, 'flame', 90, 193, reduce ? 0 : time);
+    const { x, y } = position;
+    if (phase === 'frying') {
+        if (twelveProduct === 'noodles_boil') drawSmallPotFlame(ctx, atlas, reduce ? 0 : time);
+        else atlas.draw(ctx, 'flame', 90, 193, reduce ? 0 : time);
+    }
     let frame;
     const pendingLoad = !reduce && twelveProduct === 'noodles_toss' && NOODLE_TOSS_SOURCES[lastTool] &&
         t - toolAt < TOOL_MOTION_SEC * TRANSFER_LAND;
@@ -1012,13 +1062,6 @@ export function drawTwelvePot(ctx, atlas, state, position, time, reduce, inputs,
         drawPopcornPotShadow(ctx, atlas, PAN_SOURCE.x, PAN_SOURCE.y, HEAT_SIZE.w / POT_CARRY_SIZE.w);
     }
     const wide = usesWideStirPan(twelveProduct);
-    if (twelveProduct.startsWith('noodles_')) {
-        const box = wide ? WIDE_PAN_SIZE : HEAT_SIZE;
-        const halfWidth = box.w / 2 + NOODLE_PAN_EDGE_GAP;
-        x = clamp(x, halfWidth, W - halfWidth);
-        y = clamp(y, box.h, NOODLE_PAN_LOWEST_FOOT);
-        if (phase !== 'frying') atlas.draw(ctx, 'serve.shadow', x, y + 1);
-    }
     if (twelveProduct === 'noodles_boil') {
         const { w, h } = NOODLE_POT_SIZE;
         atlas.drawFrameBox(ctx, `twelve.${frame}`, { x: x - w / 2, y: y - h, w, h });
@@ -1028,9 +1071,9 @@ export function drawTwelvePot(ctx, atlas, state, position, time, reduce, inputs,
     }
     const surface = wide ? WIDE_STIR_PAN.surface : { ...PAN_TARGET, rise: PAN_INNER_RISE };
     const target = { x, y: y - surface.rise, radiusX: surface.radiusX, radiusY: surface.radiusY };
-    if (twelveProduct === 'risotto_broth' && phase === 'frying') drawBroth(ctx, atlas, state, target, reduce, grip, release);
+    if (twelveProduct === 'risotto_broth') drawBroth(ctx, atlas, state, target, reduce, grip, release);
     const stirringTools = ['stir', 'absorb', 'blend', 'toss', 'toast'];
-    const loadingRisotto = twelveProduct === 'risotto_toast' && t < RISOTTO_STOCK_SEC * RISOTTO_TOAST_SOURCES.length;
+    const loadingRisotto = twelveProduct === 'risotto_toast' && t < RISOTTO_LOADING_SEC;
     const stir = !loadingRisotto && !reduce && phase === 'frying' && stirringTools.includes(lastTool) &&
         t - toolAt < TOOL_MOTION_SEC;
     if (!loadingRisotto && stirringTools.includes(grip?.twelveTool)) {
@@ -1050,16 +1093,11 @@ export function drawTwelvePot(ctx, atlas, state, position, time, reduce, inputs,
     return true;
 }
 
-function heatSourceFoot(action) {
-    if (HEAT_LIQUIDS[action]) return SAUCE_SOURCE_FOOT;
-    return COUNTER_FOOT;
-}
-
 export function twelveToolAt(point, action) {
     const near = (x, y, width, height) => Math.abs(point.x - x) <= width && Math.abs(point.y - y) <= height;
     const tossSource = NOODLE_TOSS_SOURCES[action];
-    if (tossSource) return near(tossSource.x, tossSource.foot - 16, 23, 23);
-    if (HEAT_LIQUIDS[action]) return near(SAUCE_SOURCE_X[Number(action === 'chili')], SAUCE_SOURCE_FOOT - 16, 23, 23);
+    if (tossSource) return near(tossSource.x, tossSource.foot - tossSource.box.h / 2, tossSource.box.w / 2, tossSource.box.h / 2);
+    if (HEAT_LIQUIDS[action]) return near(SAUCE_SOURCE_X[Number(action === 'chili')], STOVE_STOCK_FOOT - SAUCE_SOURCE_BOX.h / 2, SAUCE_SOURCE_BOX.w / 2, SAUCE_SOURCE_BOX.h / 2);
     if (action === 'pour') return near(BROTH.x, BROTH.y - BROTH.h / 2, BROTH.w / 2, BROTH.h / 2);
     if (action === 'shake') return near(PAN_SOURCE.x, PAN_SOURCE.y - 40, 35, 18);
     return false;

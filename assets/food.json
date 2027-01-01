@@ -1,5 +1,5 @@
 {
-  "size": [320, 1274],
+  "size": [760, 1510],
   "scale": 2,
   "frames": {
     "stock.mushroom": {"rect": [0, 1219, 58, 53], "pivot": [29, 50]},
@@ -254,18 +254,6 @@
       ],
       "pivot": [
         50,
-        127
-      ]
-    },
-    "cut.potato.stock.face": {
-      "rect": [
-        216,
-        128,
-        100,
-        128
-      ],
-      "pivot": [
-        0,
         127
       ]
     },
@@ -832,6 +820,33 @@
         23,
         17
       ]
-    }
+    },
+    "cut.section.cucumber": {"rect": [0, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.carrot": {"rect": [76, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.tomato": {"rect": [152, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.apple": {"rect": [228, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.orange": {"rect": [304, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.lemon": {"rect": [380, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.radish": {"rect": [456, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.sausage": {"rect": [532, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.onion": {"rect": [608, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.potato": {"rect": [684, 1274, 76, 76], "pivot": [38, 38]},
+    "cut.section.egg": {"rect": [0, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.cheese": {"rect": [76, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.cabbage": {"rect": [152, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.pepper": {"rect": [228, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.mushroom": {"rect": [304, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.bread": {"rect": [380, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.beef": {"rect": [456, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.chicken": {"rect": [532, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.avocado": {"rect": [608, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.section.roll": {"rect": [684, 1350, 76, 76], "pivot": [38, 38]},
+    "cut.avocado.half.0": {"rect": [0, 1426, 84, 84], "pivot": [42, 42]},
+    "cut.avocado.half.1": {"rect": [84, 1426, 84, 84], "pivot": [42, 42]},
+    "cut.section.salmon": {"rect": [168, 1426, 84, 84], "pivot": [42, 42]},
+    "cut.section.herring": {"rect": [252, 1426, 84, 84], "pivot": [42, 42]},
+    "cut.section.roll.cucumber": {"rect": [336, 1426, 84, 84], "pivot": [42, 42]},
+    "cut.section.pepperoni": {"rect": [420, 1426, 84, 84], "pivot": [42, 42]},
+    "cut.section.beet": {"rect": [504, 1426, 84, 84], "pivot": [42, 42]}
   }
 }

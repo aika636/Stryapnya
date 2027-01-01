@@ -1,8 +1,8 @@
-import { lastPanSide, pancakeBubbles, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.12.1';
-import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.12.1';
-import { button, el, updateElement } from './dom.js?v=0.12.1';
+import { lastPanSide, pancakeBubbles, panHasSparks, panSideResult } from '../core/verbs/turn.js?v=0.13.0';
+import { DISH_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.0';
+import { button, el, updateElement } from './dom.js?v=0.13.0';
 
-export const PAN_HINT = 'Держи — подсмотри низ · вверх — перевернуть · вниз — снять';
+export const PAN_HINT = 'Подержи для осмотра · вверх — переверни · вниз — сними';
 const UNDERSIDE = { pale: 'бледный', golden: 'румяный', overdone: 'тёмный', burnt: 'подгорел' };
 
 export function panHint(state, compact) {
@@ -24,8 +24,8 @@ export function panHint(state, compact) {
         ? 'Сдвинь сковороду с огня, когда фарш подрумянится'
         : 'Коротко сдвинь сковороду вверх, чтобы перемешать фарш';
     if (!compact) return PAN_HINT;
-    return lastPanSide(state) ? 'Держи — подсмотри низ · сдвинь, чтобы снять'
-        : 'Держи — подсмотри низ · флик вверх — переворот';
+    return lastPanSide(state) ? 'Подержи для осмотра · сдвинь, чтобы снять'
+        : 'Подержи для осмотра · подбрось вверх';
 }
 
 function statusText(state) {
@@ -38,7 +38,7 @@ function statusText(state) {
         if (state.flight) return 'Лапша в воздухе!';
         const stage = panSideResult(state).outcome;
         if (stage === 'pale') return lastPanSide(state) ? 'Прогревай лапшу' : 'Обжаривай овощи';
-        if (stage === 'golden') return lastPanSide(state) ? 'Пора снимать' : 'Подбрось лапшу!';
+        if (stage === 'golden') return lastPanSide(state) ? 'Сними вок с огня' : 'Подбрось лапшу!';
         return labels[stage];
     }
     if (state.product === 'steak_vegetables') {

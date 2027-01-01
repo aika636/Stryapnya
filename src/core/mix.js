@@ -1,6 +1,8 @@
-import { BALANCE } from './balance.js?v=0.12.1';
+import { BALANCE } from './balance.js?v=0.13.0';
 
 const rules = BALANCE.mix;
+export const CAESAR_LOAD_SEC = .64;
+
 export const MIX_BOWL = { x: 90, y: 160, bottom: 200, radiusX: 37, radiusY: 19 };
 const GINGER_BOWL = { x: 90, y: 161, bottom: 215, radiusX: 55, radiusY: 36 };
 const BOWL_TOUCH_MARGIN_PX = 5;
@@ -23,7 +25,7 @@ const MIX_SURFACES = {
     carbonara: { x: 90, y: 169, radiusX: 29, radiusY: 11 },
     carbonara_yolks: { x: 90, y: 165, radiusX: 24, radiusY: 10 },
     lemonade: { x: 90, y: 155, radiusX: 19, radiusY: 7 },
-    moon_porridge: { x: 91, y: 150, radiusX: 31, radiusY: 13 },
+    moon_porridge: { x: 90, y: 155, radiusX: 17, radiusY: 7 },
     porridge: { x: 90, y: 154, radiusX: 33, radiusY: 15 },
     tom_yum_base: { x: 90, y: 162, radiusX: 29, radiusY: 9 },
 };
@@ -42,7 +44,7 @@ const MIX_VESSELS = {
     carbonara: { x: 102, top: 150, bottom: 190, width: 90, scale: 1.3 },
     caesar: { x: 90, top: 157, bottom: 197, width: 68, scale: 1.63 },
     porridge: { x: 90, top: 133, bottom: 209, width: 112, scale: 1 },
-    moon_porridge: { x: 91, top: 125, bottom: 188, width: 82, scale: 1.35 },
+    moon_porridge: { x: 90, top: 141, bottom: 186, width: 56, scale: 1.35 },
 };
 
 export function mixVessel(product) {

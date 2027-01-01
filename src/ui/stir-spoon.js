@@ -113,7 +113,7 @@ export function drawWhiskInBatter(ctx, contact, surface, config, drawSurface) {
 }
 
 export function drawStirSpoon(ctx, atlas, point, {
-    angle = STIR_ANGLES[point.pose] ?? STIR_ANGLES.level, scale = 1, visibleBelow = DEFAULT_IMMERSION_PX, noodleSurface = false,
+    angle = STIR_ANGLES[point.pose] ?? STIR_ANGLES.level, scale = 1, visibleBelow = DEFAULT_IMMERSION_PX, noodleSurface = false, noodleCoating = 0,
 } = {}) {
     ctx.save();
     ctx.translate(point.x, point.y);
@@ -137,6 +137,9 @@ export function drawStirSpoon(ctx, atlas, point, {
     ctx.clip();
     ctx.rotate(angle);
     atlas.draw(ctx, 'mix.spoon.stir', 0, 0);
+    if (noodleCoating >= .5 && atlas.has('thirteen.noodles.spoon.coated')) {
+        atlas.draw(ctx, 'thirteen.noodles.spoon.coated', 0, 0);
+    }
     ctx.restore();
 }
 

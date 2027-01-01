@@ -1,5 +1,5 @@
 // Жесты чистые. Время в секундах и точки в координатах сцены передаёт вызывающий.
-import { BALANCE } from './balance.js?v=0.12.1';
+import { BALANCE } from './balance.js?v=0.13.0';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const ev = type => ({ type });
@@ -128,24 +128,21 @@ export function panSlide(grip) {
     return { x: 0, y: Math.max(0, delta.y) };
 }
 
+function upward(from, to, travelPx) {
+    const rise = from.y - to.y;
+    return rise >= travelPx && Math.atan2(Math.abs(to.x - from.x), rise) * 180 / Math.PI <= panRules.flickAngleDeg;
+}
+
+// Переворот решает смещение от точки касания, скорость отличает только сильный взмах.
 function panFlick(grip, time) {
-    const cutoff = time - panRules.flickWindowSec;
     const end = grip.samples.at(-1);
-    if (end.time <= cutoff) return null;
+    if (!upward(grip.start, end, panRules.flickTravelPx)) return null;
+    const cutoff = time - panRules.flickWindowSec;
     const firstRecent = grip.samples.findIndex(sample => sample.time > cutoff);
-    const starts = grip.samples.slice(Math.max(0, firstRecent - 1), -1);
-    let flick = null;
-    for (const start of starts) {
-        const rise = start.y - end.y;
-        if (rise < panRules.flickTravelPx) continue;
-        const angle = Math.atan2(Math.abs(end.x - start.x), rise) * 180 / Math.PI;
-        if (angle > panRules.flickAngleDeg) continue;
-        const speed = rise / (time - Math.max(cutoff, start.time));
-        if (speed < panRules.flickSpeedPxSec) continue;
-        if (rise >= panRules.strongTravelPx && speed >= panRules.strongSpeedPxSec) return { strength: 'strong' };
-        flick = { strength: 'normal' };
-    }
-    return flick;
+    const strong = firstRecent >= 0 && grip.samples.slice(Math.max(0, firstRecent - 1), -1)
+        .some(start => upward(start, end, panRules.strongTravelPx) &&
+            (start.y - end.y) / (time - Math.max(cutoff, start.time)) >= panRules.strongSpeedPxSec);
+    return { strength: strong ? 'strong' : 'normal' };
 }
 
 export function panUp(grip, point, time, canRemove) {
@@ -160,7 +157,7 @@ export function panUp(grip, point, time, canRemove) {
 
 export const POT = {
     rest: { x: 40, y: 162 },
-    stoveRest: { x: 64, y: 171 },
+    stoveRest: { x: 55, y: 271 },
     burner: { x: 90, y: 190 },
     width: 56,
     height: 44,
@@ -184,20 +181,33 @@ export const SKIM = {
 };
 
 const potRules = BALANCE.gesture.pot;
-const potBase = (phase, stirPan, rest = POT.rest) => phase === 'ready' ? (stirPan ? WIDE_STIR_PAN.rest : rest) : POT.burner;
+const potBase = (phase, stirPan, rest) => phase === 'ready'
+    ? rest ?? (stirPan ? WIDE_STIR_PAN.rest : POT.rest)
+    : POT.burner;
 const distance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y);
 
-const COUNTER_POTS = new Set(['thirteen_noodles_boil', 'thirteen_okroshka_boil',
-    'thirteen_okroshka_boil_egg', 'thirteen_avocado_toast_poach', 'meatball_stew',
-    'meatball_rice', 'sprat_egg', 'noodles_boil', 'noodles_sauce', 'noodles_toss']);
+const LARGE_POT_GRIPS = {
+    sprat_egg: { width: 100, height: 77 },
+    mimosa_eggs: { width: 100, height: 77 },
+    mimosa_vegetables: { width: 100, height: 77 },
+    herring_coat: { width: 83, height: 75 },
+    mulled_drink: { width: 83, height: 70 },
+    medovik_bath: { width: 80, height: 75 },
+    fondant_chocolate: { width: 75, height: 63 },
+    latte_coffee: { width: 61, height: 60 },
+    latte_milk: { width: 69, height: 63 },
+    meatball_stew: { width: 88, height: 40 },
+    risotto_toast: { width: 76, height: 41 },
+    risotto_broth: { width: 76, height: 41 },
+    popcorn_pop: { width: 76, height: 63 },
+};
 
-export function potUsesCounter(step, recipeId) {
-    return COUNTER_POTS.has(step?.params.product) ||
-        recipeId === 'meatballs_mash' && step?.id === 'boil_mash_potatoes';
+export function potGripSize(product, stirPan) {
+    return LARGE_POT_GRIPS[product] ?? (stirPan ? WIDE_STIR_PAN : POT);
 }
 
-export function potRest(step, recipeId) {
-    return potUsesCounter(step, recipeId) ? POT.rest : POT.stoveRest;
+export function potRest() {
+    return POT.stoveRest;
 }
 
 function stirPoint(point, vessel) {
@@ -227,13 +237,14 @@ function clampStir(point) {
 const STIR_PAN_MARGIN_PX = 5;
 const STIR_PAN_TRAVEL_PX = 40;
 
-export function potDown(point, phase, skim = false, stirPan = false, readyOnBurner = false, rest) {
+export function potDown(point, phase, skim = false, stirPan = false, readyOnBurner = false, rest, vessel) {
     const base = readyOnBurner ? POT.burner : potBase(phase, stirPan, rest);
+    const body = vessel ?? potGripSize(undefined, stirPan);
     if (phase === 'frying' && skim && hitsSkimmer(point)) return { mode: 'skim', point };
-    if (phase === 'frying' && stirPan && insidePot(point, base, WIDE_STIR_PAN, STIR_PAN_MARGIN_PX)) {
-        return { mode: 'stir', start: point, last: clampStir(stirPoint(point, WIDE_STIR_PAN)), sweep: 0, stirPan };
+    if (phase === 'frying' && stirPan && insidePot(point, base, body, STIR_PAN_MARGIN_PX)) {
+        return { mode: 'stir', start: point, last: clampStir(stirPoint(point, WIDE_STIR_PAN)), sweep: 0, stirPan, body };
     }
-    if (!insidePot(point, base, stirPan ? WIDE_STIR_PAN : POT)) return null;
+    if (!insidePot(point, base, body)) return null;
     const relative = stirPoint(point, POT);
     if (phase === 'frying' && Math.hypot(relative.x, relative.y) <= 1) {
         return { mode: 'stir', start: point, last: relative, sweep: 0 };
@@ -242,9 +253,11 @@ export function potDown(point, phase, skim = false, stirPan = false, readyOnBurn
 }
 
 export function potPosition(grip, phase, stirPan = false, rest) {
-    if (grip?.mode !== 'drag') return potBase(phase, stirPan, rest);
-    if (grip.phase === 'ready' && distance(grip.position, POT.burner) <= potRules.snapPx) return POT.burner;
-    return grip.position;
+    return grip?.mode === 'drag' ? grip.position : potBase(phase, stirPan, rest);
+}
+
+export function potOverBurner(position) {
+    return distance(position, POT.burner) <= potRules.snapPx;
 }
 
 function stirArc(grip, point) {
@@ -269,7 +282,7 @@ export function potMove(grip, point) {
         return [{ ...grip, point }, { skimStroke: [grip.point, point] }];
     }
     const relative = stirPoint(point, grip.stirPan ? WIDE_STIR_PAN : POT);
-    const outside = grip.stirPan ? !insidePot(point, POT.burner, WIDE_STIR_PAN, STIR_PAN_MARGIN_PX)
+    const outside = grip.stirPan ? !insidePot(point, POT.burner, grip.body ?? WIDE_STIR_PAN, STIR_PAN_MARGIN_PX)
         : Math.hypot(relative.x, relative.y) > potRules.stirExitRadius;
     if (outside && distance(grip.start, point) >= potRules.stirExitTravelPx) {
         return [dragPot({ mode: 'drag', phase: 'frying', start: grip.start }, point), {}];
@@ -291,6 +304,6 @@ export function potMove(grip, point) {
 export function potUp(grip, point) {
     const [moved, input] = potMove(grip, point);
     if (moved.mode !== 'drag') return input;
-    if (moved.phase === 'ready') return potPosition(moved, moved.phase) === POT.burner ? { lower: true } : {};
+    if (moved.phase === 'ready') return potOverBurner(moved.position) ? { lower: true } : {};
     return distance(moved.position, POT.burner) >= potRules.removePx ? { lift: true } : {};
 }

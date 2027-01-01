@@ -1,9 +1,9 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { FLAVORS, scoopPositions, WAFFLE_TOP } from '../core/desserts.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, tableSetting, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.1';
-import { withServingSize } from './serving-size.js?v=0.12.1';
-import { palette, waffleMarkArea } from './dessert-controls.js?v=0.12.1';
-import { drawServingSupport } from './serving-support.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { FLAVORS, scoopPositions, WAFFLE_TOP } from '../core/desserts.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, tableSetting, TOPPING_Y } from '../data/plate-layouts.js?v=0.13.0';
+import { withServingSize } from './serving-size.js?v=0.13.0';
+import { palette, waffleMarkArea } from './dessert-controls.js?v=0.13.0';
+import { drawServingSupport } from './serving-support.js?v=0.13.0';
 
 const WAFFLE_PLATE = { x: 35, y: 120, w: 110, h: 72 };
 const WAFFLE_SOURCE = { w: 67, h: 36 };
@@ -14,7 +14,6 @@ const WAFFLE_STAMP_STEP_PX = 2;
 const TUB_BASE = 15;
 const PALETTE_RADIUS = 14;
 const WARNING_FRACTION = 0.25;
-const USED_TUB_OPACITY = 0.32;
 const SCOOP_MASK = { radiusX: 16, radiusY: 14 };
 const SYRUP_WIDTH = 2.8;
 const TIMER = { x: 52, y: 100, w: 76, h: 3 };
@@ -54,8 +53,9 @@ function drawScooping(ctx, atlas, state, { carry, targetPortion }) {
     }
     for (const [index, portion] of state.portions.entries()) {
         const { x, y } = homes[index];
-        ctx.globalAlpha = state.placements[index] ? USED_TUB_OPACITY : 1;
-        atlas.draw(ctx, `big.${portion}`, x, y + TUB_BASE);
+        const scooped = state.placements[index] || carry?.portion === portion;
+        const frame = scooped ? `sundae.tub.${FLAVORS[index]}.scooped` : `big.${portion}`;
+        atlas.draw(ctx, frame, x, y + TUB_BASE);
     }
     ctx.restore();
     if (carry) atlas.draw(ctx, `sundae.${FLAVORS[state.portions.indexOf(carry.portion)]}`, carry.x, carry.y);

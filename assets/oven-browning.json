@@ -1,0 +1,681 @@
+{
+  "size": [
+    1024,
+    1497
+  ],
+  "scale": 2,
+  "frames": {
+    "browning.cookie_round.raw": {
+      "rect": [
+        0,
+        0,
+        52,
+        40
+      ]
+    },
+    "browning.cookie_round.golden": {
+      "rect": [
+        52,
+        0,
+        52,
+        40
+      ]
+    },
+    "browning.cookie_round.overdone": {
+      "rect": [
+        104,
+        0,
+        52,
+        40
+      ]
+    },
+    "browning.cookie_round.burnt": {
+      "rect": [
+        156,
+        0,
+        52,
+        40
+      ]
+    },
+    "browning.cookie_star.raw": {
+      "rect": [
+        208,
+        0,
+        53,
+        40
+      ]
+    },
+    "browning.cookie_star.golden": {
+      "rect": [
+        261,
+        0,
+        53,
+        40
+      ]
+    },
+    "browning.cookie_star.overdone": {
+      "rect": [
+        314,
+        0,
+        53,
+        40
+      ]
+    },
+    "browning.cookie_star.burnt": {
+      "rect": [
+        367,
+        0,
+        53,
+        40
+      ]
+    },
+    "browning.cookie_heart.raw": {
+      "rect": [
+        420,
+        0,
+        53,
+        39
+      ]
+    },
+    "browning.cookie_heart.golden": {
+      "rect": [
+        473,
+        0,
+        53,
+        39
+      ]
+    },
+    "browning.cookie_heart.overdone": {
+      "rect": [
+        526,
+        0,
+        53,
+        39
+      ]
+    },
+    "browning.cookie_heart.burnt": {
+      "rect": [
+        579,
+        0,
+        53,
+        39
+      ]
+    },
+    "browning.loaf.raw": {
+      "rect": [
+        632,
+        0,
+        134,
+        76
+      ]
+    },
+    "browning.loaf.golden": {
+      "rect": [
+        766,
+        0,
+        134,
+        76
+      ]
+    },
+    "browning.loaf.overdone": {
+      "rect": [
+        0,
+        76,
+        134,
+        76
+      ]
+    },
+    "browning.loaf.burnt": {
+      "rect": [
+        134,
+        76,
+        134,
+        76
+      ]
+    },
+    "browning.apple.raw": {
+      "rect": [
+        268,
+        76,
+        128,
+        76
+      ]
+    },
+    "browning.apple.golden": {
+      "rect": [
+        396,
+        76,
+        128,
+        76
+      ]
+    },
+    "browning.apple.overdone": {
+      "rect": [
+        524,
+        76,
+        128,
+        76
+      ]
+    },
+    "browning.apple.burnt": {
+      "rect": [
+        652,
+        76,
+        128,
+        76
+      ]
+    },
+    "browning.cabbage.raw": {
+      "rect": [
+        780,
+        76,
+        128,
+        76
+      ]
+    },
+    "browning.cabbage.golden": {
+      "rect": [
+        0,
+        152,
+        128,
+        76
+      ]
+    },
+    "browning.cabbage.overdone": {
+      "rect": [
+        128,
+        152,
+        128,
+        76
+      ]
+    },
+    "browning.cabbage.burnt": {
+      "rect": [
+        256,
+        152,
+        128,
+        76
+      ]
+    },
+    "browning.cupcakes.raw": {
+      "rect": [
+        384,
+        152,
+        71,
+        67
+      ]
+    },
+    "browning.cupcakes.golden": {
+      "rect": [
+        455,
+        152,
+        71,
+        67
+      ]
+    },
+    "browning.cupcakes.overdone": {
+      "rect": [
+        526,
+        152,
+        71,
+        67
+      ]
+    },
+    "browning.cupcakes.burnt": {
+      "rect": [
+        597,
+        152,
+        71,
+        67
+      ]
+    },
+    "browning.boat.raw": {
+      "rect": [
+        668,
+        152,
+        240,
+        130
+      ]
+    },
+    "browning.boat.golden": {
+      "rect": [
+        0,
+        282,
+        240,
+        130
+      ]
+    },
+    "browning.boat.overdone": {
+      "rect": [
+        240,
+        282,
+        240,
+        130
+      ]
+    },
+    "browning.boat.burnt": {
+      "rect": [
+        480,
+        282,
+        240,
+        130
+      ]
+    },
+    "browning.boat_split.raw": {
+      "rect": [
+        720,
+        282,
+        240,
+        130
+      ]
+    },
+    "browning.boat_split.golden": {
+      "rect": [
+        0,
+        412,
+        240,
+        130
+      ]
+    },
+    "browning.boat_split.overdone": {
+      "rect": [
+        240,
+        412,
+        240,
+        130
+      ]
+    },
+    "browning.boat_split.burnt": {
+      "rect": [
+        480,
+        412,
+        240,
+        130
+      ]
+    },
+    "browning.pizza.raw": {
+      "rect": [
+        720,
+        412,
+        103,
+        83
+      ]
+    },
+    "browning.pizza.golden": {
+      "rect": [
+        823,
+        412,
+        103,
+        83
+      ]
+    },
+    "browning.pizza.overdone": {
+      "rect": [
+        0,
+        542,
+        103,
+        83
+      ]
+    },
+    "browning.pizza.burnt": {
+      "rect": [
+        103,
+        542,
+        103,
+        83
+      ]
+    },
+    "browning.wedges.raw": {
+      "rect": [
+        206,
+        542,
+        176,
+        71
+      ]
+    },
+    "browning.wedges.golden": {
+      "rect": [
+        382,
+        542,
+        176,
+        71
+      ]
+    },
+    "browning.wedges.overdone": {
+      "rect": [
+        558,
+        542,
+        176,
+        71
+      ]
+    },
+    "browning.wedges.burnt": {
+      "rect": [
+        734,
+        542,
+        176,
+        71
+      ]
+    },
+    "browning.lasagna.raw": {
+      "rect": [
+        0,
+        625,
+        146,
+        77
+      ]
+    },
+    "browning.lasagna.golden": {
+      "rect": [
+        146,
+        625,
+        146,
+        77
+      ]
+    },
+    "browning.lasagna.overdone": {
+      "rect": [
+        292,
+        625,
+        146,
+        77
+      ]
+    },
+    "browning.lasagna.burnt": {
+      "rect": [
+        438,
+        625,
+        146,
+        77
+      ]
+    },
+    "browning.roast_chicken.raw": {
+      "rect": [
+        584,
+        625,
+        148,
+        70
+      ]
+    },
+    "browning.roast_chicken.golden": {
+      "rect": [
+        732,
+        625,
+        148,
+        70
+      ]
+    },
+    "browning.roast_chicken.overdone": {
+      "rect": [
+        0,
+        702,
+        148,
+        70
+      ]
+    },
+    "browning.roast_chicken.burnt": {
+      "rect": [
+        148,
+        702,
+        148,
+        70
+      ]
+    },
+    "browning.mussels.raw": {
+      "rect": [
+        296,
+        702,
+        176,
+        134
+      ]
+    },
+    "browning.mussels.golden": {
+      "rect": [
+        472,
+        702,
+        176,
+        134
+      ]
+    },
+    "browning.mussels.overdone": {
+      "rect": [
+        648,
+        702,
+        176,
+        134
+      ]
+    },
+    "browning.mussels.burnt": {
+      "rect": [
+        824,
+        702,
+        176,
+        134
+      ]
+    },
+    "browning.fondant.raw": {
+      "rect": [
+        0,
+        836,
+        128,
+        130
+      ]
+    },
+    "browning.fondant.golden": {
+      "rect": [
+        128,
+        836,
+        128,
+        130
+      ]
+    },
+    "browning.fondant.overdone": {
+      "rect": [
+        256,
+        836,
+        128,
+        130
+      ]
+    },
+    "browning.fondant.burnt": {
+      "rect": [
+        384,
+        836,
+        128,
+        130
+      ]
+    },
+    "browning.cheesecake.raw": {
+      "rect": [
+        512,
+        836,
+        150,
+        133
+      ]
+    },
+    "browning.cheesecake.golden": {
+      "rect": [
+        662,
+        836,
+        150,
+        133
+      ]
+    },
+    "browning.cheesecake.overdone": {
+      "rect": [
+        812,
+        836,
+        150,
+        133
+      ]
+    },
+    "browning.cheesecake.burnt": {
+      "rect": [
+        0,
+        969,
+        150,
+        133
+      ]
+    },
+    "browning.charlotte.raw": {
+      "rect": [
+        150,
+        969,
+        140,
+        80
+      ]
+    },
+    "browning.charlotte.golden": {
+      "rect": [
+        290,
+        969,
+        140,
+        80
+      ]
+    },
+    "browning.charlotte.overdone": {
+      "rect": [
+        430,
+        969,
+        140,
+        80
+      ]
+    },
+    "browning.charlotte.burnt": {
+      "rect": [
+        570,
+        969,
+        140,
+        80
+      ]
+    },
+    "browning.gingerbread.raw": {
+      "rect": [
+        710,
+        969,
+        198,
+        110
+      ]
+    },
+    "browning.gingerbread.golden": {
+      "rect": [
+        0,
+        1102,
+        198,
+        110
+      ]
+    },
+    "browning.gingerbread.overdone": {
+      "rect": [
+        198,
+        1102,
+        198,
+        110
+      ]
+    },
+    "browning.gingerbread.burnt": {
+      "rect": [
+        396,
+        1102,
+        198,
+        110
+      ]
+    },
+    "browning.gingerbread_torn.raw": {
+      "rect": [
+        594,
+        1102,
+        198,
+        117
+      ]
+    },
+    "browning.gingerbread_torn.golden": {
+      "rect": [
+        792,
+        1102,
+        198,
+        117
+      ]
+    },
+    "browning.gingerbread_torn.overdone": {
+      "rect": [
+        0,
+        1219,
+        198,
+        117
+      ]
+    },
+    "browning.gingerbread_torn.burnt": {
+      "rect": [
+        198,
+        1219,
+        198,
+        117
+      ]
+    },
+    "browning.medovik.raw": {
+      "rect": [
+        396,
+        1219,
+        198,
+        139
+      ]
+    },
+    "browning.medovik.golden": {
+      "rect": [
+        594,
+        1219,
+        198,
+        139
+      ]
+    },
+    "browning.medovik.overdone": {
+      "rect": [
+        792,
+        1219,
+        198,
+        139
+      ]
+    },
+    "browning.medovik.burnt": {
+      "rect": [
+        0,
+        1358,
+        198,
+        139
+      ]
+    },
+    "browning.medovik_uneven.raw": {
+      "rect": [
+        198,
+        1358,
+        198,
+        139
+      ]
+    },
+    "browning.medovik_uneven.golden": {
+      "rect": [
+        396,
+        1358,
+        198,
+        139
+      ]
+    },
+    "browning.medovik_uneven.overdone": {
+      "rect": [
+        594,
+        1358,
+        198,
+        139
+      ]
+    },
+    "browning.medovik_uneven.burnt": {
+      "rect": [
+        792,
+        1358,
+        198,
+        139
+      ]
+    }
+  }
+}

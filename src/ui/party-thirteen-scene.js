@@ -1,28 +1,53 @@
-import { W } from './scene.js?v=0.12.1';
-import { clipPot, drawBoilBubble } from './pot-opening.js?v=0.12.1';
-import { drawSpoonInBatter, drawStirSpoon, drawWhiskInBatter } from './stir-spoon.js?v=0.12.1';
-import { drawSeasoningFall, drawSeasoningSpread } from './noodle-seasoning.js?v=0.12.1';
-import { drawNoodleTray, drawNoodleToppings } from './noodle-tray.js?v=0.12.1';
+import { W } from './scene.js?v=0.13.0';
+import { PAL } from './atlas.js?v=0.13.0';
+import { clipPot, drawBoilBubble, drawSmallPotFlame } from './pot-opening.js?v=0.13.0';
+import { drawSpoonInBatter, drawStirSpoon, drawWhiskInBatter } from './stir-spoon.js?v=0.13.0';
+import { drawSeasoningFall, drawSeasoningSpread } from './noodle-seasoning.js?v=0.13.0';
+import { drawNoodleSurfaceGuide, drawNoodleTray, drawNoodleToppings, SOFT_NOODLE_DROP } from './noodle-tray.js?v=0.13.0';
 import { isThirteen, THIRTEEN_MIXES, thirteenDoses, thirteenFrame, thirteenHeatPortion,
-    thirteenPortion, noodlesState, cakeState, okroshkaState, okroshkaTexture, toastState,
-    toastAvocadoFrame } from '../data/party-thirteen-art.js?v=0.12.1';
-import { AVOCADO_BOARD, AVOCADO_BOARD_FOOD, PLATE, PLATE_LAYOUTS, servingPlateOffset } from '../data/plate-layouts.js?v=0.12.1';
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { MIX_BOWL } from '../core/mix.js?v=0.12.1';
-import { POT } from '../core/gesture.js?v=0.12.1';
+    thirteenPortion, noodlesBeforeMix, noodlesState, cakeState, okroshkaState, okroshkaTexture, toastState,
+    toastAvocadoFrame } from '../data/party-thirteen-art.js?v=0.13.0';
+import { AVOCADO_BOARD, AVOCADO_BOARD_FOOD, CHEESECAKE_SERVING_RISE_PX, NOODLE_SOURCE_SCALE, PLATE, PLATE_LAYOUTS, servingPlateOffset } from '../data/plate-layouts.js?v=0.13.0';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { MIX_BOWL } from '../core/mix.js?v=0.13.0';
+import { POT } from '../core/gesture.js?v=0.13.0';
 import { drawDoseStream, drawLiquidStream, drawPourImpact, drawPourRipple,
-    drawReleasingStream } from './pour-effects.js?v=0.12.1';
-import { drawPortion } from './portions.js?v=0.12.1';
-import { drawServingSupport } from './serving-support.js?v=0.12.1';
-import { BUTTON_STIR_SEC } from './bowl-motion.js?v=0.12.1';
+    drawReleasingStream } from './pour-effects.js?v=0.13.0';
+import { drawPortion } from './portions.js?v=0.13.0';
+import { drawServingShadow, drawServingSupport } from './serving-support.js?v=0.13.0';
+import { BUTTON_STIR_SEC } from './bowl-motion.js?v=0.13.0';
 import { drawOkroshkaBowl, drawOkroshkaCuts, drawOkroshkaFallingCuts, drawOkroshkaPuddle,
-    okroshkaSurface, KEFIR_LEVEL, OKROSHKA_LIP } from './okroshka-surface.js?v=0.12.1';
+    okroshkaSurface, KEFIR_LEVEL, OKROSHKA_LIP } from './okroshka-surface.js?v=0.13.0';
 
 const SERVE = { x: PLATE.x, bottom: PLATE.y + 22 };
+const OPEN_TARGETS = {
+    avocado_toast_pit: { x: 74, y: 145, radiusX: 24, radiusY: 13 },
+    avocado_toast_scoop: { x: 136, y: 174, radiusX: 21, radiusY: 11 },
+    avocado_toast_spread: { x: 86, y: 146, radiusX: 26, radiusY: 14 },
+    avocado_toast_place: { x: 84, y: 147, radiusX: 25, radiusY: 13 },
+    avocado_toast_place_salmon: { x: 84, y: 147, radiusX: 25, radiusY: 13 },
+    cheesecake_press: { y: 143, radiusX: 25, radiusY: 10 },
+    okroshka_assemble: { y: 139, radiusX: 31, radiusY: 11 },
+    noodles_season: { y: 135, radiusX: 35, radiusY: 13 },
+    thirteen_okroshka_serve: { y: 141, radiusX: 36, radiusY: 15 },
+    thirteen_okroshka_topped: { y: 141, radiusX: 36, radiusY: 15 },
+};
+const FILLED_TARGETS = {
+    cheesecake_fill: { y: 143, radiusX: 25, radiusY: 10 },
+    noodles_season: { y: 141, radiusX: 28, radiusY: 10 },
+    okroshka_assemble: { y: 140, radiusX: 29, radiusY: 9 },
+    thirteen_okroshka_topped: { y: 141, radiusX: 30, radiusY: 12 },
+    thirteen_toast_topped: { y: 139, radiusX: 17, radiusY: 8 },
+    avocado_toast_spread: { y: 144, radiusX: 19, radiusY: 9 },
+    avocado_toast_place: { y: 144, radiusX: 19, radiusY: 9 },
+    avocado_toast_place_salmon: { y: 142, radiusX: 17, radiusY: 8 },
+};
 const TOAST_SERVING_WIDTH_PX = 64;
 const PLAIN_TOAST_PLATE = { x: SERVE.x, y: SERVE.bottom + 2, scale: .92 };
-const CAKE_SLICE_SERVING_WIDTH_PX = 94;
+const CAKE_SAUCER = { width: 96, height: 45, footInset: 8 };
+const CAKE_SLICE_SOURCE_SCALE = .75;
+const CAKE_SAUCER_FOOD_RISE_PX = 4;
 const SOUP = { x: PLATE.x, bottom: PLATE.y + 35 };
 const SOUP_PORTION_SCALE = .90;
 const SOUP_PORTION_OFFSET = servingPlateOffset('thirteen_okroshka_serve');
@@ -127,26 +152,17 @@ function drawTilted(ctx, atlas, frame, position, angle, scale = 1) {
     ctx.restore();
 }
 
-function blendFrame(ctx, atlas, from, to, point, progress) {
-    if (progress === 0 || from === to) {
-        draw(ctx, atlas, from, point.x, point.bottom);
-        return;
-    }
-    if (progress < 1) draw(ctx, atlas, from, point.x, point.bottom);
-    ctx.save();
-    ctx.globalAlpha *= progress;
-    draw(ctx, atlas, to, point.x, point.bottom);
-    ctx.restore();
-}
 function draw(ctx, atlas, key, x, y) {
     atlas.draw(ctx, thirteenFrame(key), x, y);
 }
 
 const POACH_LIFT = { duration: .70, reachEnd: .26, rise: 27 };
-const POACH_PLATE = { x: 145, y: 198, scale: .54 };
+const POACH_PLATE = { x: 141, y: 271, scale: .54 };
 const POACH_SPOON_REST = { x: POACH_PLATE.x - 3, y: POACH_PLATE.y - 8 };
 export const POACH_TRAY_RESULT_SEC = .86;
 const POT_WATER_BOTTOM = 22;
+const BOILING_WATER_BOTTOM = 29;
+const BOILING_FOOD_FOOT = 19;
 const HANDOFF_EGG_SCALE = .62;
 const SPREAD_EGG_FRAME = thirteenFrame('toast.poach_spread');
 const SPREAD_EGG_WIDTH = 1.22;
@@ -164,13 +180,13 @@ export function drawThirteenPot(ctx, atlas, output, state, { x, y }, time, reduc
     if (!food) return false;
     const poaching = output === 'thirteen_toast.poached';
     if (state.phase === 'frying' || poaching && state.phase === 'ready') {
-        atlas.draw(ctx, 'flame', POT.burner.x, POT.burner.y + 9, reduce ? 0 : time);
+        drawSmallPotFlame(ctx, atlas, reduce ? 0 : time);
     }
     const potatoes = output === 'thirteen_okroshka.potatoes';
     atlas.draw(ctx, 'depth.station.pot', x, y);
     const noodles = output === 'thirteen_noodles.boiled';
     const dry = !noodles && ['burnt', 'monolith'].includes(state.zone);
-    const liquidY = y - POT_WATER_BOTTOM;
+    const liquidY = y - (poaching ? POT_WATER_BOTTOM : BOILING_WATER_BOTTOM);
     const eggTags = poaching ? inputs.flatMap(portion => portion?.tags ?? []) : [];
     if (poaching && state.zone === 'pale') eggTags.push('avocado_toast_poach_pale');
     if (poaching) drawPoachLanding(ctx, atlas, state.phase === 'done');
@@ -195,13 +211,13 @@ export function drawThirteenPot(ctx, atlas, output, state, { x, y }, time, reduc
     } else {
         if (!dry) drawPotWater(ctx, atlas, 'pot.water', x, liquidY);
         ctx.save();
-        ctx.translate(x, y - (dry ? 3 : noodles ? 17 : 16));
+        ctx.translate(x, y - (dry ? 3 : BOILING_FOOD_FOOT));
         const immersion = noodles ? 0.54 : 0.58;
         ctx.scale(immersion, immersion);
         atlas.draw(ctx, potatoes ? thirteenFrame(
             ['raw', 'pale'].includes(state.zone) ? 'okroshka.potatoes_raw' : 'okroshka.potatoes') : food, 0, 0);
         ctx.restore();
-        if ((noodles || potatoes) && !dry) {
+        if (!dry) {
             ctx.save();
             ctx.globalAlpha *= 0.12;
             drawPotWater(ctx, atlas, 'pot.water', x, liquidY);
@@ -267,19 +283,26 @@ export function drawThirteenMix(ctx, atlas, state, tip, sweep, reduce, time) {
     const noodles = state.product === 'thirteen_noodles';
     const cake = state.product === 'thirteen_crumbs' || state.product === 'thirteen_filling';
     const mixed = state.result?.outcome === 'lumpy' ? Math.min(.55, progress) : progress;
+    let noodleCoating = 0;
     let drawCakeSurface;
     let cakeFront;
     if (noodles) {
         draw(ctx, atlas, 'noodles.bowl', SERVE.x, SERVE.bottom);
         const first = noodlesBeforeMix(tags);
-        const stage = noodlesState(tags);
-        const last = 'noodles.' + stage;
+        const sauceTags = state.result?.outcome === 'lumpy' ? [...tags, 'noodles_sauce_lumpy'] : tags;
+        const last = 'noodles.' + noodlesState(sauceTags);
         const surface = { ...SERVE, bottom: SERVE.bottom - 13 };
-        const sweep = !state.result && tip ? (tip.x - MIX_BOWL.x) / MIX_BOWL.radiusX : 0;
+        const shift = !state.result && tip ? (tip.x - MIX_BOWL.x) / MIX_BOWL.radiusX : 0;
+        noodleCoating = state.result ? 1 : progress;
         ctx.save();
-        ctx.translate(sweep * 3, 0);
-        const coating = state.result?.outcome === 'lumpy' ? Math.min(.38, progress) : progress;
-        blendFrame(ctx, atlas, first, last, surface, coating);
+        ctx.translate(shift * 3, 0);
+        const coated = noodleCoating >= .5;
+        draw(ctx, atlas, coated ? last : first, surface.x, surface.bottom);
+        if (!coated) {
+            for (const id of Object.keys(SEASON_LANDINGS)) {
+                drawSeasoningSpread(ctx, id, noodleSeasoningLanding(id, first), 1 - noodleCoating, true);
+            }
+        }
         ctx.restore();
     } else if (vortex) {
         const { x, y } = POT.burner;
@@ -287,11 +310,7 @@ export function drawThirteenMix(ctx, atlas, state, tip, sweep, reduce, time) {
         atlas.draw(ctx, 'depth.station.pot', x, y);
         ctx.save();
         clipPot(ctx, x, y);
-        drawPotWater(ctx, atlas, frames[0], x, y - POT_WATER_BOTTOM);
-        ctx.save();
-        ctx.globalAlpha *= progress;
-        drawPotWater(ctx, atlas, frames[1], x, y - POT_WATER_BOTTOM);
-        ctx.restore();
+        drawPotWater(ctx, atlas, frames[Number(progress >= .5)], x, y - POT_WATER_BOTTOM);
         ctx.restore();
         const point = tip ?? { x, y };
         const bowlX = x + 12 * Math.max(-1, Math.min(1, (point.x - x) / MIX_BOWL.radiusX));
@@ -313,7 +332,7 @@ export function drawThirteenMix(ctx, atlas, state, tip, sweep, reduce, time) {
         drawCakeSurface();
     } else {
         const target = avocado && state.result?.outcome === 'lumpy' ? frames[2] : frames[1];
-        blendFrame(ctx, atlas, frames[0], target, SERVE, state.result ? 1 : progress);
+        draw(ctx, atlas, state.result || progress >= .5 ? target : frames[0], SERVE.x, SERVE.bottom);
     }
     const contact = MIX_CONTACTS[state.product];
     const whisking = state.product === 'thirteen_filling';
@@ -339,7 +358,7 @@ export function drawThirteenMix(ctx, atlas, state, tip, sweep, reduce, time) {
         drawSpoonInBatter(ctx, atlas, { x, y }, { ...CRUMB_SPOON, angle: -.65 + .12 * depth }, drawCakeSurface);
     } else if (noodles) {
         drawContactShadow(ctx, { x: x - 2, y: y + 1 }, 9, 2);
-        drawStirSpoon(ctx, atlas, { x, y }, { angle: -.65 + .09 * depth, visibleBelow: 1, noodleSurface: true });
+        drawStirSpoon(ctx, atlas, { x, y }, { angle: -.65 + .09 * depth, visibleBelow: 1, noodleSurface: true, noodleCoating });
     }
     if (noodles) draw(ctx, atlas, 'noodles.bowl_front', SERVE.x, SERVE.bottom);
     else if (cakeFront) draw(ctx, atlas, cakeFront, SERVE.x, SERVE.bottom);
@@ -347,11 +366,8 @@ export function drawThirteenMix(ctx, atlas, state, tip, sweep, reduce, time) {
 }
 
 function drawCakeMixMass(ctx, atlas, kind, progress) {
-    draw(ctx, atlas, `cake.${kind}_mass`, SERVE.x, SERVE.bottom);
-    ctx.save();
-    ctx.globalAlpha *= 1 - progress;
-    draw(ctx, atlas, `cake.mix_mass.${kind}`, SERVE.x, SERVE.bottom);
-    ctx.restore();
+    const mass = progress < .5 ? `cake.mix_mass.${kind}` : `cake.${kind}_mass`;
+    draw(ctx, atlas, mass, SERVE.x, SERVE.bottom);
 }
 
 function kefirLip(rest, target, reach) {
@@ -414,9 +430,10 @@ export function drawThirteenDose(ctx, atlas, state, time, reduce) {
 
 const NOODLE_PORTION_THRESHOLDS = [0.20, 0.45, 0.72, 1];
 
-function noodlesBeforeMix(tags) {
-    return noodlesState([...tags, 'noodles_sauce_lumpy']) === 'mush_split'
-        ? 'noodles.mush_split' : 'noodles.split.unmixed';
+function noodleSeasoningLanding(id, frame) {
+    const lower = frame.startsWith('noodles.mush') ? SOFT_NOODLE_DROP : 0;
+    const offset = SEASON_LANDINGS[id];
+    return { x: SERVE.x + offset.x, y: SEASON_LANDING_Y + offset.y + lower };
 }
 
 function drawNoodlePortion(ctx, atlas, frame, x, bottom, amount, outgoing) {
@@ -468,17 +485,18 @@ function drawNoodles(ctx, atlas, portion, toppings, amount, motion) {
     draw(ctx, atlas, 'noodles.bowl_front', SERVE.x, SERVE.bottom);
 }
 
-function drawCheesecake(ctx, atlas, portion, topping, opened, progress = 1) {
-    atlas.draw(ctx, 'serve.plate.ivory', SERVE.x, SERVE.bottom + 5);
+function drawCheesecake(ctx, atlas, portion, topping, onTable, progress) {
+    const rise = onTable ? CHEESECAKE_SERVING_RISE_PX : 0;
+    atlas.draw(ctx, 'serve.plate.ivory', SERVE.x, SERVE.bottom + 5 - rise);
     if (!portion) return;
     const stage = cakeState(portion.tags ?? []);
-    const bottom = SERVE.bottom - 8;
+    const bottom = SERVE.bottom - 8 - rise;
     drawCakeSliceContact(ctx, SERVE.x, bottom);
     draw(ctx, atlas, `cake.slice.${stage}`, SERVE.x, bottom);
     if (!topping) return;
     const key = topping.id === 'cheesecake_berry' ? 'berry' : 'caramel';
     const glazed = stage === 'runny' ? `cake.runny_glaze.${key}` : `cake.glaze.${stage}.${key}`;
-    const landing = cakeSauceLanding(topping, stage);
+    const landing = cakeSauceLanding(topping, stage, rise);
     if (key === 'caramel') {
         drawCaramelGlaze(ctx, atlas, stage, glazed, landing, bottom, progress);
         return;
@@ -593,7 +611,8 @@ const CHERRY_SEATS = [[-18, -12], [-23, -7], [-10, -5], [16, -24], [24, -18], [2
 const CHERRY_TRAY = [[-9, -16], [-13, -11], [-4, -9], [3, -17], [11, -14], [8, -9]];
 const CHERRY_FLIGHT = { start: .04, duration: .22, stagger: .045 };
 const FLAKE_SEATS = [[-13, -16], [6, -13], [12, -9], [-8, -6], [4, -3],
-    [15, -20], [-15, -3], [3, -19], [-4, -11], [20, -12], [15, -2], [-19, -10]];
+    [15, -20], [-15, -3], [3, -19], [-4, -11], [20, -12], [15, -2], [-19, -10],
+    [1, -8], [-7, -16], [10, -5], [-12, -9], [17, -15], [-3, -3]];
 
 function drawCherryHalf(ctx, atlas, index, point, scale = 1) {
     drawTilted(ctx, atlas, thirteenFrame('toast.cherry_half.' + index % 3), point,
@@ -650,15 +669,36 @@ function drawToastSpice(ctx, atlas, home, tags, progress, showSource) {
         drawSpiceCup(ctx, atlas, progress === 1 ? home : pose.position, pose.angle, 1 - phase(progress, .24, .60));
     }
     for (const [index, [dx, dy]] of FLAKE_SEATS.entries()) {
-        const start = .24 + index * .031;
+        const start = .24 + index * .022;
         const fall = phase(progress, start, start + .20 + index % 2 * .04);
         if (!fall) continue;
         const seat = { x: egg.x + dx, y: egg.y + dy };
         const point = between(pose.lip, seat, fall);
         point.y = pose.lip.y + (seat.y - pose.lip.y) * fall ** 1.5;
-        ctx.fillStyle = index % 3 ? '#aa4028' : '#f5cb83';
-        ctx.fillRect(point.x, point.y, index % 3 ? 1.6 : 1.1, 1.05);
+        drawSpiceGrain(ctx, point, index);
     }
+}
+
+function drawSpiceGrain(ctx, { x, y }, index) {
+    const sesame = index % 2 === 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((index % 5 - 2) * .32);
+    if (sesame) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 1.45, .68, 0, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#915830';
+        ctx.lineWidth = .55;
+        ctx.stroke();
+        ctx.fillStyle = '#ffe3a3';
+        ctx.fill();
+    } else {
+        ctx.fillStyle = '#a8331d';
+        ctx.fillRect(-1.3, -.65, 2.6, 1.3);
+        ctx.fillStyle = '#e66636';
+        ctx.fillRect(-1, -.65, 1.1, .6);
+    }
+    ctx.restore();
 }
 
 function drawToastTopping(ctx, atlas, topping, tags, from, progress, showSource) {
@@ -706,14 +746,16 @@ function drawPoachFork(ctx, atlas, egg, progress) {
 }
 
 const DRAW_FINAL = {
-    cheesecake: drawCheesecake, okroshka: drawOkroshka, avocado_toast: drawToast,
+    okroshka: drawOkroshka, avocado_toast: drawToast,
 };
 
 const SOUP_POUR_TAIL = .94;
 const SEASON_POUR = { start: .23, end: .82, lift: 18 };
-const CREAM_COATING = { start: .345, end: .815 };
-const CHEESE_COATING = { start: .54, end: .88 };
-const SEASON_LANDINGS = { chili_oil: -7, cooking_cream: 4, grated_parmesan: 11 };
+const SEASON_LANDINGS = {
+    chili_oil: { x: -15, y: -3 },
+    cooking_cream: { x: -4, y: 6 },
+    grated_parmesan: { x: 16, y: 2 },
+};
 const SEASON_LANDING_Y = SERVE.bottom - 34;
 const NOODLE_POT_RIM = [20, -32];
 const DRAIN = {
@@ -860,13 +902,14 @@ function drawNoodleDrain(ctx, atlas, state, portion, controls, progress, release
     const home = PLATE_LAYOUTS[state.layout].homes[0];
     const drag = placed ? release?.start && release.point : held && controls.carry;
     const rest = { ...home, x: DRAIN_POT_REST_X };
-    const holdPose = drag && heldVessel(rest, drag, DRAIN_POT_RIM, DRAIN.lip, DRAIN.angle);
+    const holdPose = drag && heldVessel(rest, drag, DRAIN_POT_RIM, DRAIN.lip);
     const pose = placed ? pouringVessel(rest, DRAIN_POT_RIM, DRAIN.lip, DRAIN.angle, progress,
         { start: DRAIN.start, end: DRAIN.dropsEnd }, holdPose)
         : holdPose || { position: rest, angle: 0 };
     const drained = placed ? phase(progress, DRAIN.start, DRAIN.end) : 0;
     const clearing = placed ? phase(progress, DRAIN.clearAt, DRAIN.offscreenAt) : 0;
     const surface = drawDrainReceiver(ctx, atlas, drained, clearing, progress);
+    drawThirteenTarget(ctx, state, controls);
     const frame = thirteenPortion(portion.id, portion.tags).slice('thirteen.'.length);
     drawNoodlePot(ctx, atlas, pose, frame, 1, 1 - .86 * drained, DRAIN_POT_SCALE);
     drawDrainLid(ctx, atlas, pose, placed ? progress : 0);
@@ -879,18 +922,11 @@ function drawNoodleDrain(ctx, atlas, state, portion, controls, progress, release
             strength, progress, DRAIN.water, false, remaining);
         if (remaining > .65) drawPourImpact(ctx, landing, surface, strength, progress, DRAIN.water, 11);
     }
-    if (!placed && controls?.targetPortion) {
-        const [zone] = PLATE_LAYOUTS[state.layout].zones;
-        ctx.beginPath();
-        ctx.ellipse(zone.x, zone.y, zone.radiusX, zone.radiusY, 0, 0, 2 * Math.PI);
-        ctx.strokeStyle = '#fff4d9';
-        ctx.stroke();
-    }
 }
 
 function drawNoodlePotTransfer(ctx, atlas, portion, home, progress, point) {
     const { lip, angle } = POT_TO_BOWL;
-    const held = point && heldVessel(home, point, NOODLE_POT_RIM, lip, angle);
+    const held = point && heldVessel(home, point, NOODLE_POT_RIM, lip);
     const pose = progress === null ? held || { position: home, angle: 0 }
         : pouringVessel(home, NOODLE_POT_RIM, lip, angle, progress, POT_TO_BOWL, held);
     const moved = progress === null ? 0 : phase(progress, POT_TO_BOWL.start, POT_TO_BOWL.end);
@@ -935,7 +971,7 @@ const SALMON_PORTION_SCALE = .68;
 const SALMON_SAUCER_SCALE = .45;
 const AVOCADO_SPOON_REST = { x: 25, y: 174, angle: 1.45 };
 
-function drawToastBoard(ctx, atlas) {
+function drawTransferBoard(ctx, atlas) {
     atlas.draw(ctx, 'serve.bread_board', SERVE.x, SERVE.bottom + 5);
 }
 
@@ -1169,7 +1205,7 @@ function drawToastPlacement(ctx, atlas, layout, portions, placed, movement, rele
 
 function drawCrumbPress(ctx, atlas, progress, placed) {
     const rest = { x: 146, y: 163, angle: 1.42 };
-    const enter = placed ? phase(progress, .54, .61) : 0;
+    const enter = placed ? phase(progress, CRUMB_SPOON_START, .61) : 0;
     const flattened = placed ? phase(progress, .61, .88) : 0;
     const withdrawal = placed ? phase(progress, .88, 1) : 0;
     if (!placed) {
@@ -1231,19 +1267,21 @@ function drawIntermediate(ctx, atlas, state, portions, step, progress, movement,
         return;
     }
     if (state.layout === 'cheesecake_fill') {
+        drawTransferBoard(ctx, atlas);
         if (!placed) return;
         const filling = complete ? phase(progress, BOWL_POUR.start, BOWL_POUR.end) : 0;
         drawCakeFilling(ctx, atlas, filling);
         return;
     }
     if (state.layout === 'cheesecake_cool' || state.layout === 'cheesecake_release') {
+        drawTransferBoard(ctx, atlas);
         if (!placed) return;
         if (state.layout === 'cheesecake_release') drawRingRelease(ctx, atlas, portions[0], progress);
         else drawPortion(ctx, atlas, portions[0], SERVE.x, SERVE.bottom);
         return;
     }
     if (state.layout === 'avocado_toast_spread' || state.layout.startsWith('avocado_toast_place')) {
-        drawToastBoard(ctx, atlas);
+        drawTransferBoard(ctx, atlas);
         if (!placed) drawToastSourceBoard(ctx, atlas, layout.homes[0]);
         if (state.layout === 'avocado_toast_spread' && placed) drawToastSpread(ctx, atlas, portions, complete, progress);
         if (state.layout.startsWith('avocado_toast_place')) {
@@ -1271,24 +1309,15 @@ function drawIntermediate(ctx, atlas, state, portions, step, progress, movement,
         if (placed) {
             const tags = portions[0]?.tags ?? [];
             const raw = thirteenPortion(portions[0].id, tags).slice('thirteen.'.length);
-            const creamed = raw + '.cream';
-            const cream = placed === 3 ? phase(movement, CREAM_COATING.start, CREAM_COATING.end) : Number(placed > 3);
-            const cheese = complete ? phase(movement, CHEESE_COATING.start, CHEESE_COATING.end) : 0;
+            const unmixed = noodlesBeforeMix(tags);
             const filling = placed === 1 ? phase(movement, POT_TO_BOWL.start, POT_TO_BOWL.end) : 1;
             if (filling < 1) drawNoodlePortion(ctx, atlas, raw, SERVE.x, SERVE.bottom - 13, filling, false);
-            else {
-                const surface = { ...SERVE, bottom: SERVE.bottom - 13 };
-                if (cheese > 0) blendFrame(ctx, atlas, creamed, noodlesBeforeMix(tags), surface, cheese);
-                else blendFrame(ctx, atlas, raw, creamed, surface, cream);
-            }
-            ctx.save();
-            ctx.globalAlpha *= 1 - cheese;
+            else if (placed === 1) draw(ctx, atlas, raw, SERVE.x, SERVE.bottom - 13);
+            else draw(ctx, atlas, unmixed, SERVE.x, SERVE.bottom - 13);
             for (const [index, portion] of portions.slice(1, placed).entries()) {
-                const offset = SEASON_LANDINGS[portion.id];
-                if (offset !== undefined) drawSeasoningSpread(ctx, portion.id,
-                    { x: SERVE.x + offset, y: SEASON_LANDING_Y }, index + 2 === placed ? movement : 1);
+                const id = portion.id;
+                drawSeasoningSpread(ctx, id, noodleSeasoningLanding(id, unmixed), index + 2 === placed ? movement : 1);
             }
-            ctx.restore();
         }
         draw(ctx, atlas, 'noodles.bowl_front', SERVE.x, SERVE.bottom);
         return;
@@ -1316,6 +1345,7 @@ const SOUP_LIP_CLEARANCE = 56;
 const TOPPING_POUR = { start: 0.18, end: 0.65 };
 const CARAMEL_POUR = { taperAt: .57, releaseAt: .64, end: .91 };
 const CRUMB_POUR = { start: 0.14, end: 0.49 };
+export const CRUMB_SPOON_START = .54;
 const VESSEL_LIPS = {
     soup: OKROSHKA_LIP, filling: [-32, -40], crumbs: [32, -34], sauce: [-12, -20],
 };
@@ -1325,9 +1355,9 @@ function vesselAtLip(lip, rim, angle) {
     return { position: { x: lip.x - offset.x, y: lip.y - offset.y }, lip, angle };
 }
 
-function heldVessel(home, point, rim, target, tilt) {
+function heldVessel(home, point, rim, target) {
     const approach = phase(home.y - point.y, 0, Math.max(12, home.y - PLATE.y));
-    return vesselAtLip(between(pointOnVessel(home, rim, 0), target, approach), rim, tilt * approach);
+    return vesselAtLip(between(pointOnVessel(home, rim, 0), target, approach), rim, 0);
 }
 
 function pouringVessel(home, rim, target, tilt, progress, timing, held) {
@@ -1376,7 +1406,7 @@ function drawNoodleFall(ctx, atlas, lip, target, progress, amount, portion) {
     atlas.drawFrameBox(ctx, frame, { x: -width / 2, y: -4, w: width, h: length + 7 });
 }
 
-const NOODLE_SOURCE_SCALE = 1.04;
+
 const NOODLE_SOURCE_RIM = [39, -43];
 const NOODLE_SERVE_POUR = { start: .21, end: .66 };
 const NOODLE_POUR_LIP = { x: SERVE.x - 8, y: SERVE.bottom - 59 };
@@ -1388,7 +1418,7 @@ function drawNoodleServingBowl(ctx, atlas, portion, home, progress, point, viewT
     const rim = scaledPoint(NOODLE_SOURCE_RIM, NOODLE_SOURCE_SCALE);
     // На низком экране миска льёт ниже, чтобы не уйти за верхний край.
     const lip = { x: NOODLE_POUR_LIP.x, y: Math.max(NOODLE_POUR_LIP.y, viewTop + NOODLE_LIP_CLEARANCE_PX) };
-    const held = point && heldVessel(home, point, rim, lip, NOODLE_POUR_TILT);
+    const held = point && heldVessel(home, point, rim, lip);
     const pose = progress === null ? held || { position: home, angle: 0 }
         : pouringVessel(home, rim, lip, NOODLE_POUR_TILT, progress, NOODLE_SERVE_POUR, held);
     const amount = progress === null ? 0 : phase(progress, NOODLE_SERVE_POUR.start, NOODLE_SERVE_POUR.end);
@@ -1426,7 +1456,7 @@ function drawBowlTransfer(ctx, atlas, portion, home, progress, point, viewTop) {
     const stage = okroshkaTexture(tags);
     const overfilled = okroshkaState(tags) === 'overflow';
     const fullLevel = overfilled ? SOUP_OVERFLOW_LEVEL : 1;
-    const held = point && heldVessel(home, point, rim, lip, tilt);
+    const held = point && heldVessel(home, point, rim, lip);
     const amount = progress === null ? 0 : phase(progress, BOWL_POUR.start, BOWL_POUR.end);
     const timing = { start: BOWL_POUR.start, end: SOUP_POUR_TAIL };
     const pose = progress === null ? held ?? { position: home, angle: 0 }
@@ -1584,7 +1614,7 @@ function drawCakeFillingStream(ctx, pose, amount, surface) {
 function drawCakeSource(ctx, atlas, kind, home, progress, point, viewTop, portion) {
     const { rim, lip: target, surface, clearance, angle, colors, timing } = CAKE_VESSELS[kind];
     const lip = { x: target.x, y: Math.max(target.y, viewTop + clearance) };
-    const held = point && heldVessel(home, point, rim, lip, angle);
+    const held = point && heldVessel(home, point, rim, lip);
     const retreat = kind === 'crumbs' && progress > timing.end
         ? timing.end + phase(progress, timing.end, .60) * (1 - timing.end) : progress;
     const pose = progress === null ? held ?? { position: home, angle: 0 }
@@ -1633,7 +1663,7 @@ function drawPourTransfer(ctx, atlas, id, source, home, point, progress) {
     const rim = scaledPoint(source.lip, source.scale);
     const offset = id === 'cooking_cream' ? CREAM_POUR_OFFSET_PX : -22;
     const lip = { x: SERVE.x + offset, y: SERVE.bottom - 51 };
-    const held = point && heldVessel(home, point, rim, lip, source.angle);
+    const held = point && heldVessel(home, point, rim, lip);
     if (progress === null) {
         const pose = held ?? { position: home, angle: 0 };
         drawTilted(ctx, atlas, thirteenFrame(source.frame), pose.position, pose.angle, source.scale);
@@ -1658,7 +1688,7 @@ function drawPourTransfer(ctx, atlas, id, source, home, point, progress) {
         ctx.restore();
     }
     if (progress <= SEASON_POUR.start || progress >= SEASON_POUR.end) return;
-    drawSeasoningFall(ctx, id, pose.lip, { x: SERVE.x + SEASON_LANDINGS[id], y: SEASON_LANDING_Y }, progress);
+    drawSeasoningFall(ctx, id, pose.lip, noodleSeasoningLanding(id, ''), progress);
 }
 
 function drawSoupTransfer(ctx, atlas, portion, index, home, progress, point) {
@@ -1697,9 +1727,9 @@ function drawSoupTransfer(ctx, atlas, portion, index, home, progress, point) {
 
 const BERRY_LANDINGS = { golden: [7, -65], cracked: [16, -60], burnt: [16, -60], runny: [16, -60] };
 
-function cakeSauceLanding(topping, stage) {
+function cakeSauceLanding(topping, stage, rise) {
     const [x, y] = topping.id === 'cheesecake_berry' ? BERRY_LANDINGS[stage] : [7, -61];
-    return { x: SERVE.x + x, y: SERVE.bottom + y };
+    return { x: SERVE.x + x, y: SERVE.bottom + y - rise };
 }
 
 function drawJarMeniscus(ctx, colors, level, width, depth) {
@@ -1760,14 +1790,14 @@ function drawSauceJar(ctx, atlas, id, amount, colors, rim) {
 }
 
 function drawCakeSauce(ctx, atlas, topping, home, progress, point, stage) {
-    const landing = cakeSauceLanding(topping, stage);
+    const landing = cakeSauceLanding(topping, stage, CHEESECAKE_SERVING_RISE_PX);
     const scale = topping.id === 'salted_caramel' ? CARAMEL_JAR_SCALE : 1;
     const caramel = topping.id === 'salted_caramel';
     const mouthOffset = caramel ? [-13, -18] : VESSEL_LIPS.sauce;
     const rim = scaledPoint(mouthOffset, scale);
     const lip = { x: landing.x + 8, y: landing.y - 25 };
     const tilt = -1.02;
-    const held = point && heldVessel(home, point, rim, lip, tilt);
+    const held = point && heldVessel(home, point, rim, lip);
     let pose = progress === null ? held ?? { position: home, angle: 0 }
         : pouringVessel(home, rim, lip, tilt, progress,
             caramel ? { ...TOPPING_POUR, end: CARAMEL_POUR.end } : TOPPING_POUR, held);
@@ -1829,8 +1859,14 @@ export function drawCakeSliceContact(ctx, x, bottom, scale = 1) {
 
 function sourceSupportWidth(layout) {
     if (layout.startsWith('thirteen_toast_')) return TOAST_SERVING_WIDTH_PX;
-    if (layout.startsWith('thirteen_cake_')) return CAKE_SLICE_SERVING_WIDTH_PX;
     return 0;
+}
+
+function drawCakeSaucer(ctx, atlas, home) {
+    const { width, height, footInset } = CAKE_SAUCER;
+    const foot = home.y + footInset;
+    drawServingShadow(ctx, atlas, home.x, foot, width * .76);
+    atlas.drawFrameBox(ctx, 'serve.plate', { x: home.x - width / 2, y: foot - height, w: width, h: height });
 }
 
 function drawServingSource(ctx, atlas, layout, portion, index, position, home, held, recipe, viewTop, stage) {
@@ -1843,7 +1879,7 @@ function drawServingSource(ctx, atlas, layout, portion, index, position, home, h
         return;
     }
     if (layout === 'thirteen_toast_topped' && index === 1) {
-        if (portion.id === 'thirteen_toast.cherry') drawCherryServing(ctx, atlas, home, 0, true);
+        if (portion.id === 'thirteen_toast.cherry') drawCherryServing(ctx, atlas, position, 0, true);
         else drawSpiceCup(ctx, atlas, position, 0, 1);
         return;
     }
@@ -1905,14 +1941,50 @@ function drawServingSource(ctx, atlas, layout, portion, index, position, home, h
                 return;
             }
         }
-        if (layout.startsWith('thirteen_cake_') && index === 0 && resting) drawCakeSliceContact(ctx, position.x, position.y);
-        const scale = layout === 'okroshka_assemble' ? 0.57 : 1;
+        let scale = 1;
+        if (layout.startsWith('thirteen_cake_') && index === 0) {
+            scale = CAKE_SLICE_SOURCE_SCALE;
+            position = { ...position, y: position.y - CAKE_SAUCER_FOOD_RISE_PX };
+            if (resting) drawCakeSliceContact(ctx, position.x, position.y, scale);
+        }
+        if (layout === 'okroshka_assemble') scale = .57;
         ctx.save();
         ctx.translate(position.x, position.y);
         ctx.scale(scale, scale);
         drawPortion(ctx, atlas, portion, 0, 0, recipe);
         ctx.restore();
     }
+}
+
+export function drawThirteenTarget(ctx, state, controls) {
+    const { layout, phase, placements, portions } = state;
+    if (phase !== 'plating' || !controls || !('targetPortion' in controls)) return;
+    const { showTarget, zones } = PLATE_LAYOUTS[layout];
+    const index = portions.findIndex((portion, slot) => portion === controls.targetPortion && acceptsPortion(state, slot));
+    const active = index < 0 && showTarget ? placements.indexOf(null) : index;
+    if (!acceptsPortion(state, active)) return;
+    const filled = active > 0;
+    let surface = filled ? FILLED_TARGETS[layout] : OPEN_TARGETS[layout];
+    if (filled && layout === 'thirteen_cake_topped') surface = { x: 98, y: SERVE.bottom - CHEESECAKE_SERVING_RISE_PX - 55, radiusX: 15, radiusY: 7 };
+    if (filled && layout === 'thirteen_toast_topped' && portions[active] === 'thirteen_toast.cherry') {
+        surface = { x: 130, y: 164, radiusX: 12, radiusY: 7 };
+    }
+    const zone = { ...zones[active], ...surface };
+    const soup = layout.startsWith('thirteen_okroshka_');
+    const { x, y } = soup ? soupPortionPoint(zone.x, zone.y) : zone;
+    const scale = soup ? SOUP_PORTION_SCALE : 1;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(x, y, zone.radiusX * scale, zone.radiusY * scale, 0, 0, 2 * Math.PI);
+    if (showTarget) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#38271A70';
+        ctx.stroke();
+        ctx.lineWidth = 1;
+    }
+    ctx.strokeStyle = PAL.cream;
+    ctx.stroke();
+    ctx.restore();
 }
 
 export function drawThirteenPlate(ctx, atlas, state, portions, recipe, controls, progress = 1, motion) {
@@ -1924,7 +1996,7 @@ export function drawThirteenPlate(ctx, atlas, state, portions, recipe, controls,
         return true;
     }
     const { layout } = state;
-    const { homes, zones } = PLATE_LAYOUTS[layout];
+    const { homes } = PLATE_LAYOUTS[layout];
     const placing = state.placements.findLastIndex(Boolean);
     const release = motion?.release;
     const viewTop = motion?.viewTop ?? 0;
@@ -1940,12 +2012,14 @@ export function drawThirteenPlate(ctx, atlas, state, portions, recipe, controls,
     }
     const supportWidth = controls && sourceSupportWidth(layout);
     if (supportWidth && state.placements[0]) drawServingSupport(ctx, atlas, layout, homes[0], supportWidth)();
+    if (controls && layout.startsWith('thirteen_cake_')) drawCakeSaucer(ctx, atlas, homes[0]);
     if (step.zone === 'serve') {
         const [main, topping] = portions.map((portion, index) => state.placements[index] && portion);
         const opened = state.phase === 'done' ? progress > 0.25 : state.phase === undefined;
         let source = release?.index === 1 ? release.point : homes[1];
         if (recipe.id === 'avocado_toast') {
             source = homes[1];
+            if (topping?.id === 'thirteen_toast.cherry' && release?.index === 1 && release.start) source = release.point;
             if (topping?.id === 'sesame_chili' && release?.index === 1 && release.start) {
                 source = { ...source, start: release.point };
             }
@@ -1956,11 +2030,12 @@ export function drawThirteenPlate(ctx, atlas, state, portions, recipe, controls,
         const transfer = movingBowl ? movement : 1;
         if (servingNoodles) {
             const amount = phase(transfer, NOODLE_SERVE_POUR.start, NOODLE_SERVE_POUR.end);
-            if (controls && main && transfer === 1) {
+            if (controls && main && transfer === 1 && state.phase !== 'decorating') {
                 drawNoodleServingBowl(ctx, atlas, main, homes[0], 1, null, viewTop);
             }
             drawNoodles(ctx, atlas, main, state.toppings, amount, motion);
             if (state.toppings && state.phase === 'decorating' && transfer >= NOODLE_SERVE_POUR.end) {
+                drawNoodleSurfaceGuide(ctx, state.toppings);
                 drawNoodleTray(ctx, atlas, state.toppings, controls?.carry, recipe.noodleHints, transfer);
             }
         } else {
@@ -1970,24 +2045,15 @@ export function drawThirteenPlate(ctx, atlas, state, portions, recipe, controls,
             if (toppingReleased && recipe.id === 'avocado_toast') {
                 toppingMotion = topping?.id === 'thirteen_toast.cherry' ? releaseProgress : state.phase === 'done' ? 1 : movement;
             }
-            DRAW_FINAL[recipe.id](ctx, atlas, main, topping, opened, progress, source, recipe, amount, toppingMotion, Boolean(controls));
+            if (recipe.id === 'cheesecake') drawCheesecake(ctx, atlas, main, topping, Boolean(controls), toppingMotion);
+            else DRAW_FINAL[recipe.id](ctx, atlas, main, topping, opened, progress, source, recipe, amount, toppingMotion, Boolean(controls));
         }
     } else drawIntermediate(ctx, atlas, state, portions, step, progress,
         layout === 'okroshka_assemble' && !release?.point ? 1 : movement, release, recipe);
     if (!controls) return true;
-    const { carry, targetPortion } = controls;
+    drawThirteenTarget(ctx, state, controls);
+    const { carry } = controls;
     const stage = cakeState(portions[0]?.tags ?? []);
-    const active = state.portions.findIndex(id => id === targetPortion);
-    if (active >= 0 && acceptsPortion(state, active)) {
-        const zone = zones[active];
-        const soup = layout.startsWith('thirteen_okroshka_');
-        const { x, y } = soup ? soupPortionPoint(zone.x, zone.y) : zone;
-        const scale = soup ? SOUP_PORTION_SCALE : 1;
-        ctx.beginPath();
-        ctx.ellipse(x, y, zone.radiusX * scale, zone.radiusY * scale, 0, 0, 2 * Math.PI);
-        ctx.strokeStyle = '#fff4d9';
-        ctx.stroke();
-    }
     for (const [index, portion] of portions.entries()) {
         if (!portion) continue;
         if (layout === 'thirteen_okroshka_topped' && index === 1) continue;

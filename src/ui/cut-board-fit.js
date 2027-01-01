@@ -1,7 +1,8 @@
+import { translateToScenePixel } from './scene-canvas.js?v=0.13.0';
+
 // Внутренняя поверхность cut.board.wide в координатах станции.
 // Перед светлой кромкой оставляем 2 экранных пикселя при масштабе ×2.
 const BOARD_SURFACE = { left: 35, right: 165, top: 125.5, bottom: 202 };
-const CONTACT_INSET_PX = 0.5;
 
 function surfaceBeforeScaling(geometry) {
     if (!geometry) return BOARD_SURFACE;
@@ -13,38 +14,22 @@ function surfaceBeforeScaling(geometry) {
     };
 }
 
-function frameContactShadow(outline, box, shadow, first = 0, last = outline?.width) {
+function frameContactShadow(outline, box, shadow) {
     if (!outline?.rows) return null;
     for (let index = outline.rows.length - 1; index >= 0; index--) {
         const row = outline.rows[index];
         const runs = row.solid ?? [[row.left, row.right]];
-        for (const [start, end] of runs) {
-            const left = Math.max(start, first);
-            const right = Math.min(end, last);
-            if (right <= left) continue;
-            const span = (right - left) * Math.abs(box.w) / (last - first);
+        for (const [left, right] of runs) {
+            const span = (right - left) * Math.abs(box.w) / outline.width;
             return {
                 ...shadow,
-                x: box.x + box.w * ((left + right) / 2 - first) / (last - first),
+                x: box.x + box.w * ((left + right) / 2) / outline.width,
                 y: box.y + box.h * (row.y + 0.5) / outline.height,
                 rx: Math.min(shadow.rx, Math.max(shadow.ry, span)),
             };
         }
     }
     return null;
-}
-
-export function drawCutStockShadow(ctx, atlas, name, stock, sourceX, style, geometry) {
-    const outline = atlas.frameOutline?.(name);
-    if (!outline) return;
-    const first = sourceX * outline.scale;
-    const last = first + stock.w * outline.scale;
-    const shadow = frameContactShadow(outline, stock, style, first, last);
-    if (!shadow) return;
-    const surface = surfaceBeforeScaling(geometry);
-    shadow.rx = Math.min(shadow.rx, shadow.x - surface.left, surface.right - shadow.x);
-    shadow.ry = Math.min(shadow.ry, surface.bottom - shadow.y);
-    if (shadow.rx > CONTACT_INSET_PX && shadow.ry > CONTACT_INSET_PX) softContactShadow(ctx, shadow);
 }
 
 function frameBounds(outline, { w, h, x, y }, angle) {
@@ -132,25 +117,65 @@ export function drawUniformFrameBox(ctx, atlas, name, box) {
     ctx.restore();
 }
 
+function pieceBox(outline, box, scale, mirror) {
+    const sourceScale = outline.scale;
+    const left = box ? box.x : -outline.pivotX / sourceScale;
+    const top = box ? box.y : -outline.pivotY / sourceScale;
+    const w = box ? box.w : outline.width / sourceScale;
+    const h = box ? box.h : outline.height / sourceScale;
+    return {
+        x: (mirror ? -left : left) * scale, y: top * scale,
+        w: (mirror ? -w : w) * scale, h: h * scale,
+    };
+}
+
+function fitPosition(outline, pose, box, shadow, surface, reserve) {
+    const position = fitCutPiece(outline, pose, box, shadow, surface);
+    if (!reserve) return position;
+    const frame = frameBounds(outline, box, pose.angle ?? 0);
+    const left = position.x + frame.left;
+    const right = position.x + frame.right;
+    const top = position.y + frame.top;
+    const bottom = position.y + frame.bottom;
+    if (right <= reserve.left || left >= reserve.right || bottom <= reserve.top || top >= reserve.bottom) return position;
+    const candidates = [
+        { ...position, x: reserve.left - frame.right },
+        { ...position, x: reserve.right - frame.left },
+        { ...position, y: reserve.bottom - frame.top },
+        { ...position, y: reserve.top - frame.bottom },
+    ];
+    return candidates.filter(candidate => candidate.x + frame.left >= surface.left
+        && candidate.x + frame.right <= surface.right && candidate.y + frame.top >= surface.top
+        && candidate.y + frame.bottom <= surface.bottom)
+        .sort((first, second) => distance(first, position) - distance(second, position))[0] ?? position;
+}
+
+function distance(from, to) {
+    return Math.hypot(from.x - to.x, from.y - to.y);
+}
+
+export function fitBoardPiece(atlas, name, pose, { box, scale = 1, geometry }, reserve) {
+    const outline = atlas.frameOutline?.(name);
+    if (!outline) return pose;
+    const rendered = pieceBox(outline, box && uniformPieceBox(atlas, name, box), scale, false);
+    return { ...pose, ...fitPosition(outline, pose, rendered, null, surfaceBeforeScaling(geometry), reserve) };
+}
+
+function uniformPieceBox(atlas, name, box) {
+    const size = atlas.frameSize?.(name);
+    if (!size) return box;
+    const uniform = uniformFrameBox(atlas, name, box);
+    return { x: uniform.x, y: uniform.y, w: size.width * uniform.scale, h: size.height * uniform.scale };
+}
+
 export function drawBoardPiece(ctx, atlas, name, pose, { box, mirror = false, shadow, scale = 1, geometry } = {}) {
     const outline = atlas.frameOutline?.(name);
-    if (box) {
-        const uniform = uniformFrameBox(atlas, name, box);
-        const size = atlas.frameSize?.(name);
-        if (size) box = { x: uniform.x, y: uniform.y, w: size.width * uniform.scale, h: size.height * uniform.scale };
-    }
+    if (box) box = uniformPieceBox(atlas, name, box);
     const angle = pose.angle ?? 0;
     let { x, y } = pose;
     if (outline) {
-        const { width, height, pivotX, pivotY, scale: sourceScale } = outline;
-        const left = box ? box.x : -pivotX / sourceScale;
-        const top = box ? box.y : -pivotY / sourceScale;
-        const w = box ? box.w : width / sourceScale;
-        const h = box ? box.h : height / sourceScale;
-        const rendered = {
-            x: (mirror ? -left : left) * scale, y: top * scale,
-            w: (mirror ? -w : w) * scale, h: h * scale,
-        };
+        const sourceScale = outline.scale;
+        const rendered = pieceBox(outline, box, scale, mirror);
         if (shadow) shadow = frameContactShadow(outline, rendered, shadow);
         const position = fitCutPiece(outline, pose, rendered, shadow, surfaceBeforeScaling(geometry));
         if (!angle && !box && scale === 1) {
@@ -170,8 +195,9 @@ export function drawBoardPiece(ctx, atlas, name, pose, { box, mirror = false, sh
         return;
     }
     ctx.save();
-    ctx.translate(x, y);
+    translateToScenePixel(ctx, x, y);
     ctx.rotate(angle);
+    ctx.imageSmoothingEnabled = false;
     if (shadow) softContactShadow(ctx, shadow);
     if (mirror || scale !== 1) ctx.scale(mirror ? -scale : scale, scale);
     if (box) drawUniformFrameBox(ctx, atlas, name, box);

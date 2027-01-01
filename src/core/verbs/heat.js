@@ -1,15 +1,15 @@
-import { thirteenHeatPortion } from '../../data/party-thirteen-art.js?v=0.12.1';
-import { TWELVE_HEAT_FRAMES } from '../../data/party-twelve-art.js?v=0.12.1';
-import { startTwelvePot, stepTwelvePot } from '../party-twelve-heat.js?v=0.12.1';
-import { ELEVEN_HEAT, ELEVEN_STEW_FRAMES } from '../../data/party-eleven-art.js?v=0.12.1';
-import { NEW_YEAR_HEAT, NEW_YEAR_OVEN, OVEN_STAGES } from '../../data/new-year-art.js?v=0.12.1';
-import { createFryer, stepFryer } from '../fryer.js?v=0.12.1';
-import { BALANCE } from '../balance.js?v=0.12.1';
-import { createPot, stepPot } from '../pot.js?v=0.12.1';
-import { createOven, stepOven } from '../oven.js?v=0.12.1';
-import { isCooked } from '../heat-timing.js?v=0.12.1';
-import { COOKIE_FORMS, KHINKALI_OPEN_TAGS, KHINKALI_SEAM_SUFFIXES, khinkaliSeamCount } from './shape.js?v=0.12.1';
-import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.12.1';
+import { thirteenHeatPortion } from '../../data/party-thirteen-art.js?v=0.13.0';
+import { TWELVE_HEAT_FRAMES } from '../../data/party-twelve-art.js?v=0.13.0';
+import { startTwelvePot, stepTwelvePot } from '../party-twelve-heat.js?v=0.13.0';
+import { ELEVEN_HEAT, ELEVEN_STEW_FRAMES } from '../../data/party-eleven-art.js?v=0.13.0';
+import { gingerbreadTorn, medovikUnevenRoll, NEW_YEAR_HEAT, NEW_YEAR_OVEN, OVEN_STAGES } from '../../data/new-year-art.js?v=0.13.0';
+import { createFryer, stepFryer } from '../fryer.js?v=0.13.0';
+import { BALANCE } from '../balance.js?v=0.13.0';
+import { createPot, stepPot } from '../pot.js?v=0.13.0';
+import { createOven, stepOven } from '../oven.js?v=0.13.0';
+import { isCooked } from '../heat-timing.js?v=0.13.0';
+import { COOKIE_FORMS, KHINKALI_OPEN_TAGS, KHINKALI_SEAM_SUFFIXES, khinkaliSeamCount } from './shape.js?v=0.13.0';
+import { DISH_OUTCOMES } from '../../data/dish-outcomes.js?v=0.13.0';
 
 
 const VESSEL_STEPS = { fryer: stepFryer, pot: stepPot, oven: stepOven, waffle_iron: stepOven };
@@ -87,7 +87,8 @@ export const heat = {
         if (state.vessel === 'oven') {
             const dish = step.output.split('.')[0];
             if (NEW_YEAR_OVEN.includes(dish)) {
-                const variants = dish === 'gingerbread' ? ['raw', 'pale', 'golden'].map(stage => `oven.gingerbread.torn.${stage}`) : [];
+                const variants = dish === 'gingerbread' ? OVEN_STAGES.map(stage => `oven.gingerbread.torn.${stage}`)
+                    : OVEN_STAGES.map(stage => `oven.medovik.${stage}.uneven`);
                 return ['bg.oven', 'oven.door', 'oven.door.open', ...OVEN_STAGES.map(stage => `oven.${dish}.${stage}`), ...variants];
             }
             if (dish === 'fondant') {
@@ -192,8 +193,9 @@ export const heat = {
             const state = createOven(params, seed);
             const tags = inputs[0]?.tags ?? [];
             if (params.product === 'gingerbread') {
-                return { ...state, tornCookies: !tags.includes('gingerbread_stamp_even') || !tags.includes('gingerbread_roll_even') };
+                return { ...state, tornCookies: gingerbreadTorn(tags) };
             }
+            if (params.product === 'medovik') return { ...state, unevenLayers: medovikUnevenRoll(tags) };
             if (params.product === 'khachapuri') {
                 return { ...state, splitBoat: tags.includes('underpressed') || tags.includes('overpressed') };
             }

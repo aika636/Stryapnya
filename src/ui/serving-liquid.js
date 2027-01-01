@@ -1,4 +1,4 @@
-import { clipPot } from './pot-opening.js?v=0.12.1';
+import { clipPot } from './pot-opening.js?v=0.13.0';
 
 const FAMILIES = {
     'soup.boiled': 'soup',

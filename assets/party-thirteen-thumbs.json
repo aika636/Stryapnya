@@ -1,1 +1,141 @@
-{"size":[720,500],"scale":1,"frames":{"depth.album.spicy_cream_noodles||":{"rect":[0,0,180,100],"pivot":[90,96]},"depth.album.spicy_cream_noodles|egg|":{"rect":[180,0,180,100],"pivot":[90,96]},"depth.album.spicy_cream_noodles|sausage_round|":{"rect":[360,0,180,100],"pivot":[90,96]},"depth.album.spicy_cream_noodles|sausage_bias|":{"rect":[540,0,180,100],"pivot":[90,96]},"depth.album.spicy_cream_noodles|mushrooms|":{"rect":[0,100,180,100],"pivot":[90,96]},"depth.album.spicy_cream_noodles|chicken|":{"rect":[180,100,180,100],"pivot":[90,96]},"depth.album.spicy_cream_noodles|sesame|":{"rect":[360,100,180,100],"pivot":[90,96]},"depth.album.spicy_cream_noodles|vegetables|":{"rect":[540,100,180,100],"pivot":[90,96]},"depth.album.cheesecake||":{"rect":[0,200,180,100],"pivot":[90,96]},"depth.album.cheesecake|berry|":{"rect":[180,200,180,100],"pivot":[90,96]},"depth.album.cheesecake|caramel|":{"rect":[360,200,180,100],"pivot":[90,96]},"depth.album.avocado_toast||":{"rect":[540,200,180,100],"pivot":[90,96]},"depth.album.avocado_toast|salmon|":{"rect":[0,300,180,100],"pivot":[90,96]},"depth.album.avocado_toast|cherry|":{"rect":[180,300,180,100],"pivot":[90,96]},"depth.album.avocado_toast|sesame_chili|":{"rect":[360,300,180,100],"pivot":[90,96]},"depth.album.okroshka||":{"rect":[540,300,180,100],"pivot":[90,96]},"depth.album.okroshka|kefir|":{"rect":[0,400,180,100],"pivot":[90,96]},"thirteen.noodles.golden":{"rect":[0,0,180,100],"pivot":[90,96]},"thirteen.cake.slice.golden":{"rect":[0,200,180,100],"pivot":[90,96]},"thirteen.toast.prepared":{"rect":[540,200,180,100],"pivot":[90,96]},"thirteen.okroshka.kvass.golden":{"rect":[540,300,180,100],"pivot":[90,96]},"thirteen.okroshka.kefir.golden":{"rect":[0,400,180,100],"pivot":[90,96]}}}
+{
+  "scale": 2,
+  "size": [
+    1440,
+    324
+  ],
+  "frames": {
+    "depth.album.spicy_cream_noodles||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.spicy_cream_noodles|egg|": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "depth.album.spicy_cream_noodles|sausage_round|": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "depth.album.spicy_cream_noodles|sausage_bias|": [
+      540,
+      0,
+      180,
+      108
+    ],
+    "depth.album.spicy_cream_noodles|mushrooms|": [
+      720,
+      0,
+      180,
+      108
+    ],
+    "depth.album.spicy_cream_noodles|chicken|": [
+      900,
+      0,
+      180,
+      108
+    ],
+    "depth.album.spicy_cream_noodles|sesame|": [
+      1080,
+      0,
+      180,
+      108
+    ],
+    "depth.album.spicy_cream_noodles|vegetables|": [
+      1260,
+      0,
+      180,
+      108
+    ],
+    "depth.album.cheesecake||": [
+      0,
+      108,
+      180,
+      108
+    ],
+    "depth.album.cheesecake|berry|": [
+      180,
+      108,
+      180,
+      108
+    ],
+    "depth.album.cheesecake|caramel|": [
+      360,
+      108,
+      180,
+      108
+    ],
+    "depth.album.avocado_toast||": [
+      540,
+      108,
+      180,
+      108
+    ],
+    "depth.album.avocado_toast|salmon|": [
+      720,
+      108,
+      180,
+      108
+    ],
+    "depth.album.avocado_toast|cherry|": [
+      900,
+      108,
+      180,
+      108
+    ],
+    "depth.album.avocado_toast|sesame_chili|": [
+      1080,
+      108,
+      180,
+      108
+    ],
+    "depth.album.okroshka||": [
+      1260,
+      108,
+      180,
+      108
+    ],
+    "depth.album.okroshka|kefir|": [
+      0,
+      216,
+      180,
+      108
+    ],
+    "thirteen.noodles.golden": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "thirteen.cake.slice.golden": [
+      0,
+      108,
+      180,
+      108
+    ],
+    "thirteen.toast.prepared": [
+      540,
+      108,
+      180,
+      108
+    ],
+    "thirteen.okroshka.kvass.golden": [
+      1260,
+      108,
+      180,
+      108
+    ],
+    "thirteen.okroshka.kefir.golden": [
+      0,
+      216,
+      180,
+      108
+    ]
+  }
+}

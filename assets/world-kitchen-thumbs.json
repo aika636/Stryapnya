@@ -1,105 +1,57 @@
 {
-  "size": [
-    740,
-    106
-  ],
   "scale": 2,
+  "size": [
+    720,
+    108
+  ],
   "frames": {
-    "tacos.thumb": {
-      "rect": [
-        3,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.tacos||": {
-      "rect": [
-        3,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "roast_chicken.thumb": {
-      "rect": [
-        186,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.roast_chicken||": {
-      "rect": [
-        186,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "steak.thumb": {
-      "rect": [
-        369,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.steak||": {
-      "rect": [
-        369,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "tom_yum.thumb": {
-      "rect": [
-        552,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "depth.album.tom_yum||": {
-      "rect": [
-        552,
-        3,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    }
+    "tacos.thumb": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.tacos||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "roast_chicken.thumb": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "depth.album.roast_chicken||": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "steak.thumb": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "depth.album.steak||": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "tom_yum.thumb": [
+      540,
+      0,
+      180,
+      108
+    ],
+    "depth.album.tom_yum||": [
+      540,
+      0,
+      180,
+      108
+    ]
   }
 }

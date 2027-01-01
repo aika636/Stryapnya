@@ -3,9 +3,10 @@ export const NEW_YEAR_SHAPES = {
         'herring.peeled.beet', 'herring.peeled.potato', 'herring.peeled.carrot',
         'herring.beet', 'herring.potato', 'herring.carrot'],
     ginger_roll: ['gingerbread.ball', 'new_year.rolling_pin', 'gingerbread.sheet'],
-    ginger_stamp: ['gingerbread.sheet', 'gingerbread.stamped', 'oven.gingerbread.raw', 'oven.gingerbread.torn.raw',
+    ginger_stamp: ['gingerbread.sheet', 'gingerbread.stamped', 'gingerbread.cutouts.raw', 'gingerbread.cutouts.torn.raw',
+        'gingerbread.cutouts.tree.torn',
         'gingerbread.cutter.tree', 'gingerbread.cutter.star', 'gingerbread.cutter.person'],
-    medovik_roll: ['medovik.ball', 'new_year.rolling_pin', 'medovik.sheets'],
+    medovik_roll: ['medovik.ball', 'new_year.rolling_pin', 'medovik.sheets', 'medovik.sheets.uneven'],
 };
 
 export const NEW_YEAR_MIX = {
@@ -42,13 +43,15 @@ const MEDOVIK_BAKE_VARIANTS = ['burnt', 'overdone', 'pale'];
 const MEDOVIK_STACK = Array.from({ length: 7 }, (_, stage) => `medovik.stack.${stage}`);
 export const GINGERBREAD_PUDDLES = ['tree', 'star', 'person'].map(shape => `gingerbread.icing.${shape}`);
 
+export const gingerRollTorn = (tags = []) => !tags.includes('gingerbread_roll_even');
+export const gingerbreadTorn = (tags = []) => gingerRollTorn(tags) || !tags.includes('gingerbread_stamp_even');
+export const medovikUnevenRoll = (tags = []) => tags.some(tag =>
+    ['medovik_roll_crooked', 'medovik_roll_overpressed', 'medovik_roll_underpressed'].includes(tag));
+
 export function gingerbreadServingFrame(tags = []) {
     const bake = OVEN_STAGES.slice(1).find(stage => tags.includes(`gingerbread_bake_${stage}`)) ?? 'golden';
-    const torn = !tags.includes('gingerbread_stamp_even') || !tags.includes('gingerbread_roll_even');
-    let stage = bake;
-    if (torn && bake === 'golden') stage = 'torn';
-    if (torn && bake === 'pale') stage = 'torn.pale';
-    return `gingerbread.serve.${stage}`;
+    if (!gingerbreadTorn(tags)) return `gingerbread.serve.${bake}`;
+    return bake === 'golden' ? 'gingerbread.serve.torn' : `gingerbread.serve.torn.${bake}`;
 }
 
 export function hasRawBeet(tags = []) {
@@ -59,12 +62,17 @@ export function medovikBakeStage(tags = []) {
     return MEDOVIK_BAKE_VARIANTS.find(stage => tags.includes(`medovik_bake_${stage}`)) ?? 'golden';
 }
 
-export function medovikBakeFrame(frame, stage) {
-    return stage === 'golden' ? frame : `${frame.replace(/\.golden$/, '')}.${stage}`;
+export function medovikBakeFrame(frame, stage, uneven = false) {
+    const baked = stage === 'golden' ? frame : `${frame.replace(/\.golden$/, '')}.${stage}`;
+    return uneven ? baked + '.uneven' : baked;
 }
 
 function medovikBakeFrames(...frames) {
     return frames.flatMap(frame => [frame, ...MEDOVIK_BAKE_VARIANTS.map(stage => medovikBakeFrame(frame, stage))]);
+}
+
+function medovikUnevenFrames(...frames) {
+    return medovikBakeFrames(...frames).map(frame => frame + '.uneven');
 }
 
 export function mulledMug(outcome) {
@@ -75,15 +83,18 @@ export const NEW_YEAR_PLATES = {
     herring_coat: ['herring.layer.8', 'herring.ring', 'herring.intact', 'herring.intact.slid', 'herring.intact.smeared',
         'herring.intact.raw', 'herring.serve.golden', 'herring.serve.slid', 'herring.serve.smeared', 'herring.serve.raw'],
     gingerbread: ['gingerbread.serve.golden', 'gingerbread.serve.pale', 'gingerbread.serve.overdone', 'gingerbread.serve.burnt',
-        'gingerbread.serve.torn', 'gingerbread.serve.torn.pale', 'gingerbread.bag',
+        'gingerbread.serve.torn', 'gingerbread.serve.torn.pale', 'gingerbread.serve.torn.overdone',
+        'gingerbread.serve.torn.burnt', 'gingerbread.bag',
         ...GINGERBREAD_PUDDLES],
     mulled_drink: ['orange.wheel', 'mulled.mug.full', 'mulled.mug.cloudy', 'mulled.mug.hot', 'mulled.serve.golden', 'mulled.serve.boiled', 'mulled.serve.cold'],
     medovik: ['knife.topdown', 'medovik.serve.runny', 'medovik.serve.crooked',
-        ...medovikBakeFrames('medovik.coated', 'medovik.open', 'medovik.serve.golden')],
+        ...medovikBakeFrames('medovik.coated', 'medovik.open', 'medovik.serve.golden'),
+        ...medovikUnevenFrames('medovik.coated', 'medovik.open', 'serve.layer.medovik.coated', 'serve.layer.medovik.open')],
     herring_layers: [...Array.from({ length: 9 }, (_, stage) => `herring.layer.${stage}`),
         'herring.ring', 'herring.intact.raw.unfinished', 'herring.intact.raw', 'herring.beet.raw',
         'herring.cut.bowl', 'herring.mayonnaise'],
-    medovik_stack: [MEDOVIK_STACK[0], 'medovik.cream.smooth', ...medovikBakeFrames('medovik.disk', ...MEDOVIK_STACK.slice(1))],
+    medovik_stack: [MEDOVIK_STACK[0], 'medovik.cream.smooth', ...medovikBakeFrames('medovik.disk', ...MEDOVIK_STACK.slice(1)),
+        ...medovikUnevenFrames('medovik.disk', 'serve.medovik.disk', ...MEDOVIK_STACK.slice(1))],
     medovik_crumb: [...medovikBakeFrames('medovik.stack.6', 'medovik.crumbs', 'transfer.medovik.crumbs', 'medovik.coated')],
     mulled_spice: ['mulled.pot.wine', 'mulled.pot.orange.fixed', 'mulled.pot.spiced',
         'mulled.spices.landed', 'mulled.spices.bowl', 'orange.rounds', 'orange.wheel', 'mulled_spices.raw'],
@@ -99,7 +110,7 @@ export function newYearOutcome(layout, tags = []) {
     }
     if (layout === 'gingerbread') {
         if (tags.some(tag => ['gingerbread_bake_burnt', 'gingerbread_bake_overdone'].includes(tag))) return 'burnt';
-        if (!tags.includes('gingerbread_stamp_even') || !tags.includes('gingerbread_roll_even')) return 'torn';
+        if (gingerbreadTorn(tags)) return 'torn';
         if (tags.includes('gingerbread_bake_pale')) return 'pale';
     }
     if (layout === 'mulled_drink') {

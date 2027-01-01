@@ -1,8 +1,8 @@
-import { THIRTEEN_CUTS, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.12.1';
-import { doseTag } from './dose.js?v=0.12.1';
-import { BALANCE } from '../balance.js?v=0.12.1';
-import { CUT_ART } from '../../data/cut-art.js?v=0.12.1';
-import { CUT_BOARD, cutPlan, cutSourcePosition, cutStockKey } from '../../data/cut-plans.js?v=0.12.1';
+import { THIRTEEN_CUTS, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.13.0';
+import { doseTag } from './dose.js?v=0.13.0';
+import { BALANCE } from '../balance.js?v=0.13.0';
+import { CUT_ART } from '../../data/cut-art.js?v=0.13.0';
+import { CUT_BOARD, cutPlan, cutSourcePosition, cutStockKey } from '../../data/cut-plans.js?v=0.13.0';
 
 const B = BALANCE.cut;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -96,15 +96,25 @@ function match(state, input) {
     const axis = lines[0].axis, along = axis === 'x' ? 'y' : 'x';
     const g = tap ? { at: tap[axis], lo: tap[along], hi: tap[along], angle: 0 } : strokeGeometry(stroke, axis);
     if (!tap && g.angle > B.maxAngle) return null;
-    const candidates = lines.filter(line => tap
-        ? g.lo >= line.start - B.tapCapture && g.lo <= line.end + B.tapCapture
-        : Math.min(g.hi, line.end) - Math.max(g.lo, line.start) >= (line.end - line.start) * B.minCoverage)
+    // Отрисовка может укоротить пунктир под силуэт продукта; начало наклона остаётся от самой линии.
+    const span = line => {
+        const shown = input.guides?.[line.id];
+        return Number.isFinite(shown?.start) && Number.isFinite(shown?.end) && shown.end > shown.start ? shown : line;
+    };
+    const candidates = lines.filter(line => {
+        const { start, end } = span(line);
+        return tap ? g.lo >= start - B.tapCapture && g.lo <= end + B.tapCapture
+            : Math.min(g.hi, end) - Math.max(g.lo, start) >= (end - start) * B.minCoverage;
+    })
         .map(line => ({ line, distance: Math.abs(g.at - line.at) }))
         .sort((a, b) => a.distance - b.distance);
     const nearest = candidates[0];
     if (!nearest || nearest.distance > (tap ? B.tapCapture : B.capture)) return null;
     return { line: nearest.line, at: g.at, quality: clamp(1 - nearest.distance / B.capture, 0, 1) };
 }
+
+const LOOSE_ROLL_TAGS = ['messy', 'crooked', 'underpressed', 'overpressed', doseTag('sushi_rice', 'low')];
+export const looseRoll = (tags = []) => LOOSE_ROLL_TAGS.some(tag => tags.includes(tag));
 
 function rollResult(tags, cutOutcome, quality) {
     if (tags.includes('pale')) {
@@ -114,8 +124,7 @@ function rollResult(tags, cutOutcome, quality) {
     if (mush.some(tag => tags.includes(tag))) {
         return { outcome: 'mushy_rice', quality: Math.min(quality, BALANCE.rolls.looseQuality), critical: false, extra: [] };
     }
-    const loose = ['messy', 'crooked', 'underpressed', 'overpressed', doseTag('sushi_rice', 'low')];
-    if (cutOutcome === 'chaos' || loose.some(tag => tags.includes(tag))) {
+    if (cutOutcome === 'chaos' || looseRoll(tags)) {
         return { outcome: 'fallen_apart', quality: Math.min(quality, BALANCE.rolls.looseQuality), critical: false, extra: [] };
     }
     return { outcome: 'neat_roll', quality, critical: false, extra: [] };

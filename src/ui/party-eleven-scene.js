@@ -1,14 +1,14 @@
 import { ELEVEN_SHAPES, bliniFillStage, bliniFoldedFrame, bliniHeatStage, elevenPortion, elevenStewFrame, meatballStage, mimosaStage,
-    spratLidStuck, spratBreadFrameStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.12.1';
-import { BLINI_FILLINGS } from '../data/party-eleven-recipes.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.1';
-import { shapeInTarget } from '../core/verbs/shape.js?v=0.12.1';
-import { PAL } from './atlas.js?v=0.12.1';
-import { portionFrame } from './portions.js?v=0.12.1';
-import { drawDoseStream } from './pour-effects.js?v=0.12.1';
-import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.12.1';
-import { drawMinceInclusions } from './mix-art.js?v=0.12.1';
-import { W } from './scene.js?v=0.12.1';
+    spratLidStuck, spratBreadFrameStage, spratToastFrame } from '../data/party-eleven-art.js?v=0.13.0';
+import { BLINI_FILLINGS } from '../data/party-eleven-recipes.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { shapeInTarget } from '../core/verbs/shape.js?v=0.13.0';
+import { PAL } from './atlas.js?v=0.13.0';
+import { portionFrame } from './portions.js?v=0.13.0';
+import { drawDoseStream } from './pour-effects.js?v=0.13.0';
+import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.13.0';
+import { drawMinceInclusions } from './mix-art.js?v=0.13.0';
 
 const PLATE_FOOT = PLATE.y + 31;
 const BOARD_FOOT = 185;
@@ -42,6 +42,9 @@ const GRATER_FACE_INSET_PX = 24;
 const GRATER_FACE_OFFSET_X = -8;
 const GRATING_STROKE_PX = 15;
 const GRATED_PILE_BOX = { w: 43, h: 27 };
+const GRATED_COARSE_BOX = { w: 12, h: 9 };
+const GRATED_COARSE_SCALE = { x: .78, y: .76 };
+const GRATED_PACKED_SCALE = { x: 1.12, y: .72 };
 const MIMOSA_CAN_X = 90;
 const MIMOSA_FORK_OFFSET_X = 2;
 const MIMOSA_CAN_SCALE = 2;
@@ -58,9 +61,6 @@ const YOLK_GRATER_ANGLE = Math.PI / 3;
 const YOLK_LAYER_Y = 119;
 const GRATER_TOUCH_MARGIN_PX = 7;
 const STEW_PAN_BOX = { w: 88, h: 72 };
-const SPRAT_EGG_POT_SIZE = { width: 100, height: 79 };
-const ELEVEN_POT_EDGE_GAP = 4;
-const ELEVEN_POT_LOWEST_FOOT = 215;
 const BLINI_PLATE_BOX = { w: 96, h: 74 };
 const BLINI_PLATE_DROP = { x: PLATE.x, y: PLATE.y };
 const STEW_ON_PLATE = { w: 60, h: 56, left: 29, top: 31, radiusX: 24, radiusY: 15 };
@@ -218,7 +218,7 @@ function drawMimosaGrating(ctx, atlas, state) {
         if (index > state.pressure.length) break;
         const grated = `mimosa.${id}`;
         if (done || index < state.pressure.length) {
-            drawContained(ctx, atlas, grated, GRATED_PILE_BOX, x, BOARD_FOOT);
+            drawMimosaGratingPile(ctx, atlas, id, grated, x, state.pressure[index]);
             continue;
         }
         const depth = Math.min(1, state.depth);
@@ -235,6 +235,21 @@ function drawMimosaGrating(ctx, atlas, state) {
         const faceY = graterBottom - GRATER_FACE_INSET_PX + depth * GRATING_STROKE_PX;
         drawContained(ctx, atlas, `mimosa.grate.${id}`, produce, faceX, faceY);
     }
+}
+
+function drawMimosaGratingPile(ctx, atlas, id, frame, x, depth) {
+    const coarse = depth < BALANCE.shape.evenMin;
+    const scale = coarse ? GRATED_COARSE_SCALE : GRATED_PACKED_SCALE;
+    if (depth === undefined || shapeInTarget(depth)) {
+        drawContained(ctx, atlas, frame, GRATED_PILE_BOX, x, BOARD_FOOT);
+        return;
+    }
+    ctx.save();
+    ctx.translate(x, BOARD_FOOT);
+    ctx.scale(scale.x, scale.y);
+    drawContained(ctx, atlas, frame, GRATED_PILE_BOX, 0, 0);
+    ctx.restore();
+    if (coarse) drawContained(ctx, atlas, `mimosa.grate.${id}`, GRATED_COARSE_BOX, x + GRATED_COARSE_BOX.h, BOARD_FOOT);
 }
 
 function drawMimosaYolk(ctx, atlas, state, portion) {
@@ -348,6 +363,9 @@ function drawBliniAssembly(ctx, atlas, state, portions, controls, filling) {
     const position = placements[0] ? BLINI_PLATE_DROP : carry?.portion === base.id ? carry : homes[0];
     drawFillingBlend(ctx, filling, () => drawBliniPlate(ctx, atlas, `blini.open.${stage}`, position),
         () => drawBliniPlate(ctx, atlas, frame, position));
+    if (topping && !placements[1] && controls?.targetPortion === topping.id) {
+        drawPlateTarget(ctx, { ...zones[1], radiusX: 18, radiusY: 9 });
+    }
     if (topping && !placements[1] && !isFillingBowl(layout, 1, topping.id)) {
         const source = carry?.portion === topping.id ? carry : homes[1];
         drawSmall(ctx, atlas, topping.id + '.raw', source);
@@ -423,7 +441,7 @@ function drawSpratAssembly(ctx, atlas, state, portions, controls, motion) {
     const sprite = elevenPortion(topping) ?? topping.id + '.raw';
     const point = carry?.portion === topping.id ? carry : homes[1];
     if (layout === 'sprat_spread') {
-        drawSpratMayonnaise(ctx, atlas, point.x, point.y + 8, carry?.portion === topping.id);
+        drawSpratMayonnaise(ctx, atlas, point.x, point.y + 8, false);
     } else if (topping.id === 'sprat_toasts.lifted') {
         drawContained(ctx, atlas, sprite, SPRAT_FORK_BOX, point.x, point.y + 10);
     } else if (layout === 'sprat_top') {
@@ -471,7 +489,13 @@ export function drawElevenPlate(ctx, atlas, state, portions, recipe, controls, p
         const lift = progress / RING_RELEASE_FRACTION;
         drawContained(ctx, atlas, 'herring.ring', { w: 73, h: 65 }, PLATE.x, PLATE_FOOT - 12 - lift * 94);
     }
-    if (layout === 'mimosa_layers') return true;
+    if (layout === 'mimosa_layers') {
+        if (controls?.targetPortion) {
+            const layers = placements.filter(Boolean).length;
+            drawPlateTarget(ctx, { x: PLATE.x, y: 148 - layers * 2, radiusX: 21, radiusY: 9 });
+        }
+        return true;
+    }
     const drawSlot = (portion, index) => {
         if (!portion || !placements[index] && controls?.hiddenSources?.has(index)) return;
         const carry = controls?.carry;
@@ -498,23 +522,14 @@ export function drawElevenPot(ctx, atlas, frames, state, position, time, reduce)
     const { x, y } = position;
     if (state.phase === 'frying') atlas.draw(ctx, 'flame', 90, 193, reduce ? 0 : time);
     const stage = state.zone === 'monolith' ? 'burnt' : state.zone;
-    const waterStage = state.elevenProduct === 'sprat_egg' && stage === 'raw' ? 'pale' : stage;
+    // Pale содержит спокойную воду на уровне стенок, то же состояние перед прогревом.
+    const waterStage = stage === 'raw' && ['sprat_egg', 'mimosa_eggs', 'mimosa_vegetables'].includes(state.elevenProduct)
+        ? 'pale' : stage;
     const frame = state.elevenStewTags
         ? elevenStewFrame(state.elevenStewTags, stage)
         : frames[['raw', 'pale', 'golden', 'overdone', 'burnt'].indexOf(waterStage)];
     if (state.elevenStewTags) {
-        const halfWidth = STEW_PAN_BOX.w / 2 + ELEVEN_POT_EDGE_GAP;
-        const panX = Math.max(halfWidth, Math.min(W - halfWidth, x));
-        const foot = Math.max(STEW_PAN_BOX.h, Math.min(ELEVEN_POT_LOWEST_FOOT, y));
-        if (state.phase !== 'frying') atlas.draw(ctx, 'serve.shadow', panX, foot + 1);
-        drawContained(ctx, atlas, frame, STEW_PAN_BOX, panX, foot);
-    } else if (state.elevenProduct === 'sprat_egg') {
-        const size = atlas.frameSize(frame) ?? SPRAT_EGG_POT_SIZE;
-        const halfWidth = size.width / 2 + ELEVEN_POT_EDGE_GAP;
-        const potX = Math.max(halfWidth, Math.min(W - halfWidth, x));
-        const foot = Math.max(size.height, Math.min(ELEVEN_POT_LOWEST_FOOT, y));
-        if (state.phase !== 'frying') atlas.draw(ctx, 'serve.shadow', potX, foot + 1);
-        atlas.draw(ctx, frame, potX, foot);
+        drawContained(ctx, atlas, frame, STEW_PAN_BOX, x, y);
     } else {
         atlas.draw(ctx, frame, x, y);
     }

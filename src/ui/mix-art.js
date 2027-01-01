@@ -1,8 +1,8 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { MIX_BOWL } from '../core/mix.js?v=0.12.1';
-import { BOWL_FILL_PRODUCTS, BOWL_FILL_STEPS } from './atlas-sources.js?v=0.12.1';
-import { doseMaterial } from './dose-source.js?v=0.12.1';
-import { drawRecessedSurface } from './pour-effects.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { MIX_BOWL } from '../core/mix.js?v=0.13.0';
+import { BOWL_FILL_PRODUCTS, BOWL_FILL_STEPS } from './atlas-sources.js?v=0.13.0';
+import { doseMaterial } from './dose-source.js?v=0.13.0';
+import { drawRecessedSurface } from './pour-effects.js?v=0.13.0';
 
 export const SCORCHED_MASH_FILTER = 'brightness(0.65) saturate(0.9) hue-rotate(-16deg)';
 export const MIX_BOWL_FRONT_WITH_RIM = 'depth.mix.bowl.front_with_rim';
@@ -33,35 +33,24 @@ export function drawScorchedPotato(ctx, atlas, x, bottom, milkAmount, scale = 1,
         const fill = Math.min(1, milkAmount / BALANCE.dose.exactThrough) * (1 - progress);
         const { recess, rise, radiusX, spreadX, radiusY, spreadY } = SCORCHED_MILK_POOL;
         const levelY = SCORCHED_POTATO_RECESS - recess - rise * fill;
-        ctx.save();
-        ctx.globalAlpha *= Math.min(1, fill / BALANCE.dose.lowBelow);
-        drawRecessedSurface(ctx, 0, levelY, radiusX + spreadX * fill, radiusY + spreadY * fill, MASH_MILK_COLORS);
-        ctx.restore();
+        drawRecessedSurface(ctx, 0, levelY, (radiusX + spreadX) * Math.sqrt(fill),
+            (radiusY + spreadY) * Math.sqrt(fill), MASH_MILK_COLORS);
     }
-    if (progress < 1) {
-        ctx.save();
-        ctx.globalAlpha *= 1 - progress * progress;
-        atlas.draw(ctx, 'mash_potato.scorched', 0, 0);
-        ctx.restore();
-    }
-    if (progress > 0) {
-        ctx.globalAlpha *= progress;
-        atlas.draw(ctx, 'mash_potato.scorched_lumpy', 0, 0);
-    }
+    const texture = progress < .45 ? 'scorched' : 'scorched_lumpy';
+    atlas.draw(ctx, `mash_potato.${texture}`, 0, 0);
     ctx.restore();
 }
 
 export function drawMinceInclusions(ctx, atlas, center, scale, distinct = 0) {
-    ctx.save();
-    ctx.globalAlpha *= 1 - distinct;
+    if (distinct >= 1) return;
     for (const [index, [dx, dy]] of MINCE_INCLUSIONS.entries()) {
         const addition = MINCE_ADDITIONS[index % MINCE_ADDITIONS.length];
         const x = addition.x * distinct + (center.x + dx * scale) * (1 - distinct);
         const y = addition.y * distinct + (center.y + dy * scale) * (1 - distinct);
-        const { w, h } = MINCE_GRAIN_BOX;
+        const w = MINCE_GRAIN_BOX.w * (1 - distinct);
+        const h = MINCE_GRAIN_BOX.h * (1 - distinct);
         atlas.drawFrameBox(ctx, addition.frame, { x, y, w: w * scale, h: h * scale });
     }
-    ctx.restore();
 }
 
 export function mixToolPoint(tip, surface, bowl = MIX_BOWL) {
@@ -75,18 +64,9 @@ export function mixToolPoint(tip, surface, bowl = MIX_BOWL) {
 }
 
 export function drawMixStages(ctx, atlas, frames, { x, bottom }, progress, ribbonsAt) {
-    const first = progress < ribbonsAt;
-    const blend = first ? progress / ribbonsAt : (progress - ribbonsAt) / (1 - ribbonsAt);
-    if (blend >= 1) {
-        atlas.draw(ctx, frames[2], x, bottom);
-        return;
-    }
-    atlas.draw(ctx, frames[first ? 0 : 1], x, bottom);
-    if (blend <= 0) return;
-    ctx.save();
-    ctx.globalAlpha *= blend;
-    atlas.draw(ctx, frames[first ? 1 : 2], x, bottom);
-    ctx.restore();
+    const smoothAt = (1 + ribbonsAt) / 2;
+    const stage = progress >= smoothAt ? 2 : Number(progress >= ribbonsAt);
+    atlas.draw(ctx, frames[stage], x, bottom);
 }
 
 export function drawBowlFill(ctx, atlas, product, { x, bottom }, progress) {
@@ -113,21 +93,6 @@ export function drawContactShade(ctx, x, y, radiusX, radiusY, opacity) {
 export function drawBowlContact(ctx, { x, bottom }) {
     const { rise, radiusX, radiusY, opacity } = BOWL_CONTACT;
     drawContactShade(ctx, x, bottom - rise, radiusX, radiusY, opacity);
-}
-
-export function drawMixFold(ctx, atlas, frame, vessel, surface, tool) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(tool.x, tool.y, surface.radiusX / 3, surface.radiusY / 2, 0, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.beginPath();
-    ctx.ellipse(surface.x, surface.y, surface.radiusX, surface.radiusY, 0, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.globalAlpha *= 0.72;
-    const dx = (tool.x - surface.x) * 0.18;
-    const dy = (tool.y - surface.y) * 0.18;
-    atlas.draw(ctx, frame, vessel.x + dx, vessel.bottom + dy);
-    ctx.restore();
 }
 
 export function ingredientBowlLip(width, side, angle) {

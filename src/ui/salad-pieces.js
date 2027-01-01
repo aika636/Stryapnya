@@ -32,6 +32,7 @@ export const SALAD_PIECES = [
 ];
 
 const SIDE_BY_SIDE = { cucumber: -16, tomato: 16, onion: -4, herbs: 6 };
+export const SALAD_LAYERS = [2, 2, 2, 2, 1, 2, 2, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0];
 const UNMIXED_SPREAD = .55;
 const ONION_VISIBLE_CENTER = .73;
 const THICK_SLICES = {
@@ -61,8 +62,9 @@ export function drawSaladPiece(ctx, atlas, { x, y, w, h, angle, frame, center })
     ctx.restore();
 }
 
-export function drawSaladPile(ctx, atlas, x, y, mixed, ingredients, uneven) {
+export function drawSaladPile(ctx, atlas, x, y, mixed, ingredients, uneven, only) {
     for (const [index, piece] of SALAD_PIECES.entries()) {
+        if (only != null && index !== only) continue;
         const slice = saladPiece(index, x, y + piece.y, piece.x, mixed, ingredients, uneven);
         if (slice) drawSaladPiece(ctx, atlas, slice);
     }

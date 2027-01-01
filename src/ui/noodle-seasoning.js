@@ -139,10 +139,10 @@ export function drawSeasoningFall(ctx, id, mouth, landing, progress) {
     }
 }
 
-function drawCreamSpread(ctx, landing, spread, colors) {
+function drawCreamSpread(ctx, landing, spread, colors, opaque) {
     const growth = Math.sqrt(spread);
     const opacity = ctx.globalAlpha;
-    ctx.globalAlpha = opacity * (.36 + .42 * spread);
+    if (!opaque) ctx.globalAlpha = opacity * (.44 + .48 * spread);
     dot(ctx, landing, 3.6 * growth, 1.65 * growth, colors.pool, -.12);
     ctx.lineCap = 'round';
     for (const [index, trail] of CREAM_SPREAD.entries()) {
@@ -158,11 +158,11 @@ function drawCreamSpread(ctx, landing, spread, colors) {
         ctx.strokeStyle = colors.pool;
         ctx.stroke();
     }
-    ctx.globalAlpha = opacity * .67;
+    if (!opaque) ctx.globalAlpha = opacity * .67;
     dot(ctx, { x: landing.x - .48, y: landing.y - .38 }, 1.6 * growth, .45 * growth, colors.light, -.12);
 }
 
-export function drawSeasoningSpread(ctx, id, landing, progress) {
+export function drawSeasoningSpread(ctx, id, landing, progress, opaque = false) {
     const colors = COLORS[id];
     const arrival = FLIGHT.start + FLIGHT.travel;
     const spread = Math.max(0, Math.min(1, (progress - arrival) / (FLIGHT.end - FLIGHT.start)));
@@ -180,14 +180,14 @@ export function drawSeasoningSpread(ctx, id, landing, progress) {
                 index % 3 ? colors.light : colors.edge, rotation);
         }
     } else if (id === 'cooking_cream') {
-        drawCreamSpread(ctx, landing, spread, colors);
+        drawCreamSpread(ctx, landing, spread, colors, opaque);
     } else {
         const opacity = ctx.globalAlpha;
         for (const [x, y, width, depth, angle] of SAUCE_POOL_LOBES) {
             const point = { x: landing.x + x * growth, y: landing.y + y * growth };
-            ctx.globalAlpha = opacity * .48;
+            if (!opaque) ctx.globalAlpha = opacity * .48;
             dot(ctx, point, width * growth, depth * growth, colors.pool, angle);
-            ctx.globalAlpha = opacity * .48 * (1 - spread * .42);
+            if (!opaque) ctx.globalAlpha = opacity * .48 * (1 - spread * .42);
             dot(ctx, { x: point.x - width * .18 * growth, y: point.y - depth * .23 * growth },
                 width * .38 * growth, depth * .21 * growth, colors.light, angle);
         }

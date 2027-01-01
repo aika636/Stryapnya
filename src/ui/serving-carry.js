@@ -1,12 +1,11 @@
-import { assemble, acceptsPortion } from '../core/verbs/assemble.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.12.1';
-import { H, W } from './scene.js?v=0.12.1';
-import { resetScene, SCENE_SCALE, sizeSceneCanvas, snapToScenePixel } from './scene-canvas.js?v=0.12.1';
-import { drawSeatedFood } from './dish-fit.js?v=0.12.1';
-import { drawServingSupport, servingSupportPlacement } from './serving-support.js?v=0.12.1';
+import { assemble, acceptsPortion } from '../core/verbs/assemble.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, servingPlateOffset, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.13.0';
+import { H, W } from './scene.js?v=0.13.0';
+import { resetScene, SCENE_SCALE, sizeSceneCanvas, snapToScenePixel } from './scene-canvas.js?v=0.13.0';
+import { drawSeatedFood } from './dish-fit.js?v=0.13.0';
+import { drawServingSupport, servingSupportPlacement } from './serving-support.js?v=0.13.0';
 
 const CARRY_LIFT_PX = 12;
-export const MIN_SERVING_CARRY_WIDTH_PX = W * .2;
 const PLATE_APPROACH_MARGIN = 0.6;
 const PREVIEW_STEP_SEC = 1 / 60;
 const TABLE_FOOT_LIMIT_Y = 230;
@@ -193,19 +192,17 @@ function carryOffset(sprite, carry, rest) {
 }
 
 export function drawServingSprite(ctx, atlas, sprite, carry, support) {
-    const { canvas, left, top, width, height } = sprite;
     const rest = restingOffset(sprite);
     const offset = carry ? carryOffset(sprite, carry, rest) : rest;
     const { x, y, w, h } = positionedBounds(sprite, offset);
     const resting = !carry || carry.x === carry.origin?.x && carry.y === carry.origin?.y;
-    const handScale = MIN_SERVING_CARRY_WIDTH_PX / w;
     const origin = { x: x + w / 2, y: y + h };
     const drawFood = () => {
-        if (resting && support !== 'pirozhki') {
+        if (resting && !['pirozhki', 'caesar', 'olivier', 'pilaf', 'salad'].includes(support)) {
             const shadowWidth = Math.min(42, w * 0.8);
             atlas.drawFrameBox(ctx, 'serve.shadow', { x: x + (w - shadowWidth) / 2, y: y + h - 5, w: shadowWidth, h: 8 });
         }
-        ctx.drawImage(canvas, left, top, width, height, x, y, w, h);
+        ctx.drawImage(sprite.canvas, sprite.left, sprite.top, sprite.width, sprite.height, x, y, w, h);
     };
     if (resting && support) {
         const rim = drawServingSupport(ctx, atlas, support, { x: x + w / 2, y: y + h }, w, undefined, drawFood, h);
@@ -223,13 +220,12 @@ export function drawServingSprite(ctx, atlas, sprite, carry, support) {
             const atSource = remaining / (travel + remaining || 1);
             const seat = { x: origin.x + (position.seat.x - center.x) * atSource,
                 y: origin.y + (position.seat.y - center.y) * atSource };
-            const scale = 1 + (position.scale - 1) * atSource;
-            drawSeatedFood(ctx, origin, seat, resting ? scale : Math.max(scale, handScale), drawFood);
+            const scale = position.scale + (1 - position.scale) * (carry.placedProgress ?? 0);
+            drawSeatedFood(ctx, origin, seat, scale, drawFood);
             return;
         }
     }
-    if (resting || handScale <= 1) drawFood();
-    else drawSeatedFood(ctx, origin, origin, handScale, drawFood);
+    drawFood();
 }
 
 export function drawEmptyServingSupport(ctx, atlas, sprite, support) {

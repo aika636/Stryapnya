@@ -1,5 +1,5 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.0';
 
 const PIXEL = 0.5;
 

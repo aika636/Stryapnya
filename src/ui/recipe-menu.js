@@ -1,10 +1,11 @@
-import { albumVariant } from '../core/album.js?v=0.12.1';
-import { FAMILIES } from '../data/catalog.js?v=0.12.1';
-import { MENU_CATEGORIES } from '../data/menu-categories.js?v=0.12.1';
-import { selectionFor } from '../data/catalog-selection.js?v=0.12.1';
-import { button, el } from './dom.js?v=0.12.1';
-import { menuIcon } from './menu-icon.js?v=0.12.1';
-import { portionName } from './portions.js?v=0.12.1';
+import { albumVariant } from '../core/album.js?v=0.13.0';
+import { FAMILIES } from '../data/catalog.js?v=0.13.0';
+import { MENU_CATEGORIES } from '../data/menu-categories.js?v=0.13.0';
+import { selectionFor } from '../data/catalog-selection.js?v=0.13.0';
+import { TEMPLATES } from '../data/templates.js?v=0.13.0';
+import { button, el } from './dom.js?v=0.13.0';
+import { menuIcon } from './menu-icon.js?v=0.13.0';
+import { portionName } from './portions.js?v=0.13.0';
 
 function normalize(text) {
     return text.toLowerCase().replaceAll('ё', 'е').trim();
@@ -22,11 +23,23 @@ function recipeCard(selection, label, family, pick) {
     const ingredients = recipe.ingredients.map(portionName).join(' · ');
     const title = recipe.name;
     details.append(el('span', 'str-recipe-name', title));
-    if (family.variants.length > 1 && label && !normalize(title).includes(normalize(label))) {
-        details.append(el('span', 'str-menu-variant', label));
+    if (family.variants.length > 1 && label && (selection.remove.length || !normalize(title).includes(normalize(label)))) {
+        const variant = el('span', 'str-menu-variant', label);
+        if (selection.remove.length) variant.classList.add('str-menu-variant-without');
+        details.append(variant);
     }
     details.append(el('span', 'str-cap', ingredients));
-    card.append(picture, details);
+    const additions = TEMPLATES[selection.templateId]?.additions.filter(item =>
+        !item.included && !recipe.ingredients.includes(item.product) && item.withLabel) ?? [];
+    if (additions.length) {
+        const names = additions.slice(0, 3).map(item => item.withLabel);
+        const more = additions.length > names.length ? '…' : '';
+        const preposition = /^[сзшж][^аеёиоуыэюя]/.test(names[0]) ? 'со' : 'с';
+        details.append(el('span', 'str-menu-options', `Можно ${preposition} ${names.join(', ')}${more}`));
+    }
+    const arrow = el('span', 'str-menu-arrow');
+    arrow.setAttribute('aria-hidden', 'true');
+    card.append(picture, details, arrow);
     const terms = normalize([family.name, title, label, ingredients].join(' '));
     return { card, picture, id, terms };
 }
@@ -91,12 +104,14 @@ export function renderRecipeMenu(choices, { pick, search }) {
     input.setAttribute('aria-label', input.placeholder);
     input.value = search.query;
     const count = el('output', 'str-menu-count');
+    const rail = el('div', 'str-scroll-edge');
     const strip = el('div', 'str-menu-categories');
     strip.setAttribute('role', 'group');
     strip.setAttribute('aria-label', 'Категории блюд');
     const all = categoryButton('all', 'Все блюда', select);
     strip.append(all.control);
-    bar.append(input, strip, count);
+    rail.append(strip);
+    bar.append(input, rail, count);
     choices.append(bar);
     const categories = addCategories(strip, choices, pick, select);
 
@@ -125,8 +140,11 @@ export function renderRecipeMenu(choices, { pick, search }) {
 
 export function drawMenuIcons(atlas, cards) {
     for (const { picture, id } of cards) {
-        const updated = 'depth.album.' + id;
-        const frame = atlas.has(updated) ? updated : 'album.' + id;
-        if (atlas.has(frame)) picture.replaceChildren(menuIcon(atlas, frame));
+        const frame = menuFrame(atlas, id);
+        if (frame) picture.replaceChildren(menuIcon(atlas, frame));
     }
+}
+
+export function menuFrame(atlas, id) {
+    return [`depth.album.${id}`, `album.${id}`].find(frame => atlas.has(frame));
 }

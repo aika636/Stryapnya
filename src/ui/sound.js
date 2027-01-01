@@ -1,5 +1,7 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { nextBubbleTime, planVoice } from '../core/sound-plan.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { nextBubbleTime, planVoice, renderTexture } from '../core/sound-plan.js?v=0.13.0';
+import { ART_SOUNDS, DOSE_SOUNDS, GARNISH_SOUNDS, placementSound, POUR_TYPES, TOOL_SOUNDS }
+    from '../data/pour-sounds.js?v=0.13.0';
 
 const MASTER_GAIN = 0.95;
 const COMPRESSOR = { threshold: -6, knee: 1, ratio: 16, attack: 0, release: 0.075 };
@@ -9,6 +11,10 @@ const ATTACK_SEC = 0.008;
 const DECAY_FRACTION = 0.7;
 const DECAY_GAIN = 0.04;
 const LOOP_RAMP_SEC = 0.045;
+const LOOP_FADE_SEC = 0.11;
+const SWELL_ATTACK_SEC = 0.04;
+const SWELL_RELEASE_SEC = 0.1;
+const DROP_DELAY_SEC = 0.22;
 const NOISE_BUFFER_SEC = 1;
 const FILTER_Q = 0.85;
 const CUT_PITCH_VARIATION = 0.09;
@@ -49,11 +55,12 @@ const EFFECTS = {
         { hz: 783.99, gain: 0.19, seconds: 0.3, delay: 0.07 },
     ],
     failure: [{ hz: 235, endHz: 124, gain: 0.315, seconds: 0.23 }],
+    put: [
+        { hz: 215, endHz: 125, gain: 0.16, seconds: 0.09 },
+        { filter: 'lowpass', hz: 1100, endHz: 500, gain: 0.17, seconds: 0.055 },
+    ],
 };
-const LOOPS = {
-    sizzle: { filter: 'bandpass', quietHz: 1350, loudHz: 1950, quietGain: 0.073, loudGain: 0.152 },
-    pour: { filter: 'bandpass', quietHz: 610, loudHz: 1220, quietGain: 0, loudGain: 0.198 },
-};
+const SIZZLE = { filter: 'bandpass', quietHz: 1350, loudHz: 1950, quietGain: 0.073, loudGain: 0.152 };
 
 const changes = new EventTarget();
 const activeVoices = new Set();
@@ -61,7 +68,8 @@ let enabled = false;
 let audioContext;
 let masterBus;
 let noiseBuffer;
-let loopVoice;
+const textures = new Map();
+let loop;
 let nextBubbleAt = 0;
 
 export function soundEnabled() {
@@ -130,7 +138,7 @@ function noise() {
 
 function removeVoice(voice, stop = false) {
     if (!activeVoices.delete(voice)) return;
-    if (voice === loopVoice) loopVoice = undefined;
+    if (loop?.voices.includes(voice)) loop = undefined;
     if (stop) {
         try { voice.source.stop(); } catch { /* Источник уже мог завершиться. */ }
     }
@@ -139,6 +147,12 @@ function removeVoice(voice, stop = false) {
 
 function setEnvelope(gain, tone, start, end) {
     gain.setValueAtTime(0, start);
+    if (tone.buffer) {
+        gain.linearRampToValueAtTime(tone.gain, start + SWELL_ATTACK_SEC);
+        gain.setValueAtTime(tone.gain, end - SWELL_RELEASE_SEC);
+        gain.linearRampToValueAtTime(0, end);
+        return;
+    }
     gain.linearRampToValueAtTime(tone.gain, start + ATTACK_SEC);
     gain.exponentialRampToValueAtTime(tone.gain * (tone.decayGain ?? DECAY_GAIN),
         start + tone.seconds * DECAY_FRACTION);
@@ -155,10 +169,14 @@ function startVoice(tone, start, priority) {
     const end = looping ? Infinity : start + tone.seconds;
     const nodes = [];
     try {
-        const source = tone.filter ? audioContext.createBufferSource() : audioContext.createOscillator();
+        const source = tone.filter || tone.buffer ? audioContext.createBufferSource() : audioContext.createOscillator();
         nodes.push(source);
-        let frequency = source.frequency;
-        if (tone.filter) {
+        // У готовой текстуры высоту задаёт скорость проигрывания.
+        let frequency = tone.buffer ? source.playbackRate : source.frequency;
+        if (tone.buffer) {
+            source.buffer = tone.buffer;
+            source.loop = true;
+        } else if (tone.filter) {
             source.buffer = noise();
             source.loop = looping;
             const filter = audioContext.createBiquadFilter();
@@ -179,7 +197,8 @@ function startVoice(tone, start, priority) {
         else setEnvelope(volume.gain, tone, start, end);
         const voice = { source, nodes, frequency, volume, priority, end };
         source.addEventListener('ended', () => removeVoice(voice), { once: true });
-        source.start(start);
+        if (tone.buffer) source.start(start, Math.random() * tone.buffer.duration);
+        else source.start(start);
         if (!looping) source.stop(end);
         activeVoices.add(voice);
         return voice;
@@ -196,11 +215,48 @@ function play(name, { delay = 0, pitch = 1, priority = PRIORITY.effect } = {}) {
     }
 }
 
+function texture(type, layer) {
+    const key = `${type}.${layer}`;
+    if (!textures.has(key)) {
+        const sampleRate = audioContext.sampleRate;
+        const samples = renderTexture(POUR_TYPES[type].layers[layer], sampleRate, Math.random);
+        const buffer = audioContext.createBuffer(1, samples.length, sampleRate);
+        buffer.getChannelData(0).set(samples);
+        textures.set(key, buffer);
+    }
+    return textures.get(key);
+}
+
+function cue({ type, delay = 0, seconds }) {
+    if (type === 'put') return play('put', { delay, pitch: variedPitch(BUBBLE_PITCH_VARIATION) });
+    if (type === 'stir') return play('whisk');
+    startVoice({ buffer: texture(type, 0), hz: 1, gain: POUR_TYPES[type].gain, seconds },
+        audioContext.currentTime + delay, PRIORITY.effect);
+}
+
+function assemblySound(before, state) {
+    const { layout, portions, placements, toppings, decorations, artwork } = state;
+    if (placements && before.placements && placements !== before.placements) {
+        const index = placements.findIndex((placement, slot) => placement && !before.placements[slot]);
+        if (index >= 0) cue(placementSound(layout, portions[index], index));
+    }
+    const garnish = toppings?.length > before.toppings?.length ? toppings.at(-1)
+        : decorations && Object.keys(decorations).find(id => !before.decorations?.[id]);
+    if (garnish) cue({ type: GARNISH_SOUNDS[garnish] ?? 'put', seconds: 0.3 });
+    if (artwork?.length > before.artwork?.length) {
+        cue({ type: ART_SOUNDS[artwork.at(-1).tool] ?? 'put', seconds: 0.3 });
+    }
+}
+
 export function playStepSound(step, before, state) {
     if (!canPlay() || before === state) return;
     if (step.verb === 'cut' && state.events.some(event => event.type === 'cut')) {
         play('cut', { pitch: variedPitch(CUT_PITCH_VARIATION) });
+        // Последний рез продукта: кусочки ссыпаются в миску.
+        if (state.productIndex !== before.productIndex || state.phase === 'done') play('put', { delay: DROP_DELAY_SEC });
     }
+    if (step.verb === 'assemble') assemblySound(before, state);
+    if (state.actions > before.actions && TOOL_SOUNDS[state.lastTool]) cue(TOOL_SOUNDS[state.lastTool]);
     if (step.verb === 'mix' && before.work !== state.work) {
         play('whisk');
         if (state.product === 'lemonade') play('ice');
@@ -217,22 +273,47 @@ export function playStepSound(step, before, state) {
 }
 
 function stopLoop() {
-    if (loopVoice) removeVoice(loopVoice, true);
+    if (!loop) return;
+    const now = audioContext.currentTime;
+    for (const voice of loop.voices) {
+        voice.volume.gain.setTargetAtTime(0, now, LOOP_FADE_SEC / 5);
+        voice.end = now + LOOP_FADE_SEC;
+        try { voice.source.stop(voice.end); } catch { /* Источник уже мог завершиться. */ }
+    }
+    loop = undefined;
 }
 
-function updateLoop(name, level) {
-    if (loopVoice?.name !== name) stopLoop();
-    if (loopVoice?.level === level) return;
-    const { filter, quietHz, loudHz, quietGain, loudGain } = LOOPS[name];
+// layers описывает голоса одной петли: что играет, с какой высотой и громкостью сейчас.
+function updateLoop(name, layers) {
+    if (loop?.name !== name) stopLoop();
     const now = audioContext.currentTime;
+    if (!loop) {
+        const voices = layers.map(({ tone, hz }) => startVoice({ ...tone(), hz }, now, PRIORITY.loop)).filter(Boolean);
+        if (!voices.length) return;
+        loop = { name, voices };
+    }
+    for (const [index, voice] of loop.voices.entries()) {
+        const { hz, gain } = layers[index];
+        if (voice.hz !== hz) voice.frequency.setTargetAtTime(voice.hz = hz, now, LOOP_RAMP_SEC);
+        if (voice.level !== gain) voice.volume.gain.setTargetAtTime(voice.level = gain, now, LOOP_RAMP_SEC);
+    }
+}
+
+function sizzle(level) {
+    const { filter, quietHz, loudHz, quietGain, loudGain } = SIZZLE;
     const hz = quietHz + (loudHz - quietHz) * level;
-    const gain = quietGain + (loudGain - quietGain) * level;
-    loopVoice ??= startVoice({ filter, hz }, now, PRIORITY.loop);
-    if (!loopVoice) return;
-    loopVoice.name = name;
-    loopVoice.level = level;
-    loopVoice.frequency.setTargetAtTime(hz, now, LOOP_RAMP_SEC);
-    loopVoice.volume.gain.setTargetAtTime(gain, now, LOOP_RAMP_SEC);
+    updateLoop('sizzle', [{ tone: () => ({ filter }), hz, gain: quietGain + (loudGain - quietGain) * level }]);
+}
+
+// Тон растёт с наполнением сосуда; второй слой зёрен и горошин добавляет плотность вместе с потоком.
+function pour(type, level, amount) {
+    const { gain, rise, layers } = POUR_TYPES[type];
+    const hz = 1 + rise * Math.min(1, amount);
+    const fade = Math.min(1, level / 0.2);
+    updateLoop(type, layers.map((_, layer) => ({
+        tone: () => ({ buffer: texture(type, layer) }), hz,
+        gain: gain * fade * (layer ? level : 0.55 + 0.45 * level),
+    })));
 }
 
 export function updateStationSound(step, state) {
@@ -248,13 +329,12 @@ export function updateStationSound(step, state) {
     } else nextBubbleAt = 0;
 
     if (step.verb === 'turn' && frying && !state.flight) {
-        const progress = Math.min(1, state.elapsed / state.windows[state.side].end);
-        updateLoop('sizzle', progress);
+        sizzle(Math.min(1, state.elapsed / state.windows[state.side].end));
         return;
     }
     if (step.verb === 'dose' && state.flow > 0) {
         const drip = state.phase === 'dripping' ? state.drip / BALANCE.dose.dripSec : 1;
-        updateLoop('pour', Math.min(1, state.flow * drip));
+        pour(DOSE_SOUNDS[step.params.source], Math.min(1, state.flow * drip), state.amount);
         return;
     }
     stopLoop();
@@ -262,7 +342,7 @@ export function updateStationSound(step, state) {
 
 export function stopStationSound() {
     nextBubbleAt = 0;
-    stopLoop();
+    if (audioContext) stopLoop();
 }
 
 export function playFinalSound(stars) {

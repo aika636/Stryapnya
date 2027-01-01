@@ -1,9 +1,9 @@
-import { NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.12.1';
-import { THIRTEEN_MENU } from './party-thirteen-recipes.js?v=0.12.1';
-import { TWELVE_DISHES } from './party-twelve-art.js?v=0.12.1';
-import { BLINI_FILLINGS, SPRAT_TOPPINGS } from './party-eleven-recipes.js?v=0.12.1';
-import { RECIPES } from './recipes.js?v=0.12.1';
-import { HIDDEN_FAMILIES } from './hidden-dishes.js?v=0.12.1';
+import { NOODLE_TOPPINGS } from '../core/noodle-toppings.js?v=0.13.0';
+import { THIRTEEN_MENU } from './party-thirteen-recipes.js?v=0.13.0';
+import { TWELVE_DISHES } from './party-twelve-art.js?v=0.13.0';
+import { BLINI_FILLINGS, SPRAT_TOPPINGS } from './party-eleven-recipes.js?v=0.13.0';
+import { RECIPES } from './recipes.js?v=0.13.0';
+import { HIDDEN_FAMILIES } from './hidden-dishes.js?v=0.13.0';
 
 const forms = (stem, endings) => endings.map(ending => stem + ending);
 const followedBy = (heads, tails) => heads.flatMap(head => tails.map(tail => `${head} ${tail}`));
@@ -465,7 +465,7 @@ export const FAMILIES = [
     { id: 'meat', name: 'Мясо кусочками', variants: [{ recipeId: 'meat_with_fries', label: 'С фри' }, { recipeId: 'meat_bites', label: 'Без гарнира' }] },
     { id: 'omelette', name: 'Омлет', variants: [{ recipeId: 'omelette_plain', label: 'Простой и с добавками' }, { recipeId: 'omelette', label: 'С помидором' }] },
     { id: 'soup', name: 'Овощной суп', variants: [{ recipeId: 'veg_soup', label: 'Обычный' }, { recipeId: 'veg_soup', remove: ['onion'], label: 'Без лука' },
-        { recipeId: 'beet_soup', label: 'Борщ (игровая версия)' }] },
+        { recipeId: 'beet_soup', label: 'Борщ' }] },
     { id: 'salad', name: 'Овощной салат', variants: [{ recipeId: 'veg_salad', label: 'Обычный' }, { recipeId: 'veg_salad', remove: ['onion'], label: 'Без лука' }] },
     { id: 'toast', name: 'Гренки', variants: [{ recipeId: 'toast_plain', label: 'Простые' }, { recipeId: 'toast_plain', add: ['mushroom'], label: 'С грибами' }, { recipeId: 'toast_plain', add: ['cheese'], label: 'С сыром' }] },
     { id: 'sandwich', name: 'Горячий бутерброд', variants: [{ recipeId: 'hot_sandwich', label: 'С сыром и добавками' }] },
@@ -479,7 +479,8 @@ export const FAMILIES = [
 
 export const UNAVAILABLE_DISHES = [
     { id: 'borsch', name: 'Борщ', synonyms: forms('борщ', ['', 'а', 'у', 'ом', 'е']),
-        similar: ['veg_soup'], versions: [{ recipeId: 'beet_soup', templateId: 'beet_soup', description: 'Овощной суп со свёклой' }] },
+        similar: ['veg_soup'], versions: [{ recipeId: 'beet_soup', templateId: 'beet_soup', description: 'Борщ' }],
+        notice: 'Можно сварить борщ или похожий суп:' },
     { id: 'porridge', name: 'Каша', synonyms: forms('каш', ['а', 'у', 'и', 'ей', 'е']), similar: ['semolina_porridge', 'buckwheat_mushrooms'],
         notice: 'Из круп можно приготовить:' },
 ];

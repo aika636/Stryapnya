@@ -1,7 +1,7 @@
 {
   "size": [
     1737,
-    1174
+    1223
   ],
   "scale": 2,
   "frames": {
@@ -377,18 +377,7 @@
         45
       ]
     },
-    "turn.bacon.raw": {
-      "rect": [
-        682,
-        422,
-        59,
-        45
-      ],
-      "pivot": [
-        29,
-        45
-      ]
-    },
+    "turn.bacon.raw": {"rect": [0, 1174, 66, 49], "pivot": [33, 47]},
     "spaghetti.boiled.burnt": {
       "rect": [
         743,

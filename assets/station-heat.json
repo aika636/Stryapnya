@@ -1,1 +1,1 @@
-{"size":[364,964],"scale":2,"frames":{"bg.kitchen":{"rect":[0,0,360,480],"pivot":[0,0]},"bg.stove":{"rect":[0,0,360,480],"pivot":[0,0]},"bg.twelve.stove":{"rect":[2,482,360,480],"pivot":[0,0]}}}
+{"size":[360,960],"scale":2,"frames":{"bg.kitchen":{"rect":[0,0,360,480],"pivot":[0,0]},"bg.stove":{"rect":[0,0,360,480],"pivot":[0,0]},"bg.stove.pot":{"rect":[0,480,360,480],"pivot":[0,0]}}}

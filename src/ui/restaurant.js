@@ -1,10 +1,10 @@
-import { acceptedOrder, MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.12.1';
-import { resolveOrderSelection } from '../core/recognize.js?v=0.12.1';
-import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.12.1';
-import { recipeForSelection, selectedForm, selectForm, selectionFor } from '../data/catalog-selection.js?v=0.12.1';
-import { TEMPLATES } from '../data/templates.js?v=0.12.1';
-import { button, el } from './dom.js?v=0.12.1';
-import { portionName } from './portions.js?v=0.12.1';
+import { acceptedOrder, MAX_ORDER_PORTIONS, MAX_RECIPIENT_CHARS, WAITING_ORDER_LIMIT, recipientName } from '../core/orders.js?v=0.13.0';
+import { resolveOrderSelection } from '../core/recognize.js?v=0.13.0';
+import { CATALOG, FAMILIES } from '../data/catalog.js?v=0.13.0';
+import { recipeForSelection, selectedForm, selectForm, selectionFor } from '../data/catalog-selection.js?v=0.13.0';
+import { TEMPLATES } from '../data/templates.js?v=0.13.0';
+import { button, el } from './dom.js?v=0.13.0';
+import { portionName } from './portions.js?v=0.13.0';
 
 export const ORDER_MESSAGES = {
     changed: 'Открой чат, в котором сделан заказ.',
@@ -58,6 +58,7 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
     const panel = el('div', 'str-confirm str-order-draft');
     const nameInput = el('input');
     nameInput.type = 'text';
+    nameInput.placeholder = 'Например, Вера';
     nameInput.maxLength = MAX_RECIPIENT_CHARS;
     const manualName = el('label', 'str-order-field', 'Имя получателя');
     manualName.append(nameInput);
@@ -167,7 +168,7 @@ export function renderOrderDraft(container, { names, matches, sourceMessageKey }
             for (const item of template.additions) {
                 if (item.form) {
                     const active = selectedForm(template, selection.add) === item.product;
-                    controls.append(toggleButton(item.label, active, () => {
+                    controls.append(toggleButton(item.label ?? portionName(item.product), active, () => {
                         selection = { ...selection, add: selectForm(template, selection.add, item.product) };
                         renderDish();
                     }));

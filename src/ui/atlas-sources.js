@@ -1,5 +1,5 @@
-import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.12.1';
-import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.12.1';
+import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.0';
+import { SERVING_ART_SOURCES, SERVING_FINISH_SOURCE, SERVING_PORTION_SOURCE, SERVING_TRANSFER_SOURCE } from '../data/serving-art.js?v=0.13.0';
 export const ALBUM_THUMB_SOURCES = [
     'party-thirteen-thumbs',
     'party-twelve-thumbs',
@@ -37,6 +37,9 @@ export const BOWL_FILL_STEPS = 12;
 
 // Порядок совпадает с приоритетом отрисовки при совпадении ключей.
 export const SOURCE_PRIORITY = [
+    'heat-effects',
+    'oven-browning',
+    'serving-repairs',
     ...SERVING_ART_SOURCES,
     SERVING_FINISH_SOURCE,
     SERVING_PORTION_SOURCE,
@@ -64,6 +67,7 @@ export const SOURCE_PRIORITY = [
     'cupcakes',
     'rolls',
     'carbonara',
+    'caesar-pieces',
     'caesar',
     'fried-potatoes',
     'pizza',
@@ -116,6 +120,7 @@ export const SOURCE_PRIORITY = [
     'cut-bread',
     'cut-carrot',
     'cut-cucumber',
+    'cut-dice',
     'cut-herbs',
     'cut-meat',
     'cut-mushroom',
@@ -174,7 +179,7 @@ export const DISH_SOURCES = {
     avocado_toast: PARTY_THIRTEEN_LAYERS,
     risotto: [...PARTY_TWELVE, 'mashed-potatoes'],
     mimosa: PARTY_ELEVEN,
-    sprat_toasts: PARTY_ELEVEN,
+    sprat_toasts: [...PARTY_ELEVEN, 'baking'],
     meatballs_mash: [...PARTY_ELEVEN, 'party-twelve', 'rolls'],
     herring_coat: NEW_YEAR,
     gingerbread: NEW_YEAR,
@@ -213,7 +218,7 @@ export const DISH_SOURCES = {
     cupcakes: [...DINNER_KITCHEN, 'baking', 'dessert', 'egg-and-cuts', 'pantry', 'cupcakes'],
     rolls: [...DINNER_KITCHEN, 'cut-cucumber', 'lemonade-table', 'rolls'],
     carbonara: [...DINNER_KITCHEN, 'egg-and-cuts', 'lemonade-table', 'pantry', 'carbonara'],
-    caesar: [...DINNER_KITCHEN, 'cut-bread', 'broth', 'caesar'],
+    caesar: [...DINNER_KITCHEN, 'cut-bread', 'broth', 'caesar', 'caesar-pieces'],
     fried_potatoes: [...DINNER_KITCHEN, 'cut-mushroom', 'cut-onion', 'fries', 'pantry', 'fried-potatoes'],
     pizza: ['atlas', 'baking', 'bowls-depth', 'cut-mushroom', 'egg-and-cuts', 'food', 'kitchen',
         'kitchen-classic', 'kitchen2', 'station-heat', 'stations', 'pizza'],

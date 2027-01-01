@@ -1,11 +1,12 @@
-import { drawSaladPile } from './salad-pieces.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { BAKED_PORTIONS, LEMONADE_OUTCOMES, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes } from '../data/portion-frames.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.12.1';
-import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.12.1';
-import { withServingSize } from './serving-size.js?v=0.12.1';
-import { depthFrame } from './atlas.js?v=0.12.1';
-import { drawTrifleGlass, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.12.1';
+import { drawSaladPile } from './salad-pieces.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { BAKED_PORTIONS, LEMONADE_OUTCOMES, TOPPED_PORTIONS, breakfastOutcome, chickenBrothOutcome, portionGarnishes } from '../data/portion-frames.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, servingScale, tableSetting } from '../data/plate-layouts.js?v=0.13.0';
+import { drawSoupGlow, SERVED_GLOW } from './soup-glow.js?v=0.13.0';
+import { withServingSize } from './serving-size.js?v=0.13.0';
+import { depthFrame } from './atlas.js?v=0.13.0';
+import { drawTrifleGlass, TRIFLE_GLASS_FOOT_PX } from './trifle-scene.js?v=0.13.0';
+import { drawServedLemonade } from './lemonade-ice.js?v=0.13.0';
 
 const HEATS = ['pale', 'golden', 'overdone', 'burnt'];
 const TOMATO = 'tomato';
@@ -52,7 +53,8 @@ function lemonadeTaste(portion) {
 }
 
 export function drawLemonadeSource(ctx, atlas, portion, x, y) {
-    atlas.draw(ctx, `plated.lemonade.${lemonadeTaste(portion)}`, x, y);
+    if (atlas.has('pour.glass.back')) drawServedLemonade(ctx, atlas, x, y + 33);
+    else atlas.draw(ctx, `plated.lemonade.${lemonadeTaste(portion)}`, x, y);
 }
 
 const DEEP_PLATE = 'serve.bowl.plated';
@@ -211,20 +213,20 @@ function drawSoup(ctx, atlas, draw, family, portion, ingredients, uneven, deepPl
     if (deepPlate && !recessed) ctx.restore();
 }
 
-function drawSalad(ctx, atlas, portion, ingredients, uneven, x, y) {
+function drawSalad(ctx, atlas, portion, ingredients, uneven, x, y, piece) {
     const mixed = portion.outcome === 'lumpy' || portion.tags?.includes('lumpy') ? .12 : 1;
-    drawSaladPile(ctx, atlas, x, y, mixed, ingredients, uneven);
+    drawSaladPile(ctx, atlas, x, y, mixed, ingredients, uneven, piece);
 }
 
-function drawSaladInWell(ctx, atlas, portion, ingredients, uneven) {
+export function drawSaladInWell(ctx, atlas, portion, ingredients, uneven, piece) {
     ctx.save();
     ctx.translate(PLATE.x, PLATE.y - SALAD_WELL_LIFT_PX);
     ctx.scale(SALAD_WELL_SCALE, SALAD_WELL_SCALE);
-    drawSalad(ctx, atlas, portion, ingredients, uneven, 0, 0);
+    drawSalad(ctx, atlas, portion, ingredients, uneven, 0, 0, piece);
     ctx.restore();
 }
 
-function drawSaladServingBowl(ctx, atlas, front = false) {
+export function drawSaladServingBowl(ctx, atlas, front = false) {
     if (!atlas.has(SALAD_SERVING_BOWL)) {
         const frame = front ? 'depth.serve.bowl.front' : depthFrame(atlas, DEEP_PLATE);
         if (atlas.has(frame)) atlas.draw(ctx, frame, PLATE.x, PLATE.y);
@@ -261,7 +263,7 @@ export function drawSaladSource(ctx, atlas, portion, x, y, empty = false) {
     if (!empty) {
         const fillScale = saladTransferScale();
         ctx.save();
-        ctx.translate(0, SALAD_SOURCE_FILL_Y);
+        ctx.translate(0, SALAD_SOURCE_FILL_Y + 2);
         ctx.scale(fillScale / SALAD_SOURCE_SCALE.x, fillScale / SALAD_SOURCE_SCALE.y);
         drawSalad(ctx, atlas, portion, portion.ingredients, portion.uneven, 0, 0);
         ctx.restore();
@@ -475,7 +477,7 @@ function outlineTarget(ctx, zone = PLATE) {
 }
 
 export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingredients, uneven, target, preparing, mainId,
-    cheeseMelt = 1, pastryOpening = 1, tray = false }) {
+    cheeseMelt = 1, pastryOpening = 0, tray = false }) {
     const draw = (name, alpha, y = PLATE.y) => {
         if (alpha) {
             ctx.save();
@@ -544,7 +546,9 @@ export function drawDishLayers(ctx, atlas, { layout, portions, placements, ingre
             const outcome = topped === 'lemonade' ? lemonadeTaste(main) : heatOf(main);
             const base = `${topped}.${outcome}`;
             const garnish = `serve.garnish.${base}`;
-            if (toppings === 'icing' && atlas.has(garnish)) {
+            if (topped === 'lemonade' && atlas.has('pour.glass.back')) {
+                drawServedLemonade(ctx, atlas, PLATE.x, PLATE.y + 35, toppings === 'mint');
+            } else if (toppings === 'icing' && atlas.has(garnish)) {
                 draw(base);
                 atlas.draw(ctx, garnish, PLATE.x, PLATE.y);
             } else draw(base + (toppings ? '.' + toppings : ''));

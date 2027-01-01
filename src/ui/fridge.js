@@ -1,7 +1,7 @@
-import { icon } from './portions.js?v=0.12.1';
-import { assignTablePlaces, drawProduct, drawTableProduct, SHELF_BOX, shelfZoom, storageFrame, tableFrame, tableLayout } from './fridge-table.js?v=0.12.1';
-import { PAL } from './atlas.js?v=0.12.1';
-import { drawOpeningDoor, OPEN_SEC } from './fridge-door.js?v=0.12.1';
+import { icon } from './portions.js?v=0.13.0';
+import { assignTablePlaces, drawProduct, drawTableProduct, SHELF_BOX, shelfZoom, storageFrame, tableFrame, tableLayout } from './fridge-table.js?v=0.13.0';
+import { PAL } from './atlas.js?v=0.13.0';
+import { drawOpeningDoor, OPEN_SEC } from './fridge-door.js?v=0.13.0';
 
 const ROCK_SEC = 0.38;
 const FLIGHT_SEC = 0.15;

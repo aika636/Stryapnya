@@ -1,12 +1,12 @@
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.1';
-import { hasRawBeet } from '../data/new-year-art.js?v=0.12.1';
-import { PRODUCT_SIZES, SIZE_POWER } from '../data/product-sizes.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.1';
-import { drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip, SOURCE_BOWL_FOOT_Y, SOURCE_BOWL_FRAME_WIDTH } from './mix-art.js?v=0.12.1';
-import { drawPortion, portionFrame } from './portions.js?v=0.12.1';
-import { drawDeposit } from './pour-effects.js?v=0.12.1';
-import { TRIFLE_LAYER_BOTTOM, TRIFLE_LAYER_PX } from './trifle-scene.js?v=0.12.1';
-import { drawRoastPiece, roastPieceProgress, ROAST_CHICKEN, ROAST_FORM_BOTTOM_PX, ROAST_WEDGES } from './roast-form.js?v=0.12.1';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.0';
+import { hasRawBeet } from '../data/new-year-art.js?v=0.13.0';
+import { PRODUCT_SIZES, SIZE_POWER } from '../data/product-sizes.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.13.0';
+import { drawIngredientBowl, ingredientBowlFoodOffset, ingredientBowlLip, SOURCE_BOWL_FOOT_Y, SOURCE_BOWL_FRAME_WIDTH } from './mix-art.js?v=0.13.0';
+import { drawPortion, portionFrame } from './portions.js?v=0.13.0';
+import { drawDeposit } from './pour-effects.js?v=0.13.0';
+import { TRIFLE_LAYER_BOTTOM, TRIFLE_LAYER_PX } from './trifle-scene.js?v=0.13.0';
+import { drawRoastPiece, roastPieceProgress, ROAST_CHICKEN, ROAST_FORM_BOTTOM_PX, ROAST_WEDGES } from './roast-form.js?v=0.13.0';
 
 export const FILLING_POUR_SEC = .95;
 const LIFT_END = .28;
@@ -21,7 +21,6 @@ const PIECE_WIDTH_PX = 7;
 const PIECE_HEIGHT_PX = 5;
 const SHADOW_Y_PX = 9;
 const ROLL_FOOD_DEPTH_PX = 4;
-const READY_SOURCE_STROKE = '#f6dda4';
 
 const BOWL_DIAMETER_CM = 18;
 const BOWL_OPENING_SHARE = .88;
@@ -41,7 +40,7 @@ const MIMOSA_FOOD = { depth: 4 };
 const TRIFLE_FOOD = { w: 31, h: 22, depth: 6 };
 const TRIFLE_CREAM_DROP = { w: 20, h: 12, landStart: .42, landEnd: .54 };
 const CREAM_FOOD = { w: 34, h: 18, depth: 4 };
-const CRUMB_FOOD = { w: 24, h: 16, depth: 5 };
+const CRUMB_FOOD = { w: 33, h: 20, depth: 5 };
 const LASAGNA_FOOD = { w: 27, h: 15, depth: 4 };
 const SHEET_CONTACT_AT = .58;
 const SHEET_TRAVEL_RISE_PX = 29;
@@ -91,7 +90,6 @@ const DEPOSIT_EXTENTS = {
     medovik_crumb: { radiusX: 51, radiusY: 38, grain: 1.25 },
     lasagna_layers: { radiusX: 40, radiusY: 23 },
 };
-const SOURCE_GUIDES = new Set(['herring_layers', 'mimosa_layers', 'tacos_fill', 'roast_chicken_arrange', 'lasagna_layers']);
 
 function bowlLayout(layout) {
     return TOPPINGS[layout?.startsWith('rolls_build_') ? 'rolls' : layout];
@@ -371,14 +369,6 @@ function drawPour(ctx, atlas, bowl, frame, portion, recipe, home, fill, lift, am
     else if (!bowl.pouch) drawFallingFilling(ctx, atlas, frame, lip, target, poured);
 }
 
-export function highlightAssemblySource(ctx, home, width) {
-    ctx.beginPath();
-    ctx.ellipse(home.x, home.y + SHADOW_Y_PX, width / 2, 4, 0, 0, 2 * Math.PI);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = READY_SOURCE_STROKE;
-    ctx.stroke();
-}
-
 export function drawFillingBowls(ctx, atlas, state, inputs, recipe, controls, filling) {
     const { layout, portions, placements } = state;
     let bowl = bowlLayout(layout);
@@ -437,7 +427,6 @@ export function drawFillingBowls(ctx, atlas, state, inputs, recipe, controls, fi
             ctx.fillStyle = '#53362080';
             ctx.fill();
         } else atlas.draw(ctx, 'serve.shadow', home.x, shadowY);
-        if (available && SOURCE_GUIDES.has(layout)) highlightAssemblySource(ctx, home, bowl.width);
         drawContainer(ctx, atlas, vessel, frame, portion, recipe, home, 0, placed ? amountAfter : amountBefore);
         ctx.restore();
     }

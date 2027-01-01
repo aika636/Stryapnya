@@ -1,5 +1,5 @@
-import { CUT_PRODUCT_CM, CUT_STOCK_BOUNDS, CUT_THICKNESS_CM } from '../data/cut-product-sizes.js?v=0.12.1';
-import { PRODUCT_SIZES, SIZE_POWER } from '../data/product-sizes.js?v=0.12.1';
+import { CUT_PRODUCT_CM, CUT_STOCK_BOUNDS, CUT_THICKNESS_CM } from '../data/cut-product-sizes.js?v=0.13.0';
+import { PRODUCT_SIZES, SIZE_POWER } from '../data/product-sizes.js?v=0.13.0';
 
 const BOARD_SCALE = 11.6;
 const MIN_STOCK_PX = 41;
@@ -25,17 +25,16 @@ export function cutProductThicknessCm(product) {
 
 function stockKey(product, mode, recipe) {
     if (product === 'okroshka_cucumber') return 'cucumber';
-    if (product === 'potato' || product === 'cherry_tomato' ||
+    if (product === 'potato' || product === 'cherry_tomato' || product === 'cucumber' && mode === 'sticks' ||
         (product === 'boiled_egg' || product === 'tomato') && mode === 'slices') return `${product}.${mode}`;
-    if (product === 'carrot' && recipe === 'pilaf' ||
-        product === 'cucumber' && recipe === 'rolls') return `${recipe}.${product}`;
+    if (product === 'carrot' && recipe === 'pilaf') return `${recipe}.${product}`;
     if (product === 'meat' && ['shashlik', 'pilaf'].includes(recipe)) return 'classic.meat';
     return product;
 }
 
 export function cutProductScale(state, recipe, index = state.productIndex) {
-    const { product, mode } = state.p.products[index];
-    if (!recipe || mode === 'wedge') return null;
+    const { product, mode, stages } = state.p.products[index];
+    if (!recipe || mode === 'wedge' || stages.length > 1 && state.stage > 0) return null;
     const bounds = CUT_STOCK_BOUNDS[stockKey(product, mode, recipe?.id)];
     if (!bounds) return null;
     const [left, top, width, height] = bounds;

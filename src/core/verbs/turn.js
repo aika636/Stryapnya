@@ -1,9 +1,9 @@
-import { ELEVEN_TURN, meatballPanFrame, meatballsBroken } from '../../data/party-eleven-art.js?v=0.12.1';
-import { BALANCE } from '../balance.js?v=0.12.1';
-import { lerpRange, mulberry32 } from '../rng.js?v=0.12.1';
-import { isCooked } from '../heat-timing.js?v=0.12.1';
-import { doseTag } from './dose.js?v=0.12.1';
-import { pocketSeamOpen } from './shape.js?v=0.12.1';
+import { ELEVEN_TURN, meatballPanFrame, meatballsBroken } from '../../data/party-eleven-art.js?v=0.13.0';
+import { BALANCE } from '../balance.js?v=0.13.0';
+import { lerpRange, mulberry32 } from '../rng.js?v=0.13.0';
+import { isCooked } from '../heat-timing.js?v=0.13.0';
+import { doseTag } from './dose.js?v=0.13.0';
+import { pocketSeamOpen } from './shape.js?v=0.13.0';
 
 const rules = BALANCE.turn;
 const severity = ['golden', 'overdone', 'pale', 'burnt'];
@@ -107,6 +107,7 @@ function remove(state, sideResult, auto) {
     const tags = [...labels];
     if (rawCenter) tags.push('raw_center');
     if (['shawarma_chicken', 'caesar_chicken', 'caesar_shrimp', 'croutons', 'pilaf_zirvak', 'taco_shells'].includes(state.product)) tags.push(`${state.product}_${outcome}`);
+    if (state.product === 'bacon') tags.push(`bacon_${outcome}`);
     if (state.batterTags) tags.push(`${state.product}_${outcome}`);
     if (outcome !== 'burnt' && (isCooked(worst.outcome) || state.product === 'patty' && outcome === 'pale')) tags.push('cooked');
     return { ...state, phase: 'done', held: false, sides, events: [{ type: 'remove' }],

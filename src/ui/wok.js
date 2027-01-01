@@ -1,6 +1,6 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.12.1';
-import { clipVesselFood, vesselOpening, WOK_BOWL_OPENING, WOK_PAN_OPENING } from './dish-fit.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { panSideResult, panWarning } from '../core/verbs/turn.js?v=0.13.0';
+import { clipVesselFood, vesselOpening, WOK_BOWL_OPENING, WOK_PAN_OPENING } from './dish-fit.js?v=0.13.0';
 
 const PAN = { width: 101, height: 41, depth: 31, rimX: 48, rimY: 20 };
 const BOWL = { width: 129, height: 44, depth: 4, rimX: 62, rimY: 17 };
@@ -72,8 +72,9 @@ export function drawWok(ctx, atlas, state, x, bottom, time, reduce) {
     atlas.draw(ctx, 'wok.pan', x, bottom);
     if (flight) drawNoodles(ctx, atlas, stage, PAN, x, bottom - PAN.depth, 0, flight, state.flight?.tossed);
     else drawRestingNoodles(ctx, atlas, stage, PAN, PAN_FRAME, WOK_PAN_OPENING, x, bottom, 0);
-    if (stage === 'burnt' || !state.result && panWarning(state)) {
-        atlas.draw(ctx, 'smoke', x, bottom - PAN.depth - SMOKE_RISE, reduce ? 0 : time);
+    const smoky = stage === 'burnt' || !state.result && panWarning(state);
+    if (smoky || !flight && state.phase === 'frying' && atlas.hasSources?.(['heat-effects'])) {
+        atlas.draw(ctx, smoky ? 'smoke' : 'steam', x, bottom - PAN.depth - SMOKE_RISE, reduce ? 0 : time);
     }
 }
 

@@ -1,18 +1,24 @@
-import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.12.1';
-import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.12.1';
-import { el } from './dom.js?v=0.12.1';
+import { readVoice, VOICE_FIELDS } from '../core/character-comment.js?v=0.13.0';
+import { commentCharacter, commentProfiles } from '../st/character-comment.js?v=0.13.0';
+import { el } from './dom.js?v=0.13.0';
+
+const VOICE_EXAMPLES = {
+    manner: 'Ёмко, с юмором',
+    attitude: 'Тепло и с иронией',
+    phrase: '«Вот это обед!»',
+};
 
 export function createCommentSettings(getContext, getSettings, cancelPending) {
-    const panel = el('div', 'str-comment-settings');
+    const panel = el('fieldset', 'str-settings-group str-comment-settings');
     const checkbox = el('input');
     checkbox.type = 'checkbox';
-    const note = el('div', 'str-comment-note', 'Один запрос к модели на блюдо через подключение таверны.');
+    const note = el('p', 'str-comment-note', 'После подачи Таверна один раз попросит модель написать комментарий.');
     note.id = 'str-comment-cost';
     checkbox.setAttribute('aria-describedby', note.id);
     const toggle = el('label', 'str-sound-setting');
-    toggle.append(checkbox, el('span', null, 'Комментарий персонажа'));
+    toggle.append(checkbox, el('span', null, 'Добавлять комментарий'));
     const options = el('div', 'str-comment-options');
-    panel.append(toggle, note, options);
+    panel.append(el('legend', null, 'Комментарий персонажа'), toggle, note, options);
 
     function save(change) {
         const context = getContext();
@@ -24,7 +30,7 @@ export function createCommentSettings(getContext, getSettings, cancelPending) {
     function renderConnections(context, current) {
         const profiles = commentProfiles(context);
         if (!profiles.length && !current) return;
-        const label = el('label', 'str-comment-field', 'Подключение для комментария');
+        const label = el('label', 'str-comment-field', 'Подключение');
         const select = el('select', 'text_pole');
         function option(value, text) {
             const item = el('option', null, text);
@@ -54,7 +60,7 @@ export function createCommentSettings(getContext, getSettings, cancelPending) {
         }
         const { avatar, name } = character;
         const voice = readVoice(settings, avatar);
-        const missing = el('div', 'str-comment-note', 'Без профиля используется выдержка из карточки. Точность голоса ниже.');
+        const missing = el('p', 'str-comment-note', 'Если оставить поля пустыми, возьмём описание из карточки персонажа.');
         options.append(el('div', 'str-comment-voice', `Голос: ${name}`), missing);
         missing.hidden = Object.values(voice).some(Boolean);
         for (const { key, label: caption, maxLength } of VOICE_FIELDS) {
@@ -62,6 +68,7 @@ export function createCommentSettings(getContext, getSettings, cancelPending) {
             const field = el('input', 'text_pole');
             field.type = 'text';
             field.maxLength = maxLength;
+            field.placeholder = `Например: ${VOICE_EXAMPLES[key]}`;
             field.value = voice[key];
             field.addEventListener('input', () => {
                 voice[key] = field.value;
@@ -79,6 +86,7 @@ export function createCommentSettings(getContext, getSettings, cancelPending) {
         const context = getContext();
         const settings = getSettings(context);
         checkbox.checked = settings.characterComment;
+        note.hidden = !checkbox.checked;
         options.replaceChildren();
         options.hidden = !checkbox.checked;
         if (!checkbox.checked) return;

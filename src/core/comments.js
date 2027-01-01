@@ -1,22 +1,23 @@
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.1';
-import { thirteenOutcome, THIRTEEN_EARLY, THIRTEEN_BASE_COMMENTS } from '../data/party-thirteen-outcomes.js?v=0.12.1';
-import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.12.1';
-import { TWELVE_EARLY, twelveHeatLabel, twelveOutcome } from '../data/party-twelve-outcomes.js?v=0.12.1';
-import { ELEVEN_EARLY, ELEVEN_HEAT_COMMENTS, elevenDishOutcome } from '../data/party-eleven-outcomes.js?v=0.12.1';
-import { PARTY_ELEVEN_IDS } from '../data/party-eleven-art.js?v=0.12.1';
-import { isServingStep } from './recipe.js?v=0.12.1';
-import { heatProduct } from '../data/heat-outcomes.js?v=0.12.1';
-import { cutMode, cutPresentation } from '../data/cut-outcomes.js?v=0.12.1';
-import { dosePresentation } from '../data/dose-outcomes.js?v=0.12.1';
-import { shapePresentation } from '../data/baking-outcomes.js?v=0.12.1';
-import { mixPresentation } from '../data/mix-outcomes.js?v=0.12.1';
-import { pickIdx } from './rng.js?v=0.12.1';
-import { MASH_PLATE_OUTCOMES } from '../data/dish-outcomes.js?v=0.12.1';
-import { mashPlateOutcome } from '../data/popular-frames.js?v=0.12.1';
-import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.12.1';
-import { RECIPES } from '../data/recipes.js?v=0.12.1';
-import { NEW_YEAR_DISH_COMMENTS } from '../data/new-year-outcomes.js?v=0.12.1';
-import { newYearOutcome } from '../data/new-year-art.js?v=0.12.1';
+import { dishFault } from './titles.js?v=0.13.0';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.0';
+import { thirteenOutcome, THIRTEEN_EARLY, THIRTEEN_BASE_COMMENTS } from '../data/party-thirteen-outcomes.js?v=0.13.0';
+import { TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.0';
+import { TWELVE_EARLY, twelveHeatLabel, twelveOutcome } from '../data/party-twelve-outcomes.js?v=0.13.0';
+import { ELEVEN_EARLY, ELEVEN_HEAT_COMMENTS, elevenDishOutcome } from '../data/party-eleven-outcomes.js?v=0.13.0';
+import { PARTY_ELEVEN_IDS } from '../data/party-eleven-art.js?v=0.13.0';
+import { isServingStep } from './recipe.js?v=0.13.0';
+import { heatProduct } from '../data/heat-outcomes.js?v=0.13.0';
+import { cutMode, cutPresentation } from '../data/cut-outcomes.js?v=0.13.0';
+import { dosePresentation } from '../data/dose-outcomes.js?v=0.13.0';
+import { shapePresentation } from '../data/baking-outcomes.js?v=0.13.0';
+import { caesarPresentationKey, mixPresentation } from '../data/mix-outcomes.js?v=0.13.0';
+import { pickIdx } from './rng.js?v=0.13.0';
+import { MASH_PLATE_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.0';
+import { mashPlateOutcome } from '../data/popular-frames.js?v=0.13.0';
+import { COMMENTS, GENERIC_COMMENTS } from '../data/comments.js?v=0.13.0';
+import { RECIPES } from '../data/recipes.js?v=0.13.0';
+import { NEW_YEAR_DISH_COMMENTS } from '../data/new-year-outcomes.js?v=0.13.0';
+import { newYearOutcome } from '../data/new-year-art.js?v=0.13.0';
 
 export const COMMENT_CAPTION = 'Комментарий кухни';
 
@@ -48,7 +49,7 @@ export function commentFor(result, seed, step, { stars = 0, served = false } = {
     if (step?.verb === 'shape') pool = shapePresentation(step).comments;
     if (step?.verb === 'assemble') pool = COMMENTS.assemble[product];
     if (step?.verb === 'dose') pool = dosePresentation(step).comments;
-    const lines = pool?.[commentKey(result, step)];
+    const lines = pool?.[caesarPresentationKey(result) ?? commentKey(result, step)];
     const available = served ? lines : lines?.filter(line => typeof line === 'string');
     const list = available?.length ? available : GENERIC_COMMENTS[stars === 5 ? 'perfect' : stars >= 2 ? 'ordinary' : 'failed'];
     const line = list[pickIdx(seed, list.length, 7)];
@@ -56,6 +57,9 @@ export function commentFor(result, seed, step, { stars = 0, served = false } = {
 }
 
 export function commentForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId]) {
+    const fault = dishFault(dish, recipe);
+    if (fault?.comments) return fault.comments[pickIdx(seed, fault.comments.length, 7)];
+    if (fault) return commentFor(fault.result, seed, fault.step, { stars, served: true });
     if (isThirteen(recipe)) {
         const main = dish.components.find(component => component.role === 'base');
         if (!dish.assemblies && THIRTEEN_BASE_COMMENTS[recipe.id]) {

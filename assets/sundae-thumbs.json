@@ -1,33 +1,21 @@
 {
-  "size": [
-    364,
-    100
-  ],
   "scale": 2,
+  "size": [
+    180,
+    108
+  ],
   "frames": {
-    "sundae.thumb": {
-      "rect": [
-        0,
-        0,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    },
-    "depth.album.sundae||": {
-      "rect": [
-        182,
-        0,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        100
-      ]
-    }
+    "sundae.thumb": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.sundae||": [
+      0,
+      0,
+      180,
+      108
+    ]
   }
 }

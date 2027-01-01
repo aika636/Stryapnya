@@ -1,8 +1,8 @@
-import { OKROSHKA_TEXTURES, SOUP_LEVELS, thirteenDoses } from '../../data/party-thirteen-art.js?v=0.12.1';
-import { NEW_YEAR_DOSE } from '../../data/new-year-art.js?v=0.12.1';
-import { isCooked } from '../heat-timing.js?v=0.12.1';
-import { TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.12.1';
-import { BALANCE } from '../balance.js?v=0.12.1';
+import { OKROSHKA_TEXTURES, SOUP_LEVELS, thirteenDoses } from '../../data/party-thirteen-art.js?v=0.13.0';
+import { NEW_YEAR_DOSE } from '../../data/new-year-art.js?v=0.13.0';
+import { isCooked } from '../heat-timing.js?v=0.13.0';
+import { TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.13.0';
+import { BALANCE } from '../balance.js?v=0.13.0';
 
 const rules = BALANCE.dose;
 const outcomes = ['low', 'exact', 'high', 'overflow'];
@@ -47,6 +47,7 @@ function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, 
         ? ['burnt', 'overdone', 'golden', 'pale'].find(outcome => inputs[0]?.tags.includes(outcome)) : undefined;
     const shawarma = source === 'mayonnaise' && inputs.some(input => input.id === 'lavash');
     const fillingTags = shawarma ? inputs.flatMap(input => input.tags) : undefined;
+    const scorchedMilk = source === 'semolina' && inputs[0]?.tags.some(tag => tag === 'burnt' || tag === 'monolith');
     const scorchedPotato = source === 'mash_milk' && inputs[0]?.tags.some(tag => tag === 'burnt' || tag === 'monolith');
     const rice = inputs.some(input => input.id === 'moon_rice');
     const cherry = source === 'caesar_dressing' && inputs.some(input => input.id === 'cherry_tomato.cut');
@@ -56,7 +57,8 @@ function create({ source = 'milk', doses = rules.sources[source]?.doses } = {}, 
     const mulledHeat = source === 'mulled_ladle' ? inputs[0]?.outcome : null;
     const fault = source === 'latte_milk' ? latteFault(...inputs) : null;
     return { source, vessel, perSec, doses,
-        ...(thirteenDoses.includes(source) && { thirteenTags: inputs[0]?.tags ?? [] }), ...(source === 'mulled_ladle' && { mulledHeat, scoop: 0 }), fillingTags, heat, rice, ...(scorchedPotato && { scorchedPotato }), noodleStage, stack, cherry, ...(fault && { latteFault: fault }),
+        ...(thirteenDoses.includes(source) && { thirteenTags: inputs[0]?.tags ?? [] }), ...(source === 'mulled_ladle' && { mulledHeat, scoop: 0 }), fillingTags, heat, rice, ...(scorchedPotato && { scorchedPotato }), noodleStage, stack, cherry, ...(stack && { trifleLayers: inputs[0]?.trifleLayers }), ...(fault && { latteFault: fault }),
+        ...(scorchedMilk && { scorchedMilk }),
         used: 0, phase: 'dry', amount: 0, fastAmount: 0,
         fast: false, tilt: 0, flow: 0, drip: 0, events: [], result: null };
 }
@@ -173,6 +175,12 @@ export const dose = {
         if (state.source === 'milkshake') return ['dose.milkshake', 'milkshake.empty', 'milkshake.plain'];
         const source = state.source === 'sugar' ? 'big.powdered_sugar' : `dose.${state.source}`;
         const frames = [source, VESSEL_FRAMES[state.vessel]];
+        if (state.vessel === 'mug') {
+            for (const stage of ['pale', 'golden', 'overdone', 'burnt']) {
+                frames.push(`dose.mug.punch.${stage}`, `dose.mug.garnish.${stage}`);
+            }
+        }
+        if (state.source === 'pancake_batter') frames.push('turn.pancakes.raw');
         if (state.source === 'mash_milk') frames.push('mash_potato.scorched');
         if (step?.inputs?.includes('moon_rice')) frames.push('dose.moon_rice');
         if (state.vessel === 'pancakes') {

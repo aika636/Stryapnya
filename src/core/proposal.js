@@ -1,13 +1,14 @@
-import { servedName } from './noodle-toppings.js?v=0.12.1';
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.1';
-import { thirteenOutcome } from '../data/party-thirteen-outcomes.js?v=0.12.1';
-import { twelveOutcome } from '../data/party-twelve-outcomes.js?v=0.12.1';
-import { elevenDishOutcome } from '../data/party-eleven-outcomes.js?v=0.12.1';
-import { NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.12.1';
-import { newYearOutcome } from '../data/new-year-art.js?v=0.12.1';
-import { RECIPES } from '../data/recipes.js?v=0.12.1';
-import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.12.1';
-import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.12.1';
+import { servedName } from './noodle-toppings.js?v=0.13.0';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.0';
+import { thirteenOutcome } from '../data/party-thirteen-outcomes.js?v=0.13.0';
+import { twelveOutcome } from '../data/party-twelve-outcomes.js?v=0.13.0';
+import { elevenDishOutcome } from '../data/party-eleven-outcomes.js?v=0.13.0';
+import { NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.13.0';
+import { newYearOutcome } from '../data/new-year-art.js?v=0.13.0';
+import { RECIPES } from '../data/recipes.js?v=0.13.0';
+import { recipeForSelection, selectionFor } from '../data/catalog-selection.js?v=0.13.0';
+import { MISSING_ADDITIONS, READY_WORDS, SUMMARY_OUTCOMES } from '../data/summary-outcomes.js?v=0.13.0';
+import { caesarPresentationKey } from '../data/mix-outcomes.js?v=0.13.0';
 
 const MAX_SUMMARY_CHARS = 160;
 const MAX_SUMMARY_FACTS = 3;
@@ -30,7 +31,9 @@ export function hasRequest(recipe, source) {
 function stepFacts(output, result) {
     const phrases = SUMMARY_OUTCOMES[output];
     if (!phrases || !result) return [];
-    const codes = [result.outcome, ...(result.labels ?? [])]
+    const caesarFault = output === 'caesar.mixed' && caesarPresentationKey(result);
+    const outcome = caesarFault && result.outcome === 'dry_chicken' ? caesarFault : result.outcome;
+    const codes = [outcome, ...(result.labels ?? [])]
         .filter(code => code !== 'clumped' || result.outcome !== 'monolith');
     return [...new Set(codes.filter(code => Object.hasOwn(phrases, code)).map(code => phrases[code]))];
 }
@@ -95,7 +98,9 @@ export function summaryLine(result, recipe = RECIPES[result.recipeId], { early =
     const newYearFault = icingRunny || newYearOutcomeKey && newYearOutcomeKey !== 'golden';
     const twelve = isThirteen(recipe) ? thirteenOutcome(recipe, components) : twelveOutcome(recipe.id, components);
     const eleven = twelve ?? elevenDishOutcome(recipe, components);
-    const failed = eleven && eleven.stage !== 'golden' || newYearFault || components.some(component => component.critical || ['pale', 'lumpy', 'sour', 'sweet', 'diluted'].includes(component.result?.outcome));
+    const failed = eleven && eleven.stage !== 'golden' || newYearFault || components.some(component =>
+        component.critical || caesarPresentationKey(component.result) ||
+        ['pale', 'lumpy', 'sour', 'sweet', 'diluted'].includes(component.result?.outcome));
     const safeName = cleanSummaryName(servedName({ ...recipe, name }, result)) || 'Блюдо';
     const ready = !incomplete && !failed && (isThirteen(recipe) ? null : READY_WORDS[recipe.id]);
     const heading = ready ? `${safeName} ${ready}` : safeName;

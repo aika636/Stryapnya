@@ -1,9 +1,10 @@
-import { BALANCE } from '../balance.js?v=0.12.1';
+import { BALANCE } from '../balance.js?v=0.13.0';
 
-import { ELEVEN_SHAPES } from '../../data/party-eleven-art.js?v=0.12.1';
-import { NEW_YEAR_SHAPES } from '../../data/new-year-art.js?v=0.12.1';
+import { ELEVEN_SHAPES } from '../../data/party-eleven-art.js?v=0.13.0';
+import { NEW_YEAR_SHAPES } from '../../data/new-year-art.js?v=0.13.0';
 
 const rules = BALANCE.shape;
+export const SHAPE_MOVE_SEC = .18;
 
 export const SHAPE_BOARD = { x: 90, y: 163, radiusX: 48, radiusY: 28 };
 export const COOKIE_FORMS = ['cookie_round', 'cookie_star', 'cookie_heart'];
@@ -47,7 +48,7 @@ function shawarmaOutcome(tags, fold) {
 
 function finishPress(state) {
     const pressure = [...state.pressure, state.depth];
-    const next = { ...state, pressure, depth: 0, events: [{ type: 'pressed' }] };
+    const next = { ...state, pressure, depth: 0, pressAge: 0, events: [{ type: 'pressed' }] };
     if (pressure.length < state.presses) return next;
     const pelmeni = ['pelmeni', 'vareniki', 'khinkali'].includes(state.form);
     const over = pressure.some(depth => pelmeni ? pelmeniSeal(depth) === 'ear' : depth >= rules.overMin);
@@ -64,6 +65,7 @@ function finishPress(state) {
         outcome = shawarmaOutcome(state.fillingTags, outcome);
         const critical = outcome === 'pale' || outcome === 'burnt';
         const tags = ['shape', outcome, `shawarma_${outcome}`];
+        if (!even) tags.push('shawarma_open_seam');
         if (outcome === 'pale') tags.push('raw_center');
         return { ...next, phase: 'done', result: { outcome, labels: [outcome], tags, quality, critical } };
     }
@@ -105,9 +107,9 @@ export const shape = {
         if (form === 'shashlik') {
             return ['shashlik.cut', 'shape.shashlik.empty', 'shape.shashlik.1', 'shape.shashlik.2', 'shape.shashlik'];
         }
-        if (form === 'sushi_roll') return ['roll.prepared', 'shape.sushi_roll'];
-        if (form === 'pizza') return ['pizza.mixed', 'shape.pizza'];
-        if (form === 'syrniki') return ['big.curd', 'shape.syrniki'];
+        if (form === 'sushi_roll') return ['serve.roll_mat', 'roll.prepared', 'roll.prepared.salmon', 'shape.sushi_roll'];
+        if (form === 'pizza') return ['pizza.mixed', 'shape.pizza', 'pizza.layer.pizza.shaped'];
+        if (form === 'syrniki') return ['bowl.fill.curd.12', 'big.curd', 'shape.syrniki'];
         return ['dough.raw', 'dough.round', `shape.${form}`];
     },
     estimateSec: state => state.presses * (1 / state.rate + BALANCE.recipe.actionSec),
@@ -129,7 +131,9 @@ export const shape = {
         if (input.cancel) return { ...state, depth: 0, events: [] };
         const travel = Number.isFinite(input.travel) ? Math.max(0, input.travel) : 0;
         const depth = state.depth + (input.hold ? dt * state.rate : 0) + travel * rules.dragPerPx;
-        const next = { ...state, depth: Math.min(rules.pressLimit, depth), events: [] };
+        const moving = state.pressAge !== undefined && state.pressAge < SHAPE_MOVE_SEC;
+        const next = { ...state, depth: Math.min(rules.pressLimit, depth), events: [],
+            ...(moving && { pressAge: state.pressAge + dt }) };
         return input.release ? finishPress(next) : next;
     },
     isDone: state => state.phase === 'done',

@@ -1,8 +1,8 @@
-import { MIX_BOWL } from '../core/mix.js?v=0.12.1';
-import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice } from './pour-glass.js?v=0.12.1';
-import { drawPourRipple } from './pour-effects.js?v=0.12.1';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
-import { drawBarSpoon } from './stir-spoon.js?v=0.12.1';
+import { MIX_BOWL } from '../core/mix.js?v=0.13.0';
+import { drawGlassLayer, drawGlassLiquid, drawGlassRim, drawGlassSlice, LEMONADE_COLORS } from './pour-glass.js?v=0.13.0';
+import { drawPourRipple } from './pour-effects.js?v=0.13.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.0';
+import { drawBarSpoon } from './stir-spoon.js?v=0.13.0';
 
 const GLASS = { x: MIX_BOWL.x, y: MIX_BOWL.bottom, scale: 1 };
 const SURFACE_Y = MIX_BOWL.y - 5;
@@ -23,9 +23,6 @@ const CUBES = [
 ];
 const SPRAY = [[-25, 79], [31, 86], [-42, 53], [45, 61], [13, 100]];
 const RIPPLE = { edge: '#B9864C', light: '#FFF8C6' };
-const DRINK = {
-    surface: '#EFD17B', light: '#FFF3B5', body: 'rgba(230,178,76,.70)', shade: '#D5A753',
-};
 
 function icePosition(cube, age, stir) {
     const surface = SURFACE_Y + cube.depth;
@@ -50,7 +47,7 @@ function icePosition(cube, age, stir) {
         angle: cube.angle * (0.65 + rise * 0.35) + 0.09 * (bob + rocking), surface, contactAge };
 }
 
-function drawIceSplash(ctx, piece) {
+function drawIceSplash(ctx, atlas, piece) {
     const { x, surface, contactAge } = piece;
     if (contactAge < 0 || contactAge >= SPLASH_SEC) return;
     const progress = contactAge / SPLASH_SEC;
@@ -75,10 +72,7 @@ function drawIceSplash(ctx, piece) {
         if (rise < 0) continue;
         const left = snapToScenePixel(x + reach);
         const top = snapToScenePixel(surface - rise - 1);
-        ctx.fillStyle = '#F2E0A1';
-        ctx.fillRect(left, top, 1.5, 1);
-        ctx.fillStyle = '#FBFFF2';
-        ctx.fillRect(left, top, 0.5, 0.5);
+        atlas.draw(ctx, 'heat.oil_drop', left, top, contactAge);
     }
     ctx.restore();
 }
@@ -93,20 +87,29 @@ function drawCube(ctx, atlas, piece) {
 }
 
 export function drawLemonadeIce(ctx, atlas, progress, motion, reduce, tool, surface) {
+    const settled = reduce || !motion;
+    const age = settled ? ICE_ENTRY_SEC : motion.age;
     const layered = atlas.has('pour.glass.back');
     if (layered) drawGlassLayer(ctx, atlas, GLASS, 'back');
     else atlas.draw(ctx, 'mix.lemonade.pitcher', MIX_BOWL.x, MIX_BOWL.bottom);
-    const colors = progress >= 0.5 ? { ...DRINK, surface: '#F6D982' } : DRINK;
-    drawGlassLiquid(ctx, GLASS, SURFACE_Y, colors);
+    drawGlassLiquid(ctx, GLASS, SURFACE_Y, LEMONADE_COLORS);
     drawGlassSlice(ctx, atlas, GLASS, SURFACE_Y);
     if (tool) drawBarSpoon(ctx, atlas, tool, surface);
-    const settled = reduce || !motion;
-    const age = settled ? ICE_ENTRY_SEC : motion.age;
-    const stir = settled ? 0 : motion.stir;
+    const stir = settled ? 0 : motion.stir * progress;
     const pieces = CUBES.filter(cube => age >= cube.delay).map(cube => icePosition(cube, age, stir));
     pieces.sort((first, second) => first.y - second.y);
-    for (const piece of pieces) drawCube(ctx, atlas, piece);
-    for (const piece of pieces) drawIceSplash(ctx, piece);
+    for (const piece of pieces) {
+        drawCube(ctx, atlas, piece);
+        drawIceSplash(ctx, atlas, piece);
+    }
     if (layered) drawGlassLayer(ctx, atlas, GLASS, 'front');
     if (atlas.has('dose.lemon.rim')) drawGlassRim(ctx, atlas, GLASS);
+}
+
+export function drawServedLemonade(ctx, atlas, x, foot, mint = false) {
+    ctx.save();
+    ctx.translate(x - GLASS.x, foot - GLASS.y);
+    drawLemonadeIce(ctx, atlas, 1, null, true);
+    if (mint) atlas.draw(ctx, 'mint.raw', GLASS.x - 7, SURFACE_Y + 2);
+    ctx.restore();
 }

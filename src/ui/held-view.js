@@ -1,4 +1,4 @@
-import { H, W } from './scene.js?v=0.12.1';
+import { H, W } from './scene.js?v=0.13.0';
 
 const NUDGE_PX = 2;
 const MAX_PASSES = 12;

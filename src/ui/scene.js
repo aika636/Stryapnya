@@ -1,6 +1,6 @@
-import { PAL } from './atlas.js?v=0.12.1';
-import { resetScene, snapToScenePixel } from './scene-canvas.js?v=0.12.1';
-import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.12.1';
+import { PAL } from './atlas.js?v=0.13.0';
+import { resetScene, snapToScenePixel } from './scene-canvas.js?v=0.13.0';
+import { drawBasketBack, drawBasketFood, drawBasketFront } from './fryer-basket.js?v=0.13.0';
 
 export const W = 180, H = 240;
 const CX = 90, OIL_Y = 155, BODY_Y = 200, UP_Y = 128, DOWN_Y = 165;
@@ -171,7 +171,7 @@ export function createScene(atlas, { reduce = false } = {}) {
                 tilt += (targetTilt - tilt) * Math.min(1, dt * 12);
             }
             basketX = nextX;
-            if (st.phase === 'frying') {
+            if (!reduce && st.phase === 'frying') {
                 const near = Math.max(0, 1 - Math.abs(st.t - st.center) / 6);
                 acc += (2 + 14 * near) * dt;
                 while (acc >= 1) {
@@ -256,6 +256,10 @@ export function createScene(atlas, { reduce = false } = {}) {
             atlas.draw(ctx, 'oil', CX, OIL_Y, time);
             ctx.restore();
             for (const bubble of bubbles) atlas.draw(ctx, 'bubble', bubble.x, Math.round(bubble.y), bubble.age);
+            if (reduce && st.phase === 'frying') atlas.draw(ctx, 'bubble', basketX - 10, OIL_SURFACE_Y, 0);
+            if (st.phase === 'frying' && st.zone !== 'raw') {
+                atlas.draw(ctx, st.zone === 'burnt' ? 'smoke' : 'steam', basketX + 8, OIL_SURFACE_Y - 4, reduce ? 0 : time);
+            }
             drawFrontMesh(ctx, atlas, basketX, basketY, tilt, 0, OIL_SURFACE_Y);
             drawFrontMesh(ctx, atlas, basketX, basketY, tilt, OIL_SURFACE_Y, BASIN_FRONT_Y, WET_MESH_ALPHA);
             for (const effect of fx) {
@@ -267,9 +271,7 @@ export function createScene(atlas, { reduce = false } = {}) {
                     atlas.draw(ctx, effect.frame, 0, 0);
                     ctx.restore();
                 } else {
-                    const x = Math.round(effect.x), y = Math.round(effect.y);
-                    ctx.fillStyle = PAL.ink; ctx.fillRect(x - 4, y - 2, 8, 4);
-                    ctx.fillStyle = PAL.gold; ctx.fillRect(x - 3, y - 1, 6, 2);
+                    atlas.draw(ctx, 'heat.oil_drop', effect.x, effect.y, effect.age);
                 }
             }
             drawMeter(ctx, st, viewTop);

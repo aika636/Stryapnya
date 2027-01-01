@@ -1,7 +1,7 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { baseComponent, cutIngredient } from './recipe-parts.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { baseComponent, cutIngredient } from './recipe-parts.js?v=0.13.0';
 
-import { assemble, cutGroup, dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.12.1';
+import { assemble, cutGroup, dish, dose, mix, option, serve, turn } from './popular-recipe-parts.js?v=0.13.0';
 
 const pizzaDough = mix('mix_pizza', 'Замесить тесто', 'pizza_dough', ['flour', 'water', 'yeast'], 'pizza.mixed');
 const pizzaShape = { id: 'shape_pizza', label: 'Раскатать круг', verb: 'shape', zone: 'table',
@@ -73,7 +73,7 @@ const olivier = dish('olivier', 'Оливье', [...boilOlivier.inputs, 'bologna
 const pancakeBatter = mix('mix_pancakes', 'Смешать тесто для панкейков', 'pancake_batter',
     ['flour', 'milk', 'egg', 'sugar', 'baking_powder'], 'pancakes.batter');
 const pourPancakes = dose('pour_pancakes', 'Налить тесто кругом', 'heat', ['pancakes.batter'], 'pancakes.poured', 'pancake_batter');
-const fryPancakes = turn('fry_pancakes', 'Пожарить панкейки', 'pancakes', 'pancakes.poured', BALANCE.pancakes.pan);
+const fryPancakes = turn('fry_pancakes', 'Пожарить панкейк', 'pancakes', 'pancakes.poured', BALANCE.pancakes.pan);
 const maple = dose('pour_maple', 'Полить кленовым сиропом', 'table', ['pancakes.fried', 'maple_syrup'], 'pancakes.syrup', 'maple');
 const pancakeTechnique = { mix_pancakes: 0.2, pour_pancakes: 0.25, fry_pancakes: 0.55 };
 

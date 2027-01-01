@@ -1,6 +1,6 @@
-import { COCOA_OUTCOMES, MASH_OUTCOMES } from './dish-outcomes.js?v=0.12.1';
-import { CAESAR_OUTCOMES, CARBONARA_OUTCOMES, OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.12.1';
-import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.12.1';
+import { COCOA_OUTCOMES, MASH_OUTCOMES } from './dish-outcomes.js?v=0.13.0';
+import { CAESAR_OUTCOMES, CARBONARA_OUTCOMES, OLIVIER_OUTCOMES } from './dish-outcomes.js?v=0.13.0';
+import { LEMONADE_PRESENTATION, MOON_PORRIDGE_OUTCOMES, PORRIDGE_OUTCOMES } from './dish-outcomes.js?v=0.13.0';
 
 const MIX_OUTCOMES = {
     labels: { smooth: 'Однородно', lumpy: 'Комочки', splashed: 'Брызги' },
@@ -78,11 +78,23 @@ const YOLKS = {
 
 const SHRIMP_CAESAR = {
     ...CAESAR_OUTCOMES,
-    labels: { ...CAESAR_OUTCOMES.labels, dry_chicken: 'Сухие креветки' },
-    comments: { ...CAESAR_OUTCOMES.comments, dry_chicken: ['Креветки стали упругими, как хвостики от пружин.'] },
+    labels: { ...CAESAR_OUTCOMES.labels, dry_chicken: 'Сухие креветки', raw_shrimp: 'Креветки сыроваты',
+        burnt_shrimp: 'Креветки сгорели' },
+    titles: { ...CAESAR_OUTCOMES.titles, raw_shrimp: ['Бледные хвостики'], burnt_shrimp: ['Хвостики с угольком'] },
+    comments: { ...CAESAR_OUTCOMES.comments, dry_chicken: ['Креветки стали упругими, как хвостики от пружин.'],
+        raw_shrimp: ['Хвостики едва порозовели. Им ещё бы немного жара.'],
+        burnt_shrimp: ['От розовых хвостиков осталась чёрная корочка.'] },
 };
 
-const OLIVIER = { ...OLIVIER_OUTCOMES, labels: { ...OLIVIER_OUTCOMES.labels, smooth: 'Равномерно перемешано' } };
+export function caesarPresentationKey(result) {
+    return result?.labels?.find(label => ['raw_chicken', 'burnt_chicken', 'raw_shrimp', 'burnt_shrimp'].includes(label));
+}
+
+const OLIVIER = {
+    ...OLIVIER_OUTCOMES,
+    labels: { ...OLIVIER_OUTCOMES.labels, smooth: 'Равномерно перемешано', vegetables_overcooked: 'Овощи разварились' },
+    titles: { ...OLIVIER_OUTCOMES.titles, vegetables_overcooked: ['Оливье с разваренными овощами'] },
+};
 
 const THIRTEEN_MIX_COMMENTS = {
     thirteen_noodles: ['Ложка распределила соус между прядями.', 'Сыр остался отдельными комками.'],

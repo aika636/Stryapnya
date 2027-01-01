@@ -1,10 +1,8 @@
 {
-  "size": [
-    1208,
-    4172
-  ],
+  "size": [1208, 5700],
   "scale": 2,
   "frames": {
+    "herring.layer.8.smeared": {"rect":[2,5532,202,166],"pivot":[101,162]},
     "herring.ring": {
       "rect": [
         0,
@@ -2248,6 +2246,55 @@
         23,
         63
       ]
-    }
-  }
+    },
+    "gingerbread.cutouts.raw": {"rect":[0,4172,147,69],"pivot":[73,66]},
+    "gingerbread.cutouts.torn.raw": {"rect":[147,4172,147,69],"pivot":[73,66]},
+    "gingerbread.cutouts.tree.torn": {"rect":[294,4172,52,69],"pivot":[26,60]},
+    "oven.gingerbread.torn.overdone": {"rect":[346,4172,198,117],"pivot":[99,113]},
+    "gingerbread.serve.torn.overdone": {"rect":[544,4172,220,102],"pivot":[110,98]},
+    "oven.gingerbread.torn.burnt": {"rect":[764,4172,198,117],"pivot":[99,113]},
+    "gingerbread.serve.torn.burnt": {"rect":[962,4172,220,102],"pivot":[110,98]},
+    "medovik.sheets.uneven": {"rect":[0,4289,180,129],"pivot":[90,122]},
+    "medovik.open.uneven": {"rect":[180,4289,214,136],"pivot":[107,129]},
+    "medovik.stack.6.uneven": {"rect":[394,4289,208,152],"pivot":[104,145]},
+    "medovik.coated.uneven": {"rect":[602,4289,214,150],"pivot":[107,143]},
+    "medovik.stack.1.uneven": {"rect":[816,4289,208,155],"pivot":[104,148]},
+    "medovik.stack.2.uneven": {"rect":[0,4444,208,155],"pivot":[104,148]},
+    "medovik.stack.3.uneven": {"rect":[208,4444,208,155],"pivot":[104,148]},
+    "medovik.stack.4.uneven": {"rect":[416,4444,208,155],"pivot":[104,148]},
+    "medovik.stack.5.uneven": {"rect":[624,4444,208,157],"pivot":[104,150]},
+    "medovik.disk.uneven": {"rect":[832,4444,102,84],"pivot":[51,77]},
+    "medovik.disk.burnt.uneven": {"rect":[934,4444,102,84],"pivot":[51,77]},
+    "medovik.stack.1.burnt.uneven": {"rect":[0,4601,208,155],"pivot":[104,148]},
+    "medovik.stack.2.burnt.uneven": {"rect":[208,4601,208,157],"pivot":[104,150]},
+    "medovik.stack.3.burnt.uneven": {"rect":[416,4601,208,157],"pivot":[104,150]},
+    "medovik.stack.4.burnt.uneven": {"rect":[624,4601,208,157],"pivot":[104,150]},
+    "medovik.stack.5.burnt.uneven": {"rect":[832,4601,208,160],"pivot":[104,153]},
+    "medovik.stack.6.burnt.uneven": {"rect":[0,4761,208,155],"pivot":[104,148]},
+    "medovik.coated.burnt.uneven": {"rect":[208,4761,214,150],"pivot":[107,143]},
+    "medovik.open.burnt.uneven": {"rect":[422,4761,214,136],"pivot":[107,129]},
+    "medovik.disk.pale.uneven": {"rect":[636,4761,102,84],"pivot":[51,77]},
+    "medovik.stack.1.pale.uneven": {"rect":[738,4761,208,155],"pivot":[104,148]},
+    "medovik.stack.2.pale.uneven": {"rect":[946,4761,208,155],"pivot":[104,148]},
+    "medovik.stack.3.pale.uneven": {"rect":[0,4916,208,155],"pivot":[104,148]},
+    "medovik.stack.4.pale.uneven": {"rect":[208,4916,208,155],"pivot":[104,148]},
+    "medovik.stack.5.pale.uneven": {"rect":[416,4916,208,157],"pivot":[104,150]},
+    "medovik.stack.6.pale.uneven": {"rect":[624,4916,208,152],"pivot":[104,145]},
+    "medovik.coated.pale.uneven": {"rect":[832,4916,214,150],"pivot":[107,143]},
+    "medovik.open.pale.uneven": {"rect":[0,5073,214,136],"pivot":[107,129]},
+    "medovik.disk.overdone.uneven": {"rect":[214,5073,102,84],"pivot":[51,77]},
+    "medovik.stack.1.overdone.uneven": {"rect":[316,5073,208,155],"pivot":[104,148]},
+    "medovik.stack.2.overdone.uneven": {"rect":[524,5073,208,157],"pivot":[104,150]},
+    "medovik.stack.3.overdone.uneven": {"rect":[732,5073,208,157],"pivot":[104,150]},
+    "medovik.stack.4.overdone.uneven": {"rect":[940,5073,208,157],"pivot":[104,150]},
+    "medovik.stack.5.overdone.uneven": {"rect":[0,5230,208,160],"pivot":[104,153]},
+    "medovik.stack.6.overdone.uneven": {"rect":[208,5230,208,155],"pivot":[104,148]},
+    "medovik.coated.overdone.uneven": {"rect":[416,5230,214,150],"pivot":[107,143]},
+    "medovik.open.overdone.uneven": {"rect":[630,5230,214,136],"pivot":[107,129]},
+    "oven.medovik.raw.uneven": {"rect":[844,5230,198,144],"pivot":[99,140]},
+    "oven.medovik.pale.uneven": {"rect":[0,5390,198,123],"pivot":[99,119]},
+    "oven.medovik.golden.uneven": {"rect":[198,5390,198,139],"pivot":[99,135]},
+    "oven.medovik.overdone.uneven": {"rect":[396,5390,198,140],"pivot":[99,136]},
+    "oven.medovik.burnt.uneven": {"rect":[594,5390,198,140],"pivot":[99,136]}
+}
 }

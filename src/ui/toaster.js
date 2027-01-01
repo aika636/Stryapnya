@@ -1,5 +1,5 @@
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { thirteenHeatPortion } from '../data/party-thirteen-art.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { thirteenHeatPortion } from '../data/party-thirteen-art.js?v=0.13.0';
 
 const BODY = { x: 53, y: 185, scale: .82 };
 const BOARD = { x: 133, y: 209, scaleX: .64, scaleY: .55 };

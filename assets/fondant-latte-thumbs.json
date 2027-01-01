@@ -1,57 +1,33 @@
 {
+  "scale": 2,
   "size": [
     360,
-    100
+    108
   ],
-  "scale": 2,
   "frames": {
-    "oven.fondant.golden": {
-      "rect": [
-        0,
-        0,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "album.fondant||": {
-      "rect": [
-        0,
-        0,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "latte.cup.full": {
-      "rect": [
-        180,
-        0,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    },
-    "album.latte||": {
-      "rect": [
-        180,
-        0,
-        180,
-        100
-      ],
-      "pivot": [
-        90,
-        98
-      ]
-    }
+    "oven.fondant.golden": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "album.fondant||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "latte.cup.full": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "album.latte||": [
+      180,
+      0,
+      180,
+      108
+    ]
   }
 }

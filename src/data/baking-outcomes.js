@@ -1,9 +1,9 @@
-import { ELEVEN_SHAPE_OUTCOMES } from './party-eleven-outcomes.js?v=0.12.1';
-import { ROAST_CHICKEN_HEAT } from './world-kitchen-outcomes.js?v=0.12.1';
-import { LASAGNA_HEAT, WEDGES_HEAT } from './oven-and-snack-outcomes.js?v=0.12.1';
-import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.12.1';
+import { ELEVEN_SHAPE_OUTCOMES } from './party-eleven-outcomes.js?v=0.13.0';
+import { ROAST_CHICKEN_HEAT } from './world-kitchen-outcomes.js?v=0.13.0';
+import { LASAGNA_HEAT, WEDGES_HEAT } from './oven-and-snack-outcomes.js?v=0.13.0';
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.13.0';
 
-import { PIZZA_OUTCOMES } from './dish-outcomes.js?v=0.12.1';
+import { PIZZA_OUTCOMES } from './dish-outcomes.js?v=0.13.0';
 
 const CRUST = { pale: 'Бледные', golden: 'Золотистые', overdone: 'Подгорели снизу',
     burnt: 'Уголь', uneven_crust: 'Неровная корочка' };
@@ -104,9 +104,9 @@ export const OVEN_OUTCOMES = {
 export const SHAPE_OUTCOMES = {
     labels: { even: 'Ровно', crooked: 'Кривовато', overpressed: 'Пережал', underpressed: 'Недожал' },
     titles: { even: ['Тесто по форме'], crooked: ['У теста свой почерк'],
-        overpressed: ['Пирожок с ухом'], underpressed: ['Комок с планами'] },
+        overpressed: ['Слишком тонкое тесто'], underpressed: ['Комок с планами'] },
     comments: { even: ['Контур сошёлся со всех сторон.'], crooked: ['Один край решил расти сам по себе.'],
-        overpressed: ['Начинка уже выглянула поздороваться.'], underpressed: ['Тесто всё ещё держится комком.'] },
+        overpressed: ['Тесто слишком сильно расплющилось.'], underpressed: ['Тесто всё ещё держится комком.'] },
 };
 
 const PELMENI_SHAPE = {
@@ -141,7 +141,7 @@ const HOMESTYLE_SHAPES = {
             overpressed: ['Тесто порвалось под пальцами.'], underpressed: ['Края разошлись, и сыр вытекает.'] }),
     shawarma: baking(
         { even: 'Плотная шаурма', crooked: 'Неровный свёрток', overpressed: 'Начинку выдавило', underpressed: 'Шов разошёлся',
-            pale: 'Сырая курица', burnt: 'Курица сгорела', overdone: 'Сухая курица', dry: 'Мало соуса', soggy: 'Лаваш размок' },
+            pale: 'Курица сырая внутри', burnt: 'Курица сгорела', overdone: 'Сухая курица', dry: 'Мало соуса', soggy: 'Лаваш размок' },
         { even: 'Всё в лаваше', crooked: 'Шаурма набекрень', overpressed: 'Побег помидора', underpressed: 'Шаурма нараспашку',
             pale: 'Курица торопилась', burnt: 'Уголь в лаваше', overdone: 'Куриный сухарик', dry: 'В поисках соуса', soggy: 'Майонезный прорыв' },
         { even: ['Последний кусочек огурца пытался сбежать. Лаваш его удержал.'], crooked: ['Один край потолще, второй похрустывает.'],
@@ -212,10 +212,26 @@ const HOLIDAY_SHAPES = {
     ),
 };
 
+const FLATBREAD_SHAPE = baking(
+    { even: 'Ровная лепёшка', crooked: 'Неровная толщина', overpressed: 'Слишком тонко', underpressed: 'Слишком толсто' },
+    { even: 'Лепёшка по форме', crooked: 'Край толще середины', overpressed: 'Лепёшка распласталась', underpressed: 'Толстая лепёшка' },
+    { even: ['Основа разошлась ровным слоем.'], crooked: ['Лепёшка вышла разной толщины.'],
+        overpressed: ['Тесто раскатано слишком тонко.'], underpressed: ['Середина лепёшки ещё толстая.'] },
+);
+
+const KHINKALI_SHAPE = baking(
+    { even: 'Крепкие складки', crooked: 'Шов разошёлся', overpressed: 'Тесто смялось', underpressed: 'Складки разошлись' },
+    { even: 'Три закрытых хинкали', crooked: 'Неровные складки', overpressed: 'Перетянутая верхушка', underpressed: 'Открытый шов' },
+    { even: ['Складки плотно собраны над начинкой.'], crooked: ['У одной заготовки складки держатся слабее.'],
+        overpressed: ['Верхушка смялась от сильного нажима.'], underpressed: ['Складки ещё не держат начинку.'] },
+);
+
 export function shapePresentation(step) {
     if (step?.verb !== 'shape') return;
     if (step.params.form === 'sushi_roll') return ROLL_SHAPE;
+    if (step.params.form === 'pizza') return FLATBREAD_SHAPE;
     if (step.params.form === 'pelmeni') return PELMENI_SHAPE;
+    if (step.params.form === 'khinkali') return KHINKALI_SHAPE;
     const formOutcomes = HOMESTYLE_SHAPES[step.params.form] ?? HOLIDAY_SHAPES[step.params.form] ??
         ELEVEN_SHAPE_OUTCOMES[step.params.form];
     if (formOutcomes) return formOutcomes;
@@ -225,6 +241,11 @@ export function shapePresentation(step) {
         titles: { even: ['Три щелчка формочкой'], crooked: ['Края с характером'], overpressed: ['Тонкие как бумага'], underpressed: ['Ещё держатся за тесто'] },
         comments: { even: ['Формочка оставила три ровных печенья.'], crooked: ['Кромка местами потянулась за формочкой.'],
             overpressed: ['Песочное тесто расплющилось под формочкой.'], underpressed: ['Формочка едва оставила след.'] },
+    };
+    if (step.params.form === 'pirozhok') return {
+        ...SHAPE_OUTCOMES,
+        titles: { ...SHAPE_OUTCOMES.titles, overpressed: ['Пирожок с ухом'] },
+        comments: { ...SHAPE_OUTCOMES.comments, overpressed: ['Начинка уже выглянула поздороваться.'] },
     };
     if (step.params.form !== 'loaf') return SHAPE_OUTCOMES;
     return {

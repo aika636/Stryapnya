@@ -1,6 +1,6 @@
-import { DOSE_GRIP } from './dose-controls.js?v=0.12.1';
-import { doseSourceFill, drawRecessedSurface, vesselLevelFrame } from './pour-effects.js?v=0.12.1';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
+import { DOSE_GRIP } from './dose-controls.js?v=0.13.0';
+import { doseSourceFill, drawRecessedSurface, vesselLevelFrame } from './pour-effects.js?v=0.13.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.0';
 
 const TILT_STEPS = 12;
 const HAND_Y = 137;
@@ -53,7 +53,7 @@ const WATER_REST = { x: 39, y: 169, contactX: 20, contactY: 14, radiusX: 13, rad
 const PITCHER_HOME_Y = 162;
 const SOY_HOME = { x: 19, y: 182 };
 const PITCHER_FOOT_Y = { coffee: 1, ramen_broth: 1, milkshake: 8, soy_sauce: 24 };
-const CHOCOLATE_REST = { x: 70, y: 130, contactX: 13, contactY: 14, radiusX: 12, radiusY: 2.5 };
+const CHOCOLATE_REST = { x: 29, y: 163, contactX: 13, contactY: 14, radiusX: 12, radiusY: 2.5 };
 // Контуры горловины и корпуса в пикселях спрайта, по обе стороны переднего ободка.
 const CHOCOLATE_OPENING = [[23, 9], [26, 6], [36, 3], [49, 4], [59, 5], [70, 5], [76, 8],
     [68, 9], [62, 11], [55, 13], [45, 14], [34, 14], [27, 12]];
@@ -83,7 +83,7 @@ const SOURCES = {
     semolina: { ...SAME_PACKET, oldLip: [17, -15], body: '#E8C387', light: '#FFF0BB', edge: '#B68B58', grains: true },
     batter: { ...BATTER_BOWL, oldLip: [28, 4], body: '#EAC387', light: '#FFF0C2', edge: '#A97542' },
     sugar: { frame: 'big.powdered_sugar', oldLip: [15, -33], body: '#F3E4CF', light: '#FFFAE3', edge: '#BDB7A5', grains: true },
-    water: { lipX: 38, lipY: -33, angle: 0.88, oldLip: [5, -19], body: '#B5DDE1', light: '#EBFBF3', edge: '#8BB7BF' },
+    water: { lipX: 38, lipY: -33, angle: 0.88, oldLip: [5, -19], body: '#F2EFE684', light: '#FFFDF4D8', edge: '#FAF9F48A' },
     syrup: { oldLip: [14, -14], oldGrip: [-12, -6], body: '#DEA12E', light: '#FFDB76', edge: '#A26429' },
     chocolate: { oldLip: [18, -11], oldGrip: [-13, 0], body: '#92523B', light: '#CD9270', edge: '#542C26' },
     punch: { oldLip: [18, -12], oldGrip: [-18, -6], body: '#CE6838', light: '#FFAE68', edge: '#8E3B28' },
@@ -126,8 +126,19 @@ function drawPitcherLiquid(ctx, pose, tilt, amount) {
     for (const [x, y] of SHAKE_WALL) ctx.lineTo(x, y);
     ctx.closePath();
     ctx.clip();
-    ctx.fillStyle = '#C5C5D8';
+    const glass = ctx.createLinearGradient(-18, -14, 17, -8);
+    glass.addColorStop(0, '#85859F');
+    glass.addColorStop(.24, '#BEC2D6');
+    glass.addColorStop(.59, '#9297B1');
+    glass.addColorStop(.83, '#B3B7CE');
+    glass.addColorStop(1, '#7C819E');
+    ctx.fillStyle = glass;
     ctx.fillRect(-18, -33, 42, 39);
+    const base = ctx.createRadialGradient(0, 3, 0, 0, 3, 15);
+    base.addColorStop(0, '#DCE0E99C');
+    base.addColorStop(1, '#DCE0E900');
+    ctx.fillStyle = base;
+    ctx.fillRect(-18, -7, 42, 13);
     ctx.save();
     // Стенка поворачивается, а поверхность напитка остаётся горизонтальной.
     ctx.rotate(-pose.angle);
@@ -247,7 +258,13 @@ function drawSyrupLiquid(ctx, placement, state) {
     for (const [x, y] of SYRUP_WALL) ctx.lineTo(x, y);
     ctx.closePath();
     ctx.clip();
-    ctx.fillStyle = '#B8C0B9';
+    const glass = ctx.createLinearGradient(-7, 5, 23, 10);
+    glass.addColorStop(0, '#838E80');
+    glass.addColorStop(.24, '#BBC9B5');
+    glass.addColorStop(.62, '#9BA693');
+    glass.addColorStop(.87, '#CAD0BC');
+    glass.addColorStop(1, '#8C8D78');
+    ctx.fillStyle = glass;
     ctx.fillRect(-8, -9, 34, 27);
     if (fill > 0) {
         ctx.save();
@@ -272,7 +289,10 @@ function drawChocolateLiquid(ctx, placement, state) {
     const restLevel = CHOCOLATE_FLOOR_Y + (CHOCOLATE_FULL_LEVEL_Y - CHOCOLATE_FLOOR_Y) * fill;
     const reach = Math.min(1, state.tilt / CHOCOLATE_REACH_TILT);
     const level = snapToScenePixel(restLevel + (nose.y - y - restLevel) * reach * fill);
-    for (const [wall, glass] of [[CHOCOLATE_OPENING, '#C7A99A'], [CHOCOLATE_BODY, '#936B5C']]) {
+    for (const [wall, colors] of [
+        [CHOCOLATE_OPENING, ['#89675C', '#C7A99A', '#9E7C6A']],
+        [CHOCOLATE_BODY, ['#725951', '#AB8C7A', '#826459']],
+    ]) {
         ctx.save();
         ctx.beginPath();
         for (const [x, y] of wall) {
@@ -280,6 +300,10 @@ function drawChocolateLiquid(ctx, placement, state) {
         }
         ctx.closePath();
         ctx.clip();
+        const glass = ctx.createLinearGradient(-12, -8, 24, 4);
+        glass.addColorStop(0, colors[0]);
+        glass.addColorStop(.48, colors[1]);
+        glass.addColorStop(1, colors[2]);
         ctx.fillStyle = glass;
         ctx.fillRect(-18, -16, 48, 34);
         ctx.fillStyle = '#5B302644';

@@ -1,19 +1,19 @@
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.1';
-import { thirteenOutcome, THIRTEEN_OUTCOMES } from '../data/party-thirteen-outcomes.js?v=0.12.1';
-import { twelveHeatLabel, twelveOutcome, twelveTitles } from '../data/party-twelve-outcomes.js?v=0.12.1';
-import { elevenDishOutcome, elevenTitles } from '../data/party-eleven-outcomes.js?v=0.12.1';
-import { NEW_YEAR_LABELS, NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.12.1';
-import { newYearOutcome } from '../data/new-year-art.js?v=0.12.1';
-import { TACOS_FILLED } from '../data/world-kitchen-outcomes.js?v=0.12.1';
-import { mashPlateOutcome } from '../data/popular-frames.js?v=0.12.1';
-import { BURGER_OUTCOMES, MASH_PLATE_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES } from '../data/dish-outcomes.js?v=0.12.1';
-import { dosePresentation } from '../data/dose-outcomes.js?v=0.12.1';
-import { shapePresentation } from '../data/baking-outcomes.js?v=0.12.1';
-import { deriveSeed, pickIdx } from './rng.js?v=0.12.1';
-import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.12.1';
-import { cutPresentation } from '../data/cut-outcomes.js?v=0.12.1';
-import { mixPresentation } from '../data/mix-outcomes.js?v=0.12.1';
-import { RECIPES } from '../data/recipes.js?v=0.12.1';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.0';
+import { thirteenOutcome, THIRTEEN_OUTCOMES } from '../data/party-thirteen-outcomes.js?v=0.13.0';
+import { twelveHeatLabel, twelveOutcome, twelveTitles } from '../data/party-twelve-outcomes.js?v=0.13.0';
+import { elevenDishOutcome, elevenTitles } from '../data/party-eleven-outcomes.js?v=0.13.0';
+import { NEW_YEAR_LABELS, NEW_YEAR_TITLES } from '../data/new-year-outcomes.js?v=0.13.0';
+import { newYearOutcome } from '../data/new-year-art.js?v=0.13.0';
+import { TACOS_FILLED } from '../data/world-kitchen-outcomes.js?v=0.13.0';
+import { mashPlateOutcome } from '../data/popular-frames.js?v=0.13.0';
+import { BURGER_OUTCOMES, FAULT_OUTCOMES, MASH_PLATE_OUTCOMES, SUNDAE_OUTCOMES, TIRAMISU_OUTCOMES } from '../data/dish-outcomes.js?v=0.13.0';
+import { dosePresentation } from '../data/dose-outcomes.js?v=0.13.0';
+import { shapePresentation } from '../data/baking-outcomes.js?v=0.13.0';
+import { deriveSeed, pickIdx } from './rng.js?v=0.13.0';
+import { HEAT_OUTCOMES, heatPresentation } from '../data/heat-outcomes.js?v=0.13.0';
+import { cutPresentation } from '../data/cut-outcomes.js?v=0.13.0';
+import { caesarPresentationKey, mixPresentation } from '../data/mix-outcomes.js?v=0.13.0';
+import { RECIPES } from '../data/recipes.js?v=0.13.0';
 
 const ASSEMBLY_PRESENTATIONS = { 'tacos.filled': TACOS_FILLED, 'sundae.scooped': SUNDAE_OUTCOMES, 'burger.stacked': BURGER_OUTCOMES, 'tiramisu.layered': TIRAMISU_OUTCOMES };
 const presentation = step => cutPresentation(step) ?? mixPresentation(step) ?? shapePresentation(step) ??
@@ -71,7 +71,8 @@ export function titleFor(result, seed, step) {
     const titles = step ? presentation(step)?.titles ?? {} : TITLES;
     const g = result.outcome === 'golden';
     const key = g && result.missed && titles.clumped ? 'clumped' : g && result.escaped && titles.escaped ? 'escaped' : result.outcome;
-    const list = titles[key] || titles.pale;
+    const overcooked = step?.params.product === 'olivier' && result.labels?.includes('vegetables_overcooked');
+    const list = titles[caesarPresentationKey(result) ?? (overcooked ? 'vegetables_overcooked' : key)] || titles.pale;
     if (!list) return null;
     return list[pickIdx(seed, list.length, 1)];
 }
@@ -102,6 +103,15 @@ function dishTitleOutcomes(step, titles) {
 export const titleId = title => deriveSeed(0, title).toString(36);
 
 export function titlesForRecipe(recipe) {
+    const faults = Object.values(FAULT_OUTCOMES[recipe.id] ?? {}).map(([name]) => ({ id: titleId(name), name }));
+    const own = isThirteen(recipe) || NEW_YEAR_TITLES[recipe.id] || twelveTitles(recipe.id).length || elevenTitles(recipe);
+    // Сгоревший этап вне финальной порции тоже даёт титул.
+    const burnt = (own ? [] : recipe.steps.flatMap(step => ['burnt', 'monolith'].flatMap(outcome => presentation(step)?.titles?.[outcome] ?? [])))
+        .map(name => ({ id: titleId(name), name }));
+    return [...new Map([...preparedTitles(recipe), ...faults, ...burnt].map(title => [title.id, title])).values()];
+}
+
+function preparedTitles(recipe) {
     const bases = recipe.components.filter(component => component.role === 'base');
     const names = new Set(bases.some(component => component.required) ? [MISSING_BASE_TITLE] : []);
     if (Object.hasOwn(NEW_YEAR_TITLES, recipe.id)) {
@@ -147,10 +157,45 @@ export function titlesForRecipe(recipe) {
     return [...names].map(name => ({ id: titleId(name), name }));
 }
 
+/** Итог, который есть у блюд с собственной таблицей исходов; у остальных undefined. */
+function dishStage(dish, recipe) {
+    if (isThirteen(recipe)) return thirteenOutcome(recipe, dish.components)?.stage;
+    const own = twelveOutcome(recipe?.id, dish.components) ?? elevenDishOutcome(recipe, dish.components);
+    if (own) return own.stage;
+    const base = dish.components.find(c => c.role === 'base');
+    if (NEW_YEAR_TITLES[recipe?.id]) return newYearOutcome(recipe.id, base?.tags);
+    const cutlets = dish.components.find(c => c.id === 'cutlets');
+    if (recipe?.id === 'mashed_potatoes' && base?.produced && cutlets?.produced) {
+        return mashPlateOutcome({ ...base, id: 'potato_mash.mixed', outcome: base.result.outcome }, cutlets.result);
+    }
+}
+
+/** Сгоревший или сырой этап, о котором должны сказать титул и реплика. Удачный итог финальной порции его не скрывает. */
+export function dishFault(dish, recipe, seed = 0) {
+    const bases = dish.components.filter(c => c.role === 'base');
+    const stage = dishStage(dish, recipe);
+    if (!dish.faults || bases.some(c => c.required && !c.produced)) return null;
+    const burnt = ({ result }) => ['burnt', 'monolith'].includes(result.outcome);
+    // Провал самой порции основы с готовыми титулом и репликой описывает обычный разбор.
+    if (stage === undefined && bases.some(c => c.critical && (c.result?.critical || c.result && burnt(c)) &&
+        presentation(componentStep(recipe, recipe.components.find(x => x.id === c.id)))?.titles?.[c.result.outcome])) return null;
+    const based = ({ stepId }) => bases.some(c => c.techniques?.some(t => t.stepId === stepId));
+    const [worst] = [...dish.faults].sort((a, b) => burnt(b) - burnt(a) || based(b) - based(a));
+    const step = recipe.steps.find(s => s.id === worst.stepId);
+    const [title, ...comments] = burnt(worst) ? FAULT_OUTCOMES[recipe.id]?.[step.id] ?? [] : [];
+    if (!title && (stage ?? 'golden') !== 'golden') return null;
+    if (title) return { step, result: worst.result, title, comments };
+    // Без своих текстов этапа сбой описывает обычный разбор.
+    return presentation(step)?.titles?.[worst.result.outcome]
+        ? { step, result: worst.result, title: titleFor(worst.result, seed, step), comments: null } : null;
+}
+
 /** Титул блюда по самой заметной черте: провал основы, затем её метка, затем общий по звёздам. */
 export function titleForDish(dish, stars, seed, recipe = RECIPES[dish.recipeId]) {
     const bases = dish.components.filter(c => c.role === 'base');
     if (bases.some(c => c.required && !c.produced)) return MISSING_BASE_TITLE;
+    const fault = dishFault(dish, recipe, seed);
+    if (fault?.title) return fault.title;
     const eleven = (isThirteen(recipe) ? thirteenOutcome(recipe, dish.components) : twelveOutcome(recipe?.id, dish.components)) ?? elevenDishOutcome(recipe, dish.components);
     if (eleven) return eleven.title;
     const newYearTitles = NEW_YEAR_TITLES[recipe?.id];

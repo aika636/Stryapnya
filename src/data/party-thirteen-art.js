@@ -27,6 +27,12 @@ export function noodlesState(tags) {
     return 'golden';
 }
 
+export function noodlesBeforeMix(tags) {
+    if (hot(tags, 'noodles_boil')) return 'noodles.mush_split.unmixed';
+    if (tags.includes('noodles_boil_pale')) return 'noodles.firm.unmixed';
+    return 'noodles.split.unmixed';
+}
+
 export function cakeState(tags) {
     if (tags.includes('cheesecake_bake_burnt')) return 'burnt';
     if (tags.includes('cheesecake_bake_overdone')) return 'cracked';
@@ -91,7 +97,7 @@ export const okroshkaDryFrames = OKROSHKA_TEXTURES.flatMap(stage =>
 
 const NOODLE_STATES = ['golden', 'firm', 'mush', 'split', 'mush_split'];
 const NOODLE_FALL = ['strands', 'firm', 'golden', 'split'].map(stage => 'noodles.fall.' + stage);
-const NOODLE_UNMIXED = ['noodles.split.unmixed', 'noodles.mush_split.unmixed'];
+const NOODLE_UNMIXED = ['noodles.split.unmixed', 'noodles.mush_split.unmixed', 'noodles.firm.unmixed'];
 const NOODLE_PORTIONS = ['drained', 'softening', 'soft', ...NOODLE_STATES].flatMap(stage =>
     [1, 2, 3].map(index => `noodles.${stage}.portion.${index}`));
 const SOUP_CUTS = ['potato', 'egg', 'cucumber', 'radish', 'sausage', 'dill', 'onion'].flatMap(kind =>
@@ -182,7 +188,7 @@ export const THIRTEEN_HOT = ['noodles_boil', 'cheesecake_bake',
     'okroshka_boil', 'okroshka_boil_egg', 'avocado_toast_bread', 'avocado_toast_poach'];
 
 export const THIRTEEN_MIXES = {
-    thirteen_noodles: ['noodles.drained', 'noodles.golden', 'noodles.split', 'noodles.mush', 'noodles.mush_split', ...NOODLE_UNMIXED],
+    thirteen_noodles: ['noodles.drained', 'noodles.golden', 'noodles.split', 'noodles.mush', 'noodles.mush_split', 'noodles.spoon.coated', ...NOODLE_UNMIXED],
     thirteen_crumbs: ['cake.crumb_mix', 'cake.crumbs', 'cake.crumb_mix_front', 'cake.crumbs_front',
         'cake.crumbs_bowl', 'cake.crumbs_mass', 'cake.crumbs_rim', 'cake.mix_mass.crumbs'],
     thirteen_filling: ['cake.filling_raw', 'cake.filling', 'cake.filling_raw_front', 'cake.filling_front',
@@ -213,7 +219,7 @@ export function thirteenPortion(id, tags = [], outcome) {
     const key = portionKey(id);
     if (!key) return;
     if (key === 'noodles.coated') return thirteenFrame(`noodles.${noodlesState(tags)}`);
-    if (key === 'noodles.seasoned') return thirteenFrame(hot(tags, 'noodles_boil') ? 'noodles.mush_split' : 'noodles.split');
+    if (key === 'noodles.seasoned') return thirteenFrame(noodlesBeforeMix(tags));
     if (key === 'noodles.boiled' || key === 'noodles.drained') {
         return thirteenFrame(hot(tags, 'noodles_boil') ? 'noodles.soft' : tags.includes('noodles_boil_pale') ? 'noodles.softening' : 'noodles.drained');
     }

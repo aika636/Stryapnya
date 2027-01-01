@@ -51,11 +51,16 @@ function cutTravel(piece, addition) {
     return (addition - offset) / .42;
 }
 
+export function okroshkaDrySurface(x, bottom) {
+    return { x, y: bottom - DRY_DEPTH, radiusX: DRY_RADIUS_X, radiusY: DRY_RADIUS_Y };
+}
+
 function drawDryCuts(ctx, atlas, x, bottom, count, stage, addition) {
+    const surface = okroshkaDrySurface(x, bottom);
     for (const piece of PIECES) {
         if (piece.type > count || (piece.type === count && cutTravel(piece, addition) < 1)) continue;
-        const dx = x + piece.x * DRY_RADIUS_X;
-        const dy = bottom - DRY_DEPTH + piece.y * DRY_RADIUS_Y;
+        const dx = surface.x + piece.x * surface.radiusX;
+        const dy = surface.y + piece.y * surface.radiusY;
         drawPiece(ctx, atlas, piece, dx, dy, stage);
     }
 }

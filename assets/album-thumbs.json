@@ -1,1 +1,393 @@
-{"size":[180,6300],"scale":2,"frames":{"album.apple_compote||":[0,0,180,100],"album.beet_soup||":[0,100,180,100],"album.beet_soup||onion":[0,200,180,100],"album.blini|jam+sour_cream|":[0,300,180,100],"album.blini|jam|":[0,400,180,100],"album.blini|sour_cream|":[0,500,180,100],"album.blini||":[0,600,180,100],"album.charlotte|powdered_sugar|":[0,700,180,100],"album.charlotte||":[0,800,180,100],"album.cheese_sandwich||":[0,2400,180,100],"album.chicken_broth|herbs|":[0,900,180,100],"album.chicken_broth||":[0,1000,180,100],"album.cookie_trifle|berries|":[0,1100,180,100],"album.cookie_trifle||":[0,1200,180,100],"album.dragon_egg||":[0,1300,180,100],"album.fried_egg||":[0,1400,180,100],"album.glowcap_soup||":[0,1500,180,100],"album.home_bread||":[0,1600,180,100],"album.hot_sandwich|herbs+mushroom+tomato|":[0,1700,180,100],"album.hot_sandwich|herbs+mushroom|":[0,1800,180,100],"album.hot_sandwich|herbs+tomato|":[0,1900,180,100],"album.hot_sandwich|herbs|":[0,2000,180,100],"album.hot_sandwich|mushroom+tomato|":[0,2100,180,100],"album.hot_sandwich|mushroom|":[0,2200,180,100],"album.hot_sandwich|tomato|":[0,2300,180,100],"album.hot_sandwich||":[0,2400,180,100],"album.meat_bites||":[0,2500,180,100],"album.moon_porridge|star_sugar|":[0,2600,180,100],"album.moon_porridge||":[0,2700,180,100],"album.mushroom_toast||":[0,2800,180,100],"album.omelette_plain|cheese+herbs+mushroom+tomato|":[0,2900,180,100],"album.omelette_plain|cheese+herbs+mushroom|":[0,3000,180,100],"album.omelette_plain|cheese+herbs+tomato|":[0,3100,180,100],"album.omelette_plain|cheese+herbs|":[0,3200,180,100],"album.omelette_plain|cheese+mushroom+tomato|":[0,3300,180,100],"album.omelette_plain|cheese+mushroom|":[0,3400,180,100],"album.omelette_plain|cheese+tomato|":[0,3500,180,100],"album.omelette_plain|cheese|":[0,3600,180,100],"album.omelette_plain|herbs+mushroom+tomato|":[0,3700,180,100],"album.omelette_plain|herbs+mushroom|":[0,3800,180,100],"album.omelette_plain|herbs+tomato|":[0,3900,180,100],"album.omelette_plain|herbs|":[0,4000,180,100],"album.omelette_plain|mushroom+tomato|":[0,4100,180,100],"album.omelette_plain|mushroom|":[0,4200,180,100],"album.omelette_plain|tomato|":[0,4300,180,100],"album.omelette_plain||":[0,4400,180,100],"album.omelette|tomato|":[0,4500,180,100],"album.pirozhki_apple|apple|":[0,4600,180,100],"album.pirozhki_cabbage|cabbage|":[0,4700,180,100],"album.quick_salad||":[0,4800,180,100],"album.semolina_porridge|butter+jam|":[0,4900,180,100],"album.semolina_porridge|butter|":[0,5000,180,100],"album.semolina_porridge|jam|":[0,5100,180,100],"album.semolina_porridge||":[0,5200,180,100],"album.toast_plain|cheese+mushroom|":[0,5300,180,100],"album.toast_plain|cheese|":[0,5400,180,100],"album.toast_plain|mushroom|":[0,5500,180,100],"album.toast_plain||":[0,5600,180,100],"album.veg_salad|herbs|":[0,5700,180,100],"album.veg_salad|herbs|onion":[0,5800,180,100],"album.veg_salad||":[0,5900,180,100],"album.veg_salad||onion":[0,6000,180,100],"album.veg_soup||":[0,6100,180,100],"album.veg_soup||onion":[0,6200,180,100]}}
+{
+  "scale": 2,
+  "size": [
+    1440,
+    864
+  ],
+  "frames": {
+    "album.apple_compote||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "album.beet_soup||": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "album.beet_soup||onion": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "album.blini|jam+sour_cream|": [
+      540,
+      0,
+      180,
+      108
+    ],
+    "album.blini|jam|": [
+      720,
+      0,
+      180,
+      108
+    ],
+    "album.blini|sour_cream|": [
+      900,
+      0,
+      180,
+      108
+    ],
+    "album.blini||": [
+      1080,
+      0,
+      180,
+      108
+    ],
+    "album.charlotte|powdered_sugar|": [
+      1260,
+      0,
+      180,
+      108
+    ],
+    "album.charlotte||": [
+      0,
+      108,
+      180,
+      108
+    ],
+    "album.cheese_sandwich||": [
+      180,
+      108,
+      180,
+      108
+    ],
+    "album.chicken_broth|herbs|": [
+      360,
+      108,
+      180,
+      108
+    ],
+    "album.chicken_broth||": [
+      540,
+      108,
+      180,
+      108
+    ],
+    "album.cookie_trifle|berries|": [
+      720,
+      108,
+      180,
+      108
+    ],
+    "album.cookie_trifle||": [
+      900,
+      108,
+      180,
+      108
+    ],
+    "album.dragon_egg||": [
+      1080,
+      108,
+      180,
+      108
+    ],
+    "album.fried_egg||": [
+      1260,
+      108,
+      180,
+      108
+    ],
+    "album.glowcap_soup||": [
+      0,
+      216,
+      180,
+      108
+    ],
+    "album.home_bread||": [
+      180,
+      216,
+      180,
+      108
+    ],
+    "album.hot_sandwich|herbs+mushroom+tomato|": [
+      360,
+      216,
+      180,
+      108
+    ],
+    "album.hot_sandwich|herbs+mushroom|": [
+      540,
+      216,
+      180,
+      108
+    ],
+    "album.hot_sandwich|herbs+tomato|": [
+      720,
+      216,
+      180,
+      108
+    ],
+    "album.hot_sandwich|herbs|": [
+      900,
+      216,
+      180,
+      108
+    ],
+    "album.hot_sandwich|mushroom+tomato|": [
+      1080,
+      216,
+      180,
+      108
+    ],
+    "album.hot_sandwich|mushroom|": [
+      1260,
+      216,
+      180,
+      108
+    ],
+    "album.hot_sandwich|tomato|": [
+      0,
+      324,
+      180,
+      108
+    ],
+    "album.hot_sandwich||": [
+      180,
+      108,
+      180,
+      108
+    ],
+    "album.meat_bites||": [
+      180,
+      324,
+      180,
+      108
+    ],
+    "album.moon_porridge|star_sugar|": [
+      360,
+      324,
+      180,
+      108
+    ],
+    "album.moon_porridge||": [
+      540,
+      324,
+      180,
+      108
+    ],
+    "album.mushroom_toast||": [
+      720,
+      324,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese+herbs+mushroom+tomato|": [
+      900,
+      324,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese+herbs+mushroom|": [
+      1080,
+      324,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese+herbs+tomato|": [
+      1260,
+      324,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese+herbs|": [
+      0,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese+mushroom+tomato|": [
+      180,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese+mushroom|": [
+      360,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese+tomato|": [
+      540,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|cheese|": [
+      720,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|herbs+mushroom+tomato|": [
+      900,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|herbs+mushroom|": [
+      1080,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|herbs+tomato|": [
+      1260,
+      432,
+      180,
+      108
+    ],
+    "album.omelette_plain|herbs|": [
+      0,
+      540,
+      180,
+      108
+    ],
+    "album.omelette_plain|mushroom+tomato|": [
+      180,
+      540,
+      180,
+      108
+    ],
+    "album.omelette_plain|mushroom|": [
+      360,
+      540,
+      180,
+      108
+    ],
+    "album.omelette_plain|tomato|": [
+      540,
+      540,
+      180,
+      108
+    ],
+    "album.omelette_plain||": [
+      720,
+      540,
+      180,
+      108
+    ],
+    "album.omelette|tomato|": [
+      900,
+      540,
+      180,
+      108
+    ],
+    "album.pirozhki_apple|apple|": [
+      1080,
+      540,
+      180,
+      108
+    ],
+    "album.pirozhki_cabbage|cabbage|": [
+      1260,
+      540,
+      180,
+      108
+    ],
+    "album.quick_salad||": [
+      0,
+      648,
+      180,
+      108
+    ],
+    "album.semolina_porridge|butter+jam|": [
+      180,
+      648,
+      180,
+      108
+    ],
+    "album.semolina_porridge|butter|": [
+      360,
+      648,
+      180,
+      108
+    ],
+    "album.semolina_porridge|jam|": [
+      540,
+      648,
+      180,
+      108
+    ],
+    "album.semolina_porridge||": [
+      720,
+      648,
+      180,
+      108
+    ],
+    "album.toast_plain|cheese+mushroom|": [
+      900,
+      648,
+      180,
+      108
+    ],
+    "album.toast_plain|cheese|": [
+      1080,
+      648,
+      180,
+      108
+    ],
+    "album.toast_plain|mushroom|": [
+      1260,
+      648,
+      180,
+      108
+    ],
+    "album.toast_plain||": [
+      0,
+      756,
+      180,
+      108
+    ],
+    "album.veg_salad|herbs|": [
+      180,
+      756,
+      180,
+      108
+    ],
+    "album.veg_salad|herbs|onion": [
+      360,
+      756,
+      180,
+      108
+    ],
+    "album.veg_salad||": [
+      540,
+      756,
+      180,
+      108
+    ],
+    "album.veg_salad||onion": [
+      720,
+      756,
+      180,
+      108
+    ],
+    "album.veg_soup||": [
+      900,
+      756,
+      180,
+      108
+    ],
+    "album.veg_soup||onion": [
+      1080,
+      756,
+      180,
+      108
+    ]
+  }
+}

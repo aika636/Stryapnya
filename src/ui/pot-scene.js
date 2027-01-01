@@ -1,18 +1,18 @@
-import { drawLiquidTexture, ladleLiquid } from './serving-liquid.js?v=0.12.1';
-import { COPPER_WELL, STEEL_WELL, drawBoilBubble, drawOpenPot, drawPotSurface } from './pot-opening.js?v=0.12.1';
-import { drawThirteenPot } from './party-thirteen-scene.js?v=0.12.1';
-import { drawTwelvePot } from './party-twelve-scene.js?v=0.12.1';
-import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.12.1';
-import { POT, SKIM } from '../core/gesture.js?v=0.12.1';
-import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.12.1';
-import { drawGarnishes } from './portions.js?v=0.12.1';
-import { depthFrame, PAL } from './atlas.js?v=0.12.1';
-import { drawSoupGlow } from './soup-glow.js?v=0.12.1';
-import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.12.1';
-import { drawElevenPot } from './party-eleven-scene.js?v=0.12.1';
-import { drawNewYearHeat } from './new-year-scene.js?v=0.12.1';
-import { drawVesselShadow } from './serving-support.js?v=0.12.1';
-import { drawCompoteSurface } from './compote-scene.js?v=0.12.1';
+import { drawLiquidTexture, ladleLiquid } from './serving-liquid.js?v=0.13.0';
+import { COPPER_WELL, STEEL_WELL, drawBoilBubble, drawCookedMoonRice, drawOpenPot, drawPotLiquid, drawPotSurface } from './pot-opening.js?v=0.13.0';
+import { drawThirteenPot } from './party-thirteen-scene.js?v=0.13.0';
+import { drawTwelvePot } from './party-twelve-scene.js?v=0.13.0';
+import { KHINKALI_SEAM_SUFFIXES } from '../core/verbs/shape.js?v=0.13.0';
+import { POT, SKIM } from '../core/gesture.js?v=0.13.0';
+import { canSkimPot, moonPhase, potFlame, potGlow, potHasFoam, potHasFoamCap, potIsCalm, potRise } from '../core/pot.js?v=0.13.0';
+import { drawGarnishes } from './portions.js?v=0.13.0';
+import { depthFrame, PAL } from './atlas.js?v=0.13.0';
+import { drawSoupGlow } from './soup-glow.js?v=0.13.0';
+import { ELEVEN_HEAT } from '../data/party-eleven-art.js?v=0.13.0';
+import { drawElevenPot } from './party-eleven-scene.js?v=0.13.0';
+import { drawNewYearHeat } from './new-year-scene.js?v=0.13.0';
+import { drawVesselShadow } from './serving-support.js?v=0.13.0';
+import { drawCompoteSurface } from './compote-scene.js?v=0.13.0';
 
 const BROTH = { raw: PAL.sand, pale: PAL.tan, golden: PAL.gold, cloudy: PAL.sand, overdone: PAL.brown,
     burnt: PAL.dark, monolith: PAL.ink };
@@ -22,11 +22,15 @@ const SPAGHETTI_FOAM = [[75, 156, 3], [78, 159, 2], [81, 160, 3], [100, 152, 2],
 const FOAM_PULSE_PER_SEC = 4;
 const CALM_BOIL_SCALE = 0.2;
 const GRATE_BOTTOM_Y = 193;
+export const POT_STOVE_RISE_PX = 53;
+export const POT_SETTLE_SEC = 0.24;
 const MOON_RIPPLE_SPEED = 1.15;
 const MOON_SURFACE_Y = 159;
 const MOON_RIPPLE_WIDTH = 18;
 // Сечение находится за передним ободком и движется вместе с корпусом.
 const PILAF_SURFACE_LIFT = 25;
+const VARENIKI_POT_SIZE = { w: 40, h: 26 };
+const VARENIKI_WATER = '#7b9ba8';
 const TOM_YUM_SURFACE_INSET = { base: 23, mushroom: 23, raw: 23, pale: 23, golden: 23, overdone: 22, burnt: 22 };
 const TOM_YUM_SERVING_POT = { scaleX: 1.95, scaleY: 1.95, bottom: 12 };
 const SPAGHETTI_SOFTEN_AFTER = 0.18;
@@ -34,7 +38,7 @@ const SPAGHETTI_TIP_TOP_PX = 44;
 const SPAGHETTI_SINK_PX = 13;
 const SPAGHETTI_POT_DRAW_SIZE = { width: 60, height: 54 };
 const GLOW_SURFACE = { x: POT.burner.x, y: POT.burner.y + STEEL_WELL.y, radiusX: 17, radiusY: 6 };
-const PUNCH_SPICES = { x: 147, y: 189 };
+const PUNCH_SPICES = { x: 144, y: 269, width: 52, height: 24 };
 const COMPOTE_RIPPLES = [[78, 156], [99, 155], [90, 158], [85, 153], [103, 158]];
 const COMPOTE_SIMMER_RATE = 1.65;
 
@@ -59,13 +63,25 @@ const KHINKALI_LOW_WATER_RIPPLES = [[79, 162], [101, 162], [90, 163]];
 const KHINKALI_RIPPLE_RATE = 1.8;
 
 // У depth.station.pot нижняя кромка дна заканчивается на уровне точки привязки.
-const POT_CONTACT_SHADOW = { radiusX: 14, radiusY: 3, offsetY: 0.5 };
+const POT_CONTACT_SHADOW = { x: 0, radiusX: 19, radiusY: 2.5 };
+const PAN_CONTACT_SHADOW = { x: -8, radiusX: 21, radiusY: 2.5 };
+const POT_CONTACT_SHADOWS = {
+    sprat_egg: { radiusX: 28 },
+    mimosa_eggs: { radiusX: 28 },
+    mimosa_vegetables: { radiusX: 28 },
+    herring_coat: { radiusX: 26 },
+    mulled_drink: { radiusX: 26 },
+    meatball_stew: PAN_CONTACT_SHADOW,
+    risotto_toast: PAN_CONTACT_SHADOW,
+    risotto_broth: PAN_CONTACT_SHADOW,
+    latte_coffee: { radiusX: 14 },
+};
+const CAULDRON_FEET = [-15, 15];
 
-function drawPotContactShadow(ctx, x, y) {
-    const { radiusX, radiusY, offsetY } = POT_CONTACT_SHADOW;
+function drawPotContactShadow(ctx, position, shadow) {
     ctx.save();
-    ctx.translate(x, y + offsetY);
-    ctx.scale(radiusX, radiusY);
+    ctx.translate(position.x + shadow.x, position.y);
+    ctx.scale(shadow.radiusX, shadow.radiusY);
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     shade.addColorStop(0, '#35261CC0');
     shade.addColorStop(0.45, '#35261C85');
@@ -91,32 +107,34 @@ function drawKhinkaliRipples(ctx, stage, strength, time) {
     ctx.restore();
 }
 
+const FOAM_CROWNS = [[76, 158, 5], [83, 156, 5], [90, 156, 6], [97, 157, 5], [104, 158, 4]];
+
 function drawFoam(ctx, time) {
-    const drip = Math.floor(time * 6) % 4;
-    ctx.fillStyle = PAL.sand;
-    ctx.fillRect(72, 156, 36, 5);
-    ctx.fillRect(72, 161, 5, 6 + drip);
-    ctx.fillRect(103, 160, 5, 9 - drip);
-    ctx.fillStyle = PAL.cream;
-    ctx.fillRect(74, 155, 10, 4);
-    ctx.fillRect(86, 154, 9, 5);
-    ctx.fillRect(97, 155, 9, 4);
-    ctx.fillRect(73, 160, 2, 5 + drip);
-    ctx.fillRect(104, 160, 2, 8 - drip);
+    ctx.fillStyle = '#EFDDBF';
+    ctx.beginPath();
+    for (const [x, y, radius] of FOAM_CROWNS) {
+        ctx.moveTo(x + radius, y);
+        ctx.ellipse(x, y, radius, radius * .57, 0, 0, Math.PI * 2);
+    }
+    const fall = (time * 1.6) % 1;
+    ctx.moveTo(75, 161);
+    ctx.ellipse(73.5, 161, 1.5, 3 + 3 * fall, 0, 0, Math.PI * 2);
+    ctx.moveTo(106, 161);
+    ctx.ellipse(104.5, 161, 1.5, 6 - 3 * fall, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF3D7';
+    ctx.beginPath();
+    for (const [x, y, radius] of FOAM_CROWNS) {
+        ctx.moveTo(x + radius * .64, y - 1);
+        ctx.ellipse(x - .5, y - 1, radius * .64, radius * .29, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
 }
 
-function drawSpaghettiFoam(ctx, time) {
-    ctx.save();
-    const pulse = Math.floor(time * FOAM_PULSE_PER_SEC);
-    for (const [index, [x, y, width]] of SPAGHETTI_FOAM.entries()) {
-        ctx.globalAlpha = (pulse + index) % 3 === 0 ? 0.6 : 0.42;
-        ctx.fillStyle = PAL.sand;
-        ctx.fillRect(x, y, width, 1);
-        ctx.fillStyle = PAL.cream;
-        ctx.fillRect(x + 1, y - 1, 1, 1);
-        if (width > 2) ctx.fillRect(x + 1, y + 1, 1, 1);
+function drawSpaghettiFoam(ctx, atlas, time) {
+    for (const [index, [x, y]] of SPAGHETTI_FOAM.entries()) {
+        atlas.draw(ctx, 'bubble', x, y, time + index / FOAM_PULSE_PER_SEC);
     }
-    ctx.restore();
 }
 
 function drawBoil(ctx, atlas, state, time, { burnt, reduce, paintedSurface }) {
@@ -227,6 +245,18 @@ function potFrame(atlas, frame, phase, state) {
     return depthFrame(atlas, frame);
 }
 
+function drawSwellingRice(ctx, atlas, x, bottom, state) {
+    const progress = Math.max(0, Math.min(1, state.t / state.ws));
+    const { y, radiusX, radiusY } = STEEL_WELL;
+    const width = radiusX * (1.3 + .7 * progress);
+    const height = radiusY * (1.1 + .9 * progress);
+    ctx.save();
+    ctx.globalAlpha *= .7 + .3 * progress;
+    atlas.drawFrameBox(ctx, 'pot.sushi_rice.golden',
+        { x: x - width / 2, y: bottom + y + 3 - height / 2, w: width, h: height });
+    ctx.restore();
+}
+
 function cloudyPotFrame(atlas, product, phase, state) {
     if (phase !== 'cloudy' && !potHasFoamCap(state) && !state.result?.labels?.includes('cloudy')) return null;
     const frame = `pot.${product}.cloudy`;
@@ -296,11 +326,30 @@ export function drawTomYumSource(ctx, atlas, stage, { x, y }, amount, resting = 
     ctx.restore();
 }
 
-export function drawRestingPotShadow(ctx, state, position, grip) {
-    const stoveRest = position.x === POT.stoveRest.x && position.y === POT.stoveRest.y;
-    if (stoveRest && state.phase !== 'frying' && grip?.mode !== 'drag') {
-        drawPotContactShadow(ctx, position.x, position.y);
+export function drawRestingPotShadow(ctx, position, product) {
+    if (position !== POT.stoveRest) return;
+    if (product === 'dragon_punch') {
+        for (const x of CAULDRON_FEET) drawPotContactShadow(ctx, position, { x, radiusX: 8, radiusY: 2.5 });
+        return;
     }
+    drawPotContactShadow(ctx, position, { ...POT_CONTACT_SHADOW, ...POT_CONTACT_SHADOWS[product] });
+}
+
+export function settlePotPosition(from, to, elapsed, reduce) {
+    if (!from || reduce || elapsed >= POT_SETTLE_SEC) return to;
+    const progress = Math.max(0, elapsed / POT_SETTLE_SEC);
+    const eased = progress * progress * (3 - 2 * progress);
+    return { x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased };
+}
+
+export function drawBurnerTarget(ctx, overBurner) {
+    ctx.save();
+    ctx.strokeStyle = overBurner ? '#ffe4a3' : '#f3c479b0';
+    ctx.lineWidth = overBurner ? 2 : 1;
+    ctx.beginPath();
+    ctx.ellipse(POT.burner.x, POT.burner.y - 5, 37, 13, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
 }
 
 export function drawPot(ctx, atlas, state, position, time, reduce, output, ingredients, grip, inputs = [], twelveGrip, twelveRelease, recipeId, resultAge, recipe) {
@@ -311,7 +360,13 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     if (drawElevenPot(ctx, atlas, elevenFrames, state, position, time, reduce) ||
         drawNewYearHeat(ctx, atlas, output, state, position, time, reduce)) return;
     const { x, y } = POT.burner;
-    if (state.flares && atlas.has('punch.spices')) atlas.draw(ctx, 'punch.spices', PUNCH_SPICES.x, PUNCH_SPICES.y);
+    if (state.flares && atlas.has('punch.spices')) {
+        const { x, y, width, height } = PUNCH_SPICES;
+        const plate = { x: x - width / 2, y: y - height, w: width, h: height };
+        drawPotContactShadow(ctx, { x, y }, { x: 0, radiusX: width * .42, radiusY: 3 });
+        atlas.drawFrameBox(ctx, 'serve.plate', plate);
+        atlas.drawFrameBox(ctx, 'punch.spices', { x: x - 20, y: y - 31, w: 40, h: 23 });
+    }
     if (state.phase === 'frying') atlas.draw(ctx, 'flame', x, GRATE_BOTTOM_Y, reduce ? 0 : time);
     ctx.save();
     ctx.translate(Math.round(position.x - x), Math.round(position.y - y));
@@ -356,7 +411,6 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     const frameStage = compote && burnt ? 'burnt' : stage;
     const frame = `pot.${product}.${frameStage}${cherry}`;
     const rising = vareniki && stage === 'pale' && potRise(state) >= PELMENI_VISIBLE_RISE;
-    const varenikiSurface = rising ? `${frame}.rising` : frame;
     const cloudy = soup && product !== 'beet_soup' && !burnt ? cloudyPotFrame(atlas, product, phase, state) : null;
     const meatballPotatoes = recipeId === 'meatballs_mash' && product === 'mash_potato';
     const potatoFrame = `depth.pot.meatball_potato.${phase}`;
@@ -372,14 +426,26 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
     const glowcap = product === 'glowcap_soup';
     const finishedSoup = state.phase === 'done' && ['pale', 'golden', 'overdone'].includes(stage)
         && (product === 'beet_soup' || product === 'soup');
+    const residue = { cocoa: 'pot.residue.cocoa', semolina_porridge: 'pot.residue.porridge',
+        beet_soup: product === 'beet_soup' ? 'pot.residue.beet' : 'pot.residue.soup' }[recipeId];
     drawOpenPot(ctx, atlas, x, y, () => {
         if (!recessed.startsWith('depth.') && !paintedPunch && !atlas.drawFrameBox && !atlas.has) {
             ctx.fillStyle = BROTH[state.zone];
             ctx.fillRect(x - 13, y - 39, 26, 15);
             return;
         }
-        if (glowcap) {
-            atlas.draw(ctx, `pot.glowcap_soup.${burnt ? 'burnt' : stage}`, x, y + well.y + 1.5);
+        if (burnt && residue && atlas.has(residue)) {
+            atlas.draw(ctx, residue, x, y + STEEL_WELL.y + 3);
+        } else if (burnt && product === 'soup' && atlas.has('pot.residue.soup')) {
+            atlas.draw(ctx, 'pot.residue.soup', x, y + STEEL_WELL.y + 4);
+        } else if (glowcap) {
+            const level = y + well.y + 1.5;
+            const outcome = burnt ? 'burnt' : stage;
+            const { colors } = ladleLiquid({ id: output }, outcome === 'raw' ? 'pale' : outcome);
+            const surface = { x, y: level, radiusX: well.radiusX - .5, radiusY: well.radiusY - .5 };
+            drawPotLiquid(ctx, surface, colors.body, () => {
+                atlas.draw(ctx, `pot.glowcap_soup.${outcome}`, x, level);
+            });
         } else if (finishedSoup) {
             const { texture, colors } = ladleLiquid({ id: `${product}.boiled`, tags: state.result?.labels }, stage);
             drawLiquidTexture(ctx, atlas, { ...well, x, y: y + well.y + 1.5 }, texture, colors);
@@ -387,8 +453,23 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         else if (product === 'spaghetti' && paintedBatch && phase === 'raw' && simmering) {
             drawSofteningSpaghetti(ctx, atlas, state, recessed, x, y);
         } else if (compote) drawCompoteSurface(ctx, atlas, x, y, frameStage);
-        else if (recessed !== frame) atlas.draw(ctx, recessed, x, y);
-        else if (vareniki) atlas.draw(ctx, varenikiSurface, x, y + 3);
+        else if (product === 'moon_rice' && phase === 'golden') drawCookedMoonRice(ctx, atlas, x, y);
+        else if (product === 'sushi_rice' && recipeId === 'rolls' && ['raw', 'pale'].includes(phase)) {
+            atlas.draw(ctx, recessed, x, y);
+            drawSwellingRice(ctx, atlas, x, y, state);
+        } else if (recessed !== frame) atlas.draw(ctx, recessed, x, y);
+        else if (vareniki) {
+            const filling = cherry ? 'cherry' : 'potato';
+            const food = `serve.layer.vareniki.${filling}.${stage === 'raw' ? 'pale' : stage}`;
+            const surface = { ...well, x, y: y + well.y + 1 };
+            const { w, h } = VARENIKI_POT_SIZE;
+            const float = stage === 'golden' || rising;
+            if (!burnt) drawPotLiquid(ctx, surface, VARENIKI_WATER, () => {});
+            ctx.save();
+            if (!burnt && !float) ctx.globalAlpha *= .7;
+            atlas.drawFrameBox(ctx, food, { x: x - w / 2, y: surface.y - h / 2 + (float ? -4 : 0), w, h });
+            ctx.restore();
+        }
         else if (product === 'pilaf') atlas.draw(ctx, frame, x, y - PILAF_SURFACE_LIFT);
         else if (product === 'olivier_veg') atlas.draw(ctx, frame, x, y);
         else drawPotSurface(ctx, atlas, frame, x, y);
@@ -404,7 +485,10 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
                 burnt: false, reduce, paintedSurface: dry || paintedBatch || product === 'pilaf',
             });
         }
-    }, well);
+    }, well, compote || glowcap);
+    if (simmering && !burnt && state.t > state.ws * .30) {
+        atlas.draw(ctx, 'steam', x + 5, y + STEEL_WELL.y - 5, reduce ? 0 : time);
+    }
     if (simmering && burnt && !state.glows && !state.floats) {
         drawBoil(ctx, atlas, state, time, { burnt: true, reduce, paintedSurface: true });
     }
@@ -413,7 +497,7 @@ export function drawPot(ctx, atlas, state, position, time, reduce, output, ingre
         if (meatballPotatoes) atlas.draw(ctx, 'depth.pot.mash_potato.foam', x, y);
         else if (output === 'cocoa_milk.heated') drawCocoaMilkOverflow(ctx, foamTime);
         else if (!['spaghetti', 'ramen_noodles'].includes(product)) drawFoam(ctx, foamTime);
-        else if (!burnt) drawSpaghettiFoam(ctx, foamTime);
+        else if (!burnt) drawSpaghettiFoam(ctx, atlas, foamTime);
     }
     if (state.skim && !drySoup) drawSkimFoam(ctx, atlas, state, reduce ? 0 : time);
     // В уменьшенном движении отметка остаётся видимой в течение всего окна готовности.

@@ -1,10 +1,10 @@
-import { isThirteen, thirteenPortion, thirteenStage } from '../data/party-thirteen-art.js?v=0.12.1';
-import { previewTwelveDish, TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.12.1';
-import { twelveTags } from './party-twelve-heat.js?v=0.12.1';
-import { PARTY_ELEVEN_IDS, mimosaStage, spratStage, meatballStage, bliniFillStage } from '../data/party-eleven-art.js?v=0.12.1';
-import { getVerb } from './verbs/index.js?v=0.12.1';
-import { isServingStep, stepParams } from './recipe.js?v=0.12.1';
-import { deriveSeed } from './rng.js?v=0.12.1';
+import { isThirteen, thirteenPortion, thirteenStage } from '../data/party-thirteen-art.js?v=0.13.0';
+import { previewTwelveDish, TWELVE_DISHES } from '../data/party-twelve-art.js?v=0.13.0';
+import { twelveTags } from './party-twelve-heat.js?v=0.13.0';
+import { PARTY_ELEVEN_IDS, mimosaStage, spratStage, meatballStage, bliniFillStage } from '../data/party-eleven-art.js?v=0.13.0';
+import { getVerb } from './verbs/index.js?v=0.13.0';
+import { isServingStep, stepParams } from './recipe.js?v=0.13.0';
+import { deriveSeed } from './rng.js?v=0.13.0';
 
 const fail = m => { throw new Error(`[session] ${m}`); };
 const stepOf = (s, id) => s.recipe.steps.find(x => x.id === id) ?? fail(`нет шага «${id}»`);
@@ -57,8 +57,23 @@ function finishStep(s, state) {
         critical: a.inputs.some(i => i.critical) || !!r.critical,
     };
     if (st.output === 'waffles.filled') item.batterAmount = r.amount;
+    if (st.output === 'caesar.dressed') item.dressingAmount = r.amount;
+    if (st.output === 'caesar.mixed') {
+        item.dressingAmount = r.dressingAmount;
+        item.caesarMixed = r.caesarMixed;
+    }
+    if (st.output === 'cookie_trifle.stacked') {
+        const textures = ['biscuit', a.inputs[1].tags.includes('lumpy') ? 'runny' : 'cream', 'biscuit'];
+        item.trifleLayers = state.layerOrder.map(index => textures[index]);
+    }
+    if (st.output === 'cookie_trifle.poured') {
+        item.trifleLayers = state.trifleLayers;
+        item.syrupAmount = r.amount;
+        r.trifleLayers = item.trifleLayers;
+    }
     if (st.output === 'shawarma.dressed') item.sauceAmount = r.amount;
     if (st.output === 'mash_potato.milk') item.milkAmount = r.amount;
+    if (st.output === 'dragon_punch.poured') item.punchAmount = r.amount;
     if (st.output.startsWith('fondant.') || st.output.startsWith('latte.')) item.outcome = r.outcome;
     if (['herring_coat', 'gingerbread', 'mulled_drink', 'medovik'].includes(s.recipe.id)) {
         item.outcome = r.outcome;
@@ -126,6 +141,9 @@ export function serve(s) {
     });
     const assemblies = Object.entries(s.done).filter(([, record]) => record.verb === 'assemble')
         .map(([stepId, record]) => ({ stepId, result: record.result }));
+    const faults = Object.entries(s.done)
+        .filter(([, { verb, outcome, result }]) => verb !== 'assemble' && (result.critical || ['burnt', 'monolith'].includes(outcome)))
+        .map(([stepId, { result }]) => ({ stepId, result }));
     const extras = (r.scoring?.incompatibleExtras ?? []).filter(x => s.used.includes(x));
     const plate = r.steps.find(isServingStep);
     const plated = s.done[plate?.id];
@@ -143,7 +161,7 @@ export function serve(s) {
         [...s.tray, ...(s.active?.inputs ?? [])].reverse().find(item =>
             ['thirteen_noodles.boiled', 'thirteen_noodles.drained', 'thirteen_noodles.seasoned'].includes(item.id));
     const thirteenPreview = recent && thirteenPortion(recent.id, recent.tags);
-    return { recipeId: r.id, components, assemblies, P, extras, ...(twelvePreview && { twelvePreview }),
+    return { recipeId: r.id, components, assemblies, P, extras, ...(faults.length && { faults }), ...(twelvePreview && { twelvePreview }),
         ...(thirteenPreview && { thirteenPreview }),
         ingredients: union(served.map(item => item.ingredients ?? [])),
         uneven: union(served.map(item => item.uneven ?? [])) };

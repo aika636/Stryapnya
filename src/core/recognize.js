@@ -1,11 +1,11 @@
-import { NOODLE_TOPPINGS } from './noodle-toppings.js?v=0.12.1';
+import { NOODLE_TOPPINGS } from './noodle-toppings.js?v=0.13.0';
 import { CATALOG, COOKING_WORDS, NEGATION_WORDS, ORDER_FILLERS, ORDER_MARKERS,
-    PAST_WORDS, UNAVAILABLE_DISHES } from '../data/catalog.js?v=0.12.1';
+    PAST_WORDS, UNAVAILABLE_DISHES } from '../data/catalog.js?v=0.13.0';
 
-import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.12.1';
-import { selectionFor } from '../data/catalog-selection.js?v=0.12.1';
-import { RECIPES } from '../data/recipes.js?v=0.12.1';
-import { BALANCE } from './balance.js?v=0.12.1';
+import { combinesForms, TEMPLATES } from '../data/templates.js?v=0.13.0';
+import { selectionFor } from '../data/catalog-selection.js?v=0.13.0';
+import { RECIPES } from '../data/recipes.js?v=0.13.0';
+import { BALANCE } from './balance.js?v=0.13.0';
 
 const MAX_MESSAGE_CHARS = 4000;
 const ACTION_WINDOW_WORDS = 8;

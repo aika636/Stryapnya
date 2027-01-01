@@ -1,29 +1,33 @@
-import { servedName } from '../core/noodle-toppings.js?v=0.12.1';
-import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.12.1';
-import { starsText } from '../core/score.js?v=0.12.1';
-import { titlesForRecipe } from '../core/titles.js?v=0.12.1';
-import { FAMILIES } from '../data/catalog.js?v=0.12.1';
-import { selectionFor } from '../data/catalog-selection.js?v=0.12.1';
-import { cakeState, isThirteen, toastState } from '../data/party-thirteen-art.js?v=0.12.1';
-import { button, el } from './dom.js?v=0.12.1';
-import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.12.1';
-import { drawFinale, finalePlate } from './finale.js?v=0.12.1';
-import { saveFinalePng } from './finale-export.js?v=0.12.1';
+import { servedName } from '../core/noodle-toppings.js?v=0.13.0';
+import { albumCardId, albumEntry, albumVariant, albumVariantFromId, dishFromAlbumCard, toggleAlbumFavorite } from '../core/album.js?v=0.13.0';
+import { starsText } from '../core/score.js?v=0.13.0';
+import { titlesForRecipe } from '../core/titles.js?v=0.13.0';
+import { FAMILIES } from '../data/catalog.js?v=0.13.0';
+import { selectionFor } from '../data/catalog-selection.js?v=0.13.0';
+import { cakeState, isThirteen, toastState } from '../data/party-thirteen-art.js?v=0.13.0';
+import { button, el } from './dom.js?v=0.13.0';
+import { ALBUM_THUMB_SOURCES, sourcesForRecipe } from './atlas.js?v=0.13.0';
+import { drawFinale, finalePlate } from './finale.js?v=0.13.0';
+import { saveFinalePng } from './finale-export.js?v=0.13.0';
+import { menuIcon } from './menu-icon.js?v=0.13.0';
+import { menuFrame } from './recipe-menu.js?v=0.13.0';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru', { dateStyle: 'medium' });
 const FORM_NAMES = { potato: 'С картошкой', sour_cherry: 'С вишней', cookie_round: 'Круг', cookie_star: 'Звезда', cookie_heart: 'Сердце' };
-const THUMB_BOX = { x: 0, y: 0, w: 180, h: 100 };
 
 function variantNote(variant) {
-    return variant.archived ? 'Архив' : FORM_NAMES[variant.form];
+    if (variant.archived) return 'Архив';
+    return FORM_NAMES[variant.form] ?? variant.label;
 }
 
 function albumVariants(album, family) {
     const variants = new Map();
-    for (const { recipeId, add, remove } of family.variants) {
+    for (const { recipeId, add, remove, label } of family.variants) {
         const selection = selectionFor(recipeId, { ...(add && { add }), ...(remove && { remove }) });
         const variant = albumVariant(recipeId, selection);
-        variants.set(variant.id, variant);
+        const note = family.variants.length > 1 && !variant.recipe.name.toLowerCase().includes(label.toLowerCase())
+            ? label : undefined;
+        variants.set(variant.id, { ...variant, label: note });
     }
     for (const id of Object.keys(album.recipes[family.id] ?? {})) {
         if (!variants.has(id)) variants.set(id, albumVariantFromId(id));
@@ -53,17 +57,8 @@ function showPicture(atlas, recipe, dish, canvas) {
 }
 
 function drawThumbnail(atlas, slot, id) {
-    const updated = `depth.album.${id}`;
-    const frame = atlas.has(updated) ? updated : `album.${id}`;
-    if (!atlas.has(frame)) return;
-    const canvas = el('canvas', 'str-icon');
-    canvas.width = THUMB_BOX.w;
-    canvas.height = THUMB_BOX.h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    atlas.drawFrameBox(ctx, frame, THUMB_BOX);
-    slot.append(canvas);
+    const frame = menuFrame(atlas, id);
+    if (frame) slot.append(menuIcon(atlas, frame));
 }
 
 function needsResultThumbnail(recipe, card) {
@@ -142,7 +137,7 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
                 }
                 const dish = dishFromAlbumCard(card, recipe);
                 const canvas = finalePlate(servedName(recipe, dish));
-                canvas.classList.add('str-icon');
+                canvas.classList.add('str-icon', 'str-menu-art');
                 showPicture(atlas, recipe, dish, canvas);
                 slot.append(canvas);
             });
@@ -170,7 +165,7 @@ export function createAlbumView(panel, { atlas, store, cook, onNavigate }) {
                 art.setAttribute('aria-hidden', 'true');
                 tile.append(art, el('span', 'str-album-tile-name', recipe.name));
                 const note = variantNote(variant);
-                if (note) tile.append(el('span', 'str-album-note', note));
+                if (note) tile.append(el('span', 'str-album-note str-album-variant', note));
                 if (entry?.best) tile.append(starsNode(entry.best.stars));
                 else tile.append(el('span', 'str-album-note', entry ? 'Нет результата' : 'Ещё не готовили'));
                 tile.append(el('span', 'str-album-count', `${entry?.titles.length ?? 0} из ${total} титулов`));

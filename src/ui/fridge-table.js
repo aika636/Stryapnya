@@ -1,8 +1,8 @@
-import { isThirteen } from '../data/party-thirteen-art.js?v=0.12.1';
-import { PRODUCT_SIZES, SIZE_POWER, STOCK_SPRITES } from '../data/product-sizes.js?v=0.12.1';
-import { STORAGE_PRODUCTS } from './atlas-sources.js?v=0.12.1';
-import { drawStockFillingBowl, STOCK_BOWL_MAX_WIDTH_PX, stockBowlBounds, stockFillingFrame } from './filling-bowls.js?v=0.12.1';
-import { portionFrame } from './portions.js?v=0.12.1';
+import { isThirteen } from '../data/party-thirteen-art.js?v=0.13.0';
+import { PRODUCT_SIZES, SIZE_POWER, STOCK_SPRITES } from '../data/product-sizes.js?v=0.13.0';
+import { STORAGE_PRODUCTS } from './atlas-sources.js?v=0.13.0';
+import { drawStockFillingBowl, STOCK_BOWL_MAX_WIDTH_PX, stockBowlBounds, stockFillingFrame } from './filling-bowls.js?v=0.13.0';
+import { portionFrame } from './portions.js?v=0.13.0';
 
 /** Видимый наибольший габарит = SIZE_SCALE × см^SIZE_POWER, общий для всех продуктов. */
 export const SIZE_SCALE = 4.4;

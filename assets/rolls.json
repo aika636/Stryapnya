@@ -1,10 +1,13 @@
 {
-  "size": [
-    1536,
-    1657
-  ],
+  "size": [1536, 2030],
   "scale": 2,
   "frames": {
+    "cut.sushi_roll.loose.stock": {"rect":[2,1957,188,62],"pivot":[94,62]},
+    "shape.sushi_roll.loose": {"rect":[192,1957,174,71],"pivot":[87,35]},
+    "cut.sushi_roll.piece.loose": {"rect":[368,1957,38,37],"pivot":[19,18]},
+    "cut.sushi_roll.salmon.loose.stock": {"rect":[408,1957,188,62],"pivot":[94,62]},
+    "shape.sushi_roll.salmon.loose": {"rect":[598,1957,174,71],"pivot":[87,35]},
+    "cut.sushi_roll.salmon.piece.loose": {"rect":[774,1957,38,37],"pivot":[19,18]},
     "stock.avocado": {
       "rect": [
         0,
@@ -689,18 +692,7 @@
         62
       ]
     },
-    "cut.sushi_roll.piece.plain.0": {
-      "rect": [
-        0,
-        1621,
-        45,
-        29
-      ],
-      "pivot": [
-        22,
-        14
-      ]
-    },
+    "cut.sushi_roll.piece.plain.0": {"rect":[0,1919,38,36],"pivot":[19,18]},
     "avocado.cut": {
       "rect": [
         524,
@@ -1025,42 +1017,9 @@
         64
       ]
     },
-    "cut.sushi_roll.salmon.piece.plain.0": {
-      "rect": [
-        141,
-        1621,
-        45,
-        29
-      ],
-      "pivot": [
-        22,
-        14
-      ]
-    },
-    "cut.sushi_roll.salmon.piece.plain.1": {
-      "rect": [
-        188,
-        1621,
-        45,
-        29
-      ],
-      "pivot": [
-        22,
-        14
-      ]
-    },
-    "cut.sushi_roll.salmon.piece.thick": {
-      "rect": [
-        235,
-        1621,
-        45,
-        29
-      ],
-      "pivot": [
-        22,
-        14
-      ]
-    },
+    "cut.sushi_roll.salmon.piece.plain.0": {"rect":[114,1919,38,36],"pivot":[19,18]},
+    "cut.sushi_roll.salmon.piece.plain.1": {"rect":[152,1919,38,36],"pivot":[19,18]},
+    "cut.sushi_roll.salmon.piece.thick": {"rect":[190,1919,38,36],"pivot":[19,18]},
     "shape.sushi_roll.salmon": {
       "rect": [
         742,
@@ -1073,30 +1032,8 @@
         35
       ]
     },
-    "cut.sushi_roll.piece.plain.1": {
-      "rect": [
-        47,
-        1621,
-        45,
-        29
-      ],
-      "pivot": [
-        22,
-        14
-      ]
-    },
-    "cut.sushi_roll.piece.thick": {
-      "rect": [
-        94,
-        1621,
-        45,
-        29
-      ],
-      "pivot": [
-        22,
-        14
-      ]
-    },
+    "cut.sushi_roll.piece.plain.1": {"rect":[38,1919,38,36],"pivot":[19,18]},
+    "cut.sushi_roll.piece.thick": {"rect":[76,1919,38,36],"pivot":[19,18]},
     "cut.salmon.piece.plain.1": {
       "rect": [
         986,
@@ -1143,18 +1080,6 @@
       "pivot": [
         22,
         31
-      ]
-    },
-    "cut.rolls_cucumber.stock": {
-      "rect": [
-        1174,
-        977,
-        150,
-        78
-      ],
-      "pivot": [
-        75,
-        78
       ]
     },
     "cut.rolls_cucumber.party": {
@@ -1300,7 +1225,19 @@
         57,
         70
       ]
+    },
+    "cut.rolls_cucumber.lengthwise": {
+      "rect": [
+        2,
+        1659,
+        150,
+        258
+      ],
+      "pivot": [
+        75,
+        255
+      ]
     }
-  },
+},
   "animations": {}
 }

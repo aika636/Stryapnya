@@ -1,10 +1,8 @@
 {
-  "size": [
-    864,
-    740
-  ],
+  "size": [864, 856],
   "scale": 2,
   "frames": {
+    "shape.shawarma.loose": {"rect":[2,742,212,112],"pivot":[106,56]},
     "shawarma.final": {
       "rect": [
         0,

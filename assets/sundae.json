@@ -1,7 +1,7 @@
 {
   "size": [
     320,
-    298
+    378
   ],
   "scale": 2,
   "frames": {
@@ -171,6 +171,42 @@
       "pivot": [
         16,
         26
+      ]
+    },
+    "sundae.tub.vanilla.scooped": {
+      "rect": [
+        2,
+        300,
+        86,
+        76
+      ],
+      "pivot": [
+        43,
+        69
+      ]
+    },
+    "sundae.tub.chocolate.scooped": {
+      "rect": [
+        90,
+        300,
+        86,
+        76
+      ],
+      "pivot": [
+        43,
+        69
+      ]
+    },
+    "sundae.tub.strawberry.scooped": {
+      "rect": [
+        178,
+        300,
+        86,
+        76
+      ],
+      "pivot": [
+        43,
+        69
       ]
     }
   }

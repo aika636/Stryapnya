@@ -1,30 +1,27 @@
-import { CAESAR_BOWL_OPENING, clipVesselFood, drawSeatedFood, vesselOpening } from './dish-fit.js?v=0.12.1';
-import { drawFillingLayer } from './filling-bowls.js?v=0.12.1';
-import { drawContactShade } from './mix-art.js?v=0.12.1';
-import { withServingSize } from './serving-size.js?v=0.12.1';
-import { drawPizzaBoard } from './pizza-slice.js?v=0.12.1';
-import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.12.1';
-import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.12.1';
-import { drawWokPlate } from './wok.js?v=0.12.1';
-import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.12.1';
-import { drawDecorations, drawLowDecorations } from './shake-art.js?v=0.12.1';
-import { RAMEN_FULL_LEVEL } from '../core/verbs/dose.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, SHAKE_CREAM_GUIDE, SHAKE_SAUCER, SHAKE_SAUCER_GUIDE } from '../data/plate-layouts.js?v=0.12.1';
-import { mashPlateOutcome, popularDish, popularOutcome, toppingSuffix } from '../data/popular-frames.js?v=0.12.1';
-import { BURGER_LAYER_RISE, burgerLayerBottom, burgerLayerFrame, drawBurgerLayer, drawBurgerLayers, portionFrame } from './portions.js?v=0.12.1';
+import { wrappedShawarmaFrame } from './shawarma.js?v=0.13.0';
+import { CAESAR_SERVING_SCALE, drawCaesarPlate } from './caesar-art.js?v=0.13.0';
+import { clipVesselFood, drawSeatedFood, vesselOpening } from './dish-fit.js?v=0.13.0';
+import { drawFillingLayer } from './filling-bowls.js?v=0.13.0';
+import { drawContactShade } from './mix-art.js?v=0.13.0';
+import { withServingSize } from './serving-size.js?v=0.13.0';
+import { drawPizzaBoard, drawRoundPizzaBoard } from './pizza-slice.js?v=0.13.0';
+import { kitchenHeat, tacoCrustSuffix, tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.0';
+import { khinkaliSeamSuffix } from '../core/verbs/shape.js?v=0.13.0';
+import { drawWokPlate } from './wok.js?v=0.13.0';
+import { drawServingShadow, drawVesselShadow } from './serving-support.js?v=0.13.0';
+import { drawDecorations, drawLowDecorations } from './shake-art.js?v=0.13.0';
+import { RAMEN_FULL_LEVEL } from '../core/verbs/dose.js?v=0.13.0';
+import { PIZZA_ASSEMBLY_Y, PLATE, PLATE_LAYOUTS, servingScale, SHAKE_CREAM_GUIDE, SHAKE_SAUCER, SHAKE_SAUCER_GUIDE } from '../data/plate-layouts.js?v=0.13.0';
+import { mashPlateOutcome, popularDish, popularOutcome, toppingSuffix } from '../data/popular-frames.js?v=0.13.0';
+import { BURGER_LAYER_RISE, burgerLayerFrame, drawBurgerLayers, portionFrame } from './portions.js?v=0.13.0';
 
 const BURGER_BOARD_Y = 216;
 const BURGER_BASE_Y = 172;
 const BURGER_SOURCE_SCALE = 0.54;
 const BURGER_SOURCE_BOTTOM = 4;
-const BURGER_APPROACH_RADIUS = 1.45;
 const BURGER_SOURCE_BASELINE = { cheese: 1, extra_cheese: 4, 'burger.vegetables': 4 };
 const BURGER_SOURCE_PRODUCTS = new Set(['bun_bottom', 'lettuce', 'extra_cheese', 'bacon', 'burger_sauce', 'bun_top']);
 const BURGER_SOURCE_SHADE = { bun_bottom: 11, bun_top: 11, lettuce: 10, cheese: 10, 'burger.vegetables': 12 };
-
-function burgerPlateDistance({ x, y }) {
-    return Math.hypot((x - PLATE.x) / PLATE.radiusX, (y - PLATE.y) / PLATE.radiusY);
-}
 
 function drawBurgerShadow(ctx, x, y, width, depth) {
     ctx.fillStyle = '#582D2444';
@@ -42,40 +39,6 @@ export function drawBurgerSource(ctx, atlas, portion, { x, y }, resting) {
     ctx.scale(BURGER_SOURCE_SCALE, BURGER_SOURCE_SCALE);
     const frame = BURGER_SOURCE_PRODUCTS.has(portion.id) ? `big.${portion.id}` : burgerLayerFrame(portion);
     atlas.draw(ctx, frame, 0, 0);
-    ctx.restore();
-}
-
-export function drawBurgerCarry(ctx, atlas, state, portions, index, carry, home, lift) {
-    const homeDistance = burgerPlateDistance(home);
-    // Центральный продукт уже лежит у края зоны, поэтому увеличение начинается после ухода с его места.
-    const approachStart = Math.min(homeDistance, BURGER_APPROACH_RADIUS);
-    const approachEnd = Math.min(1, homeDistance * 0.6);
-    const distance = burgerPlateDistance(carry);
-    const progress = Math.max(0, Math.min(1, (approachStart - distance) / (approachStart - approachEnd)));
-    const approach = progress ** 2 * (3 - 2 * progress);
-    const portion = portions[index];
-    const under = portions[state.layerOrder.at(-1)];
-    const bottom = state.layerOrder.reduce((y, slot) => y - BURGER_LAYER_RISE[portions[slot].id], BURGER_BASE_Y);
-    if (approach === 1) {
-        if (!under) drawBurgerShadow(ctx, PLATE.x, bottom - 0.5, 21, 2);
-        drawBurgerLayer(ctx, atlas, portion, under, PLATE.x, bottom);
-        return;
-    }
-    const pickedUpY = carry.y - lift + BURGER_SOURCE_BOTTOM;
-    const x = carry.x + (PLATE.x - carry.x) * approach;
-    const liftApproach = 1 - (1 - approach) ** 2;
-    const y = pickedUpY + (burgerLayerBottom(portion, under, bottom) - pickedUpY) * liftApproach;
-    const scale = BURGER_SOURCE_SCALE + (1 - BURGER_SOURCE_SCALE) * approach;
-    const carriedShadowY = carry.y + 5;
-    const shadowY = carriedShadowY + (bottom - 0.5 - carriedShadowY) * approach;
-    ctx.save();
-    ctx.globalAlpha *= under ? 1 - approach : 1;
-    drawBurgerShadow(ctx, x, shadowY, 20 * scale, 1.5);
-    ctx.restore();
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    atlas.draw(ctx, burgerLayerFrame(portion), 0, 0);
     ctx.restore();
 }
 
@@ -103,34 +66,55 @@ const CLASSIC_EMPTY_DISHES = {
 
 // Для цельных старых кадров берём ту же порцию из атласа переноса.
 const SEPARATED_PLATES = {
+    olivier: { dish: 'serve.olivier_bowl', dishScale: 1, foodScale: .86, foodY: -2 },
+    carbonara: { dish: 'serve.carbonara_plate', dishScale: 1, foodScale: 1.32, foodY: 7 },
+    pancakes: { dish: 'serving.pancakes.serve.pancakes_plate', dishScale: .75, dishY: -5, foodY: 4 },
     chebureki: { dish: 'serve.chebureki.empty', dishScale: 1, foodScale: .81, foodY: 5 },
     pilaf: { dish: 'serve.pilaf.empty', dishScale: 1, foodScale: .92, foodY: 4 },
-    shawarma: { dish: 'serve.plate', dishScale: 1.18, dishY: 28, foodScale: .91, foodY: -1 },
+    shawarma: { direct: true, dish: 'serve.plate', dishScale: 1.18, dishY: 28, foodScale: .80, foodY: -1 },
     doughnuts: { dish: 'serve.doughnuts_plate', dishScale: 1.18, foodScale: .90, foodY: 1 },
     cupcakes: { dish: 'serve.cupcakes_plate', dishScale: 1.16, foodScale: .76, foodY: 3 },
-    caesar: { dish: 'serve.caesar_bowl', dishScale: 1.27, foodScale: 1.22, foodY: 1,
-        opening: CAESAR_BOWL_OPENING },
 };
 
-function drawSeparatedServing(ctx, atlas, family, frame) {
+export const PLATED_PANCAKE_WIDTH_PX = 53;
+const PANCAKE_LAYER = 'transfer.serving.pancakes.';
+
+export function drawPlatedPancake(ctx, atlas, frame, x, y, width = PLATED_PANCAKE_WIDTH_PX) {
+    const key = PANCAKE_LAYER + frame;
+    if (!atlas.has(key)) return false;
+    const base = PANCAKE_LAYER + frame.split('.', 3).join('.');
+    const bounds = atlas.frameBounds?.(base);
+    const scale = width / (bounds?.w || atlas.frameSize?.(base)?.width || width);
+    drawSeatedFood(ctx, PLATE, { x, y }, scale, () => atlas.draw(ctx, key, PLATE.x, PLATE.y));
+    return true;
+}
+
+export function drawSeparatedServing(ctx, atlas, family, frame, origin = PLATE) {
     const profile = SEPARATED_PLATES[family];
     if (!profile || !atlas.has?.(profile.dish)) return false;
-    const { dish, dishScale, dishY = 0, foodScale, foodY, opening } = profile;
-    const prefix = family === 'cupcakes' || family === 'shawarma' ? `transfer.serving.${family}.` : 'transfer.';
-    const foodFrame = prefix + frame;
+    const { dish, dishScale, dishY = 0, foodScale, foodY, opening, direct } = profile;
+    const prefix = ['cupcakes', 'olivier', 'pancakes'].includes(family) ? `transfer.serving.${family}.` : 'transfer.';
+    const foodFrame = direct ? frame : prefix + frame;
     if (frame && !atlas.has(foodFrame)) return false;
-    const dishCenter = { x: PLATE.x, y: PLATE.y + dishY };
+    const dishCenter = { x: origin.x, y: origin.y + dishY };
     if (family === 'cupcakes') drawServingShadow(ctx, atlas, dishCenter.x, dishCenter.y + 32, 79);
     drawSeatedFood(ctx, PLATE, dishCenter, dishScale,
         () => atlas.draw(ctx, dish, PLATE.x, PLATE.y));
+    if (frame && family === 'pancakes') {
+        const width = origin === PLATE ? PLATED_PANCAKE_WIDTH_PX / servingScale(family) : PLATED_PANCAKE_WIDTH_PX;
+        return drawPlatedPancake(ctx, atlas, frame, origin.x, origin.y + foodY, width);
+    }
     if (frame) {
-        const draw = () => drawSeatedFood(ctx, PLATE, { x: PLATE.x, y: PLATE.y + foodY }, foodScale,
+        const draw = () => drawSeatedFood(ctx, PLATE, { x: origin.x, y: origin.y + foodY }, foodScale,
             () => atlas.draw(ctx, foodFrame, PLATE.x, PLATE.y));
-        if (opening) {
+        if (opening && ctx.ellipse) {
             const size = atlas.frameSize?.(dish) ?? { width: 85, height: 58 };
             const w = size.width * dishScale;
             const h = size.height * dishScale;
             clipVesselFood(ctx, vesselOpening({ x: dishCenter.x - w / 2, y: dishCenter.y - h / 2, w, h }, opening), draw);
+            const front = dish + '.front';
+            if (atlas.has(front)) drawSeatedFood(ctx, PLATE, dishCenter, dishScale,
+                () => atlas.draw(ctx, front, PLATE.x, PLATE.y));
         } else draw();
     }
     return true;
@@ -144,10 +128,7 @@ export function classicPlateFrame(layout, portion) {
         return `chebureki${seam}.${stage}`;
     }
     if (layout === 'shawarma') {
-        const stage = outcome ?? tags.findLast(tag => tag.startsWith('shawarma_'))?.slice('shawarma_'.length);
-        if (!stage || stage === 'even' || stage === 'golden') return 'shawarma.final';
-        if (['crooked', 'overpressed', 'underpressed'].includes(stage)) return 'shawarma.loose';
-        return `shawarma.${stage}`;
+        return wrappedShawarmaFrame(tags, outcome);
     }
     if (layout === 'cocoa') {
         const failed = ['pale', 'burnt', 'overdone', 'lumpy'].some(stage => stage === outcome || !outcome && tags.includes(stage));
@@ -259,7 +240,9 @@ export function drawClassicPlate(ctx, atlas, { layout, placements, decorations }
         const frame = classicPlateFrame(layout, portion);
         if (!drawSeparatedServing(ctx, atlas, layout, frame)) atlas.draw(ctx, frame, PLATE.x, PLATE.y);
     }
-    outline(ctx, target, atlas.servingLayout);
+    const surface = layout === 'wok' ? { ...PLATE, y: PLATE.y - 7, radiusX: 31, radiusY: 12 } :
+        { ...PLATE, radiusX: 31, radiusY: 15 };
+    outline(ctx, target, atlas.servingLayout, surface);
 }
 
 const SERVED_BURGER_BOTTOM = PLATE.y + 28;
@@ -302,17 +285,26 @@ function drawMashPlate(ctx, atlas, portions, placements, frame, target) {
 // У этих цельных кадров pivot отсчитывается от середины, у пустой тарелки — от низа.
 const SNACK_PLATE_FOOT_OFFSET = 26;
 const PANCAKE_PLATE_GUIDE = { ...PLATE, y: PLATE.y + 10, radiusX: 36, radiusY: 15 };
-const PANCAKE_STACK_GUIDE = { ...PLATE, y: PLATE.y - 20, radiusX: 25, radiusY: 11 };
+const PANCAKE_STACK_GUIDE = { ...PLATE, y: PLATE.y + 6, radiusX: 26, radiusY: 12 };
 const FRIED_POTATOES_GUIDE = { ...PLATE, y: PLATE.y + 5, radiusX: 45, radiusY: 22 };
 const SNACK_PLATES = new Set(['lasagna', 'khinkali', 'nuggets', 'wedges']);
 
-export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placements, target, ingredients, pizzaSlice) {
+export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placements, target, ingredients, pizzaSlice, foodOnly) {
     const { family } = popularDish(mainId);
     if (family === 'mashed_potatoes') {
         drawMashPlate(ctx, atlas, portions, placements, frame, target);
         return;
     }
     const [main] = portions;
+    if (family === 'caesar') {
+        ctx.save();
+        ctx.translate(PLATE.x, PLATE.y);
+        ctx.scale(CAESAR_SERVING_SCALE, CAESAR_SERVING_SCALE);
+        drawCaesarPlate(ctx, atlas, 0, 0, placements[0] && main, ingredients ?? main?.ingredients, foodOnly);
+        ctx.restore();
+        outline(ctx, target, atlas.servingLayout);
+        return;
+    }
     if (family === 'fried_potatoes') {
         const heat = main && placements[0] && popularOutcome(mainId, main.outcome, main.tags, main.critical);
         const dill = placements[1]?.portion === 'dill' ? '.dill' : '';
@@ -370,6 +362,19 @@ export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placem
             outline(ctx, target, atlas.servingLayout);
             return;
         }
+        if (family === 'olivier') {
+            const texture = main.tags?.some(tag => tag === 'overdone' || tag === 'burnt') ? 'overdone' : stage;
+            if (drawSeparatedServing(ctx, atlas, family, `plated.olivier.${texture}`)) {
+                outline(ctx, target, atlas.servingLayout);
+                return;
+            }
+        }
+        if (family === 'carbonara' && main.tags?.includes('bacon_pale')) {
+            if (drawSeparatedServing(ctx, atlas, family, 'plated.carbonara.raw_bacon' + toppingSuffix(family, toppings))) {
+                outline(ctx, target, atlas.servingLayout);
+                return;
+            }
+        }
         const key = base + toppingSuffix(family, toppings);
         const plated = key !== base && !atlas.has(key) ? base : key;
         if (family === 'tom_yum') drawVesselShadow(ctx, atlas, plated, PLATE.x, PLATE.y);
@@ -377,27 +382,36 @@ export function drawPopularPlate(ctx, atlas, mainId, { frame }, portions, placem
             atlas.draw(ctx, 'serve.rolls_board.garnished', PLATE.x, PLATE.y);
             atlas.draw(ctx, `transfer.${plated}`, PLATE.x, PLATE.y);
         } else if (family === 'pizza') drawPizzaBoard(ctx, atlas, plated, pizzaSlice);
-        else if (!drawSeparatedServing(ctx, atlas, family, plated)) atlas.draw(ctx, plated, PLATE.x, PLATE.y);
+        else if (!drawSeparatedServing(ctx, atlas, family, plated)) {
+            const fallback = family === 'pancakes' ? atlas.findServingFrame?.(family, plated) : plated;
+            atlas.draw(ctx, fallback ?? plated, PLATE.x, PLATE.y);
+        }
     } else {
         const foot = SNACK_PLATES.has(family) ? PLATE.y + SNACK_PLATE_FOOT_OFFSET : PLATE.y;
         const board = family === 'rolls' && atlas.has('serve.rolls_board.garnished') ? 'serve.rolls_board.garnished' : frame;
         if (family === 'tom_yum') drawVesselShadow(ctx, atlas, board, PLATE.x, foot);
-        if (!drawSeparatedServing(ctx, atlas, family)) atlas.draw(ctx, board, PLATE.x, foot);
+        if (family === 'pizza' && atlas.servingLayout) drawRoundPizzaBoard(ctx, atlas);
+        else if (!drawSeparatedServing(ctx, atlas, family)) atlas.draw(ctx, board, PLATE.x, foot);
     }
-    const guide = family === 'pancakes' ? (placements[0] ? PANCAKE_STACK_GUIDE : PANCAKE_PLATE_GUIDE) : PLATE;
+    let guide = { ...PLATE, radiusX: 32, radiusY: 16 };
+    if (family === 'pancakes') guide = placements[0] ? PANCAKE_STACK_GUIDE : PANCAKE_PLATE_GUIDE;
+    if (family === 'rolls') guide = { ...guide, x: PLATE.x - 7, radiusX: 24 };
+    if (family === 'burger') guide = { ...guide, radiusX: 26, radiusY: 14 };
     outline(ctx, target, atlas.servingLayout, guide);
 }
 
 export function drawPopularAssembly(ctx, atlas, layout, state, portions, target, filling) {
     const pizza = state.layout.startsWith('pizza_build_');
     const rolls = state.layout.startsWith('rolls_build_');
-    const boardY = pizza || rolls ? PLATE.y : BURGER_BOARD_Y;
+    let boardY = BURGER_BOARD_Y;
+    if (pizza) boardY = PIZZA_ASSEMBLY_Y;
+    else if (rolls) boardY = PLATE.y;
     atlas.draw(ctx, layout.frame, PLATE.x, boardY);
     if (pizza || rolls) {
         const family = rolls ? 'rolls' : 'pizza';
         for (const [index, portion] of portions.entries()) {
             if (!state.placements[index]) continue;
-            const drawLayer = () => atlas.draw(ctx, `${family}.layer.${portion.id}`, PLATE.x, PLATE.y);
+            const drawLayer = () => atlas.draw(ctx, `${family}.layer.${portion.id}`, PLATE.x, boardY);
             if (index === filling?.index) drawFillingLayer(ctx, filling, null, drawLayer);
             else drawLayer();
         }
@@ -405,5 +419,12 @@ export function drawPopularAssembly(ctx, atlas, layout, state, portions, target,
         const layers = state.layerOrder.map(index => portions[index]);
         drawBurgerStack(ctx, atlas, layers, BURGER_BASE_Y);
     }
-    outline(ctx, target, atlas.servingLayout);
+    let surface = { ...PLATE, y: boardY, radiusX: 28, radiusY: 12 };
+    if (!pizza && !rolls) surface = { ...surface, y: BURGER_BASE_Y - 15 };
+    if (rolls) surface = { ...surface, radiusX: 22, radiusY: 14 };
+    if (!pizza && !rolls && state.layerOrder.length) {
+        const top = state.layerOrder.reduce((y, slot) => y - BURGER_LAYER_RISE[portions[slot].id], BURGER_BASE_Y);
+        surface = { ...surface, y: top + 3, radiusX: 19, radiusY: 8 };
+    }
+    outline(ctx, target, atlas.servingLayout, surface);
 }

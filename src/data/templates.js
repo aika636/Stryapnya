@@ -1,10 +1,10 @@
-import { PARTY_THIRTEEN_TEMPLATES } from './party-thirteen-recipes.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.12.1';
-import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.12.1';
-import { DINNER_TEMPLATES } from './dinner-recipes.js?v=0.12.1';
-import { BLINI_FILLINGS, foldFilledBlini, SPRAT_TOASTS_TEMPLATE } from './party-eleven-recipes.js?v=0.12.1';
-import { POPULAR_TEMPLATES } from './popular-recipes.js?v=0.12.1';
+import { PARTY_THIRTEEN_TEMPLATES } from './party-thirteen-recipes.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { baseComponent, cutIngredient, fryEgg, mixEgg, plate, scoring } from './recipe-parts.js?v=0.13.0';
+import { HOMESTYLE_TEMPLATES } from './homestyle-recipes.js?v=0.13.0';
+import { DINNER_TEMPLATES } from './dinner-recipes.js?v=0.13.0';
+import { BLINI_FILLINGS, foldFilledBlini, SPRAT_TOASTS_TEMPLATE } from './party-eleven-recipes.js?v=0.13.0';
+import { POPULAR_TEMPLATES } from './popular-recipes.js?v=0.13.0';
 
 const carrot = cutIngredient('carrot', 'dice', 'морковь');
 const potato = { ...cutIngredient('potato', 'dice', 'картофель'), output: 'potato.diced' };
@@ -223,6 +223,7 @@ const heatPunch = { id: 'heat_punch', label: 'Нагреть ягоды в ко�
         events: [{ type: 'flare' }], autoOutcome: 'burnt' } };
 const pourPunch = { id: 'pour_punch', label: 'Разлить пунш по кружкам', verb: 'dose', zone: 'table',
     inputs: [heatPunch.output], output: 'dragon_punch.poured', params: { source: 'punch' } };
+const servePunch = { ...plate(pourPunch.output), label: 'Подать кружку пунша' };
 
 const soakMoonRice = {
     ...pourMilk, inputs: ['moon_rice', 'milk'], output: 'moon_rice.soaked',
@@ -301,7 +302,7 @@ export const TEMPLATES = {
     },
     dragon_punch: {
         base: base('dragon_punch', 'Драконий пунш', heatPunch.inputs, [heatPunch, pourPunch],
-            { heat_punch: 0.7, pour_punch: 0.3 }, 'cooked'),
+            { heat_punch: 0.7, pour_punch: 0.3 }, 'cooked', servePunch),
         additions: [],
         exclusions: [],
     },
@@ -401,8 +402,8 @@ export const TEMPLATES = {
         exclusions: ['onion'],
     },
     beet_soup: {
-        base: base('beet_soup', 'Борщ (игровая версия)', ['carrot', 'potato'],
-            [carrot, potato, { ...boilSoup, label: 'Сварить суп со свёклой', output: 'beet_soup.boiled' }],
+        base: base('beet_soup', 'Борщ', ['carrot', 'potato'],
+            [carrot, potato, { ...boilSoup, label: 'Сварить борщ', output: 'beet_soup.boiled' }],
             { cut_carrot: 0.15, cut_potato: 0.15, boil_soup: 0.7 }, 'cooked'),
         additions: [withOnion('boil_soup'), withBeet],
         exclusions: ['onion'],
@@ -474,7 +475,8 @@ export function instantiate(template, { add = [], remove = [] } = {}) {
     const excluded = additions.filter(item => remove.includes(item.product));
     const withExtras = dishList.format(extras.map(item => item.withLabel));
     const without = dishList.format(excluded.map(item => item.withoutLabel));
-    const connector = extras[0]?.connector ?? additionConnector;
+    const joint = extras[0]?.connector ?? additionConnector;
+    const connector = joint === ' и ' && extras.length > 1 ? ', ' : joint;
     const name = recipe.name + (withExtras ? connector + withExtras : '') + (without ? ` без ${without}` : '');
     const steps = recipe.steps.flatMap(step => {
         const attachments = selected.filter(item => item.attachTo === step.id);

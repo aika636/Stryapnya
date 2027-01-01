@@ -1,20 +1,21 @@
-import { drawWineScoop } from './serving-ladle.js?v=0.12.1';
-import { drawVesselShadow } from './serving-support.js?v=0.12.1';
-import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { GINGERBREAD_SURFACES, icingOverflow } from '../core/desserts.js?v=0.12.1';
-import { POT } from '../core/gesture.js?v=0.12.1';
-import { mixBowl, mixSurface, mixTool } from '../core/mix.js?v=0.12.1';
-import { acceptsPortion } from '../core/verbs/assemble.js?v=0.12.1';
-import { MULLED_SCOOP_SEC } from '../core/verbs/dose.js?v=0.12.1';
-import { shapeInTarget, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.12.1';
-import { GINGERBREAD_PUDDLES, gingerbreadServingFrame, hasRawBeet, medovikBakeFrame, medovikBakeStage, mulledMug,
-    NEW_YEAR_DOSE, NEW_YEAR_MIX, NEW_YEAR_PLATES, NEW_YEAR_SHAPES, newYearHeatFrame, newYearOutcome } from '../data/new-year-art.js?v=0.12.1';
-import { drawLiquidStream, drawPourImpact, drawReleasingStream } from './pour-effects.js?v=0.12.1';
-import { drawPortionKnife } from './cut-knife.js?v=0.12.1';
-import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.12.1';
-import { drawMixFold, drawMixStages, mixToolPoint } from './mix-art.js?v=0.12.1';
+import { drawWineScoop } from './serving-ladle.js?v=0.13.0';
+import { drawVesselShadow } from './serving-support.js?v=0.13.0';
+import { drawSpoonInBatter, drawWhiskInBatter, stirSpoonPoint } from './stir-spoon.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { GINGERBREAD_SURFACES, icingOverflow } from '../core/desserts.js?v=0.13.0';
+import { POT } from '../core/gesture.js?v=0.13.0';
+import { mixBowl, mixSurface, mixTool } from '../core/mix.js?v=0.13.0';
+import { acceptsPortion } from '../core/verbs/assemble.js?v=0.13.0';
+import { MULLED_SCOOP_SEC } from '../core/verbs/dose.js?v=0.13.0';
+import { shapeInTarget, SHAPE_BOARD } from '../core/verbs/shape.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS } from '../data/plate-layouts.js?v=0.13.0';
+import { GINGERBREAD_PUDDLES, gingerbreadServingFrame, gingerRollTorn, hasRawBeet, medovikBakeFrame, medovikBakeStage, medovikUnevenRoll, mulledMug,
+    NEW_YEAR_DOSE, NEW_YEAR_MIX, NEW_YEAR_PLATES, NEW_YEAR_SHAPES, newYearHeatFrame, newYearOutcome } from '../data/new-year-art.js?v=0.13.0';
+import { drawLiquidStream, drawPourImpact, drawReleasingStream } from './pour-effects.js?v=0.13.0';
+import { drawPortionKnife } from './cut-knife.js?v=0.13.0';
+import { drawFillingBlend, drawFillingLayer, isFillingBowl } from './filling-bowls.js?v=0.13.0';
+import { paintServingTarget } from './serving-target.js?v=0.13.0';
+import { drawMixStages, mixToolPoint } from './mix-art.js?v=0.13.0';
 
 export const NEW_YEAR_SERVING_SEC = 0.65;
 export const MULLED_ADDITION_SEC = 0.62;
@@ -32,6 +33,12 @@ export const MEDOVIK_SLICE_REVEAL = 0.78;
 const MEDOVIK_CUT = { axis: 'x', at: PLATE.x + 3, start: 132, end: 149, slope: .55, sideDepth: 22 };
 const HERRING_BEET_LAYER = 7;
 const BOARD_FOOT = 176;
+const HERRING_GRATED_FOOD = ['beet', 'potato', 'carrot'];
+const HERRING_PILE_X = [53, 77, 101];
+const HERRING_GRATED_FOOT = BOARD_FOOT + 9;
+const HERRING_COARSE_PIECE = { x: 4, w: 12, h: 9 };
+const HERRING_COARSE_PILE = { x: .78, y: .76 };
+const HERRING_PACKED_PILE = { x: 1.12, y: .72 };
 const GINGER_CUTTERS = [
     { name: 'tree', x: 68, y: 156, revealToX: 79 },
     { name: 'star', x: 90, y: 153, revealToX: 102 },
@@ -103,12 +110,10 @@ export function drawNewYearShape(ctx, atlas, state, inputs) {
     const progress = Math.min(1, (state.pressure.length + state.depth) / state.presses);
     if (state.form === 'herring_grate') {
         const raw = inputs[0]?.outcome === 'pale';
-        const vegetable = ['beet', 'potato', 'carrot'][Math.min(2, state.pressure.length)];
-        if (done) atlas.draw(ctx, 'herring.grated', x, BOARD_FOOT);
-        else {
-            for (const [index, completed] of ['beet', 'potato', 'carrot'].slice(0, state.pressure.length).entries()) {
-                atlas.draw(ctx, `herring.${completed}`, 53 + index * 24, BOARD_FOOT + 9);
-            }
+        const vegetable = HERRING_GRATED_FOOD[Math.min(2, state.pressure.length)];
+        if (done && state.result?.outcome === 'even') atlas.draw(ctx, 'herring.grated', x, BOARD_FOOT);
+        else state.pressure.forEach((depth, index) => drawHerringGratingPile(ctx, atlas, depth, index));
+        if (!done) {
             atlas.draw(ctx, 'herring.grater', x + 17, BOARD_FOOT + 4);
             atlas.draw(ctx, raw && vegetable === 'beet' ? 'herring.raw_beet' : `herring.peeled.${vegetable}`,
                 x + 9 - state.depth * 5, y - 10 + state.depth * 15);
@@ -116,8 +121,10 @@ export function drawNewYearShape(ctx, atlas, state, inputs) {
         return true;
     }
     if (state.form === 'ginger_stamp') {
+        const tornOnRoll = inputs[0] && gingerRollTorn(inputs[0].tags);
+        const torn = tornOnRoll || state.pressure.some(depth => !shapeInTarget(depth));
         if (done) {
-            const frame = state.pressure.every(shapeInTarget) ? frames[2] : 'oven.gingerbread.torn.raw';
+            const frame = torn ? frames[3] : frames[2];
             atlas.draw(ctx, frame, x, BOARD_FOOT);
             return true;
         }
@@ -127,10 +134,12 @@ export function drawNewYearShape(ctx, atlas, state, inputs) {
             const { revealToX } = GINGER_CUTTERS[index - 1];
             ctx.save();
             ctx.beginPath();
-            ctx.rect(0, 0, revealToX, BOARD_FOOT);
+            const from = torn ? GINGER_CUTTERS[0].revealToX : 0;
+            ctx.rect(from, 0, revealToX - from, BOARD_FOOT);
             ctx.clip();
             atlas.draw(ctx, frames[1], x, BOARD_FOOT);
             ctx.restore();
+            if (torn) atlas.draw(ctx, frames[4], GINGER_CUTTERS[0].x, BOARD_FOOT);
         }
         const cutter = GINGER_CUTTERS[index];
         ctx.save();
@@ -140,10 +149,27 @@ export function drawNewYearShape(ctx, atlas, state, inputs) {
         ctx.restore();
         return true;
     }
-    const dough = progress > 0.3 ? frames[2] : frames[0];
+    const uneven = state.form === 'medovik_roll' && state.pressure.some(depth => !shapeInTarget(depth));
+    const dough = progress > 0.3 || done ? frames[uneven ? 3 : 2] : frames[0];
     atlas.draw(ctx, dough, x, BOARD_FOOT);
     if (!done) atlas.draw(ctx, 'new_year.rolling_pin', x, y - 11 + progress * 24);
     return true;
+}
+
+function drawHerringGratingPile(ctx, atlas, depth, index) {
+    const vegetable = HERRING_GRATED_FOOD[index];
+    const x = HERRING_PILE_X[index];
+    const coarse = depth < BALANCE.shape.evenMin;
+    ctx.save();
+    ctx.translate(x, HERRING_GRATED_FOOT);
+    if (coarse) ctx.scale(HERRING_COARSE_PILE.x, HERRING_COARSE_PILE.y);
+    else if (!shapeInTarget(depth)) ctx.scale(HERRING_PACKED_PILE.x, HERRING_PACKED_PILE.y);
+    atlas.draw(ctx, `herring.${vegetable}`, 0, 0);
+    ctx.restore();
+    if (coarse) {
+        const { x: offset, w, h } = HERRING_COARSE_PIECE;
+        atlas.drawFrameBox(ctx, `herring.peeled.${vegetable}`, { x: x + offset, y: HERRING_GRATED_FOOT - h, w, h });
+    }
 }
 
 const GINGER_SPOON = { depth: 5, radius: 17, rise: 5 };
@@ -152,7 +178,7 @@ const MEDOVIK_SPOON = { depth: 6, radius: 15, rise: 7, angle: -.94 };
 const MEDOVIK_WHISK = { depth: 6, radius: 12, rise: 3, scale: .86 };
 const MEDOVIK_TOOL_REACH = .46;
 
-export function drawNewYearMix(ctx, atlas, state, tip, reduce) {
+export function drawNewYearMix(ctx, atlas, state, tip) {
     const frames = NEW_YEAR_MIX[state.product];
     if (!frames) return false;
     const progress = Math.min(1, state.work / state.passes);
@@ -164,10 +190,6 @@ export function drawNewYearMix(ctx, atlas, state, tip, reduce) {
     drawSurface();
     if (state.phase === 'done') return true;
     const tool = tip ? mixToolPoint(tip, surface, bowl) : { x: surface.x + 14, y: surface.y + 6, pose: 'down' };
-    if (tip && !reduce) {
-        const stage = progress >= 1 ? 2 : Number(progress >= MIX_RIBBONS_AT);
-        drawMixFold(ctx, atlas, frames[stage], vessel, surface, tool);
-    }
     const utensil = mixTool(state.product);
     if (ginger) {
         const contact = stirSpoonPoint(tool, surface, GINGER_SPOON_REACH);
@@ -382,7 +404,12 @@ function drawGingerbread(ctx, atlas, state, portion, carry) {
         drawCookieIcing(ctx, atlas, icing, surface, GINGERBREAD_PUDDLES[index], ICING_CONTOURS[index]);
     }
     if (state.phase !== 'decorating') return;
-    if (!live.length) atlas.draw(ctx, 'gingerbread.bag', 141, 211);
+    if (!live.length) {
+        if (!marks.length) {
+            for (const contour of ICING_CONTOURS) paintServingTarget(ctx, { points: contour });
+        }
+        atlas.draw(ctx, 'gingerbread.bag', 141, 211);
+    }
     else {
         const { points } = live[0];
         const from = { x: points.at(-2), y: points.at(-1) - 6 };
@@ -461,15 +488,15 @@ export function drawMedovikKnife(ctx, atlas, progress, drawFood) {
     drawPortionKnife(ctx, atlas, MEDOVIK_CUT, progress / MEDOVIK_SLICE_REVEAL, drawFood);
 }
 
-function drawServingGesture(ctx, atlas, layout, outcome, bake, progress) {
+function drawServingGesture(ctx, atlas, layout, outcome, bake, uneven, progress) {
     if (layout === 'herring_coat') {
         drawHerringRelease(ctx, atlas, outcome, progress);
         return true;
     }
     if (layout === 'medovik') {
-        let cake = medovikBakeFrame('medovik.coated', bake);
+        let cake = medovikBakeFrame('medovik.coated', bake, uneven);
         if (progress >= MEDOVIK_SLICE_REVEAL) {
-            cake = bake === 'golden' && outcome !== 'golden' ? `medovik.serve.${outcome}` : medovikBakeFrame('medovik.open', bake);
+            cake = bake === 'golden' && outcome !== 'golden' ? `medovik.serve.${outcome}` : medovikBakeFrame('medovik.open', bake, uneven);
         }
         drawHolidayServingFrame(ctx, atlas, cake);
         drawMedovikKnife(ctx, atlas, progress, target => atlas.draw(target, cake, PLATE.x, PLATE_FOOT));
@@ -578,6 +605,10 @@ export function drawNewYearPlate(ctx, atlas, state, portions, controls, progress
     const tags = main?.tags ?? state.foodTags;
     const outcome = newYearOutcome(layout, tags);
     const bake = medovikBakeStage(tags);
+    const uneven = medovikUnevenRoll(tags) || outcome === 'crooked';
+    const layersOutcome = layout === 'herring_layers' && newYearOutcome('herring_coat',
+        [...portions.flatMap(portion => portion?.tags ?? []),
+            ...(state.result?.outcome === 'messy' ? ['herring_coat_layer_messy'] : [])]);
     const rawBeet = layout === 'herring_layers' && portions.some(portion => hasRawBeet(portion?.tags));
     const holidayServing = layout === 'herring_coat' || layout === 'medovik';
     if (layout === 'herring_coat' && state.phase === 'opening') {
@@ -585,14 +616,14 @@ export function drawNewYearPlate(ctx, atlas, state, portions, controls, progress
         return true;
     }
     if (count && (progress < 1 || layout === 'medovik' && state.phase === 'opening') &&
-        drawServingGesture(ctx, atlas, layout, outcome, bake, state.phase === 'opening' ? 0 : progress)) return true;
+        drawServingGesture(ctx, atlas, layout, outcome, bake, uneven, state.phase === 'opening' ? 0 : progress)) return true;
     let drawn = frame;
-    if (layout === 'medovik_stack' && count) drawn = medovikBakeFrame(`medovik.stack.${count}`, bake);
-    else if (layout === 'medovik_crumb') drawn = medovikBakeFrame(count ? 'medovik.coated' : frame, bake);
+    if (layout === 'medovik_stack' && count) drawn = medovikBakeFrame(`medovik.stack.${count}`, bake, uneven);
+    else if (layout === 'medovik_crumb') drawn = medovikBakeFrame(count ? 'medovik.coated' : frame, bake, uneven);
     else if (count && main) {
         if (layout === 'herring_coat') drawn = `herring.serve.${outcome}`;
         if (layout === 'medovik') {
-            if (state.phase === 'opening') drawn = medovikBakeFrame('medovik.coated', bake);
+            if (state.phase === 'opening') drawn = medovikBakeFrame('medovik.coated', bake, uneven);
             else drawn = bake === 'golden' ? `medovik.serve.${outcome}` : medovikBakeFrame('medovik.serve.golden', bake);
         }
         if (layout === 'mulled_drink') {
@@ -604,7 +635,11 @@ export function drawNewYearPlate(ctx, atlas, state, portions, controls, progress
             if (rawBeet && layer >= HERRING_BEET_LAYER) {
                 const whole = layer === HERRING_BEET_LAYER ? 'herring.intact.raw.unfinished' : 'herring.intact.raw';
                 drawHerringInRing(ctx, atlas, whole, RING);
-            } else atlas.draw(ctx, `herring.layer.${layer}`, PLATE.x, ASSEMBLY_FOOT);
+            } else {
+                const frame = layer === HERRING_BEET_LAYER + 1 && layersOutcome === 'smeared'
+                    ? 'herring.layer.8.smeared' : `herring.layer.${layer}`;
+                atlas.draw(ctx, frame, PLATE.x, ASSEMBLY_FOOT);
+            }
         };
         drawFillingLayer(ctx, filling, () => drawLayer(count - 1), () => drawLayer(count));
     } else if (holidayServing) {
@@ -613,7 +648,7 @@ export function drawNewYearPlate(ctx, atlas, state, portions, controls, progress
         drawMulledAddition(ctx, atlas, count, motion);
     } else if (layout === 'medovik_stack' || layout === 'medovik_crumb') {
         const previous = layout === 'medovik_stack' ? `medovik.stack.${count - 1}` : frame;
-        const before = count < 2 && layout === 'medovik_stack' ? 'medovik.stack.0' : medovikBakeFrame(previous, bake);
+        const before = count < 2 && layout === 'medovik_stack' ? 'medovik.stack.0' : medovikBakeFrame(previous, bake, uneven);
         const drawLayer = layout === 'medovik_stack' ? drawFillingBlend : drawFillingLayer;
         drawLayer(ctx, filling, () => atlas.draw(ctx, before, PLATE.x, ASSEMBLY_FOOT),
             () => atlas.draw(ctx, drawn, PLATE.x, ASSEMBLY_FOOT));
@@ -651,13 +686,13 @@ export function drawNewYearPlate(ctx, atlas, state, portions, controls, progress
         let source = ASSEMBLY_SOURCES[layout][index];
         if (!source) continue;
         if (source === 'medovik.disk' || source === 'medovik.crumbs' || source === 'medovik.coated') {
-            source = medovikBakeFrame(source, bake);
+            source = medovikBakeFrame(source, bake, uneven && source !== 'medovik.crumbs');
         }
         if (layout === 'mulled_drink' && outcome === 'boiled') source = mulledMug(outcome);
         const { width, height } = atlas.frameSize(source) ?? {};
         if (!width) continue;
         const disk = source.startsWith('medovik.disk');
-        const stackDisk = disk && medovikBakeFrame('serve.medovik.disk', bake);
+        const stackDisk = disk && medovikBakeFrame('serve.medovik.disk', bake, uneven);
         const aligned = stackDisk && atlas.has(stackDisk);
         const scale = aligned ? 1 : disk ? MEDOVIK_DISK_SCALE : Math.min(1, sourceBox.w / width, sourceBox.h / height);
         ctx.save();

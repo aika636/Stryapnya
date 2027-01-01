@@ -1,20 +1,21 @@
-import { isThirteen, thirteenPortion, thirteenPortionName } from '../data/party-thirteen-art.js?v=0.12.1';
-import { noodleActions, twelvePortion } from '../data/party-twelve-art.js?v=0.12.1';
-import { tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.12.1';
-import { bakedBoatFrame } from './khachapuri.js?v=0.12.1';
-import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.12.1';
-import { khinkaliSeamSuffix, pocketSeamOpen } from '../core/verbs/shape.js?v=0.12.1';
-import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.12.1';
-import { INGREDIENTS } from '../data/ingredients.js?v=0.12.1';
-import { elevenPortion } from '../data/party-eleven-art.js?v=0.12.1';
-import { hasRawBeet, medovikBakeFrame, medovikBakeStage, mulledMug, NEW_YEAR_PORTIONS, newYearOutcome, OVEN_STAGES } from '../data/new-year-art.js?v=0.12.1';
-import { drawRawHerringPortion } from './new-year-scene.js?v=0.12.1';
-import { el } from './dom.js?v=0.12.1';
-import { depthFrame, PAL, sourcesForRecipe } from './atlas.js?v=0.12.1';
-import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.12.1';
-import { drawTrayPortion } from './tray-art.js?v=0.12.1';
+import { isThirteen, thirteenPortion, thirteenPortionName } from '../data/party-thirteen-art.js?v=0.13.0';
+import { noodleActions, twelvePortion } from '../data/party-twelve-art.js?v=0.13.0';
+import { tacoFillingHeat } from '../data/world-kitchen-art.js?v=0.13.0';
+import { bakedBoatFrame } from './khachapuri.js?v=0.13.0';
+import { popularDish, popularOutcome } from '../data/popular-frames.js?v=0.13.0';
+import { khinkaliSeamSuffix, pocketSeamOpen } from '../core/verbs/shape.js?v=0.13.0';
+import { trifleStackOutcome } from '../core/verbs/dose.js?v=0.13.0';
+import { INGREDIENTS } from '../data/ingredients.js?v=0.13.0';
+import { elevenPortion } from '../data/party-eleven-art.js?v=0.13.0';
+import { gingerbreadTorn, hasRawBeet, medovikBakeFrame, medovikBakeStage, medovikUnevenRoll, mulledMug,
+    NEW_YEAR_PORTIONS, newYearOutcome, OVEN_STAGES } from '../data/new-year-art.js?v=0.13.0';
+import { drawRawHerringPortion } from './new-year-scene.js?v=0.13.0';
+import { el } from './dom.js?v=0.13.0';
+import { depthFrame, PAL, sourcesForRecipe } from './atlas.js?v=0.13.0';
+import { resetScene, SCENE_SCALE } from './scene-canvas.js?v=0.13.0';
+import { drawTrayPortion } from './tray-art.js?v=0.13.0';
 
-import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.12.1';
+import { breakfastOutcome, GARNISH_FRAMES, LEMONADE_OUTCOMES, PUNCH_PORTIONS, portionFrameFor, portionGarnishes, trifleOutcome } from '../data/portion-frames.js?v=0.13.0';
 
 const NAMES = {
     boiled_egg: 'Варёное яйцо', sushi_roll: 'Ролл', caesar_chicken: 'Курица', loaf: 'Батон', cheesecake_wedge: 'Кусок чизкейка',
@@ -116,7 +117,7 @@ const NAMES = {
     'semolina.poured': 'Манка в молоке', 'porridge.mixed': 'Манная каша',
     'blini.batter': 'Жидкое тесто', 'blini.poured': 'Тесто на сковороде', 'blini.fried': 'Блины', 'potato.cut': 'Брусочки', 'potato.diced': 'Кубики картофеля', 'potato.fried': 'Фри',
     'meat.cut': 'Кусочки', 'meat.fried': 'Мясо', 'egg.mixed': 'Смесь', 'egg.fried': 'Омлет',
-    'tomato.cut': 'Кружки помидора', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп', 'beet_soup.boiled': 'Суп со свёклой',
+    'tomato.cut': 'Кружки помидора', 'vegetables.cut': 'Кубики', 'soup.boiled': 'Суп', 'beet_soup.boiled': 'Борщ',
     'compote.boiled': 'Компот', 'toast.fried': 'Гренка', 'plain_toast.fried': 'Гренки',
     'salad.cut': 'Ломтики овощей', 'salad.mixed': 'Салат',
     'sandwich.fried': 'Бутерброд', 'fried_egg.fried': 'Глазунья', 'dragon_egg.fried': 'Драконья яичница',
@@ -128,6 +129,9 @@ const NAMES = {
     'mushroom_onion.fried': 'Грибы с луком', dish: 'Блюдо' };
 
 export function portionName(id, tags = []) {
+    if (id === 'fondant.melted' && tags.includes('pale')) {
+        return 'Шоколад с маслом';
+    }
     if (id.startsWith('thirteen_')) return thirteenPortionName(id) ?? id;
     if (id === 'noodles.coated') {
         const actions = noodleActions('noodles_toss', tags);
@@ -151,13 +155,18 @@ export function portionFrame(portion, recipe) {
     if (twelve) return twelve;
     const partyEleven = elevenPortion({ ...portion, id }, recipe);
     if (partyEleven) return partyEleven;
+    if (id === 'gingerbread.cutouts' && portion.tags?.length && gingerbreadTorn(portion.tags)) {
+        return 'oven.gingerbread.torn.raw';
+    }
+    if (id === 'medovik.sheets' && medovikUnevenRoll(portion.tags)) return 'medovik.sheets.uneven';
     if (id === 'medovik.baked') {
         const bake = OVEN_STAGES.includes(portion.outcome) ? portion.outcome : medovikBakeStage(portion.tags);
-        return `oven.medovik.${bake}`;
+        const frame = `oven.medovik.${bake}`;
+        return medovikUnevenRoll(portion.tags) ? frame + '.uneven' : frame;
     }
     if (portion.tags?.length && (id === 'medovik.stacked' || id === 'medovik.coated')) {
         const frame = id === 'medovik.stacked' ? 'medovik.stack.6' : 'medovik.coated';
-        return medovikBakeFrame(frame, medovikBakeStage(portion.tags));
+        return medovikBakeFrame(frame, medovikBakeStage(portion.tags), medovikUnevenRoll(portion.tags));
     }
     if (id === 'mulled_drink.poured' && portion.tags?.length) return mulledMug(newYearOutcome('mulled_drink', portion.tags));
     if (id === 'waffles.baked' && portion.tags?.includes('waffles_overflow') && portion.tags.includes('golden')) {
@@ -282,6 +291,11 @@ export function drawPortion(ctx, atlas, portion, x, y, recipe, time = 0) {
     x = Math.round(x); y = Math.round(y);
     const outcome = outcomeOf(portion);
     const id = portionId(portion, recipe);
+    if (id === 'moon_porridge.mixed' && atlas.hasSources?.(['moon-table'])) {
+        const stage = ['pale', 'overdone', 'burnt'].includes(outcome) ? outcome : 'golden';
+        atlas.draw(ctx, `depth.pot.moon_rice.${stage}`, x, y);
+        return;
+    }
     if (isThirteen(recipe) || frame.startsWith('thirteen.')) {
         atlas.draw(ctx, frame, x, y, time);
         return;

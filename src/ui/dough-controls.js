@@ -1,20 +1,30 @@
-import { ELEVEN_SHAPE_ACTIONS } from '../data/party-eleven-art.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.12.1';
-import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.12.1';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { COOKIE_FORMS } from '../core/verbs/shape.js?v=0.13.0';
+import { OVEN_TRAY, ovenCanRotate } from '../core/oven.js?v=0.13.0';
+
+const ELEVEN_SHAPE_HINTS = {
+    mimosa_open: 'Подними крышку консервы',
+    mimosa_fish: 'Разомни рыбу вилкой',
+    mimosa_grate: 'Натри овощи и белок',
+    sprat_open: 'Открой банку шпрот',
+    sprat_rub: 'Натри гренки чесноком',
+    sprat_lift: 'Подхвати шпроты вилкой',
+    meatballs: 'Скатай тефтели',
+    blini_fold: 'Сложи блин',
+};
 
 export function shapeHint(state) {
     if (state.form === 'mimosa_yolk') {
         return `Отпусти у метки · ${state.pressure.length + 1} из ${state.presses}`;
     }
-    if (ELEVEN_SHAPE_ACTIONS[state.form]) {
-        const action = ELEVEN_SHAPE_ACTIONS[state.form].toLocaleLowerCase('ru');
-        return `Нажми и отпусти у метки, чтобы ${action} · ${state.pressure.length + 1} из ${state.presses}`;
+    const hint = ELEVEN_SHAPE_HINTS[state.form];
+    if (hint) {
+        return `${hint} · отпусти у метки · ${state.pressure.length + 1} из ${state.presses}`;
     }
     const count = `${state.pressure.length + 1}/${state.presses}`;
     if (state.form === 'herring_grate') {
         const vegetables = ['свёклу', 'картофель', 'морковь'];
-        return `Проведи ${vegetables[state.pressure.length]} по тёрке, отпусти на зелёном · ${count}`;
+        return `Натри ${vegetables[state.pressure.length]} · отпусти на зелёной метке · ${count}`;
     }
     if (state.form === 'ginger_roll' || state.form === 'medovik_roll') return `Прокати скалку, отпусти на зелёном · ${count}`;
     if (state.form === 'ginger_stamp') {

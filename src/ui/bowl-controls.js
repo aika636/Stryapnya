@@ -1,10 +1,12 @@
-import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.12.1';
-import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.12.1';
-import { labelFor, titleFor } from '../core/titles.js?v=0.12.1';
-import { commentFor } from '../core/comments.js?v=0.12.1';
-import { button, el, updateElement } from './dom.js?v=0.12.1';
-import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.12.1';
-import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.12.1';
+import { hitsMixVessel, mixContact, mixSurface, mixVesselPoint, mixVessel, startMixStroke, moveMixStroke, endMixStroke, mixBowl } from '../core/mix.js?v=0.13.0';
+import { mashOutcome, mixClump } from '../core/verbs/mix.js?v=0.13.0';
+import { labelFor, titleFor } from '../core/titles.js?v=0.13.0';
+import { commentFor } from '../core/comments.js?v=0.13.0';
+import { button, el, updateElement } from './dom.js?v=0.13.0';
+import { advanceBowlMotion, createBowlMotion, stirBowl, sweepBowl } from './bowl-motion.js?v=0.13.0';
+import { ICE_ENTRY_SEC } from './lemonade-ice.js?v=0.13.0';
+import { gingerRollTorn } from '../data/new-year-art.js?v=0.13.0';
+import { caesarLoading } from './caesar-art.js?v=0.13.0';
 
 const THIRTEEN_HINTS = {
     thirteen_noodles: 'Перемешивай ложкой, пока соус не покроет лапшу',
@@ -20,7 +22,14 @@ const THIRTEEN_ACTIONS = {
     thirteen_avocado: 'Размять вилкой', thirteen_vortex: 'Крутить воду',
 };
 
-export function bowlFeedback(result, step, seed) {
+export function bowlFeedback(result, step, seed, inputs = []) {
+    const tornOnRoll = inputs[0] && gingerRollTorn(inputs[0].tags);
+    if (step.params.form === 'ginger_stamp' && (result.outcome !== 'even' || tornOnRoll)) {
+        return { label: 'Фигурка порвалась', hint: 'У ёлки оторвалась верхушка.' };
+    }
+    if (step.params.product === 'moon_porridge' && result.outcome === 'golden') {
+        return { label: 'Каша готова', hint: 'Звёздные крупинки видны на поверхности каши.' };
+    }
     const label = result.labels.map(code => labelFor(code, step)).join(' · ');
     const title = titleFor(result, seed, step);
     const comment = commentFor(result, seed, step);
@@ -72,21 +81,25 @@ export function createBowlControls(action, reduce) {
 
     return {
         row, status, move, release,
-        hint(step) {
+        hint(step, state) {
+            if (state?.product === 'caesar' && caesarLoading(state, reduce)) {
+                return state.caesarTags?.some(tag => tag.startsWith('caesar_shrimp_'))
+                    ? 'Добавляем креветки и сухарики' : 'Добавляем курицу и сухарики';
+            }
             const hint = THIRTEEN_HINTS[step.params.product];
             if (hint) return hint;
             if (step.params.product === 'meatball_mince') return 'Вмешай рис и лук в фарш до однородности';
             if (step.params.product === 'taco_dough') return 'Смешай ложкой муку с водой до однородности';
             if (step.params.product === 'tom_yum_base') return 'Размешай пасту ложкой до ровного цвета';
             if (step.params.product === 'milkshake') return 'Разотри ягоды с пломбиром до однородности';
-            if (step.params.product === 'ginger_dough') return 'Замеси мёд, муку и специи до гладкого теста';
+            if (step.params.product === 'ginger_dough') return 'Замеси гладкое тесто из мёда, муки и специй';
             if (step.params.product === 'medovik_dough') return 'Вмешай яйцо и муку в тёплую медовую массу';
             if (step.params.product === 'medovik_cream') return 'Взбей сметану до густых следов венчика';
             if (step.params.product === 'fondant_eggs') return 'Взбивай яйца с сахаром до светлой пены';
             if (step.params.product === 'fondant_batter') return 'Вмешай шоколад и муку до однородности';
             if (step.params.product === 'latte_foam') return 'Вспень молоко короткими движениями';
             if (step.params.product === 'cocoa') return 'Размешай какао ложкой до однородности';
-            if (step.params.product === 'carbonara') return 'Вмешай соус на сковороде с выключенным огнём';
+            if (step.params.product === 'carbonara') return 'Выключи огонь и вмешай соус на сковороде';
             if (step.params.product === 'shortcrust') return 'Собери масло, сахар и муку в тесто';
             if (step.params.product === 'lemonade') return 'Води ложкой по льду · размешай лимонад';
             if (step.params.product === 'moon_porridge') return 'Води ложкой · подними звёздные крупинки';

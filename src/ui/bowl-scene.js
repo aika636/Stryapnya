@@ -1,20 +1,22 @@
-import { drawSaladPiece, saladPiece } from './salad-pieces.js?v=0.12.1';
+import { caesarLoading, drawCaesarMix } from './caesar-art.js?v=0.13.0';
+import { drawSaladPiece, saladPiece } from './salad-pieces.js?v=0.13.0';
 import { drawBarSpoon, drawImmersedSpoon, drawSpoonInBatter, drawStirSpoon, drawWhiskInBatter,
-    drawWoodenSpoon, stirSpoonPoint } from './stir-spoon.js?v=0.12.1';
-import { drawThirteenMix } from './party-thirteen-scene.js?v=0.12.1';
-import { PAN } from './pan-scene.js?v=0.12.1';
-import { BALANCE } from '../core/balance.js?v=0.12.1';
-import { MIX_BOWL, mixSurface, mixTool, mixVessel } from '../core/mix.js?v=0.12.1';
-import { drawGarnishes } from './portions.js?v=0.12.1';
-import { depthFrame, PAL } from './atlas.js?v=0.12.1';
-import { BUTTON_STIR_SEC, createBowlMotion } from './bowl-motion.js?v=0.12.1';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
-import { drawLemonadeIce } from './lemonade-ice.js?v=0.12.1';
-import { drawNewYearMix } from './new-year-scene.js?v=0.12.1';
-import { drawFondantLatteMix } from './fondant-latte-scene.js?v=0.12.1';
-import { mashOutcome } from '../core/verbs/mix.js?v=0.12.1';
-import { drawBowlContact, drawBowlFill, drawMinceInclusions, drawMixFold, drawMixStages, drawScorchedPotato, MINCE_ADDITIONS, MIX_BOWL_FRONT_WITH_RIM,
-    mixToolPoint, scorchedPotato, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.12.1';
+    drawWoodenSpoon, stirSpoonPoint } from './stir-spoon.js?v=0.13.0';
+import { drawThirteenMix } from './party-thirteen-scene.js?v=0.13.0';
+import { PAN } from './pan-scene.js?v=0.13.0';
+import { drawCookedMoonRice, drawOpenPot } from './pot-opening.js?v=0.13.0';
+import { BALANCE } from '../core/balance.js?v=0.13.0';
+import { CAESAR_LOAD_SEC, MIX_BOWL, mixSurface, mixTool, mixVessel } from '../core/mix.js?v=0.13.0';
+import { drawGarnishes } from './portions.js?v=0.13.0';
+import { depthFrame, PAL } from './atlas.js?v=0.13.0';
+import { BUTTON_STIR_SEC, createBowlMotion } from './bowl-motion.js?v=0.13.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.0';
+import { drawLemonadeIce } from './lemonade-ice.js?v=0.13.0';
+import { drawNewYearMix } from './new-year-scene.js?v=0.13.0';
+import { drawFondantLatteMix } from './fondant-latte-scene.js?v=0.13.0';
+import { mashOutcome } from '../core/verbs/mix.js?v=0.13.0';
+import { drawBowlContact, drawBowlFill, drawMinceInclusions, drawMixStages, drawScorchedPotato, MINCE_ADDITIONS, MIX_BOWL_FRONT_WITH_RIM,
+    mixToolPoint, scorchedPotato, SCORCHED_MASH_FILTER } from './mix-art.js?v=0.13.0';
 
 const MINCE_ADDITION_BOX = { w: 25, h: 12 };
 const HOMOGENEOUS_MINCE_Y = 166;
@@ -27,8 +29,9 @@ const MASH_TOOL_REST = { x: MIX_BOWL.x + 10, y: MIX_BOWL.y + 6, pose: 'down' };
 const PORRIDGE_SURFACE_Y = MIX_BOWL.y - 5;
 const PORRIDGE_SPOON = { x: MIX_BOWL.x + 16, y: PORRIDGE_SURFACE_Y, pose: 'up' };
 const EGG_TEXTURE = { patches: 'mix.egg.patches', ribbons: 'mix.egg.ribbons', smooth: 'mix.egg.smooth' };
+const CARBONARA_STAGES = ['mix.carbonara.patches', 'mix.carbonara.ribbons', 'mix.carbonara.smooth'];
+const CARBONARA_SURFACE = { x: PAN.x, bottom: PAN.foodY };
 const RESTING_MIXTURE = createBowlMotion();
-const SALAD_SPLASH = { shadow: '#E3694B', light: '#D8E786' };
 const SALAD_TOOL = { x: MIX_BOWL.x + 13, y: MIX_BOWL.y + 6 };
 const SALAD_SPOON_REACH = .65;
 const SALAD_SPOON_ANGLE = -.89;
@@ -74,15 +77,13 @@ const CONTAINED_MIXTURES = new Set(['egg', 'dough', 'blini_batter', 'pancake_bat
     'cutlet_mince', 'meatball_mince', 'cupcake_batter']);
 const CONTAINED_SPLASH_X_PX = 21;
 const DROPS = [
-    [24, -7, 92, 111, 2.5], [29, -2, 111, 91, 2],
-    [33, -9, 107, 76, 1.5], [26, 5, 80, 75, 2], [29, 4, 96, 62, 1],
+    [24, -7, 92, 111], [29, -2, 111, 91],
+    [33, -9, 107, 76], [26, 5, 80, 75], [29, 4, 96, 62],
 ];
 const DROP_GRAVITY_PX_SEC2 = 510;
 const PORRIDGE_POT_SCALE = 1.78;
 const PORRIDGE_POT_BOTTOM = MIX_BOWL.y + 59;
 const PORRIDGE_LIQUID_BOTTOM = MIX_BOWL.y + 12;
-const MOON_GRAINS = [[-26, 4], [22, -1], [-11, -7], [9, 7], [0, -13], [30, 5]];
-const GRAIN_RISE_PX = 12;
 const ROCK_RADIANS_PER_PX = 0.017;
 const SHORTCRUST_STOCK = [
     { frame: 'big.flour', x: 23, y: 199 },
@@ -106,11 +107,22 @@ function mixTexture(progress) {
     return progress >= TEXTURE_CHANGE ? 'ribbons' : 'patches';
 }
 
+function drawCarbonara(ctx, atlas, state, progress) {
+    let outcome = state.result?.outcome;
+    if (state.hotSec >= BALANCE.carbonara.curdleAtSec) outcome = 'curdled';
+    if (state.baconTags?.includes('pale') && atlas.has('mix.carbonara.raw_bacon')) outcome = 'raw_bacon';
+    if (!outcome && state.baconTags?.some(tag => tag === 'overdone' || tag === 'burnt')) outcome = 'burnt_bacon';
+    if (outcome) {
+        atlas.draw(ctx, `mix.carbonara.${outcome}`, PAN.x, PAN.foodY);
+        return;
+    }
+    drawMixStages(ctx, atlas, CARBONARA_STAGES, CARBONARA_SURFACE, progress, TEXTURE_CHANGE);
+}
+
 function drawMinceAdditions(ctx, atlas, progress) {
     const distinct = 1 - Math.min(1, progress / TEXTURE_CHANGE);
     ctx.save();
     if (distinct) {
-        ctx.globalAlpha = distinct;
         for (const { frame, x, y } of MINCE_ADDITIONS) {
             const w = MINCE_ADDITION_BOX.w * distinct;
             const h = MINCE_ADDITION_BOX.h * distinct;
@@ -146,16 +158,23 @@ function drawMash(ctx, atlas, state, progress) {
 }
 
 function drawTomYumMixture(ctx, atlas, progress) {
-    const first = progress < TEXTURE_CHANGE;
     const bottom = MIX_BOWL.bottom + TOM_YUM_SURFACE_PIVOT_PX;
-    const blend = first ? progress / TEXTURE_CHANGE : (progress - TEXTURE_CHANGE) / (1 - TEXTURE_CHANGE);
+    const frames = ['patches', 'ribbons', 'smooth'].map(stage => `mix.tom_yum_base.${stage}`);
     ctx.save();
     clipBowlOpening(ctx);
-    atlas.draw(ctx, first ? 'mix.tom_yum_base.patches' : 'mix.tom_yum_base.ribbons', MIX_BOWL.x, bottom);
-    ctx.globalAlpha = Math.min(1, Math.max(0, blend));
-    atlas.draw(ctx, first ? 'mix.tom_yum_base.ribbons' : 'mix.tom_yum_base.smooth', MIX_BOWL.x, bottom);
-    ctx.globalAlpha = 1;
+    drawMixStages(ctx, atlas, frames, { x: MIX_BOWL.x, bottom }, progress, TEXTURE_CHANGE);
     ctx.restore();
+}
+
+function drawOlivierMix(ctx, atlas, state, progress) {
+    const stages = ['separate', 'folded', 'balanced'].map(stage => `mix.olivier.serving.${stage}`);
+    const overcooked = state.olivierTags?.some(tag => tag === 'overdone' || tag === 'burnt');
+    const outcome = overcooked ? 'overdone' : state.result?.outcome;
+    const final = outcome && `mix.olivier.serving.${outcome}`;
+    if (final && atlas.has(final)) atlas.draw(ctx, final, MIX_BOWL.x, MIX_BOWL.bottom);
+    else if (stages.every(frame => atlas.has(frame))) {
+        drawMixStages(ctx, atlas, stages, MIX_BOWL, Math.min(1, progress), TEXTURE_CHANGE);
+    } else drawMixture(ctx, atlas, state.product, progress);
 }
 
 function drawMixture(ctx, atlas, product, progress, outcome) {
@@ -243,52 +262,37 @@ function drawYolks(ctx, atlas, progress, tool, surface) {
     drawWhiskInBatter(ctx, contact, surface, YOLK_WHISK, drawSurface);
 }
 
-function drawSplash(ctx, atlas, product, splash, age, reduce, contained) {
+function drawSplash(ctx, atlas, splash, age, reduce, contained) {
     const life = BALANCE.mix.splashSec;
     if (age >= life) return;
     if (reduce) {
-        const prefix = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         ctx.save();
         const offset = contained ? CONTAINED_SPLASH_X_PX : 47;
         ctx.translate(MIX_BOWL.x + splash.direction * offset, MIX_BOWL.y);
         ctx.scale(splash.direction, 1);
-        atlas.draw(ctx, `${prefix}.1`, 0, 5);
+        atlas.draw(ctx, 'splash', 0, 5, 0);
         ctx.restore();
         return;
     }
     ctx.globalAlpha = Math.min(1, (life - age) * 14);
-    for (const [startX, startY, vx, vy, size] of DROPS) {
+    for (const [startX, startY, vx, vy] of DROPS) {
         const x = snapToScenePixel(MIX_BOWL.x + splash.direction * (startX + vx * age));
         const y = snapToScenePixel(MIX_BOWL.y + startY - vy * age + DROP_GRAVITY_PX_SEC2 * age * age / 2);
-        ctx.fillStyle = product === 'salad' ? SALAD_SPLASH.shadow : PAL.orange;
-        ctx.fillRect(x, y + 0.5, size + 1, size);
-        ctx.fillStyle = product === 'salad' ? SALAD_SPLASH.light : PAL.yellow;
-        ctx.fillRect(x + 0.5, y, size, size - 0.5);
+        atlas.draw(ctx, 'heat.oil_drop', x, y, age);
     }
     ctx.globalAlpha = 1;
 }
 
-function drawMoonPorridge(ctx, atlas, state, progress, reduce, time) {
+function drawMoonPorridge(ctx, atlas, state, progress, tip) {
+    const { x, bottom } = mixVessel(state.product);
     const heat = state.moonTags?.find(tag => ['burnt', 'overdone', 'pale'].includes(tag));
-    let texture = state.result?.outcome ?? heat;
-    if (texture === 'overdone' && !state.result) texture = 'burnt';
-    if (!texture) {
-        texture = 'patches';
-        if (progress >= 1) texture = 'smooth';
-        else if (progress >= TEXTURE_CHANGE) texture = 'ribbons';
-    }
-    const frame = depthFrame(atlas, `mix.moon_porridge.${texture}`);
-    atlas.draw(ctx, frame, MIX_BOWL.x, MIX_BOWL.y);
-    if (!progress || texture === 'burnt' || texture === 'pale') return;
-    ctx.fillStyle = '#F0F6FF';
-    const grains = Math.ceil(progress * MOON_GRAINS.length);
-    for (const [index, [dx, dy]] of MOON_GRAINS.slice(0, grains).entries()) {
-        const lift = reduce ? 0 : Math.round((0.5 + 0.5 * Math.sin(time * 4 + index)) * GRAIN_RISE_PX * progress);
-        const x = MIX_BOWL.x + dx;
-        const y = MIX_BOWL.y + dy - lift;
-        ctx.fillRect(x - 2, y, 5, 1);
-        ctx.fillRect(x, y - 2, 1, 5);
-    }
+    if (heat) atlas.draw(ctx, depthFrame(atlas, `pot.moon_rice.${heat}`), x, bottom);
+    else drawOpenPot(ctx, atlas, x, bottom, () => drawCookedMoonRice(ctx, atlas, x, bottom, progress));
+    if (state.phase === 'done') return;
+    const surface = mixSurface(state.product);
+    const resting = { x: x + 12, y: surface.y + 3, pose: 'down' };
+    const contact = stirSpoonPoint(mixToolPoint(tip ?? resting, surface), surface, .6);
+    drawStirSpoon(ctx, atlas, contact, { scale: .72 });
 }
 
 const DRINK_VESSEL = { x: MIX_BOWL.x + 6.5, bottom: MIX_BOWL.y + 39 };
@@ -297,16 +301,11 @@ const LEMONADE_SPOON = { x: MIX_BOWL.x - 6, y: MIX_BOWL.y - 5, pose: 'down' };
 const COCOA_SPOON_SCALE = .62;
 const MILKSHAKE_SPOON_SCALE = .84;
 
-function drawDrink(ctx, atlas, state, progress, tip, reduce) {
+function drawDrink(ctx, atlas, state, progress, tip) {
     const frames = ['patches', 'ribbons', 'smooth'].map(stage => `${state.product}.mix.${stage}`);
     const surface = mixSurface(state.product);
     const toolPoint = mixToolPoint(tip ?? DRINK_SPOON, surface);
-    const drawSurface = () => {
-        drawMixStages(ctx, atlas, frames, DRINK_VESSEL, Math.min(1, progress), TEXTURE_CHANGE);
-        if (tip && !reduce && state.phase !== 'done') {
-            drawMixFold(ctx, atlas, `${state.product}.mix.${mixTexture(progress)}`, DRINK_VESSEL, surface, toolPoint);
-        }
-    };
+    const drawSurface = () => drawMixStages(ctx, atlas, frames, DRINK_VESSEL, progress, TEXTURE_CHANGE);
     drawSurface();
     if (state.phase === 'done') return;
     const milkshake = state.product === 'milkshake';
@@ -330,18 +329,22 @@ function drawBowlContents(ctx, atlas, state, tip, transition, reduce, ingredient
     const holidaySweep = motion?.sweep.age < BUTTON_STIR_SEC ? motion.sweep : null;
     const activeTool = tip ?? holidaySweep;
     if (drawThirteenMix(ctx, atlas, state, activeTool, motion?.sweep, reduce, time)) return;
-    if (drawNewYearMix(ctx, atlas, state, activeTool, reduce) ||
-        drawFondantLatteMix(ctx, atlas, state, activeTool, reduce)) return;
+    if (drawNewYearMix(ctx, atlas, state, activeTool) ||
+        drawFondantLatteMix(ctx, atlas, state, activeTool)) return;
     const progress = state.uniformity / state.targetUniformity;
+    if (state.product === 'moon_porridge') {
+        drawMoonPorridge(ctx, atlas, state, progress, activeTool);
+        return;
+    }
     if (state.product === 'cocoa' || state.product === 'milkshake') {
-        drawDrink(ctx, atlas, state, progress, activeTool, reduce);
+        drawDrink(ctx, atlas, state, progress, activeTool);
         return;
     }
     if (state.product === 'lemonade') {
         const surface = mixSurface(state.product);
         const tool = state.phase === 'done' ? null : mixToolPoint(activeTool ?? LEMONADE_SPOON, surface);
         drawLemonadeIce(ctx, atlas, progress, motion?.ice, reduce, tool, surface);
-        if (state.splash) drawSplash(ctx, atlas, state.product, state.splash, state.splash.age + (transition?.age ?? 0), reduce, false);
+        if (state.splash) drawSplash(ctx, atlas, state.splash, state.splash.age + (transition?.age ?? 0), reduce, false);
         return;
     }
     const porridge = state.product === 'porridge';
@@ -375,14 +378,12 @@ function drawBowlContents(ctx, atlas, state, tip, transition, reduce, ingredient
     } else if (carbonara) {
         if (state.fire) atlas.draw(ctx, 'flame', PAN.x, PAN.flameY, reduce ? 0 : time);
         atlas.draw(ctx, 'mix.carbonara.pan', PAN.panX, PAN.panY);
-    } else if (!caesar && !yolks && state.product !== 'moon_porridge' && !porridge) {
+    } else if (!caesar && !yolks && !porridge) {
         atlas.draw(ctx, depthFrame(atlas, 'mix.bowl'), MIX_BOWL.x, MIX_BOWL.bottom);
     }
     const hasContact = BOWL_CONTACT_MIXTURES.has(state.product);
     if (recessedBowl && hasContact) drawBowlContact(ctx, MIX_BOWL);
-    if (state.product === 'moon_porridge') {
-        drawMoonPorridge(ctx, atlas, state, progress, reduce, time);
-    } else if (salad) {
+    if (salad) {
         if (layeredSalad) {
             const tool = state.phase === 'done' ? null : mixToolPoint(toolInBowl ?? SALAD_TOOL, surface);
             const contact = tool && stirSpoonPoint(tool, surface, SALAD_SPOON_REACH);
@@ -392,20 +393,18 @@ function drawBowlContents(ctx, atlas, state, tip, transition, reduce, ingredient
             drawMixture(ctx, atlas, state.product, progress);
         }
     } else if (caesar) {
-        const texture = state.result?.outcome ?? mixTexture(progress);
-        const shrimp = ingredients?.includes('shrimp') ? '.shrimp' : '';
-        const frame = `mix.caesar.${texture}`;
-        atlas.draw(ctx, frame + shrimp, MIX_BOWL.x, MIX_BOWL.bottom);
-        if (ingredients?.includes('cherry_tomato')) {
-            atlas.draw(ctx, 'mix.caesar.cherry_tomato', MIX_BOWL.x, MIX_BOWL.bottom);
-        }
+        const loading = caesarLoading(state, reduce, transition?.age);
+        const loadAge = (state.caesarAge ?? CAESAR_LOAD_SEC) + (transition?.age ?? 0);
+        drawCaesarMix(ctx, atlas, state, ingredients, loading ? 0 : Math.min(1, progress),
+            loading ? loadAge : CAESAR_LOAD_SEC);
+    } else if (state.product === 'olivier') {
+        drawOlivierMix(ctx, atlas, state, progress);
     } else if (state.product === 'tom_yum_base') {
         drawTomYumMixture(ctx, atlas, progress);
     } else if (yolks) {
         drawYolks(ctx, atlas, progress, state.phase === 'done' ? null : toolInBowl ?? YOLK_WHISK_REST, surface);
     } else if (carbonara) {
-        const outcome = state.hotSec >= BALANCE.carbonara.curdleAtSec ? 'curdled' : state.result?.outcome ?? mixTexture(progress);
-        atlas.draw(ctx, `mix.carbonara.${outcome}`, PAN.x, PAN.foodY);
+        drawCarbonara(ctx, atlas, state, progress);
     } else if (state.product === 'potato_mash') {
         drawMash(ctx, atlas, state, progress);
     } else {
@@ -447,11 +446,11 @@ function drawBowlContents(ctx, atlas, state, tip, transition, reduce, ingredient
     if (contained && state.splash) {
         ctx.save();
         clipBowlOpening(ctx);
-        drawSplash(ctx, atlas, state.product, state.splash, splashAge, reduce, contained);
+        drawSplash(ctx, atlas, state.splash, splashAge, reduce, contained);
         ctx.restore();
     }
     if (carbonara) atlas.draw(ctx, 'mix.carbonara.pan.front', PAN.panX, PAN.panY);
-    if (!carbonara && !caesar && !yolks && !porridge && state.product !== 'moon_porridge' &&
+    if (!carbonara && !caesar && !yolks && !porridge &&
         depthFrame(atlas, 'mix.bowl.front') !== 'mix.bowl.front') {
         const front = (wireWhisk || hasContact || immersedSpoon || state.product === 'potato_mash')
             ? MIX_BOWL_FRONT_WITH_RIM : 'depth.mix.bowl.front';
@@ -482,5 +481,5 @@ function drawBowlContents(ctx, atlas, state, tip, transition, reduce, ingredient
     if (porridge && atlas.has('depth.mix.porridge.front')) {
         atlas.draw(ctx, 'depth.mix.porridge.front', MIX_BOWL.x, MIX_BOWL.y);
     }
-    if (!contained && state.splash) drawSplash(ctx, atlas, state.product, state.splash, splashAge, reduce, contained);
+    if (!contained && state.splash) drawSplash(ctx, atlas, state.splash, splashAge, reduce, contained);
 }

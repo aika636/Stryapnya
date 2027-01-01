@@ -178,7 +178,7 @@ export const BALANCE = freeze({
     },
     cut: {
         capture: 10, tapCapture: 12, minCoverage: 0.6, maxAngle: 25,
-        minPiece: 1, gap: 8, splitSec: 0.15, autoQuality: 0.8,
+        minPiece: 1, gap: 8, splitSec: 0.15, autoQuality: 0.87,
         even: 0.85, rustic: 0.5, impactSec: 0.25, visibleOffsetPx: 4,
     },
     mix: {
@@ -227,8 +227,7 @@ export const BALANCE = freeze({
             stirExitTravelPx: 24,
         },
         pan: {
-            flickTravelPx: 23,
-            flickSpeedPxSec: 150,
+            flickTravelPx: 14,
             flickAngleDeg: 33,
             flickWindowSec: 0.16,
             strongTravelPx: 44,

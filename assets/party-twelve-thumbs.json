@@ -1,1 +1,57 @@
-{"size":[720,100],"scale":2,"frames":{"depth.album.spicy_cream_noodles||":{"rect":[0,0,180,100],"pivot":[90,50]},"depth.album.baked_mussels||":{"rect":[180,0,180,100],"pivot":[90,50]},"depth.album.risotto||":{"rect":[360,0,180,100],"pivot":[90,50]},"depth.album.popcorn||":{"rect":[540,0,180,100],"pivot":[90,50]},"twelve.noodles.pan.golden":{"rect":[0,0,180,100],"pivot":[90,50]},"twelve.mussels.baked.golden":{"rect":[180,0,180,100],"pivot":[90,50]},"twelve.risotto.finish.golden":{"rect":[360,0,180,100],"pivot":[90,50]},"twelve.popcorn.pot.golden":{"rect":[540,0,180,100],"pivot":[90,50]}}}
+{
+  "scale": 2,
+  "size": [
+    720,
+    108
+  ],
+  "frames": {
+    "depth.album.spicy_cream_noodles||": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "depth.album.baked_mussels||": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "depth.album.risotto||": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "depth.album.popcorn||": [
+      540,
+      0,
+      180,
+      108
+    ],
+    "twelve.noodles.pan.golden": [
+      0,
+      0,
+      180,
+      108
+    ],
+    "twelve.mussels.baked.golden": [
+      180,
+      0,
+      180,
+      108
+    ],
+    "twelve.risotto.finish.golden": [
+      360,
+      0,
+      180,
+      108
+    ],
+    "twelve.popcorn.pot.golden": [
+      540,
+      0,
+      180,
+      108
+    ]
+  }
+}

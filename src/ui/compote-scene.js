@@ -1,9 +1,9 @@
-import { drawOpenPot, STEEL_WELL } from './pot-opening.js?v=0.12.1';
-import { drawDippedScoop, drawScoop, SCOOP_LIP } from './serving-ladle.js?v=0.12.1';
-import { PLATE } from '../data/plate-layouts.js?v=0.12.1';
-import { compoteFrame } from './dish-art.js?v=0.12.1';
-import { drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.12.1';
-import { snapToScenePixel } from './scene-canvas.js?v=0.12.1';
+import { drawOpenPot, drawPotLiquid, STEEL_WELL } from './pot-opening.js?v=0.13.0';
+import { drawDippedScoop, drawScoop, SCOOP_LIP } from './serving-ladle.js?v=0.13.0';
+import { PLATE } from '../data/plate-layouts.js?v=0.13.0';
+import { compoteFrame } from './dish-art.js?v=0.13.0';
+import { drawPourImpact, drawRecessedSurface, drawReleasingStream } from './pour-effects.js?v=0.13.0';
+import { snapToScenePixel } from './scene-canvas.js?v=0.13.0';
 
 const CUP = { x: PLATE.x + 43, floorY: 148, surfaceY: 122, burntY: 144, radiusX: 21, radiusY: 4 };
 const CUP_SCALE = 1.04;
@@ -20,12 +20,8 @@ const COLORS = {
     overdone: { edge: '#943916', body: '#C15D2B', light: '#DF904F' },
     burnt: { edge: '#492B25', body: '#744233', light: '#A66244' },
 };
-const COMPOTE_BROTH = {
-    raw: ['#B47E51', '#D5AB75', '#CDA169'],
-    pale: ['#AC7542', '#D99F59', '#D3924C'],
-    golden: ['#B25D21', '#DD812D', '#D67526'],
-    overdone: ['#943916', '#C15D2B', '#B45226'],
-};
+const COMPOTE_SURFACE_DROP_PX = 1.5;
+const COMPOTE_TEXTURE_PIVOT_PX = 34;
 
 const clamp = amount => Math.max(0, Math.min(1, amount));
 
@@ -51,26 +47,19 @@ function ladlePoint(point, home) {
 export function drawCompoteSurface(ctx, atlas, x, bottom, stage, remaining = 1) {
     const frame = `pot.compote.${stage}`;
     if (stage === 'burnt') {
-        atlas.draw(ctx, frame, x, bottom + STEEL_WELL.y + 1);
+        const residue = 'pot.residue.compote';
+        if (atlas.has(residue)) {
+            if (remaining > .4) atlas.draw(ctx, residue, x, bottom + STEEL_WELL.y + 4);
+        } else atlas.draw(ctx, frame, x, bottom + STEEL_WELL.y + 1);
         return;
     }
 
     const { y, radiusX, radiusY } = STEEL_WELL;
-    const level = bottom + y + 1.5 + (1 - remaining) * 2;
-    const [edge, body, front] = COMPOTE_BROTH[stage];
-    const shade = ctx.createLinearGradient?.(x, level - radiusY, x, level + radiusY);
-    shade?.addColorStop(0, edge);
-    shade?.addColorStop(.52, body);
-    shade?.addColorStop(1, front);
-    ctx.fillStyle = shade ?? body;
-    ctx.beginPath();
-    ctx.ellipse(x, level, radiusX + .5, radiusY, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // У кадра долек собственная высота и прозрачные поля, сохраняем его исходный масштаб.
-    ctx.save();
-    ctx.filter = 'saturate(1.32)';
-    atlas.draw(ctx, frame, x, level + 34);
-    ctx.restore();
+    const level = bottom + y + COMPOTE_SURFACE_DROP_PX + (1 - remaining) * 2;
+    const surface = { x, y: level, radiusX: radiusX - .5, radiusY: radiusY - .5 };
+    drawPotLiquid(ctx, surface, COLORS[stage].body, () => {
+        atlas.draw(ctx, frame, x, level + COMPOTE_TEXTURE_PIVOT_PX);
+    });
 }
 
 function drawCompotePot(ctx, atlas, stage, remaining) {
@@ -79,7 +68,7 @@ function drawCompotePot(ctx, atlas, stage, remaining) {
     ctx.scale(POT.scale, POT.scale);
     drawOpenPot(ctx, atlas, 0, 0, () => {
         drawCompoteSurface(ctx, atlas, 0, 0, stage, remaining);
-    });
+    }, STEEL_WELL, true);
     ctx.restore();
 }
 

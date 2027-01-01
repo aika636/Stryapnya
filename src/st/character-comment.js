@@ -1,6 +1,6 @@
-import { buildCommentPrompt, cardVoice, cleanCommentReply, readVoice } from '../core/character-comment.js?v=0.12.1';
-import { recipientName } from '../core/orders.js?v=0.12.1';
-import { chatKey, getContext } from './chat.js?v=0.12.1';
+import { buildCommentPrompt, cardVoice, cleanCommentReply, readVoice } from '../core/character-comment.js?v=0.13.0';
+import { recipientName } from '../core/orders.js?v=0.13.0';
+import { chatKey, getContext } from './chat.js?v=0.13.0';
 
 const REPLY_TOKENS = 96;
 const REQUEST_TIMEOUT_MS = 12_000;

@@ -82,7 +82,11 @@ export function spratBreadFrameStage(tags) {
 export function spratToastFrame(product, tags, topped = false) {
     const bread = spratBreadFrameStage(tags);
     const stage = spratsBroken(tags) ? (bread === 'golden' ? 'broken' : `${bread}_broken`) : bread;
-    const egg = product === 'egg' && graySpratEgg(tags) ? '.gray' : '';
+    let egg = '';
+    if (product === 'egg') {
+        if (graySpratEgg(tags)) egg = '.gray';
+        else if (tags?.includes('sprat_toasts_boil_egg_pale')) egg = '.soft';
+    }
     return topped ? `sprat.top.${product}.${bread}${egg}` : `sprat.${product}.${stage}${egg}`;
 }
 
@@ -229,6 +233,7 @@ export function elevenPortion(portion, recipe) {
         return spratToastFrame(recipe?.topping ?? 'cucumber', tags, true);
     }
     if (id === 'sprat_toasts.egg_sliced' && graySpratEgg(tags)) return 'sprat.egg.gray';
+    if (id === 'sprat_toasts.egg_sliced' && tags.includes('sprat_toasts_boil_egg_pale')) return 'sprat.egg.soft';
     if (id === 'sprat_toasts.opened' && spratLidStuck(tags)) return 'sprat.can.stuck';
     if (id === 'sprat_toasts.lifted') return spratsBroken(tags) ? 'sprat.fork.broken' : 'sprat.fork.whole';
     if (id.startsWith('sprat_toasts.ready.')) return spratToastFrame(id.split('.').at(-1), tags);

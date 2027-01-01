@@ -1,9 +1,17 @@
-import { stepPot } from './pot.js?v=0.12.1';
-import { noodleActionTag, risottoToastStuck, twelveStage } from '../data/party-twelve-art.js?v=0.12.1';
+import { stepPot } from './pot.js?v=0.13.0';
+import { noodleActionTag, risottoToastStuck, twelveStage } from '../data/party-twelve-art.js?v=0.13.0';
 
 export const BROTH_PORTIONS = 3;
 export const BROTH_ABSORB_SEC = 1;
 export const TOOL_MOTION_SEC = 0.32;
+export const RISOTTO_STOCK_SEC = .62;
+const RISOTTO_STOCK_LANDING_LEAD = .26;
+const RISOTTO_STOCK_HINTS = ['Наливаем масло', 'Добавляем лук', 'Всыпаем рис'];
+export const RISOTTO_LOADING_SEC = RISOTTO_STOCK_SEC * RISOTTO_STOCK_HINTS.length;
+
+export function risottoStocked(time) {
+    return Math.min(RISOTTO_STOCK_HINTS.length, Math.floor(time / RISOTTO_STOCK_SEC + RISOTTO_STOCK_LANDING_LEAD));
+}
 const MAX_WAIT_WITHOUT_STIR_SEC = 4;
 export const POPCORN_SHAKES = 3;
 const RAPID_POP_SEC = 0.29;
@@ -34,12 +42,26 @@ const ACTION_LABELS = {
     toast: 'Помешать рис',
 };
 
+const TOOL_HINTS = {
+    cream: 'Влей сливки',
+    chili: 'Влей острый соус',
+    blend: 'Размешай соус',
+    load: 'Переложи лапшу',
+    cheese: 'Добавь сыр',
+    toss: 'Перемешай лапшу',
+    pour: 'Влей бульон',
+    stir: 'Размешай рис',
+    absorb: 'Помешай рис',
+    toast: 'Помешай рис',
+    shake: 'Встряхни кастрюлю',
+};
+
 export function twelveTool(state) {
     if (state?.phase !== 'frying') return null;
     const { twelveProduct, actions } = state;
     if (twelveProduct === 'noodles_sauce') return ['cream', 'chili', 'blend'][actions] ?? 'blend';
     if (twelveProduct === 'noodles_toss') return ['load', 'cheese', 'toss'][actions] ?? 'toss';
-    if (twelveProduct === 'risotto_toast') return 'toast';
+    if (twelveProduct === 'risotto_toast') return state.t >= RISOTTO_LOADING_SEC ? 'toast' : null;
     if (twelveProduct === 'popcorn_pop') return 'shake';
     if (twelveProduct !== 'risotto_broth') return null;
     if (state.needsStir) return 'stir';
@@ -51,23 +73,42 @@ export const twelveToolLabel = state => ACTION_LABELS[twelveTool(state)];
 
 export const usesWideStirPan = product => ['risotto_toast', 'risotto_broth', 'noodles_sauce', 'noodles_toss'].includes(product);
 
+const REQUIRED_ACTIONS = { noodles_sauce: 3, noodles_toss: 3, popcorn_pop: POPCORN_SHAKES };
+const riceAbsorbing = state => state.pouredAt !== null && state.t - state.pouredAt < BROTH_ABSORB_SEC;
+
+// Пора снимать: от этого зависят и подсказка, и то, какая кнопка главная.
+export function twelveLiftNow(state) {
+    if (!state?.twelveProduct || state.phase !== 'frying') return false;
+    if (['overdone', 'burnt'].includes(state.zone)) return true;
+    if (state.zone !== 'golden') return false;
+    const { twelveProduct } = state;
+    if (twelveProduct === 'risotto_broth') {
+        return state.brothPortions >= BROTH_PORTIONS && !state.needsStir && !riceAbsorbing(state);
+    }
+    if (twelveProduct === 'risotto_toast' && !twelveTool(state)) return false;
+    return state.actions >= (REQUIRED_ACTIONS[twelveProduct] ?? 0);
+}
+
 export function twelveHeatHint(state) {
     if (!state?.twelveProduct) return null;
-    if (state.phase === 'ready') return TWELVE_HEAT_ACTIONS[state.twelveProduct][0];
+    if (state.phase === 'ready') return `Перетащи ${usesWideStirPan(state.twelveProduct) ? 'сковороду' : 'кастрюлю'} на конфорку`;
     const { twelveProduct, zone } = state;
+    const lift = twelveLiftNow(state);
+    const spoiled = ['overdone', 'burnt'].includes(zone);
     if (twelveProduct === 'popcorn_pop') {
-        if (zone === 'golden') return 'Хлопки редеют. Пора снять кастрюлю';
-        if (['overdone', 'burnt'].includes(zone)) return 'Пахнет гарью';
-        return 'Встряхивай кастрюлю, пока слышны частые хлопки';
+        if (lift) return spoiled ? 'Пахнет гарью · сними кастрюлю' : 'Хлопки редеют · сними кастрюлю';
+        return zone === 'golden' ? TOOL_HINTS.shake : 'Встряхивай кастрюлю, пока слышны частые хлопки';
     }
-    const action = twelveToolLabel(state);
-    if (twelveProduct === 'risotto_broth' && ['pour', 'stir'].includes(twelveTool(state))) return action;
-    if (twelveProduct === 'risotto_broth' && state.pouredAt !== null && state.t - state.pouredAt < BROTH_ABSORB_SEC) {
+    if (lift) return spoiled ? 'Передержано · сними с огня' : 'Сними с огня';
+    const tool = twelveTool(state);
+    if (twelveProduct === 'risotto_toast' && state.phase === 'frying' && !tool) {
+        const last = RISOTTO_STOCK_HINTS.length - 1;
+        return RISOTTO_STOCK_HINTS[Math.min(last, risottoStocked(state.t))];
+    }
+    if (twelveProduct === 'risotto_broth' && tool !== 'stir' && riceAbsorbing(state)) {
         return 'Дождись, пока рис впитает бульон';
     }
-    if (zone === 'golden') return 'Пора снимать с огня';
-    if (['overdone', 'burnt'].includes(zone)) return 'Передержка. Сними с огня';
-    return action ?? 'Дождись, пока лапша размягчится';
+    return TOOL_HINTS[tool] ?? 'Дождись, пока лапша размягчится';
 }
 
 export function startTwelvePot(state, twelveProduct, inputs) {

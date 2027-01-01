@@ -1,14 +1,14 @@
-import { validNoodleToppings } from '../noodle-toppings.js?v=0.12.1';
-import { thirteenAssemblyFrames } from '../../data/party-thirteen-art.js?v=0.12.1';
-import { TWELVE_PLATES } from '../../data/party-twelve-art.js?v=0.12.1';
-import { elevenPlateFrames } from '../../data/party-eleven-art.js?v=0.12.1';
-import { decorateDessert, FLAVORS, isArtworkLayout, isDessert, icingOverflow, scoopPositions, scoopResult, toolsForArtwork, TOOLS } from '../desserts.js?v=0.12.1';
-import { doseTag } from './dose.js?v=0.12.1';
-import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../../data/world-kitchen-art.js?v=0.12.1';
-import { NEW_YEAR_PLATES, newYearOutcome } from '../../data/new-year-art.js?v=0.12.1';
-import { BALANCE } from '../balance.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, servingPlateOffset, servingScale } from '../../data/plate-layouts.js?v=0.12.1';
-import { CHICKEN_BROTH_OUTCOMES, TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.12.1';
+import { validNoodleToppings } from '../noodle-toppings.js?v=0.13.0';
+import { thirteenAssemblyFrames } from '../../data/party-thirteen-art.js?v=0.13.0';
+import { TWELVE_PLATES } from '../../data/party-twelve-art.js?v=0.13.0';
+import { elevenPlateFrames } from '../../data/party-eleven-art.js?v=0.13.0';
+import { decorateDessert, FLAVORS, isArtworkLayout, isDessert, icingOverflow, scoopPositions, scoopResult, toolsForArtwork, TOOLS } from '../desserts.js?v=0.13.0';
+import { doseTag } from './dose.js?v=0.13.0';
+import { kitchenHeat, KITCHEN_HEAT_STAGES } from '../../data/world-kitchen-art.js?v=0.13.0';
+import { NEW_YEAR_PLATES, newYearOutcome } from '../../data/new-year-art.js?v=0.13.0';
+import { BALANCE } from '../balance.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, SHAKE_TOPPINGS, servingPlateOffset, servingScale } from '../../data/plate-layouts.js?v=0.13.0';
+import { CHICKEN_BROTH_OUTCOMES, LEMONADE_OUTCOMES, TRIFLE_OUTCOMES } from '../../data/portion-frames.js?v=0.13.0';
 
 const rules = BALANCE.assemble;
 const HEAT_SEVERITY = ['golden', 'overdone', 'pale', 'burnt'];
@@ -195,13 +195,21 @@ export const assemble = {
                 const stages = ['golden', 'pale', 'overdone', 'burnt', 'overflow'];
                 return [frame, ...toppings, ...stages.map(stage => `waffles.${stage}`)];
             }
-            const flavors = FLAVORS.flatMap(flavor => [`sundae.${flavor}`, `sundae.melt.${flavor}`, `big.${flavor}_ice`]);
+            const flavors = FLAVORS.flatMap(flavor => [`sundae.${flavor}`, `sundae.melt.${flavor}`,
+                `big.${flavor}_ice`, `sundae.tub.${flavor}.scooped`]);
             return ['sundae.bowl', 'sundae.front', ...flavors, ...toppings];
         }
         if (layout === 'fondant') {
             return [frame, 'fondant.intact', ...['pale', 'golden', 'overdone', 'burnt'].map(stage => `fondant.open.${stage}`)];
         }
         if (layout === 'latte') return [frame, 'latte.pitcher.draw'];
+        if (layout.startsWith('lemonade')) {
+            const fallback = LEMONADE_OUTCOMES.flatMap(outcome => {
+                const glass = `plated.lemonade.${outcome}`;
+                return layout === 'lemonade_mint' ? [glass, glass + '.mint'] : [glass];
+            });
+            return ['pour.glass.back', 'pour.glass.front', 'pour.ice', ...fallback];
+        }
         if (layout === 'khachapuri_fill') return [frame, 'serve.pizza_board', 'boat.cheese', 'boat.filled', 'serve.shadow',
             'depth.mix.bowl', 'depth.mix.bowl.front_with_rim'];
         if (layout === 'khachapuri') {

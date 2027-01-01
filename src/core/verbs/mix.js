@@ -1,8 +1,9 @@
-import { THIRTEEN_MIXES, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.12.1';
-import { NEW_YEAR_MIX } from '../../data/new-year-art.js?v=0.12.1';
-import { BALANCE } from '../balance.js?v=0.12.1';
-import { measureMixPass, MIX_CLUMPS, mixBowl, mixTool } from '../mix.js?v=0.12.1';
-import { doseTag } from './dose.js?v=0.12.1';
+import { CAESAR_LOAD_SEC } from '../mix.js?v=0.13.0';
+import { THIRTEEN_MIXES, thirteenFrame } from '../../data/party-thirteen-art.js?v=0.13.0';
+import { NEW_YEAR_MIX } from '../../data/new-year-art.js?v=0.13.0';
+import { BALANCE } from '../balance.js?v=0.13.0';
+import { measureMixPass, MIX_CLUMPS, mixBowl, mixTool } from '../mix.js?v=0.13.0';
+import { doseTag } from './dose.js?v=0.13.0';
 
 const rules = BALANCE.mix;
 
@@ -73,6 +74,13 @@ function caesarOutcome(tags, smooth) {
     return 'juicy';
 }
 
+function caesarProteinLabel(tags) {
+    if (tags.includes('caesar_chicken_burnt')) return 'burnt_chicken';
+    if (tags.includes('caesar_chicken_pale')) return 'raw_chicken';
+    if (tags.includes('caesar_shrimp_burnt')) return 'burnt_shrimp';
+    if (tags.includes('caesar_shrimp_pale')) return 'raw_shrimp';
+}
+
 export function mashOutcome(state, smooth = state.uniformity >= state.targetUniformity) {
     const tags = state.mashTags;
     if (state.work >= state.passes + BALANCE.mashedPotatoes.glueyPasses) return 'gluey';
@@ -93,13 +101,21 @@ function finish(state) {
     if (state.caesarTags) outcome = caesarOutcome(state.caesarTags, smooth);
     if (state.cocoaHeat && state.cocoaHeat !== 'golden') outcome = state.cocoaHeat;
     if (state.product === 'latte_foam' && state.work > state.passes + BALANCE.latte.extraFoamPasses) outcome = 'coarse_foam';
-    const labels = state.splashes ? [outcome, 'splashed'] : [outcome];
+    const vegetablesOvercooked = state.olivierTags?.some(tag => tag === 'overdone' || tag === 'burnt');
+    const label = vegetablesOvercooked ? 'vegetables_overcooked' : outcome;
+    const labels = state.splashes ? [label, 'splashed'] : [label];
     const penalty = Math.min(rules.maxSplashPenalty, state.splashes * rules.splashPenalty);
     const caps = BALANCE[state.product]?.qualityCap ?? BALANCE.lemonade.qualityCap;
     const qualityCap = outcome === 'coarse_foam' ? BALANCE.latte.coarseQuality
         : state.mashTags && outcome !== 'tender' ? BALANCE.mashedPotatoes.flawedQuality : caps[outcome] ?? 1;
     const quality = Math.max(0, Math.min(qualityCap, Math.min(1, state.uniformity / state.targetUniformity) - penalty));
     const tags = ['mix', ...labels];
+    const proteinLabel = state.caesarTags && caesarProteinLabel(state.caesarTags);
+    if (proteinLabel) {
+        if (label === 'dry_chicken') labels[0] = proteinLabel;
+        else labels.unshift(proteinLabel);
+    }
+    if (vegetablesOvercooked) tags.push(outcome);
     if (state.olivierTags) tags.push(`olivier_${outcome}`);
     if (state.latteMilkHeat) tags.push(`latte_milk_${state.latteMilkHeat}`);
     if (state.porridgeTags) {
@@ -110,7 +126,12 @@ function finish(state) {
         tags.push(`moon_porridge_${outcome}`);
         if (outcome === 'golden' || outcome === 'overdone') tags.push('cooked');
     }
-    return { ...state, phase: 'done', result: { outcome, quality, labels, tags, critical: outcome === 'burnt' } };
+    const result = { outcome, quality, labels, tags, critical: outcome === 'burnt' };
+    if (state.caesarTags) {
+        result.dressingAmount = state.dressingAmount;
+        result.caesarMixed = Math.min(1, state.uniformity / state.targetUniformity);
+    }
+    return { ...state, phase: 'done', result };
 }
 
 export const mix = {
@@ -133,6 +154,11 @@ export const mix = {
             return [...poses, ...['raw', 'ribbons', 'smooth'].map(stage => `${mixture}.${stage}`)];
         }
         if (product === 'latte_foam') return ['mix.whisk.foam', 'latte.pitcher.milk', 'latte.pitcher.coarse', 'latte.pitcher.foam'];
+        if (product === 'moon_porridge') {
+            return ['station.pot', 'depth.station.pot', 'depth.station.pot.front', ...poses,
+                'pot.moon_rice.cooked', 'serve.liquid.moon.golden',
+                ...['pale', 'overdone', 'burnt'].map(stage => `depth.pot.moon_rice.${stage}`)];
+        }
         const splash = product === 'salad' ? 'mix.salad.splash' : 'mix.splash';
         const pot = ['porridge', 'moon_porridge'].includes(product);
         const textures = ['patches', 'ribbons', 'smooth'];
@@ -186,6 +212,7 @@ export const mix = {
             ...(THIRTEEN_MIXES[product] && { thirteenTags: inputs.flatMap(input => input.tags) }),
             clumpIndex: 0, splashes: 0, splash: null, events: [], result: null, caesarTags, mashTags,
             ...(milkAmount !== undefined && { milkAmount }),
+            ...(caesarTags && { caesarAge: 0, dressingAmount: inputs[0]?.dressingAmount ?? 1 }),
             ...(product === 'cocoa' ? { cocoaHeat } : {}), ...(latteMilkHeat && { latteMilkHeat }), ...carbonara,
         };
     },
@@ -195,6 +222,9 @@ export const mix = {
         const splash = state.splash;
         const age = (splash?.age ?? 0) + dt;
         let next = splash ? { ...state, splash: age < rules.splashSec ? { ...splash, age } : null } : state;
+        if (state.caesarAge < CAESAR_LOAD_SEC) {
+            next = { ...next, caesarAge: Math.min(CAESAR_LOAD_SEC, state.caesarAge + dt) };
+        }
         if (state.product === 'carbonara') {
             const fire = input.toggleFire ? !state.fire : state.fire;
             const hotSec = fire ? Math.min(BALANCE.carbonara.curdleAtSec, state.hotSec + dt) : state.hotSec;

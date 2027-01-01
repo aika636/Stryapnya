@@ -1,9 +1,9 @@
-import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.12.1';
-import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.12.1';
-import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.12.1';
-import { PLATE, PLATE_LAYOUTS, tableInputPoint, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.12.1';
-import { servingHomeBounds } from './serving-carry.js?v=0.12.1';
-import { button, el, updateElement } from './dom.js?v=0.12.1';
+import { hitsNoodleSurface, trayItemAt } from './noodle-tray.js?v=0.13.0';
+import { beginDecoration, extendDecoration } from './dessert-controls.js?v=0.13.0';
+import { acceptsPortion, hitsPlate } from '../core/verbs/assemble.js?v=0.13.0';
+import { PLATE, PLATE_LAYOUTS, tableInputPoint, SHAKE_TOPPINGS, TOPPING_Y } from '../data/plate-layouts.js?v=0.13.0';
+import { servingHomeBounds } from './serving-carry.js?v=0.13.0';
+import { button, el, updateElement } from './dom.js?v=0.13.0';
 
 const TOUCH_RADIUS_CSS_PX = 24;
 const TOPPING_RADIUS = 16;
@@ -12,11 +12,14 @@ const GLASS_HALF_HEIGHT = 42;
 const SOURCE_HALF_WIDTH = 24;
 const SOURCE_HALF_HEIGHT = 18;
 
-function portionAt(point, state, scale, sprites) {
+// Палец на нарисованном важнее запаса вокруг места порции; среди равных берётся ближайшая.
+function portionAt(point, state, scale, sprites, area) {
     const hit = TOUCH_RADIUS_CSS_PX / scale;
-    const { homes, sourceGrab } = PLATE_LAYOUTS[state.layout];
+    const { homes } = PLATE_LAYOUTS[state.layout];
+    const sourceAt = area?.layout === state.layout ? area.sourceAt : null;
     let closest = null;
     let distance = Infinity;
+    let seen = false;
     for (const [index, portion] of state.portions.entries()) {
         if (!acceptsPortion(state, index)) continue;
         const { x, y } = homes[index];
@@ -26,10 +29,11 @@ function portionAt(point, state, scale, sprites) {
         const sprite = sprites[index] && servingHomeBounds(sprites[index]);
         const overSprite = sprite && point.x >= sprite.x && point.x <= sprite.x + sprite.w &&
             point.y >= sprite.y && point.y <= sprite.y + sprite.h;
-        const overVessel = sourceGrab && horizontal <= sourceGrab.halfWidth && point.y <= y && point.y >= y - sourceGrab.above;
-        if (!nearHome && !overSprite && !overVessel) continue;
+        const drawn = Boolean(sourceAt?.(index, point, state));
+        if (!nearHome && !overSprite && !drawn) continue;
         const gap = Math.hypot(horizontal, vertical);
-        if (gap >= distance) continue;
+        if (drawn === seen ? gap >= distance : seen) continue;
+        seen = drawn;
         closest = portion;
         distance = gap;
     }
@@ -95,7 +99,7 @@ export function createPlateControls(action) {
                 return Boolean(topping);
             }
             if (selected && onDish(point, state.layout)) return true;
-            grabbed = portionAt(point, state, scale, sprites);
+            grabbed = portionAt(point, state, scale, sprites, area);
             if (serving && grabbed) carry = { ...point, origin: point, portion: grabbed };
             return Boolean(grabbed);
         },
